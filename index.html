@@ -290,6 +290,17 @@ button:active,.li:active,.lc:active,.hcard:active,.evr:active,.trb:active{transf
 .wlink{color:var(--acc);font-weight:600;font-size:13.5px;padding:0}
 .mvbox{display:flex;align-items:center;gap:14px;padding:15px 16px;margin:8px 0 10px;border-radius:18px;background:rgba(84,169,255,.12);border:1.5px solid rgba(84,169,255,.45);color:#54A9FF}
 .mvl{font-size:14px;color:var(--mut)}.mvv{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.mzb{display:flex;gap:6px;background:var(--chip);border-radius:12px;padding:3px;margin:0 0 10px}.mzb button{flex:1;height:34px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mut)}.mzb button.on{background:var(--card);color:inherit;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.mapw{border-radius:18px;overflow:hidden;height:min(440px,58vh);background:#20242c}
+.msk{width:100%;height:100%;display:block}
+.msk .land{fill:#1c2027}.msk .city{fill:#252a33}.msk .prk{fill:#1f3b2c}.msk .rv{fill:none;stroke:#2b5b88;stroke-linecap:round;stroke-linejoin:round}
+.msk .rd{fill:none;stroke:#454b58}.msk .mkad{stroke:#b8963c}.msk .mt{fill:none;opacity:.8;stroke-linecap:round;stroke-linejoin:round}.msk .krm{fill:#e5484d}
+.msk .walk{fill:rgba(53,208,127,.1);stroke:#35D07F;stroke-width:.08;stroke-dasharray:.25 .2}
+.msk .dl{fill:#9298A5;text-anchor:middle;font-weight:600}.msk .pl{fill:#4f8a66;text-anchor:middle;font-style:italic}
+.msk .mp{cursor:pointer}.msk .mp rect{fill:#F4F5F7;stroke:rgba(0,0,0,.25);stroke-width:1}.msk .mp path{fill:#F4F5F7}.msk .mp text{fill:#111;font-size:11.5px;font-weight:800;text-anchor:middle}
+.msk .mp.u rect,.msk .mp.u path{fill:#FF5B64}.msk .mp.u text{fill:#fff}.msk .mp.d rect,.msk .mp.d path{fill:#54A9FF}.msk .mp.d text{fill:#fff}.msk .mp.h rect,.msk .mp.h path{fill:#35D07F}.msk .mp.h text{fill:#fff}
+.msk .me{fill:#54A9FF;stroke:#fff;stroke-width:2}.msk .mepulse{fill:rgba(84,169,255,.25)}
+.aw:not(.dk) .mapw{background:#ece8df}.aw:not(.dk) .msk .land{fill:#e6e2d8}.aw:not(.dk) .msk .city{fill:#f3f0ea}.aw:not(.dk) .msk .prk{fill:#cde8c4}.aw:not(.dk) .msk .rv{stroke:#9ccbf0}.aw:not(.dk) .msk .rd{stroke:#d3cdbf}.aw:not(.dk) .msk .mkad{stroke:#e9b949}.aw:not(.dk) .msk .dl{fill:#6b7280}.aw:not(.dk) .msk .mp:not(.u):not(.d):not(.h) rect,.aw:not(.dk) .msk .mp:not(.u):not(.d):not(.h) path{fill:#fff}
 /* trip & sleep */
 .trip{position:absolute;inset:0;z-index:110;background:rgba(8,10,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:#fff}
 .trip.on{display:flex}
@@ -1910,7 +1921,73 @@ function v33mig(){if(S.v33)return;S.v33=1;
 function mvBox(x){const it=x.it,v=val(it,true);
  return `<div class="mvbox"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-3M12 16V8M16 16v-5" stroke-linecap="round"/></svg><div style="flex:1;min-width:0"><div class="mvl">Рыночная стоимость</div><div class="mvv">${fm(v)}</div></div></div>`}
 
-load();migrate();v32mig();v33mig();applyTheme();setWall();save();showLock();render();
+/* ================== v3.5: карта Москвы, дом — Черёмушки ================== */
+const KX=37.6173,KY=55.752,PX=lon=>(lon-KX)*62.8,PY=lat=>-(lat-KY)*111.2;
+const MSK=[
+ ['Черёмушки',55.669,37.563,'Новые Черёмушки'],['Академический',55.688,37.575,'Академическая'],['Ломоносовский',55.683,37.530,'Университет'],['Гагаринский',55.703,37.560,'Ленинский проспект'],
+ ['Котловка',55.669,37.600,'Нахимовский проспект'],['Зюзино',55.655,37.590,'Каховская'],['Коньково',55.635,37.520,'Коньково'],['Тёплый Стан',55.623,37.500,'Тёплый Стан'],
+ ['Ясенево',55.606,37.540,'Ясенево'],['Беляево',55.643,37.527,'Беляево'],['Нагорный',55.676,37.615,'Нагорная'],['Донской',55.708,37.600,'Шаболовская'],
+ ['Хамовники',55.727,37.575,'Фрунзенская'],['Якиманка',55.735,37.610,'Октябрьская'],['Арбат',55.750,37.590,'Арбатская'],['Тверской',55.765,37.610,'Пушкинская'],
+ ['Басманный',55.765,37.665,'Бауманская'],['Таганский',55.740,37.660,'Таганская'],['Замоскворечье',55.733,37.630,'Павелецкая'],['Даниловский',55.705,37.630,'Тульская'],
+ ['Нагатино',55.685,37.650,'Нагатинская'],['Царицыно',55.620,37.670,'Царицыно'],['Бирюлёво',55.585,37.650,'Пражская'],['Чертаново',55.615,37.600,'Чертановская'],
+ ['Марьино',55.650,37.745,'Марьино'],['Люблино',55.680,37.760,'Люблино'],['Кузьминки',55.705,37.770,'Кузьминки'],['Выхино',55.715,37.820,'Выхино'],
+ ['Измайлово',55.790,37.780,'Первомайская'],['Сокольники',55.795,37.680,'Сокольники'],['Останкино',55.820,37.610,'ВДНХ'],['Марьина Роща',55.795,37.610,'Марьина Роща'],
+ ['Бибирево',55.885,37.600,'Бибирево'],['Отрадное',55.860,37.600,'Отрадное'],['Ховрино',55.870,37.490,'Ховрино'],['Сокол',55.805,37.515,'Сокол'],
+ ['Хорошёво-Мнёвники',55.780,37.470,'Народное Ополчение'],['Филёвский парк',55.750,37.480,'Филёвский парк'],['Кунцево',55.730,37.430,'Кунцевская'],['Раменки',55.700,37.500,'Раменки'],
+ ['Тропарёво',55.660,37.480,'Тропарёво'],['Солнцево',55.645,37.400,'Солнцево'],['Митино',55.845,37.365,'Митино'],['Строгино',55.805,37.405,'Строгино'],
+ ['Медведково',55.880,37.655,'Медведково'],['Новогиреево',55.755,37.810,'Новогиреево'],['Бутово',55.545,37.565,'Бунинская аллея'],['Капотня',55.640,37.800,'Братиславская'],
+].map(([n,la,lo,m])=>({n,x:PX(lo),y:PY(la),m}));
+const HOME=MSK[0];
+for(const d of MSK){d.km=d===HOME?0:+(Math.hypot(d.x-HOME.x,d.y-HOME.y)*1.25).toFixed(1)}
+const MSKN={};for(const d of MSK)MSKN[d.n]=d;
+function placeMsk(x){if(x.scam)return x;const near=MSK.filter(d=>d.km<4.2);
+ const d=R()<.34?pick(near):pick(MSK);
+ x.area=d.n;x.km=d===HOME?+rnd(.3,1.8).toFixed(1):+Math.max(.4,d.km+rnd(-.6,.6)).toFixed(1);
+ const a=R()*Math.PI*2,r=R()*.7;x.mx=+(d.x+Math.cos(a)*r).toFixed(2);x.my=+(d.y+Math.sin(a)*r).toFixed(2);return x}
+const _genListing34=genListing;
+genListing=function(){return placeMsk(_genListing34())};
+function v34mig(){if(S.v34)return;S.v34=1;for(const x of S.market){if(x.scam)continue;if(!MSKN[x.area]){const d=MSK.slice().sort((a,b)=>Math.abs(a.km-x.km)-Math.abs(b.km-x.km))[R()<.5?0:1];x.area=d.n;const a=R()*Math.PI*2,r=R()*.7;x.mx=+(d.x+Math.cos(a)*r).toFixed(2);x.my=+(d.y+Math.sin(a)*r).toFixed(2)}}}
+function mxy(x){if(x.mx==null){const d=MSKN[x.area]||HOME;const a=(hs(x.id)%628)/100,r=(hs(x.id+'r')%70)/100;x.mx=+(d.x+Math.cos(a)*r).toFixed(2);x.my=+(d.y+Math.sin(a)*r).toFixed(2)}return [x.mx,x.my]}
+
+/* продавец называет метро */
+const _ss34=sellerSays;
+sellerSays=function(x,t){const s=t.toLowerCase();if(!x.scam&&/где|адрес|посмотр|встрет|метро/.test(s)){x.aW=1;const d=MSKN[x.area];return d?pick([`${x.area}, у метро «${d.m}». Могу встретиться у выхода`,`Метро ${d.m}, ${x.km} км от вас. Подъезжайте`,`Я на ${d.m}, могу выйти к метро`]):_ss34(x,t)}return _ss34(x,t)};
+
+/* карта */
+let MAPZ=1;
+const RIVER=[[55.812,37.385],[55.80,37.43],[55.775,37.445],[55.76,37.43],[55.745,37.48],[55.752,37.52],[55.745,37.56],[55.728,37.565],[55.715,37.545],[55.708,37.56],[55.72,37.59],[55.735,37.60],[55.749,37.615],[55.747,37.645],[55.73,37.66],[55.705,37.665],[55.69,37.69],[55.668,37.682],[55.655,37.72],[55.64,37.765],[55.636,37.81],[55.62,37.85]];
+const ORANGE=[[55.888,37.661],[55.870,37.665],[55.845,37.638],[55.820,37.641],[55.795,37.633],[55.780,37.633],[55.757,37.632],[55.741,37.627],[55.729,37.611],[55.707,37.586],[55.687,37.573],[55.670,37.554],[55.657,37.540],[55.643,37.526],[55.633,37.519],[55.619,37.506],[55.601,37.554]];
+const RED=[[55.865,37.745],[55.792,37.680],[55.765,37.637],[55.757,37.614],[55.735,37.593],[55.710,37.555],[55.690,37.534],[55.664,37.484],[55.650,37.455]];
+const pth=a=>a.map(([la,lo],i)=>(i?'L':'M')+PX(lo).toFixed(2)+' '+PY(la).toFixed(2)).join('');
+const PARKS=[[55.635,37.555,2.2,3.4,'Битцевский лес'],[55.86,37.75,3.2,2.2,'Лосиный остров'],[55.785,37.79,1.8,1.3,''],[55.80,37.675,1.1,1.1,''],[55.67,37.67,1.2,1,'Коломенское'],[55.71,37.545,1.1,.7,'Воробьёвы горы'],[55.69,37.47,1.4,1.5,'']];
+function vMap(){
+ const vb=MAPZ?[HOME.x-5.5,HOME.y-6.5,11,13]:[-17.5,-17.5,35,43],k=vb[2]/360,near=S.market.filter(x=>!x.scam).sort((a,b)=>a.km-b.km).slice(0,6);
+ const lbl=MSK.filter(d=>MAPZ||['Тверской','Черёмушки','Митино','Бутово','Измайлово','Бибирево','Солнцево','Марьино','Сокольники','Кунцево','Царицыно','Ховрино','Выхино'].includes(d.n));
+ const pins=S.market.filter(x=>!x.scam).map(x=>{const [px,py]=mxy(x);const p=x.deal||x.ask;
+  return `<g class="mp ${x.here?'h':x.urgent?'u':x.deal?'d':''}" data-l="${x.id}" transform="translate(${px} ${py}) scale(${k})"><rect x="-18" y="-25" width="36" height="18" rx="9"/><path d="M-4.5 -7.6L0 -2 4.5 -7.6z"/><text y="-12.2">${p>=1000?Math.round(p/1000)+'к':p}</text></g>`}).join('');
+ return `<div class="av"><div class="ah"><h1>Карты</h1><span class="sub">Москва</span></div>
+ <div class="mzb"><button class="${MAPZ?'on':''}" data-a="mapz" data-v="1">Рядом со мной</button><button class="${MAPZ?'':'on'}" data-a="mapz" data-v="0">Вся Москва</button></div>
+ <div class="mapw"><svg class="msk" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid slice">
+  <rect x="-40" y="-40" width="80" height="90" class="land"/>
+  <ellipse cx="-0.6" cy="1.2" rx="14.9" ry="18.6" class="city"/>
+  ${PARKS.map(([la,lo,rx,ry,n])=>`<ellipse cx="${PX(lo)}" cy="${PY(la)}" rx="${rx}" ry="${ry}" class="prk"/>${n&&MAPZ?`<text x="${PX(lo)}" y="${PY(la)}" class="pl" style="font-size:${MAPZ?.3:.8}px">${n}</text>`:''}`).join('')}
+  <path d="${pth(RIVER)}" class="rv" style="stroke-width:${MAPZ?.2:.42}"/>
+  <ellipse cx="-0.6" cy="1.2" rx="14.9" ry="18.6" class="rd mkad" style="stroke-width:${MAPZ?.28:.4}"/>
+  <ellipse cx="0.1" cy="0.2" rx="4.6" ry="4.1" class="rd" style="stroke-width:${MAPZ?.18:.3}"/>
+  <ellipse cx="0.1" cy="-0.1" rx="2.5" ry="2.1" class="rd" style="stroke-width:${MAPZ?.14:.24}"/>
+  <path d="${pth(ORANGE)}" class="mt" style="stroke:#f58220;stroke-width:${MAPZ?.12:.2}"/><path d="${pth(RED)}" class="mt" style="stroke:#e42313;stroke-width:${MAPZ?.12:.2}"/>
+  <ellipse cx="0.3" cy="-0.6" rx="5.6" ry="5" class="mt" style="stroke:#8d5b2d;stroke-width:${MAPZ?.12:.2}"/>
+  <circle cx="0" cy="0" r="${MAPZ?.28:.5}" class="krm"/>
+  ${!MAPZ?'':`<circle cx="${HOME.x}" cy="${HOME.y}" r="${3.5/1.25}" class="walk"/>`}
+  ${lbl.map(d=>`<text x="${d.x}" y="${d.y+ (MAPZ?.55:1.1)}" class="dl" style="font-size:${MAPZ?.34:.95}px">${d.n}</text>`).join('')}
+  ${pins}
+  <g transform="translate(${HOME.x} ${HOME.y}) scale(${k})"><circle r="15" class="mepulse"/><circle r="8" class="me"/><circle r="3.2" fill="#fff"/></g>
+ </svg></div>
+ <div class="sub" style="margin:8px 4px 14px">🔵 Ты — Черёмушки, м. Новые Черёмушки. ${MAPZ?'Зелёный круг — можно дойти пешком (до 3,5 км). ':''}Красные метки — срочно, синие — договорились. Жми на метку, чтобы открыть объявление.</div>
+ <h2>Ближе всего</h2>${near.map(x=>`<div class="li" data-l="${x.id}"><div class="ti"><img alt="" src="${photo(x.it,0,200)}"></div><div class="bx"><div class="t1">${esc(x.it.m)}</div><div class="t2">📍 ${esc(x.area)}${MSKN[x.area]?' · м. '+MSKN[x.area].m:''} · ${x.km} км · ${x.km<=3.5?'🚶':'🚌 / 🚕'}</div></div><div class="rt">${fm(x.deal||x.ask)}</div></div>`).join('')}</div>`}
+A.mapz=v=>{MAPZ=+v;render()};
+
+load();migrate();v32mig();v33mig();v34mig();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
