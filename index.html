@@ -345,6 +345,7 @@ body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:
 .sleep.on{opacity:1;pointer-events:auto}
 .spk{align-items:center}.spk .bx{min-width:0}.spc{display:flex;align-items:center;gap:8px;flex-shrink:0}.spc b{min-width:22px;text-align:center;font-size:17px}.spc .btn{width:36px;height:36px;padding:0;font-size:20px}
 .spbar{display:flex;gap:3px;margin:0 2px}.spbar i{flex:1;height:8px;border-radius:4px;background:rgba(127,127,127,.25)}.spbar i.on{background:var(--acc,#3d8bfd)}.sprow{padding:12px}.sprow.act{box-shadow:inset 0 0 0 2px var(--acc,#3d8bfd)}.sprow .ti{width:58px;height:58px;border-radius:12px;overflow:hidden;flex-shrink:0}.sprow .ti img{width:100%;height:100%;object-fit:cover}.spst{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:4px;opacity:.85}.spst .on{color:var(--acc,#3d8bfd);opacity:1}
+.onl{display:flex;align-items:center;gap:12px}.onl .dot{width:12px;height:12px;border-radius:50%;background:#2fd36b;box-shadow:0 0 0 4px rgba(47,211,107,.2);flex-shrink:0;animation:onp 1.6s infinite}@keyframes onp{50%{box-shadow:0 0 0 7px rgba(47,211,107,.05)}}
 </style>
 </head>
 <body>
@@ -1621,7 +1622,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.2.3</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.2.4</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2461,15 +2462,17 @@ APPS.work={n:'Подработка',bg:'#ff9f0a',light:1,svg:IB('#ff9f0a','<path
 let TOPD=null,TOPT=0;
 async function topSend(){if(!W||!W.initData)return;if(Date.now()-TOPT<60000)return;TOPT=Date.now();
  try{await fetch(BOTAPI+'/score',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,profit:Math.round(S.st.p||0),sold:S.st.s||0,lvl:lvl(S.xp),money:Math.round(S.money)})})}catch(e){}}
+let PINGT=0;async function topPing(){if(!W||!W.initData||document.hidden)return;if(Date.now()-PINGT<55000)return;PINGT=Date.now();try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});const j=await r.json();if(j&&j.ok&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
+setInterval(topPing,60000);setTimeout(topPing,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)topPing()});
 async function topLoad(){if(!W||!W.initData){TOPD={err:'tg'};render(1);return}
  await topSend();try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});TOPD=await r.json()}catch(e){TOPD={err:'net'}}render(1)}
 function vTop(){const d=TOPD;let b;
  if(!d)b='<div class="empty">Загружаю рейтинг…</div>';
  else if(d.err==='tg')b='<div class="empty">Рейтинг работает, когда игра открыта в Telegram.</div>';
  else if(d.err||!d.ok)b='<div class="empty">Не получилось загрузить рейтинг. Попробуй позже.</div>';
- else b=`${d.me?`<div class="card topme"><div><div class="sub">Твоё место</div><b style="font-size:24px">#${d.me.rank}</b></div><div style="text-align:right"><div class="sub">Прибыль</div><b class="pos">${fm(d.me.profit)}</b></div></div>`:''}
+ else b=`<div class="card onl"><span class="dot"></span><div style="flex:1"><b>Сейчас в игре: ${d.online!=null?d.online:'—'}</b><div class="sub" style="font-size:12.5px">всего игроков: ${d.players||d.total||0}</div></div></div>${d.me?`<div class="card topme"><div><div class="sub">Твоё место</div><b style="font-size:24px">#${d.me.rank}</b></div><div style="text-align:right"><div class="sub">Прибыль</div><b class="pos">${fm(d.me.profit)}</b></div></div>`:''}
   ${d.top.map((p,i)=>`<div class="li toprow ${p.me?'mine':''}"><div class="tpn">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="bx"><div class="t1">${esc(p.name||'Игрок')}</div><div class="t2">ур ${p.lvl} · продано ${p.sold}</div></div><div class="rt pos">${fm(p.profit)}</div></div>`).join('')||'<div class="empty">Пока пусто — стань первым!</div>'}
-  <div class="sub" style="text-align:center;margin:10px">Всего игроков: ${d.total||0}</div>`;
+  <div class="sub" style="text-align:center;margin:10px">В рейтинге: ${d.total||0}</div>`;
  return `<div class="av"><div class="ah"><h1>Рейтинг</h1><span class="sub">по прибыли</span></div>${b}</div>`}
 APPS.top={n:'Рейтинг',bg:'#ffcc00',light:1,svg:IB('#ffcc00','<path d="M20 14h20v8a10 10 0 0 1-20 0z" fill="#fff"/><path d="M20 17h-6a6 6 0 0 0 6 7M40 17h6a6 6 0 0 1-6 7" stroke="#fff" stroke-width="3" fill="none"/><rect x="27" y="32" width="6" height="7" fill="#fff"/><rect x="20" y="39" width="20" height="6" rx="2" fill="#fff"/>')};
 

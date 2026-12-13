@@ -97,6 +97,11 @@ async function onUpdate(env, u) {
   }
   if (t.startsWith('/help')) return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: kb() });
   if (t.startsWith('/myid')) return tg(env, 'sendMessage', { chat_id: chat, text: `Твой ID: ${m.from.id}` });
+  if (t.startsWith('/stats')) {
+    if (String(m.from.id) !== String(env.ADMIN_ID)) return tg(env, 'sendMessage', { chat_id: chat, text: 'Эта команда только для разработчика 🙂', reply_markup: kb() });
+    return tg(env, 'sendMessage', { chat_id: chat, text: await statsText(env), parse_mode: 'HTML' });
+  }
+  if (t.startsWith('/')) return tg(env, 'sendMessage', { chat_id: chat, text: 'Не знаю такую команду 🤔\n\n/start — меню и играть\n/bug — сообщить о баге\n/help — как играть', reply_markup: kb() });
   if (String(m.from.id) === String(env.ADMIN_ID) && m.reply_to_message && m.reply_to_message.forward_origin) return; // админ отвечает в своём чате — игнор
   const isBug = m.reply_to_message && (m.reply_to_message.text || '').startsWith('🐞 Опиши баг');
   await toAdmin(env, isBug ? '🐞 <b>Баг-репорт</b>' : '💬 <b>Сообщение боту</b>', m.from, m);
@@ -105,8 +110,30 @@ async function onUpdate(env, u) {
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
+let dbReady = false;
 async function dbInit(env) {
+  if (dbReady) return;
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS scores (id INTEGER PRIMARY KEY, name TEXT, profit INTEGER, sold INTEGER, lvl INTEGER, money INTEGER, ts INTEGER)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, name TEXT, first INTEGER, ts INTEGER)').run();
+  dbReady = true;
+}
+const ONLINE_MS = 5 * 60 * 1000, DAY_MS = 24 * 3600 * 1000;
+async function cnt(env, sql, ...a) { const r = await env.DB.prepare(sql).bind(...a).first(); return r ? r.c : 0; }
+async function counts(env) {
+  const now = Date.now();
+  return {
+    online: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - ONLINE_MS),
+    day: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - DAY_MS),
+    fresh: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE first > ?1', now - DAY_MS),
+    total: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE id > ?1', 0),
+  };
+}
+async function statsText(env) {
+  if (!env.DB) return 'База не подключена';
+  await dbInit(env);
+  const c = await counts(env);
+  const top = (await env.DB.prepare('SELECT name,profit FROM scores ORDER BY profit DESC LIMIT 3').all()).results || [];
+  return `📊 <b>Статистика</b>\n\n🟢 Сейчас в игре: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>` + (top.length ? `\n\n🏆 Топ:\n` + top.map((p, i) => `${i + 1}. ${esc(p.name)} — ${Math.round(p.profit).toLocaleString('ru-RU')} ₽`).join('\n') : '');
 }
 const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...CORS, 'content-type': 'application/json' } });
 const nm = u => ((u.first_name || 'Игрок') + (u.last_name ? ' ' + u.last_name[0] + '.' : '')).slice(0, 24);
@@ -142,6 +169,15 @@ export default {
         .bind(user.id, nm(user), n(b.profit, 1e10), n(b.sold, 1e6), n(b.lvl, 100), n(b.money, 1e10), Date.now()).run();
       return J({ ok: true });
     }
+    if (url.pathname === '/ping' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
+      if (!env.DB) return J({ ok: false, error: 'db' }, 500);
+      await dbInit(env);
+      const now = Date.now();
+      await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts').bind(user.id, nm(user), now).run();
+      return J({ ok: true, online: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - ONLINE_MS) });
+    }
     if (url.pathname === '/top' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
@@ -152,7 +188,8 @@ export default {
       let me = null;
       if (meRow) { const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE profit > ?1').bind(meRow.profit).first(); me = { rank: (r ? r.c : 0) + 1, profit: meRow.profit }; }
       const tot = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores').first();
-      return J({ ok: true, me, total: tot ? tot.c : 0, top: top.map(p => ({ name: p.name, profit: p.profit, sold: p.sold, lvl: p.lvl, me: p.id === user.id })) });
+      const c = await counts(env);
+      return J({ ok: true, me, total: tot ? tot.c : 0, online: c.online, players: c.total, top: top.map(p => ({ name: p.name, profit: p.profit, sold: p.sold, lvl: p.lvl, me: p.id === user.id })) });
     }
     if (url.pathname === '/setup') {
       const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
