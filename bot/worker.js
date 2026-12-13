@@ -80,6 +80,8 @@ const PACKS = {
   m500: { t: '500 000 ₽ в игре', st: 99 },
   m2m: { t: '2 000 000 ₽ в игре', st: 299 },
   cap10: { t: 'Склад +10 мест', st: 49 },
+  c_gold: { t: 'Золотой кейс', st: 15 },
+  c_dia: { t: 'Алмазный кейс', st: 39 },
 };
 
 async function onUpdate(env, u) {

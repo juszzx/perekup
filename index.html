@@ -349,7 +349,7 @@ body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:
 .wxw{display:flex;align-items:center;gap:12px;margin:6px 14px 10px;padding:12px 14px;border-radius:20px;cursor:pointer}.wxw .wxi{font-size:30px}.trw{display:flex;flex-direction:column;align-items:center;gap:2px}.trd{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#111;font-size:15px}
 .wxbig{display:flex;align-items:center;gap:16px}.wxe{font-size:64px;line-height:1}.wxt{font-size:46px;font-weight:800;line-height:1}
 .wxh{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px}.wxh>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:40px}
-.trc{display:flex;align-items:center;gap:14px}.trb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#111}
+.trc{display:flex;align-items:center;gap:14px}.trbg{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#111}
 .trg{display:flex;align-items:flex-end;gap:3px;height:96px}.trg>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}.trg i{display:block;width:100%;border-radius:3px}.trg span{font-size:10px;opacity:.6;height:12px}
 .csc{display:flex;align-items:center;gap:14px;border:0}.cse{font-size:40px}
 .cwin{position:relative;overflow:hidden;margin:14px -6px 4px;padding:8px 0}.cmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd60a;z-index:2;box-shadow:0 0 10px #ffd60a}
@@ -1633,7 +1633,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.3.2</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.4</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2552,7 +2552,7 @@ function vWth(){const w=wxNow(),d=w.d,tr=trafficAt(S.min);
  <div class="card"><div class="sub" style="margin-bottom:8px">По часам</div><div class="wxh">${hrs.map(m=>`<div><span class="sub">${m===Math.floor(S.min/60)*60?'Сейчас':hhmm(m).slice(0,2)}</span><b style="font-size:20px">${WXE[d.k]}</b><b>${tempAt(d,m)>0?'+':''}${tempAt(d,m)}°</b></div>`).join('')}</div></div>
  <div class="card"><div class="sub" style="margin-bottom:6px">На неделю</div>${S.wxf.map((x,i)=>`<div class="wpr"><span style="min-width:90px">${i?i===1?'Завтра':WD[(x.day+4)%7]:'Сегодня'}</span><span>${WXE[x.k]}</span><span class="sub" style="flex:1;text-align:right">${x.tn>0?'+':''}${x.tn}° … </span><b style="min-width:42px;text-align:right">${x.tx>0?'+':''}${x.tx}°</b></div>`).join('')}</div>
  <h2>🚦 Пробки</h2>
- <div class="card trc"><div class="trb" style="background:${TRC(tr)}">${tr}</div><div><b>${tr} ${tr===1?'балл':tr>=2&&tr<=4?'балла':'баллов'}</b><div class="sub">${TRN(tr)}${weekend(S.day)?' · выходной':''}</div></div></div>
+ <div class="card trc"><div class="trbg" style="background:${TRC(tr)}">${tr}</div><div><b>${tr} ${tr===1?'балл':tr>=2&&tr<=4?'балла':'баллов'}</b><div class="sub">${TRN(tr)}${weekend(S.day)?' · выходной':''}</div></div></div>
  <div class="card"><div class="sub" style="margin-bottom:8px">Прогноз на сегодня</div><div class="trg">${trs.map(h=>{const n=trafficAt(h*60);return `<div title="${h}:00"><i style="height:${8+n*7}px;background:${TRC(n)};opacity:${h===Math.floor(S.min/60)?1:.55}"></i><span>${h%3===0?h:''}</span></div>`}).join('')}</div></div>
  <div class="card" style="line-height:1.55"><b>Как это влияет на дела</b><br>
  ${w.k==='snow'?'🌨 Снег: пешком идти в полтора раза дольше, автобусы тормозят.<br>':w.k==='rain'?'🌧 Дождь: пешком медленнее, такси дороже.<br>':'☀️ Погода не мешает — можно и пешком.<br>'}
@@ -2629,22 +2629,24 @@ const CASES=[
  {id:'gad',n:'Гаджеты',price:8000,cats:['hp','mouse','kbd','mic','other'],c:['#30d158','#0b6b3a'],e:'🎧'},
  {id:'ph',n:'Телефонный',price:15000,cats:['phone'],c:['#2ea6ff','#5b3be6'],e:'📱'},
  {id:'hw',n:'Железо',price:25000,cats:['gpu','cpu','ram','ssd'],c:['#ff9f0a','#c2410c'],e:'🖥'},
- {id:'top',n:'Премиум',price:70000,cats:['phone','gpu','laptop','console','tablet'],c:['#ffd60a','#b45309'],e:'👑',min:30000},
+ {id:'top',n:'Премиум',price:70000,cats:['phone','gpu','laptop','console','tablet'],c:['#ff6b35','#a8243a'],e:'👑',min:30000},
+ {id:'gold',n:'Золотой',stars:15,price:50000,evt:.9,cats:['phone','gpu','laptop','console','tablet'],c:['#ffd60a','#b45309'],e:'🏆',min:20000},
+ {id:'dia',n:'Алмазный',stars:39,price:100000,evt:.85,cats:['phone','gpu','laptop'],c:['#64d2ff','#5b3be6'],e:'💎',min:50000},
 ];
 const RAR=[[.6,'Обычный','#8e8e93'],[1.2,'Редкий','#2f8cff'],[2.5,'Эпический','#bf5af2'],[1e9,'Легендарный','#ffd60a']];
 const rarOf=r=>RAR.find(x=>r<x[0]);
 function casePool(cs){if(cs.pool)return cs.pool;const ms=[];for(const c of cs.cats)if(M[c])for(const m of M[c])if(!cs.min||m.b>=cs.min)ms.push({cat:c,m});
  // подбираем «крутость» так, чтобы в среднем кейс возвращал ~88% цены
  const ev=k=>{let sw=0,sv=0;for(const x of ms){const w=Math.exp(-k*x.m.b/cs.price);sw+=w;sv+=w*x.m.b*.94}return sv/sw};
- let lo=0,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(ev(md)>cs.price*.88)lo=md;else hi=md}
+ let lo=0,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(ev(md)>cs.price*(cs.evt||.58))lo=md;else hi=md}
  const k=(lo+hi)/2;cs.pool=ms.map(x=>({...x,w:Math.exp(-k*x.m.b/cs.price)}));cs.ev=ev(k);return cs.pool}
 function caseRoll(cs){const p=casePool(cs),tw=p.reduce((a,x)=>a+x.w,0);let r=R()*tw;for(const x of p){r-=x.w;if(r<=0)return x}return p[p.length-1]}
 let CS=null;
-function caseBuy(id){const cs=CASES.find(z=>z.id===id);if(!cs||CS&&CS.ph==='spin')return;
- if(S.money<cs.price){toast(`Нужно ${fm(cs.price)}`,'bank');return}
- addMoney(-cs.price,'Кейс «'+cs.n+'»','🎁');
+function caseBuy(id,free){const cs=CASES.find(z=>z.id===id);if(!cs||CS&&CS.ph==='spin')return;
+ if(free){S.fcase=S.fcase||{};if(!S.fcase[id])return;S.fcase[id]--}else{if(cs.stars)return;if(S.money<cs.price){toast(`Нужно ${fm(cs.price)}`,'bank');return}
+ addMoney(-cs.price,'Кейс «'+cs.n+'»','🎁')}
  const win=caseRoll(cs),strip=[];for(let i=0;i<44;i++){const x=i===38?win:caseRoll(cs);strip.push({x,it:genItem(x.cat,x.m,0)})}
- const it=genItem(win.cat,win.m,0);it.cond=ri(82,99);it.def=[];it.paid=cs.price;it.box=1;
+ const it=genItem(win.cat,win.m,0);it.cond=cs.stars?ri(85,99):ri(55,96);it.def=[];it.paid=cs.stars?0:cs.price;it.box=1;
  CS={cs,strip,it,ph:'spin',off:R()*.6+.2};hap('light');closeSheet();render(1);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=document.getElementById('cstrip');if(!s)return;const cw=s.firstElementChild.offsetWidth+8,box=s.parentElement.offsetWidth;
   CS.tx=Math.round(-(38*cw+CS.off*cw-box/2+cw/2));s.style.transition='transform 5.2s cubic-bezier(.12,.72,.12,1)';s.style.transform=`translateX(${CS.tx}px)`}));
@@ -2653,15 +2655,17 @@ function vCase(){
  if(CS){const cs=CS.cs;
   if(CS.ph==='spin')return `<div class="av"><div class="ah"><h1>Кейсы</h1></div><div class="card" style="text-align:center"><b>Открываем «${cs.n}»…</b><div class="cwin"><div class="cmark"></div><div class="cstrip" id="cstrip" style="${CS.tx!=null?`transition:transform 5.2s cubic-bezier(.12,.72,.12,1);transform:translateX(${CS.tx}px)`:''}">${CS.strip.map(({x,it})=>{const r=rarOf(x.m.b/cs.price);return `<div class="citm" style="border-color:${r[2]};background:linear-gradient(180deg,${r[2]}22,transparent)"><img alt="" src="${photo(it,0,160)}"><span>${esc(x.m.n)}</span></div>`}).join('')}</div></div></div></div>`;
   const it=CS.it,v=val(it,true),r=rarOf(v/cs.price),full=used()>=S.cap,q=rp(v*.75);
-  return `<div class="av"><div class="ah"><h1>Кейсы</h1></div><div class="card" style="text-align:center;border:2px solid ${r[2]}"><div class="sub" style="color:${r[2]};font-weight:800;letter-spacing:.5px">${r[1].toUpperCase()}</div><img alt="" src="${photo(it,0,300)}" style="width:62%;border-radius:16px;margin:10px auto;display:block"><b style="font-size:20px">${esc(it.m)}</b><div class="sub">состояние ${it.cond}% · рынок ≈${fm(v)}</div><div style="margin-top:6px">${v>=cs.price?`<b class="pos">+${fm(v-cs.price)} к цене кейса 🎉</b>`:`<span class="sub">кейс стоил ${fm(cs.price)}</span>`}</div></div>
+  return `<div class="av"><div class="ah"><h1>Кейсы</h1></div><div class="card" style="text-align:center;border:2px solid ${r[2]}"><div class="sub" style="color:${r[2]};font-weight:800;letter-spacing:.5px">${r[1].toUpperCase()}</div><img alt="" src="${photo(it,0,300)}" style="width:62%;border-radius:16px;margin:10px auto;display:block"><b style="font-size:20px">${esc(it.m)}</b><div class="sub">состояние ${it.cond}% · рынок ≈${fm(v)}</div><div style="margin-top:6px">${cs.stars?`<span class="sub">донат-кейс · ⭐ ${cs.stars}</span>`:v>=cs.price?`<b class="pos">+${fm(v-cs.price)} к цене кейса 🎉</b>`:`<span class="sub">кейс стоил ${fm(cs.price)}</span>`}</div></div>
   <button class="btn w" data-a="ctake" ${full?'disabled':''}>${full?'Склад полный':'Забрать на склад'}</button>
   <button class="btn s w" style="margin-top:8px" data-a="csell">Продать сразу за ${fm(q)}</button></div>`}
  return `<div class="av"><div class="ah"><h1>Кейсы</h1><span class="sub">${fm(S.money)}</span></div>
  <div class="card sub" style="line-height:1.5">Открываешь кейс — выпадает случайная техника в отличном состоянии. Может выпасть дешевле кейса, а может — в разы дороже. Выпавшее можно забрать на склад и перепродать или сдать сразу.</div>
- ${CASES.map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.94>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
- <div class="sub" style="text-align:center;margin:8px">Чем дороже предмет, тем реже он выпадает. В среднем кейс возвращает 80–88% своей цены.</div></div>`}
+ ${CASES.filter(c=>!c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.94>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
+ <h2>⭐ Донат-кейсы</h2>
+ ${CASES.filter(c=>c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">только дорогая техника · до ${esc(best.m.n)}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
+ <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычные кейсы в среднем возвращают около 60% цены — чаще выпадает дешевле, но иногда можно сорвать куш.</div></div>`}
 Object.assign(A,{
- cbuy(v){caseBuy(v)},
+ cbuy(v){caseBuy(v)},cfree(v){caseBuy(v,true)},
  ctake(){if(!CS||CS.ph!=='done')return;if(used()>=S.cap){toast('Склад полный','inv');return}S.inv.unshift(CS.it);toast(`${CS.it.m} — на складе`,'inv');CS=null;save();render(1)},
  csell(){if(!CS||CS.ph!=='done')return;const q=rp(val(CS.it,true)*.75);addMoney(q,'Продал выигрыш из кейса','🎁');toast(`+${fm(q)}`,'bank');CS=null;save();render(1)},
 });
@@ -2673,10 +2677,12 @@ const PACKS=[
  {id:'m500',n:'500 000 ₽ в игре',e:'💰',st:99,g:{money:500000},hot:1},
  {id:'m2m',n:'2 000 000 ₽ в игре',e:'💎',st:299,g:{money:2000000}},
  {id:'cap10',n:'Склад +10 мест',e:'📦',st:49,g:{cap:10}},
+ {id:'c_gold',n:'Золотой кейс',e:'🏆',st:15,g:{cs:'gold'},hide:1},
+ {id:'c_dia',n:'Алмазный кейс',e:'💎',st:39,g:{cs:'dia'},hide:1},
 ];
 let DONB=0;
 function grantPack(pid,charge){S.paidC=S.paidC||[];if(charge&&S.paidC.includes(charge))return;const p=PACKS.find(z=>z.id===pid);if(!p)return;
- if(charge)S.paidC.push(charge);if(p.g.money)addMoney(p.g.money,'Донат: '+p.n,'⭐');if(p.g.cap)S.cap+=p.g.cap;
+ if(charge)S.paidC.push(charge);if(p.g.money)addMoney(p.g.money,'Донат: '+p.n,'⭐');if(p.g.cap)S.cap+=p.g.cap;if(p.g.cs){S.fcase=S.fcase||{};S.fcase[p.g.cs]=(S.fcase[p.g.cs]||0)+1}
  hap('ok');toast(`Спасибо за поддержку! ${p.e} ${p.n}`,'don');ev(`Донат зачислен: ${p.n} ⭐`,'don');save();render()}
 async function donClaim(tries){if(!W||!W.initData)return;try{const r=await fetch(BOTAPI+'/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});const j=await r.json();
   if(j&&j.ok&&j.items&&j.items.length){for(const x of j.items)grantPack(x.pack,x.charge);return}}catch(e){}
@@ -2689,9 +2695,10 @@ async function donBuy(pid){if(!W||!W.initData||!W.openInvoice){toast('Донат
  catch(e){DONB=0;render();toast('Не получилось создать счёт, попробуй позже','don')}}
 function vDon(){return `<div class="av"><div class="ah"><h1>Донат</h1><span class="sub">за ⭐ Telegram</span></div>
  <div class="card" style="line-height:1.5">Поддержи разработку игры — и получи бонус. Оплата звёздами Telegram прямо в игре, деньги зачисляются сразу после оплаты.</div>
- ${PACKS.map(p=>`<div class="card dnp ${p.hot?'hot':''}"><span style="font-size:34px">${p.e}</span><div style="flex:1"><b>${p.n}</b>${p.hot?'<div class="sub" style="color:#ffd60a">🔥 выгоднее всего</div>':''}</div><button class="btn sm dnb" data-a="don" data-v="${p.id}" ${DONB?'disabled':''}>⭐ ${p.st}</button></div>`).join('')}
+ ${PACKS.filter(p=>!p.hide).map(p=>`<div class="card dnp ${p.hot?'hot':''}"><span style="font-size:34px">${p.e}</span><div style="flex:1"><b>${p.n}</b>${p.hot?'<div class="sub" style="color:#ffd60a">🔥 выгоднее всего</div>':''}</div><button class="btn sm dnb" data-a="don" data-v="${p.id}" ${DONB?'disabled':''}>⭐ ${p.st}</button></div>`).join('')}
+ <div class="card dnp" data-a="gocase" style="cursor:pointer"><span style="font-size:34px">🏆</span><div style="flex:1"><b>Донат-кейсы</b><div class="sub">Золотой и Алмазный — в приложении «Кейсы»</div></div><span class="sub">›</span></div>
  <div class="sub" style="text-align:center;margin:10px;line-height:1.5">Донат не влияет на место в рейтинге — там считается только прибыль с продаж.<br>Если оплатил, а деньги не пришли — просто перезайди в игру.</div></div>`}
-Object.assign(A,{don(v){donBuy(v)}});
+Object.assign(A,{don(v){donBuy(v)},gocase(){goHome();setTimeout(()=>openApp('case'),250)}});
 APPS.don={n:'Донат',bg:'#ffb800',light:1,svg:IB('#ffb800','<path d="M30 12l5.3 11.2 12.2 1.5-9 8.4 2.3 12.1L30 39.3l-10.8 5.9 2.3-12.1-9-8.4 12.2-1.5z" fill="#fff"/>')};
 setTimeout(()=>donClaim(0),4000);
 
