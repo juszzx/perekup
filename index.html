@@ -344,6 +344,7 @@ body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:
 .sleep{position:absolute;inset:0;z-index:115;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;opacity:0;pointer-events:none;transition:opacity .6s}
 .sleep.on{opacity:1;pointer-events:auto}
 .spk{align-items:center}.spk .bx{min-width:0}.spc{display:flex;align-items:center;gap:8px;flex-shrink:0}.spc b{min-width:22px;text-align:center;font-size:17px}.spc .btn{width:36px;height:36px;padding:0;font-size:20px}
+.spbar{display:flex;gap:3px;margin:0 2px}.spbar i{flex:1;height:8px;border-radius:4px;background:rgba(127,127,127,.25)}.spbar i.on{background:var(--acc,#3d8bfd)}.sprow{padding:12px}.sprow.act{box-shadow:inset 0 0 0 2px var(--acc,#3d8bfd)}.sprow .ti{width:58px;height:58px;border-radius:12px;overflow:hidden;flex-shrink:0}.sprow .ti img{width:100%;height:100%;object-fit:cover}.spst{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:4px;opacity:.85}.spst .on{color:var(--acc,#3d8bfd);opacity:1}
 </style>
 </head>
 <body>
@@ -1620,7 +1621,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.2.2</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.2.3</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2377,26 +2378,35 @@ function vShop(){const sh=SH();
  ${Array.from({length:free},()=>`<button class="slot add" data-a="shopadd">＋<span>Выставить</span></button>`).join('')}</div>
  ${sh.log.length?`<h2>Продажи</h2>${sh.log.slice(0,8).map(l=>`<div class="wpr"><span>${esc(l.t)}</span><b class="pos">+${fm(l.p)}</b></div>`).join('')}`:''}
  <button class="btn s w" style="margin-top:14px;color:var(--red)" data-a="shopclose">Закрыть точку</button></div>`}
-let SPK=null,SPG=[];
+let SPO=[];
 function spGroups(){const sh=S.shop,g={};
- for(const x of sh.items){const k=x.it.m;(g[k]=g[k]||{k,m:x.it.m,it:x.it,shelf:[],inv:[]}).shelf.push(x)}
- for(const it of S.inv){const k=it.m;(g[k]=g[k]||{k,m:it.m,it,shelf:[],inv:[]}).inv.push(it)}
- return Object.values(g).sort((a,b)=>(b.shelf.length-a.shelf.length)||a.m.localeCompare(b.m))}
-function shopPick(){SPK={};SPG=spGroups();for(const g of SPG)SPK[g.k]=g.shelf.length;openSheet(vSPick)}
-function vSPick(){const L=SHOPL[S.shop.lvl],used=Object.values(SPK).reduce((a,b)=>a+b,0),free=L.slots-used;
- const now=S.shop.items.length,ch=SPG.some(g=>SPK[g.k]!==g.shelf.length);
- return `<div style="font-size:20px;font-weight:800;margin:4px 2px 4px">Расставить товар</div>
- <div class="sub" style="margin:0 2px 12px">Полок занято: <b>${used} из ${L.slots}</b>${free>0?` · свободно ${free}`:' · всё занято'}</div>
- ${SPG.length?SPG.map((g,i)=>{const n=SPK[g.k],tot=g.shelf.length+g.inv.length;return `<div class="li spk"><div class="ti"><img alt="" src="${photo(g.it,0,200)}"></div><div class="bx"><div class="t1">${esc(g.m)}</div><div class="t2">всего ${tot} шт · <span style="white-space:nowrap">рынок ≈${fm(val(g.it,true))}</span></div></div>
-  <div class="spc"><button class="btn s sm" data-act="spk" data-id="${i}" data-v="-1" ${n<=0?'disabled':''}>−</button><b>${n}</b><button class="btn s sm" data-act="spk" data-id="${i}" data-v="1" ${n>=tot||free<=0?'disabled':''}>+</button></div></div>`}).join('')
+ for(const x of sh.items){const k=x.it.m;(g[k]=g[k]||{k,it:x.it,shelf:[],inv:[]}).shelf.push(x)}
+ for(const it of S.inv){const k=it.m;(g[k]=g[k]||{k,it,shelf:[],inv:[]}).inv.push(it)}
+ for(const k in g)if(!SPO.includes(k))SPO.push(k);
+ return SPO.filter(k=>g[k]).map(k=>g[k])}
+function shopPick(){SPO=[];const sh=S.shop;
+ // сначала то, что уже стоит, потом склад
+ for(const x of sh.items)if(!SPO.includes(x.it.m))SPO.push(x.it.m);
+ openSheet(vSPick)}
+function spAdd(k){const sh=S.shop,L=SHOPL[sh.lvl];if(sh.items.length>=L.slots){toast('Все полки заняты','shop');return}
+ const c=S.inv.filter(i=>i.m===k).sort((a,b)=>val(b,true)-val(a,true))[0];if(!c)return;
+ S.inv=S.inv.filter(i=>i!==c);sh.items.push({it:c,price:rp(val(c,true)*1.08)});hap()}
+function spDel(k){const sh=S.shop;const x=[...sh.items].reverse().find(z=>z.it.m===k);if(!x)return;
+ sh.items=sh.items.filter(z=>z!==x);S.inv.unshift(x.it);hap()}
+function vSPick(){const sh=S.shop,L=SHOPL[sh.lvl],used=sh.items.length,free=L.slots-used,G=spGroups();
+ const bar=Array.from({length:L.slots},(_,i)=>`<i class="${i<used?'on':''}"></i>`).join('');
+ return `<div style="font-size:20px;font-weight:800;margin:4px 2px 8px">Расставить товар</div>
+ <div class="spbar">${bar}</div>
+ <div class="row sb2" style="margin:6px 2px 14px"><span class="sub">На полках <b style="color:var(--tx)">${used}</b> из ${L.slots}</span><span class="sub">${free?`свободно <b class="pos">${free}</b>`:'<b style="color:var(--red)">всё занято</b>'}</span></div>
+ <div class="sub" style="margin:-6px 2px 12px;font-size:13px">Жми <b>«На полку»</b> — вещь уходит со склада на продажу. <b>«Снять»</b> — возвращается на склад.</div>
+ ${G.length?G.map((g,i)=>{const a=g.shelf.length,b=g.inv.length;return `<div class="card sprow ${a?'act':''}">
+  <div class="row" style="gap:12px;align-items:center"><div class="ti"><img alt="" src="${photo(g.it,0,200)}"></div>
+   <div style="min-width:0;flex:1"><div class="t1" style="font-weight:700">${esc(g.k)}</div><div class="sub" style="font-size:12.5px">рынок ≈${fm(val(g.it,true))}</div>
+   <div class="spst"><span class="${a?'on':''}">🛒 на полке: <b>${a}</b></span><span>📦 на складе: <b>${b}</b></span></div></div></div>
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn s sm" style="flex:1" data-act="spdel" data-id="${i}" ${a?'':'disabled'}>− Снять</button><button class="btn sm" style="flex:1" data-act="spadd" data-id="${i}" ${b&&free?'':'disabled'}>+ На полку</button></div></div>`}).join('')
  :'<div class="empty">На складе пусто. Купи что-нибудь на Барахолке или в Импорте.</div>'}
- ${SPG.length?`<div class="row" style="gap:8px;margin-top:12px"><button class="btn s sm" data-act="spall" style="flex:1" ${free<=0?'disabled':''}>Заполнить все полки</button><button class="btn s sm" data-act="spnone" style="flex:1" ${!used?'disabled':''}>Убрать всё</button></div>
- <button class="btn w" data-act="spok" style="margin-top:10px" ${ch?'':'disabled'}>${ch?`Готово · на полках будет ${used}`:'Ничего не изменилось'}</button>`:''}`}
-function spApply(){const sh=S.shop;let add=0,rem=0;
- for(const g of SPG){let d=SPK[g.k]-g.shelf.length;
-  if(d<0){const out=g.shelf.slice(-(-d));sh.items=sh.items.filter(x=>!out.includes(x));for(const x of out){S.inv.unshift(x.it);rem++}}
-  if(d>0){const pick=g.inv.slice().sort((a,b)=>val(b,true)-val(a,true)).slice(0,d);S.inv=S.inv.filter(i=>!pick.includes(i));for(const it of pick){sh.items.push({it,price:rp(val(it,true)*1.08)});add++}}}
- SPK=null;closeSheet();toast(add&&rem?`Выставил ${add}, убрал ${rem}`:add?`Выставлено: ${add} шт`:`Убрано с полок: ${rem} шт`,'shop');hap('ok');save();render()}
+ ${G.length?`<div class="row" style="gap:8px;margin-top:4px"><button class="btn s sm" data-act="spall" style="flex:1" ${free&&S.inv.length?'':'disabled'}>Заполнить всё</button><button class="btn s sm" data-act="spnone" style="flex:1" ${used?'':'disabled'}>Снять всё</button></div>`:''}
+ <button class="btn w" data-act="close" style="margin-top:10px">Готово</button>`}
 Object.assign(A,{
  shoprent(v){const L=SHOPL[+v];if(S.money<L.rent*3)return;addMoney(-L.rent*3,'Аренда и залог: '+L.n,'🏪');S.shop={lvl:+v,items:[],log:[],today:0};toast(`${L.n} — твоя! Выставляй товар`,'shop');hap('ok');save();render(1)},
  shopup(){const sh=S.shop,L=SHOPL[sh.lvl+1];if(!L)return;const c=L.rent*2;if(S.money<c){toast(`Нужно ${fm(c)}`,'bank');return}addMoney(-c,'Переезд: '+L.n,'🏪');sh.lvl++;toast(`Переехал: ${L.n}`,'shop');save();render(1)},
@@ -2466,10 +2476,9 @@ APPS.top={n:'Рейтинг',bg:'#ffcc00',light:1,svg:IB('#ffcc00','<path d="M20
 /* ---------- общая обвязка ---------- */
 const _openApp42=openApp;openApp=function(k,el){const r=_openApp42(k,el);if(k==='top'){TOPD=null;topLoad()}if(k==='cal')CALD=null;if(k==='work'&&WG&&!WG.raf)WG.raf=requestAnimationFrame(wgLoop);return r};
 const _act42=act;act=function(b,a,id,L,I,C){if(a==='shopput'){A.shopput(id);return}
- if(a==='spk'&&SPK){const g=SPG[+id];if(!g)return;const L0=SHOPL[S.shop.lvl],used=Object.values(SPK).reduce((x,y)=>x+y,0),d=+b.dataset.v,tot=g.shelf.length+g.inv.length;if(d>0&&(used>=L0.slots||SPK[g.k]>=tot))return;SPK[g.k]=Math.max(0,Math.min(tot,SPK[g.k]+d));return}
- if(a==='spall'&&SPK){const L0=SHOPL[S.shop.lvl];let used=Object.values(SPK).reduce((x,y)=>x+y,0);for(const g of SPG){const tot=g.shelf.length+g.inv.length;while(used<L0.slots&&SPK[g.k]<tot){SPK[g.k]++;used++}}return}
- if(a==='spnone'&&SPK){for(const g of SPG)SPK[g.k]=0;return}
- if(a==='spok'&&SPK){spApply();return}
+ if(a==='spadd'||a==='spdel'){const G=spGroups(),g=G[+id];if(!g)return;if(a==='spadd')spAdd(g.k);else spDel(g.k);save();return}
+ if(a==='spall'){const G=spGroups();const sh=S.shop,L0=SHOPL[sh.lvl];let ok=true;while(ok&&sh.items.length<L0.slots){ok=false;for(const g of G){if(sh.items.length>=L0.slots)break;if(S.inv.some(x=>x.m===g.k)){spAdd(g.k);ok=true}}}save();return}
+ if(a==='spnone'){for(const x of S.shop.items)S.inv.unshift(x.it);S.shop.items=[];save();return}
  return _act42(b,a,id,L,I,C)};
 const _tick42=tick;tick=function(){_tick42();meetCheck();shopSell()};
 const _newDay42=newDay;newDay=function(){
