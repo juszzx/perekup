@@ -741,7 +741,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -1633,7 +1633,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.3.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.3.2</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2723,6 +2723,13 @@ act=function(b,a,id,L,I,C){
  if(a==='ctr'){const c=C();if(c&&c.k==='buy'){const s=S.sale.find(y=>y.it.id===c.sid);if(s){const cap=rp(val(s.it,true)*CAPK);if(c.offer>cap){c.offer=cap;c.max=Math.min(c.max,cap)}}}}
  return r};
 const _hp431=homePage;homePage=function(n,sm){_hp431(n,sm);document.querySelectorAll('.pdots i').forEach((d,i)=>d.classList.toggle('on',i===n))};
+
+function v432mig(){if(S.v432)return;S.v432=1;
+ const don=(S.paidC||[]).length?5e6*(S.paidC.length):0,sold=Math.max(1,(S.st&&S.st.s)||0);
+ const pMax=sold*150000,mMax=100000+sold*200000+don;
+ let fix=0;if((S.st.p||0)>pMax){S.st.p=Math.min(S.st.p,pMax);fix=1}if(S.st.best>400000){S.st.best=400000;fix=1}
+ if(S.money>mMax){S.money=mMax;fix=1}
+ if(fix){S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Баланс и прибыль поправлены после бага с ценой продажи'});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
  for(const s of S.sale){const mx=rp(val(s.it,true)*3);if(s.price>mx)s.price=mx}
  for(const c of S.chats)if(c.k==='buy'&&c.st!=='done'&&c.st!=='gone'){const s=S.sale.find(y=>y.it.id===c.sid);if(s){const cap=rp(val(s.it,true)*CAPK);if(c.offer>cap)c.offer=cap;if(c.max>cap)c.max=cap}}
@@ -2732,7 +2739,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
  if(cut){S.money=Math.max(0,S.money-cut);S.st.p=Math.max(0,(S.st.p||0)-cut);S.st.best=Math.min(S.st.best||0,300000);
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();applyCtl();applyTheme();setWall();save();showLock();render();
+load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
