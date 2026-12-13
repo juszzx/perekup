@@ -308,6 +308,10 @@ button:active,.li:active,.lc:active,.hcard:active,.evr:active,.trb:active{transf
 .mctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.mctl button{width:40px;height:40px;border-radius:12px;background:rgba(23,25,30,.88);color:#fff;font-size:22px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .mattr{position:absolute;left:8px;bottom:6px;font-size:10px;color:#8a91a0;opacity:.8;pointer-events:none}
 .aw:not(.dk) .msk .dp{fill:#f3f0ea;stroke:#d3cdbf}.aw:not(.dk) .msk .dp.hm{fill:#e3edf9}.aw:not(.dk) .msk .lbls text{fill:#6b7280}.aw:not(.dk) .mctl button{background:rgba(255,255,255,.95);color:#111}
+#navb{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(50px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#000;display:flex;justify-content:space-around;align-items:center;z-index:200}
+#navb button{width:72px;height:44px;border-radius:22px;color:#d7dae2;display:grid;place-items:center}#navb button:active{background:rgba(255,255,255,.12)}
+body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb #hbar,body.nb #hhit{display:none}
+.gback{position:fixed;left:-6px;width:44px;height:44px;border-radius:22px;background:rgba(30,32,38,.92);color:#fff;display:grid;place-items:center;z-index:300;pointer-events:none;opacity:.3;box-shadow:0 4px 14px rgba(0,0,0,.35)}.gback.go{background:#54A9FF}
 /* trip & sleep */
 .trip{position:absolute;inset:0;z-index:110;background:rgba(8,10,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:#fff}
 .trip.on{display:flex}
@@ -1129,7 +1133,7 @@ function openChat(id){
  openSheet(()=>{
   const c=S.chats.find(y=>y.id===id);if(!c)return '';
   const sl=c.sid&&S.sale.find(y=>y.it.id===c.sid),item=sl?sl.it:c.item,chips=[];
-  if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);if(!c.bump)chips.push(['ctr',`Давайте за ${fm(rp(c.offer*1.08))}`,rp(c.offer*1.08)]);chips.push(['dec','Нет, спасибо'])}
+  if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);if(!c.bump&&c.offer<salePrice(c)){const cv=Math.min(rp(c.offer*1.08),salePrice(c));if(cv>c.offer)chips.push(['ctr',`Давайте за ${fm(cv)}`,cv])}chips.push(['dec','Нет, спасибо'])}
   if(c.st==='open'&&c.k==='ret'&&!c.pend){chips.push(['refund',`Вернуть ${fm(c.price)}`]);chips.push(['deny','Отказать (−15 репутации)'])}
   const head=c.k==='info'?`<div class="chh"><div class="ava" style="width:38px;height:38px;font-size:16px;background:#ff9500">${esc(c.who[0])}</div><div style="flex:1"><b>${esc(c.who)}</b><div class="sub" style="font-size:12px">${c.it?esc(c.it):'системное сообщение'}</div></div></div>`
    :chatHead(item?photo(item,0,200):'',sl?fm(sl.price):c.k==='ret'?'Возврат':'Продано',c.it||'',c.who,c.st==='open'?c.seen||'онлайн':'был(а) недавно',null,0);
@@ -1580,7 +1584,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">3.9</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.0</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2109,7 +2113,65 @@ act=function(b,a,id,L,I,C){
   }).catch(()=>{closeSheet();openTg(BOTLINK+'?start=bug')});return}
  return _act38(b,a,id,L,I,C)};
 
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();applyTheme();setWall();save();showLock();render();
+/* ================== v4.0: честный торг + управление жестами/кнопками ================== */
+/* торг продавца: встречная цена всегда ниже цены в объявлении и выше твоего предложения */
+const _offer40=offer;
+offer=function(x,v,txt){_offer40(x,v,txt);
+ if(x.ctr){const lim=x.ask-(x.ask>=20000?500:100);
+  if(x.ctr>lim){x.ctr=0;const m=x.talk[x.talk.length-1];if(m&&m.f===0)m.t=pick([`Ниже ${fm(x.ask)} не отдам, цена и так нормальная`,`Нет, ${fm(x.ask)} — окончательная цена`,`Цена в объявлении — ${fm(x.ask)}, дешевле не будет`])}
+  else if(x.ctr<=v){x.deal=v;x.ctr=0;const m=x.talk[x.talk.length-1];if(m&&m.f===0)m.t=pick(PH.agree)}}};
+/* торг покупателя: никогда не предлагает больше твоей цены */
+const salePrice=c=>{const s=S.sale.find(z=>z.it.id===c.sid);return s?s.price:Infinity};
+const _act40=act;
+act=function(b,a,id,L,I,C){
+ if(a==='ctr'){const c=C();if(c&&c.k==='buy'){const p=salePrice(c),v=Math.round(+(b.dataset.v||($('cm')?$('cm').value.replace(/\D/g,''):0)));
+  if(v&&v>p){c.ls.push({f:1,t:`Давайте за ${fm(v)}`},{f:0,t:pick([`Так в объявлении же ${fm(p)}, давайте по объявлению`,`Эээ, у вас написано ${fm(p)} 🙂 Беру за ${fm(p)}`,`Вы же сами ${fm(p)} поставили. За ${fm(p)} заберу`])});c.offer=p;c.max=Math.max(c.max||0,p);c.bump=1;save();render();if(sheetFn)drawSheet();return}}}
+ return _act40(b,a,id,L,I,C)};
+/* у покупателей max/offer не выше цены */
+const _nb40=newBuyer;newBuyer=function(s){_nb40(s);const c=S.chats[0];if(c&&c.k==='buy'&&c.sid===s.it.id){c.offer=Math.min(c.offer,s.price);c.max=Math.min(c.max,s.price)}};
+
+/* ---------- управление ---------- */
+const CTL=()=>S.ctl||'gest';
+let lastApp=null,prevApp=null;
+const _openApp40=openApp;openApp=function(k,el){if(cur&&cur!==k)prevApp=cur;lastApp=k;return _openApp40(k,el)};
+function goBack(){
+ if(sheetFn){closeSheet();return}
+ if(cur==='web'&&WB.hist.length){A.wback();return}
+ if(cur==='market'&&TAB.market&&TAB.market!=='home'){TAB.market='home';render(1);return}
+ if(cur){goHome();return}
+}
+function applyCtl(){document.body.classList.toggle('nb',CTL()==='btn');let n=$('navb');
+ if(CTL()==='btn'&&!n){n=document.createElement('div');n.id='navb';n.innerHTML=`<button data-nb="back" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M16 4L7 12l9 8z" fill="currentColor"/></svg></button><button data-nb="home" aria-label="Домой"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><button data-nb="rec" aria-label="Последнее приложение"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>`;
+  document.body.appendChild(n);n.addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b||travelling)return;hap('light');const k=b.dataset.nb;
+   if(k==='back')goBack();else if(k==='home'){if(cur||sheetFn)goHome()}else{const t=cur?prevApp:lastApp;if(t&&APPS[t]){if(sheetFn)closeSheet();if(cur&&cur!==t){goHome();setTimeout(()=>openApp(t),360)}else if(!cur)openApp(t)}}})}
+ if(CTL()!=='btn'&&n)n.remove()}
+/* жесты: свайп от левого края — назад, свайп вверх от нижнего края — домой */
+(function(){let g=null,arr=null;
+ const isG=()=>CTL()==='gest';
+ window.addEventListener('pointerdown',e=>{if(!isG()||travelling)return;const H=innerHeight;
+  if(e.clientX<24&&(cur||sheetFn))g={t:'back',x:e.clientX,y:e.clientY,id:e.pointerId};
+  else if(e.clientY>H-34&&(cur||sheetFn))g={t:'home',x:e.clientX,y:e.clientY,id:e.pointerId};
+  else g=null;
+  if(g&&g.t==='back'){arr=document.createElement('div');arr.className='gback';arr.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';arr.style.top=(e.clientY-22)+'px';document.body.appendChild(arr)}},true);
+ window.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(g.t==='back'&&arr){const p=Math.max(0,Math.min(1,dx/90));arr.style.transform=`translateX(${p*46}px)`;arr.style.opacity=.3+p*.7;arr.classList.toggle('go',p>=1)}
+  if(g.t==='home'){const w=$('aw');if(w&&!sheetFn&&dy<0){w.style.transition='none';w.style.transform=`translateY(${dy*.5}px) scale(${1+dy/1600})`;w.style.borderRadius='28px'}}},true);
+ const end=e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,t=g.t;g=null;
+  if(arr){arr.remove();arr=null}
+  const w=$('aw');if(w){w.style.transition='';w.style.transform='';w.style.borderRadius=''}
+  if(t==='back'&&dx>90&&Math.abs(dy)<80){hap('light');goBack()}
+  if(t==='home'&&dy<-70){hap('light');if(sheetFn)closeSheet();goHome()}};
+ window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
+})();
+const _vSet40=vSet;
+vSet=function(){const h=_vSet40(),k='<div class="sub" style="margin:16px 4px 8px;font-weight:600">СВЯЗЬ</div>',i=h.indexOf(k);
+ const blk=`<div class="sub" style="margin:16px 4px 8px;font-weight:600">УПРАВЛЕНИЕ</div>
+ <div class="card"><div class="seg w"><button class="${CTL()==='gest'?'on':''}" data-a="ctlg">Жесты</button><button class="${CTL()==='btn'?'on':''}" data-a="ctlb">Кнопки</button></div>
+ <div class="sub" style="font-size:12.5px;margin-top:8px;line-height:1.45">${CTL()==='gest'?'Свайп от левого края — назад. Свайп вверх от нижнего края — на главный экран.':'Внизу экрана кнопки: ◀ назад, ○ домой, ▢ последнее приложение.'}</div></div>`;
+ return i>=0?h.slice(0,i)+blk+h.slice(i):h};
+Object.assign(A,{ctlg(){S.ctl='gest';applyCtl();save();render()},ctlb(){S.ctl='btn';applyCtl();save();render()}});
+
+load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
