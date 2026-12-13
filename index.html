@@ -1634,7 +1634,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.5</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.5.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2641,13 +2641,21 @@ function casePool(cs){if(cs.pool)return cs.pool;const ms=[];for(const c of cs.ca
  const ev=k=>{let sw=0,sv=0;for(const x of ms){const w=Math.exp(-k*x.m.b/cs.price);sw+=w;sv+=w*x.m.b*.94}return sv/sw};
  let lo=0,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(ev(md)>cs.price*(cs.evt||.58))lo=md;else hi=md}
  const k=(lo+hi)/2;cs.pool=ms.map(x=>({...x,w:Math.exp(-k*x.m.b/cs.price)}));cs.ev=ev(k);return cs.pool}
+const _casePool46=casePool;
+casePool=function(cs){if(cs.stars)return _casePool46(cs);if(cs.pool46)return cs.pool;_casePool46(cs);
+ // обычно выпадает 40–60% цены, окупается ~22% кейсов, изредка куш в 2–3 раза
+ const vf=.88,lo=[],hi=[];for(const x of cs.pool){const r=x.m.b*vf/cs.price;(r>=1?hi:lo).push({...x,r})}
+ for(const x of lo)x.w=Math.exp(-Math.pow((x.r-.5)/.2,2))+.02;for(const x of hi)x.w=Math.exp(-1.1*(x.r-1));
+ const sl=lo.reduce((a,x)=>a+x.w,0)||1,sh=hi.reduce((a,x)=>a+x.w,0)||1,ph=hi.length?.22:0;
+ for(const x of lo)x.w=x.w/sl*(1-ph);for(const x of hi)x.w=x.w/sh*ph;
+ cs.pool=lo.concat(hi);cs.pool46=1;cs.ev=cs.pool.reduce((a,x)=>a+x.w*x.m.b*vf,0);return cs.pool};
 function caseRoll(cs){const p=casePool(cs),tw=p.reduce((a,x)=>a+x.w,0);let r=R()*tw;for(const x of p){r-=x.w;if(r<=0)return x}return p[p.length-1]}
 let CS=null;
 function caseBuy(id,free){const cs=CASES.find(z=>z.id===id);if(!cs||CS&&CS.ph==='spin')return;
  if(free){S.fcase=S.fcase||{};if(!S.fcase[id])return;S.fcase[id]--}else{if(cs.stars)return;if(S.money<cs.price){toast(`Нужно ${fm(cs.price)}`,'bank');return}
  addMoney(-cs.price,'Кейс «'+cs.n+'»','🎁')}
  const win=caseRoll(cs),strip=[];for(let i=0;i<44;i++){const x=i===38?win:caseRoll(cs);strip.push({x,it:genItem(x.cat,x.m,0)})}
- const it=genItem(win.cat,win.m,0);it.cond=cs.stars?ri(85,99):ri(55,96);it.def=[];it.paid=cs.stars?0:cs.price;it.box=1;
+ const it=genItem(win.cat,win.m,0);it.cond=cs.stars?ri(85,99):ri(68,96);it.def=[];it.paid=cs.stars?0:cs.price;it.box=1;
  CS={cs,strip,it,ph:'spin',off:R()*.6+.2};hap('light');closeSheet();render(1);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=document.getElementById('cstrip');if(!s)return;const cw=s.firstElementChild.offsetWidth+8,box=s.parentElement.offsetWidth;
   CS.tx=Math.round(-(38*cw+CS.off*cw-box/2+cw/2));s.style.transition='transform 5.2s cubic-bezier(.12,.72,.12,1)';s.style.transform=`translateX(${CS.tx}px)`}));
@@ -2661,10 +2669,10 @@ function vCase(){
   <button class="btn s w" style="margin-top:8px" data-a="csell">Продать сразу за ${fm(q)}</button></div>`}
  return `<div class="av"><div class="ah"><h1>Кейсы</h1><span class="sub">${fm(S.money)}</span></div>
  <div class="card sub" style="line-height:1.5">Открываешь кейс — выпадает случайная техника в отличном состоянии. Может выпасть дешевле кейса, а может — в разы дороже. Выпавшее можно забрать на склад и перепродать или сдать сразу.</div>
- ${CASES.filter(c=>!c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.94>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
+ ${CASES.filter(c=>!c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.88>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
  <h2>⭐ Донат-кейсы</h2>
  ${CASES.filter(c=>c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">только дорогая техника · до ${esc(best.m.n)}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
- <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычные кейсы в среднем возвращают около 60% цены — чаще выпадает дешевле, но иногда можно сорвать куш.</div></div>`}
+ <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычно выпадает дешевле кейса, но примерно каждый 4–5-й окупается, а иногда выпадает в 2–3 раза дороже.</div></div>`}
 Object.assign(A,{
  cbuy(v){caseBuy(v)},cfree(v){caseBuy(v,true)},
  ctake(){if(!CS||CS.ph!=='done')return;if(used()>=S.cap){toast('Склад полный','inv');return}S.inv.unshift(CS.it);toast(`${CS.it.m} — на складе`,'inv');CS=null;save();render(1)},
@@ -2748,7 +2756,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.5.0';
+const BUILD='4.5.1';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
