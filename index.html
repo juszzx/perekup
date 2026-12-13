@@ -312,6 +312,21 @@ button:active,.li:active,.lc:active,.hcard:active,.evr:active,.trb:active{transf
 #navb button{width:72px;height:44px;border-radius:22px;color:#d7dae2;display:grid;place-items:center}#navb button:active{background:rgba(255,255,255,.12)}
 body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb #hbar,body.nb #hhit{display:none}
 .gback{position:fixed;left:-6px;width:44px;height:44px;border-radius:22px;background:rgba(30,32,38,.92);color:#fff;display:grid;place-items:center;z-index:300;pointer-events:none;opacity:.3;box-shadow:0 4px 14px rgba(0,0,0,.35)}.gback.go{background:#54A9FF}
+.mapw .mctl{z-index:2}
+@keyframes appin{0%{transform:scale(.16);opacity:0;border-radius:46px}30%{opacity:1}100%{transform:none;opacity:1;border-radius:0}}
+@keyframes appout{0%{transform:none;opacity:1;border-radius:0}65%{opacity:1}100%{transform:scale(.16);opacity:0;border-radius:46px}}
+.aw{animation-duration:.52s!important;animation-timing-function:cubic-bezier(.16,1,.3,1)!important;will-change:transform,opacity;contain:layout paint}
+.aw.out{animation:appout .4s cubic-bezier(.4,0,.2,1) forwards!important}
+.home{transition:transform .52s cubic-bezier(.16,1,.3,1),opacity .42s ease,filter .42s ease}
+.home.behind{transform:scale(.9);opacity:0;filter:blur(6px)}
+.sh{transition:transform .42s cubic-bezier(.16,1,.3,1)}
+.wps{grid-template-columns:repeat(4,1fr)}.wps button img{pointer-events:none}
+.cnhero{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#e4372b,#ff7a3d);color:#fff;margin-bottom:12px}.cnhero b{font-size:20px}
+.cnrate{background:rgba(255,255,255,.2);padding:6px 10px;border-radius:12px;font-weight:700;font-size:13px;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;padding:7px 12px;border-radius:999px;background:var(--chip);font-weight:600;font-size:13.5px;color:inherit}.chips button.on{background:var(--acc);color:#fff}
+.cnbar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}.cnbar i{display:block;height:100%;background:linear-gradient(90deg,#e4372b,#ffad55);border-radius:4px}
+.cnon{outline:2px solid var(--acc)}
+.bnrow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.bnd{background:var(--chip);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;gap:3px;font-size:11px}.bnd b{font-size:13px}.bnd.got{opacity:.45}.bnd.now{background:#35D07F;color:#06140c}
 /* trip & sleep */
 .trip{position:absolute;inset:0;z-index:110;background:rgba(8,10,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:#fff}
 .trip.on{display:flex}
@@ -918,7 +933,7 @@ function render(fresh){
  if(locked)morph($('lock'),vLock());
  if(!cur){morph($('home'),vHome());if(!homeInit){homeInit=1;requestAnimationFrame(()=>homePage(homePg))}return}
  const w=$('aw');if(!w)return;
- morph(w,({market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb})[cur]());
+ morph(w,({market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb,imp:vImp})[cur]());
  const nv=w.querySelector('.av');if(nv&&fresh)nv.scrollTop=0;
  if(cur==='market'&&TAB.market==='home')S.seenM=S.tk;
 }
@@ -963,8 +978,8 @@ function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
  <div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all">Все<br>категории</button>${Object.keys(CATS).map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
  <h2 style="margin-top:2px">${ql?'Результаты поиска':filt==='all'?'Рекомендации для вас':CATS[filt].n}</h2>
  <div class="sort">${[['rec','По умолчанию'],['cheap','Дешевле'],['near','Ближе'],['new','Новые']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
- ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">🔒 ${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.map(card).join('')}</div>`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
-function mFav(){const list=S.market.filter(x=>S.fav.includes(x.id));return `<div class="ah"><h1>Избранное</h1></div>${list.length?`<div class="feed">${list.map(card).join('')}</div>`:'<div class="empty">Жми 🤍 на объявлениях, чтобы не потерять</div>'}`}
+ ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">🔒 ${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.slice(0,MLIM).map(card).join('')}</div>${list.length>MLIM?`<button class="btn s w" data-a="more" style="margin:12px 0 4px">Показать ещё (${list.length-MLIM})</button>`:''}`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
+function mFav(){const list=S.market.filter(x=>S.fav.includes(x.id));return `<div class="ah"><h1>Избранное</h1></div>${list.length?`<div class="feed">${list.slice(0,MLIM).map(card).join('')}</div>${list.length>MLIM?`<button class="btn s w" data-a="more" style="margin:12px 0 4px">Показать ещё (${list.length-MLIM})</button>`:''}`:'<div class="empty">Жми 🤍 на объявлениях, чтобы не потерять</div>'}`}
 function mMy(){return `<div class="ah"><h1>Мои объявления</h1></div>
  ${S.sale.length?S.sale.map(s=>{const n=S.chats.filter(c=>c.sid===s.it.id&&c.st==='open').length;return `<div class="li" data-s="${s.it.id}"><div class="ti"><img alt="" src="${photo(s.it,0,200)}"></div><div class="bx"><div class="t1">${esc(s.it.m)}</div><div class="t2">👁 ${s.v||0} · ❤️ ${s.f||0}${n?` · 💬 ${n}`:''}${s.pr===S.day?' · 🚀':''}</div></div><div class="rt">${fm(s.price)}</div></div>`}).join(''):'<div class="empty">Нет активных объявлений</div>'}
  <h2>Можно разместить</h2>
@@ -1310,7 +1325,7 @@ function tick(){
  S.tk++;
  const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,24*60-1);
  if(m0<NIGHT&&S.min>=NIGHT)toast('Ночь. Продавцы спят — пора в «Сон»','sleep');
- if(S.market.length<260&&S.min<LATE)for(let j=0,jn=ri(1,3);j<jn;j++){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||nx.urgent))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
+ if(S.market.length<380&&S.min<LATE)for(let j=0,jn=ri(1,4);j<jn;j++){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||nx.urgent))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
  for(const s of S.sale){
   const V=val(s.it,true),ratio=s.price/V,pm=(s.pr===S.day?3:1)*(s.it.pq?1.4:1);
   if(R()<.6){const v0=s.v||0,dv=Math.round(rnd(0,3)*pm*cl(1.6-ratio*.6,.3,1.2));s.v=v0+dv;s.vh=s.vh||[0];s.vh[s.vh.length-1]+=dv;if(Math.floor(s.v/15)>Math.floor(v0/15))ev(`«${s.it.m}» — уже ${s.v} просмотров`,'my',s.it.id)}if(R()<.05*pm)s.f=(s.f||0)+1;
@@ -1338,7 +1353,7 @@ function newDay(){
  if(R()<.35){const cs=catsOpen().filter(c=>c!=='pc'),c=pick(cs),up=R()<.45,m=up?rnd(1.08,1.15):rnd(.85,.92);S.cm[c]=m;const pc=Math.round(Math.abs(m-1)*100),nm=CATS[c].n.toLowerCase();S.newsLog.unshift({d:S.day,t:up?`Дефицит: ${nm} подорожали на ${pc}%`:`Вышли новинки — б/у ${nm} подешевели на ${pc}%`});S.news=S.newsLog[0].t}
  if(S.debt){const add=Math.round(S.debt*.03);S.debt+=add;S.newsLog.unshift({d:S.day,t:`Банк: начислены проценты по кредиту ${fm(add)}`})}
  const keep=S.market.filter(x=>x.deal);for(const x of keep){x.here=0}
- S.market=keep.concat(Array.from({length:ri(150,180)},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
+ S.market=keep.concat(Array.from({length:ri(150,170)},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
  let got=0,lost=0;for(const d of S.deliv.filter(d=>d.day<=S.day)){if(d.scam){S.deliv=S.deliv.filter(z=>z!==d);lost++;S.chats.unshift({id:uid(),k:'info',who:'Служба доставки',it:d.it.m,ls:[{f:0,t:`Отправление «${d.it.m}» не поступило: продавец ${d.who} удалил аккаунт. Похоже на мошенничество — деньги не вернуть.`}],st:'done',un:1});continue}if(used()>=S.cap)break;S.inv.unshift(d.it);S.deliv=S.deliv.filter(z=>z!==d);got++}
  for(const s of S.sale)if(R()<.5)newBuyer(s);
  S.tk+=3;save();render();
@@ -1535,7 +1550,7 @@ function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
  <div class="loc"><span>${IPIN} Вся Москва</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
  <div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all"><span>Все<br>категории</span></button>${CORDER.map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
  <div class="sort">${[['rec','Рекомендации'],['cheap','Дешевле'],['exp','Дороже'],['new','Новые'],['near','Ближе']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
- ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.map(card).join('')}</div>`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
+ ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.slice(0,MLIM).map(card).join('')}</div>${list.length>MLIM?`<button class="btn s w" data-a="more" style="margin:12px 0 4px">Показать ещё (${list.length-MLIM})</button>`:''}`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
 function mMy(){return `<div class="ah"><h1>Мои объявления</h1></div>
  ${S.sale.length?S.sale.map(s=>{const it=s.it,n=S.chats.filter(c=>c.sid===it.id&&c.st==='open').length,V=val(it,true),c=it.paid+it.spent,pr=s.price-c,vh=s.vh||[];const mx=Math.max(1,...vh);
   return `<div class="slc"><div class="row" style="gap:12px;align-items:flex-start" data-s="${it.id}"><img alt="" src="${photo(it,0,200)}"><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.m)}</div><div style="font-size:18px;font-weight:700;margin-top:2px">${fm(s.price)}</div><div class="sub" style="font-size:12px">рынок ≈ ${fm(V)} · прибыль <b class="${pr>=0?'pos':'neg'}">${pr>=0?'+':''}${fm(pr)}</b></div></div></div>
@@ -1584,7 +1599,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.0</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -1618,7 +1633,7 @@ function vToday(){const un=unread(),bd=bestDeal(),evs=(S.ev||[]).slice(0,6),r=S.
  <div class="hcard" data-o="rep"><div class="row sb2"><div><div class="ttl">Репутация</div><div class="sub" style="font-size:12.5px;margin-top:4px">${r.filter(z=>z.s>=4).length} хороших отзывов из ${r.length}</div></div><b style="font-size:24px">${S.rep}</b></div></div>
  <div class="tip"><b>Совет перекупа.</b> ${TIPS[(S.day*7+Math.floor(S.min/180))%TIPS.length]}</div>`}`}
 function vHome(){
- return `<div class="hpage"><div class="hgrid">${['web','tasks','build','news','map','me','set','sleep'].map(icon).join('')}</div></div>
+ return `<div class="hpage"><div class="hgrid">${['imp','web','tasks','build','news','map','me','set','sleep'].map(icon).join('')}</div></div>
  <div class="dock glass">${['market','msg','bank','inv'].map(icon).join('')}</div>`}
 function homePage(n,smooth){const p=$('pages');if(!p)return;homePg=n;p.scrollTo({left:n*p.clientWidth,behavior:smooth?'smooth':'auto'})}
 
@@ -2171,7 +2186,108 @@ vSet=function(){const h=_vSet40(),k='<div class="sub" style="margin:16px 4px 8px
  return i>=0?h.slice(0,i)+blk+h.slice(i):h};
 Object.assign(A,{ctlg(){S.ctl='gest';applyCtl();save();render()},ctlb(){S.ctl='btn';applyCtl();save();render()}});
 
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();applyCtl();applyTheme();setWall();save();showLock();render();
+/* ================== v4.1: обои, цвет шапки Telegram, плавные переходы, импорт из Китая, ежедневный бонус ================== */
+const WPIMG={city:'Ночной город',aurora:'Сияние',ocean:'Закат',forest:'Лес',synth:'Синтвейв',blobs:'Пятна',peaks2:'Горы'};
+const WPC={graphite:'#101114',peaks:'#0f1a3d',sea:'#050a18',sand:'#6f8fc6',city:'#150c31',aurora:'#040a1a',ocean:'#fe8d5b',forest:'#b6d5d5',synth:'#140629',blobs:'#2a2f5a',peaks2:'#3e79d2'};
+const _wpSVG41=wpSVG;
+wpSVG=function(k){if(WPIMG[k])return `<img src="wp/${k}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;return _wpSVG41(k)};
+const wpThumb=k=>WPIMG[k]?`<img src="wp/t_${k}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`:_wpSVG41(k);
+const WPLIST=['graphite','peaks','sea','sand','city','aurora','ocean','forest','synth','blobs','peaks2'];
+const _vSet41=vSet;
+vSet=function(){let h=_vSet41();const a=h.indexOf('<div class="wps card">');if(a>=0){const b=h.indexOf('</div>',a);h=h.slice(0,a)+`<div class="wps card">${WPLIST.map(k=>`<button class="${(S.wp||'graphite')===k?'on':''}" data-wp="${k}">${wpThumb(k)}</button>`).join('')}`+h.slice(b)}return h};
+
+/* цвет шапки и низа Telegram под экран */
+let tgCol='';
+function syncTg(){if(!W)return;let c;
+ if(cur||sheetFn){c=DARK()?'#101114':'#f2f3f5'}else c=WPC[S.wp||'graphite']||'#101114';
+ if(c===tgCol)return;tgCol=c;
+ tgTry(()=>W.setHeaderColor(c));tgTry(()=>W.setBackgroundColor(c));tgTry(()=>W.setBottomBarColor&&W.setBottomBarColor(cur||sheetFn?c:'#000000'))}
+const _render41=render;render=function(f){const r=_render41(f);syncTg();return r};
+const _setWall41=setWall;setWall=function(){_setWall41();tgCol='';syncTg()};
+
+/* больше объявлений + подгрузка ленты порциями */
+let MLIM=40;
+function moreFeed(){MLIM+=40;render(1)}
+A.more=moreFeed;
+document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.classList||cur!=='market')return;if(t.scrollTop+t.clientHeight>t.scrollHeight-900&&document.querySelector('[data-a="more"]'))moreFeed()},true);
+
+/* ================== Импорт из Китая ================== */
+const CN_CATS={phone:'Смартфоны',hp:'Наушники',mouse:'Мышки',kbd:'Клавиатуры',mic:'Микрофоны',tablet:'Планшеты',ssd:'Накопители',ram:'Оперативка',other:'Гаджеты',monitor:'Мониторы'};
+const CN_BR=/Xiaomi|Redmi|POCO|realme|Tecno|Honor|OnePlus|Huawei|Logitech|HyperX|Razer|Fifine|Ardor|Redragon|Kingston|ADATA|Samsung|Netac|Patriot|Crucial|AOC|Xiaomi|Amazfit|Anker|Baseus|JBL|Marshall|Sony|Apple|Lenovo|DJI|Keychron|Dark Project|HUAWEI|Galaxy Buds|Mi /i;
+const SHIP={air:{n:'✈️ Авиа',d:[6,8],k:.06,f:900,risk:0},car:{n:'🚚 Карго',d:[11,15],k:.03,f:500,risk:.06},sea:{n:'🚢 Море',d:[20,28],k:.015,f:300,risk:.03}};
+const CNST=['Оплачен, ждёт отправки','Отправлен со склада в Гуанчжоу','В пути к границе','На таможне','Едет в Москву','Прибыл на склад в Москве'];
+function cnRate(){return S.cny||12.6}
+function cnCatalog(){if(S.cnCat&&S.cnCat.d===S.day)return S.cnCat.l;
+ const l=[];for(const c of Object.keys(CN_CATS)){if(!M[c])continue;for(const m of M[c]){if(c==='phone'&&!/Xiaomi|Redmi|POCO|realme|Tecno|Honor|OnePlus|Pixel/i.test(m.n))continue;
+  const k=rnd(.5,.64);l.push({id:c+'|'+m.n,c,n:m.n,b:m.b,k,sold:ri(80,9800),rt:+rnd(4.3,4.9).toFixed(1),moq:m.b<3000?3:1})}}
+ S.cnCat={d:S.day,l};return l}
+const cnUnit=p=>rp(p.b*p.k*(S.mkt||1));
+const cnYuan=p=>Math.round(cnUnit(p)/cnRate());
+const PHI={};function cnPhoto(p){if(!PHI[p.id]){const m=(M[p.c]||[]).find(z=>z.n===p.n);const it=genItem(p.c,m,0);it.cond=100;it.def=[];it.sd=hsh(p.id)%2e9;it.pq=1;PHI[p.id]=it}return photo(PHI[p.id],0,240)}
+let CNT={tab:'cat',f:'all',q:''};
+function vImp(){const cat=cnCatalog(),ords=S.cnOrd||[];let b='';
+ if(CNT.tab==='cat'){const ql=CNT.q.trim().toLowerCase();const list=cat.filter(p=>(CNT.f==='all'||p.c===CNT.f)&&(!ql||p.n.toLowerCase().includes(ql)));
+  b=`<div class="cnhero"><div><b>ПоднебесОпт</b><div class="sub" style="color:#ffe3dc">Оптом от производителя · доставка в Москву</div></div><div class="cnrate">¥1 = ${cnRate().toFixed(2)} ₽</div></div>
+  <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cnq" placeholder="Поиск товаров" value="${esc(CNT.q)}" autocomplete="off"></div>
+  <div class="chips" style="margin:10px 0"><button class="${CNT.f==='all'?'on':''}" data-a="cnf" data-v="all">Все</button>${Object.entries(CN_CATS).filter(([c])=>M[c]).map(([c,n])=>`<button class="${CNT.f===c?'on':''}" data-a="cnf" data-v="${c}">${n}</button>`).join('')}</div>
+  <div class="feed">${list.slice(0,60).map(p=>`<div class="lc" data-a="cnp" data-v="${esc(p.id)}"><div class="ph"><img alt="" src="${cnPhoto(p)}"><div class="bd"><span class="tag r">Опт</span></div></div><div class="pr" style="color:#ff5b3a">¥${cnYuan(p)} <span class="sub" style="font-size:13px;font-weight:600">≈${fm(cnUnit(p))}</span></div><div class="nm">${esc(p.n)}</div><div class="ct">★ ${p.rt} · продано ${p.sold>999?(p.sold/1000).toFixed(1)+'k':p.sold}${p.moq>1?' · от '+p.moq+' шт':''}</div></div>`).join('')}</div>`}
+ else{b=ords.length?ords.map(o=>{const tot=o.eta-o.d0,done=cl((S.day-o.d0)/Math.max(1,tot),0,1),st=o.st==='arr'?5:Math.min(4,Math.floor(done*5));
+  return `<div class="card cnord"><div class="row sb2"><b>${esc(o.n)} × ${o.q}</b><span class="tag ${o.st==='arr'?'g':o.st==='lost'?'r':''}">${o.st==='arr'?'Прибыл':o.st==='lost'?'Утерян':SHIP[o.s].n}</span></div>
+  <div class="sub" style="margin:4px 0 8px">${o.st==='arr'?(o.left?`Ждёт на складе: ${o.left} шт`:'Всё забрано на склад'):o.st==='lost'?'Груз потерян, вернули часть денег':`${CNST[st]} · прибудет на ${o.eta} день`}</div>
+  <div class="cnbar"><i style="width:${o.st==='arr'?100:Math.round(done*100)}%"></i></div>
+  ${o.st==='arr'&&o.left?`<button class="btn w sm" style="margin-top:10px" data-a="cntake" data-v="${o.id}">Забрать на склад (${Math.min(o.left,Math.max(0,S.cap-used()))} шт)</button>`:''}</div>`}).join(''):'<div class="empty">Заказов пока нет. Закажи партию в каталоге — в Китае дешевле, но ждать придётся.</div>'}
+ const act=ords.filter(o=>o.st==='go').length;
+ return `<div class="av imp"><div class="ah"><h1>Импорт</h1><span class="sub">🇨🇳 Китай → Москва</span></div>
+ <div class="seg w" style="margin-bottom:12px"><button class="${CNT.tab==='cat'?'on':''}" data-a="cnt" data-v="cat">Каталог</button><button class="${CNT.tab==='ord'?'on':''}" data-a="cnt" data-v="ord">Мои заказы${act?` (${act})`:''}</button></div>${b}</div>`}
+function cnSheet(pid,q,s){const p=cnCatalog().find(z=>z.id===pid);if(!p)return;q=Math.max(p.moq,q||p.moq);s=s||'car';
+ openSheet(()=>{const u=cnUnit(p),disc=q>=10?.9:q>=5?.95:1,goods=rp(u*q*disc),sh=SHIP[s],ship=rp(goods*sh.k+sh.f),duty=goods>200000?rp((goods-200000)*.15):0,tot=goods+ship+duty;
+  return `<div style="padding:4px 2px"><div class="row" style="gap:12px"><img alt="" src="${cnPhoto(p)}" style="width:96px;height:72px;object-fit:cover;border-radius:12px"><div><div style="font-weight:800;font-size:18px">${esc(p.n)}</div><div class="sub">¥${cnYuan(p)} за шт ≈ ${fm(u)} · новый</div></div></div>
+  <div class="card" style="margin-top:12px"><div class="row sb2"><span>Количество</span><div class="row" style="gap:10px"><button class="btn s sm" data-act="cnq" data-id="${p.id}" data-v="${q-1}" data-s="${s}">−</button><b style="min-width:26px;text-align:center">${q}</b><button class="btn s sm" data-act="cnq" data-id="${p.id}" data-v="${q+1}" data-s="${s}">+</button></div></div>
+  <div class="sub" style="margin-top:6px">${q>=10?'Скидка за опт −10%':q>=5?'Скидка за опт −5% (от 10 шт — −10%)':'От 5 шт — скидка 5%, от 10 шт — 10%'}${p.moq>1?` · минимум ${p.moq} шт`:''}</div></div>
+  <div class="sub" style="margin:12px 4px 6px;font-weight:600">ДОСТАВКА</div>
+  ${Object.entries(SHIP).map(([k,o])=>`<div class="card row sb2 ${k===s?'cnon':''}" data-act="cnq" data-id="${p.id}" data-v="${q}" data-s="${k}" style="cursor:pointer"><div><b>${o.n}</b><div class="sub" style="font-size:12.5px">${o.d[0]}–${o.d[1]} дней${o.risk?` · риск задержки ${Math.round(o.risk*100)}%`:' · надёжно'}</div></div><b>${fm(rp(goods*o.k+o.f))}</b></div>`).join('')}
+  <div class="card" style="margin-top:10px"><div class="wpr"><span>Товар</span><b>${fm(goods)}</b></div><div class="wpr"><span>Доставка</span><b>${fm(ship)}</b></div>${duty?`<div class="wpr"><span>Пошлина 15% (свыше 200 000 ₽)</span><b>${fm(duty)}</b></div>`:''}<div class="wpr"><span>Итого</span><b style="font-size:18px">${fm(tot)}</b></div></div>
+  <div class="sub" style="margin:8px 4px;line-height:1.45">⚠️ Примерно 1 из 15 штук приходит с браком. Новый товар на рынке стоит дороже б/у — смотри цены в «Интернете».</div>
+  <button class="btn w" data-act="cnbuy" data-id="${p.id}" data-v="${q}" data-s="${s}" ${S.money<tot?'disabled':''}>${S.money<tot?'Не хватает денег':'Оплатить '+fm(tot)}</button></div>`})}
+function cnArrive(){for(const o of (S.cnOrd||[])){if(o.st!=='go'||S.day<o.eta)continue;
+ if(o.s==='sea'&&R()<.02){o.st='lost';const back=rp(o.cost*.5);addMoney(back,'Страховка за утерянный груз','📦');ev(`Груз «${o.n}» утерян в море. Страховка вернула ${fm(back)}`,'imp');toast(`Груз «${o.n}» утерян 😱 Страховка: ${fm(back)}`,'imp');continue}
+ if(SHIP[o.s].risk&&!o.del&&R()<SHIP[o.s].risk){o.del=1;o.eta+=ri(2,5);ev(`«${o.n}» задержали на таможне, новая дата — ${o.eta} день`,'imp');toast(`Таможня задержала «${o.n}» до ${o.eta} дня`,'imp');continue}
+ o.st='arr';o.left=o.q;ev(`Партия «${o.n}» × ${o.q} прибыла на склад в Москве`,'imp');toast(`📦 Партия «${o.n}» прибыла! Забери в «Импорте»`,'imp');cnTake(o.id,1)}}
+function cnTake(id,quiet){const o=(S.cnOrd||[]).find(z=>z.id===id);if(!o||!o.left)return;const p=cnCatalog().find(z=>z.id===o.pid)||{c:o.c,n:o.n};const m=(M[o.c]||[]).find(z=>z.n===o.n);
+ let n=Math.min(o.left,Math.max(0,S.cap-used()));if(!n){if(!quiet)toast('Склад забит — продай что-нибудь или расширь','inv');return}
+ for(let i=0;i<n;i++){const it=genItem(o.c,m,0);it.cond=100;it.def=[];it.nw=1;if(R()<.07){const d=(DEF[o.c]||[]).filter(z=>z.k!=='fak'&&z.k!=='lck');if(d.length)it.def.push({k:pick(d).k,kn:0})}it.paid=o.unit;it.spent=o.extra;S.inv.unshift(it)}
+ o.left-=n;if(!quiet){toast(`Забрал ${n} шт на склад`,'inv');hap('ok')}save()}
+Object.assign(A,{cnt(v){CNT.tab=v;render(1)},cnf(v){CNT.f=v;render(1)},cnp(v){cnSheet(v)},cntake(v){cnTake(v);render(1)}});
+APPS.imp={n:'Импорт',bg:'#e4372b',light:1,svg:IB('#e4372b','<path d="M10 37h40l-5 9H16z" fill="#fff"/><rect x="15" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="25.5" y="25" width="9" height="10" rx="1.5" fill="#fff"/><rect x="36" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="20" y="16" width="9" height="8" rx="1.5" fill="#fff"/><rect x="31" y="16" width="9" height="8" rx="1.5" fill="#ffd34d"/>')};
+const _act41=act;
+act=function(b,a,id,L,I,C){
+ if(a==='cnq'){cnSheet(id,+b.dataset.v,b.dataset.s);return}
+ if(a==='cnbuy'){const p=cnCatalog().find(z=>z.id===id);if(!p)return;const q=+b.dataset.v,s=b.dataset.s,sh=SHIP[s],u=cnUnit(p),disc=q>=10?.9:q>=5?.95:1,goods=rp(u*q*disc),ship=rp(goods*sh.k+sh.f),duty=goods>200000?rp((goods-200000)*.15):0,tot=goods+ship+duty;
+  if(S.money<tot){toast('Не хватает денег','bank');return}
+  addMoney(-tot,`Импорт: ${p.n} × ${q}`,'🇨🇳');S.cnOrd=S.cnOrd||[];
+  S.cnOrd.unshift({id:uid(),pid:p.id,c:p.c,n:p.n,q,s,d0:S.day,eta:S.day+ri(sh.d[0],sh.d[1]),st:'go',cost:tot,unit:Math.round(goods/q),extra:Math.round((ship+duty)/q)});
+  if(S.cnOrd.length>30)S.cnOrd.length=30;
+  closeSheet();CNT.tab='ord';toast(`Заказ оформлен! Прибудет примерно через ${sh.d[0]}–${sh.d[1]} дней`,'imp');hap('ok');save();render(1);return}
+ return _act41(b,a,id,L,I,C)};
+const _oi41=$('apps').oninput;$('apps').oninput=e=>{if(e.target.id==='cnq'){CNT.q=e.target.value;render();return}_oi41(e)};
+/* курс юаня и прибытие заказов каждый день */
+const _newDay41=newDay;
+newDay=function(){_newDay41();S.cny=+cl((S.cny||12.6)*rnd(.97,1.035),10.5,15).toFixed(2);S.cnCat=null;cnArrive();
+ const n=ri(70,110);for(let i=0;i<n&&S.market.length<380;i++)S.market.push(genListing())};
+
+/* ежедневный бонус (по реальным дням) */
+function bonusCheck(){const today=new Date().toDateString();if(S.bnD===today)return;
+ const yest=new Date(Date.now()-864e5).toDateString();const streak=S.bnD===yest?Math.min(7,(S.bnS||0)+1):1;const amt=[0,1000,1500,2000,3000,4000,5000,10000][streak];
+ openSheet(()=>`<div style="text-align:center;padding:16px 6px 8px"><div style="font-size:54px">🎁</div><div style="font-size:22px;font-weight:800;margin-top:4px">Ежедневный бонус</div><div class="sub" style="margin:6px 0 14px">Заходи каждый день — награда растёт</div>
+  <div class="bnrow">${[1,2,3,4,5,6,7].map(d=>`<div class="bnd ${d<streak?'got':d===streak?'now':''}"><span>${d} д</span><b>${[0,1000,1500,2000,3000,4000,5000,10000][d]>=10000?'10к':([0,1000,1500,2000,3000,4000,5000,10000][d]/1000)+'к'}</b></div>`).join('')}</div>
+  <button class="btn w" style="margin-top:16px" data-act="bonus" data-v="${amt}" data-s="${streak}">Забрать ${fm(amt)}</button></div>`)}
+const _act41b=act;
+act=function(b,a,id,L,I,C){if(a==='bonus'){S.bnD=new Date().toDateString();S.bnS=+b.dataset.s;addMoney(+b.dataset.v,'Ежедневный бонус','🎁');hap('ok');toast(`+${fm(+b.dataset.v)} — заходи завтра!`,'bank');save();closeSheet();return}return _act41b(b,a,id,L,I,C)};
+function v41mig(){if(!S.v41){S.v41=1;S.cny=S.cny||12.6;const need=260-S.market.length;if(need>0)topUpMarket(need)}}
+
+(function bw(){let n=0;const iv=setInterval(()=>{n++;if(typeof locked!=='undefined'&&!locked){clearInterval(iv);setTimeout(bonusCheck,700)}if(n>600)clearInterval(iv)},1000)})();
+
+load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
