@@ -355,6 +355,7 @@ body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:
 .cwin{position:relative;overflow:hidden;margin:14px -6px 4px;padding:8px 0}.cmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd60a;z-index:2;box-shadow:0 0 10px #ffd60a}
 .cstrip{display:flex;gap:8px;will-change:transform}.citm{flex:0 0 104px;border:2px solid;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center}.citm img{width:100%;border-radius:10px}.citm span{font-size:11px;line-height:1.2;text-align:center;height:26px;overflow:hidden}
 .dnp{display:flex;align-items:center;gap:12px}.dnp.hot{box-shadow:inset 0 0 0 2px #ffd60a}.dnb{background:linear-gradient(135deg,#ffcf3d,#ff9500);color:#3a2400;font-weight:800;min-width:84px}
+.hpg{padding:calc(54px + env(safe-area-inset-top)) 14px 0;overflow:hidden}.hpg .hgrid{gap:22px 6px;padding:6px 6px 0}.hpg .wxw{margin:6px 0 14px}
 </style>
 </head>
 <body>
@@ -740,7 +741,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -1632,7 +1633,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.3</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.3.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2699,7 +2700,39 @@ const _openApp43=openApp;openApp=function(k,el){if(k==='case'&&CS&&CS.ph==='spin
 const _newDay43=newDay;newDay=function(){_newDay43();wxFill();const w=wxNow();S.wx={k:w.k,t:w.t}};
 const _tick43=tick;tick=function(){_tick43();if(S.wxf){const w=wxNow();S.wx={k:w.k,t:w.t}}};
 
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();applyCtl();applyTheme();setWall();save();showLock();render();
+/* ================== v4.3.1: главный экран на 2 страницы, фикс бага с ценой ================== */
+homePg=0;
+vHome=function(){const p1=['imp','shop','work','cal','wth','case','web','top','tasks','build','news','map'],p2=['me','don','set','sleep'];
+ return `<div class="pages" id="pages"><div class="pg hpg">${wxWidget()}<div class="hgrid">${p1.map(icon).join('')}</div></div><div class="pg hpg"><div class="hgrid" style="margin-top:4px">${p2.map(icon).join('')}</div></div></div>
+ <div class="pdots"><i class="${homePg===0?'on':''}"></i><i class="${homePg===1?'on':''}"></i></div>
+ <div class="dock glass">${['market','msg','bank','inv'].map(icon).join('')}</div>`};
+
+/* --- цены продажи: никто не купит сильно дороже рынка --- */
+const MAXK=1.6,CAPK=1.2;
+const _nb431=newBuyer;
+newBuyer=function(s){const V=val(s.it,true);if(s.price>V*MAXK)return;_nb431(s);const c=S.chats[0];
+ if(c&&c.k==='buy'&&c.sid===s.it.id){const cap=rp(V*(s.price>V*1.08?rnd(.95,1.12):CAPK)),o0=c.offer;c.offer=Math.min(c.offer,cap);c.max=Math.min(c.max,cap);if(c.offer>c.max)c.offer=c.max;if(c.offer!==o0&&c.ls[0])c.ls[0].t=pick([`Добрый день, за ${fm(c.offer)} отдадите?`,`Цена завышена, но могу дать ${fm(c.offer)}`,`${fm(c.offer)} — и забираю сегодня`])}};
+const _sellTo431=sellTo;
+sellTo=function(c,price,said){if(c&&c.k==='buy'){const s=S.sale.find(y=>y.it.id===c.sid);if(s){const cap=rp(val(s.it,true)*1.3);if(price>cap)price=cap}}return _sellTo431(c,price,said)};
+const _act431=act;
+act=function(b,a,id,L,I,C){
+ if(a==='list'||a==='reprice'){const it=a==='list'?I():(S.sale.find(y=>y.it.id===id)||{}).it,inp=$(a==='list'?'sp':'np');
+  if(it&&inp){const mx=rp(val(it,true)*3);if(+inp.value>mx){inp.value=mx;toast(`Слишком дорого — максимум ${fm(mx)}. Выше ×1.6 от рынка покупатели не пишут`,'market')}}}
+ if(a==='ctr'){const c=C();if(c&&c.k==='buy'&&c.bump){const s=S.sale.find(y=>y.it.id===c.sid);if(s){const cap=rp(val(s.it,true)*CAPK);c.offer=Math.min(c.offer,cap);c.max=Math.min(c.max||cap,cap)}}}
+ const r=_act431(b,a,id,L,I,C);
+ if(a==='ctr'){const c=C();if(c&&c.k==='buy'){const s=S.sale.find(y=>y.it.id===c.sid);if(s){const cap=rp(val(s.it,true)*CAPK);if(c.offer>cap){c.offer=cap;c.max=Math.min(c.max,cap)}}}}
+ return r};
+const _hp431=homePage;homePage=function(n,sm){_hp431(n,sm);document.querySelectorAll('.pdots i').forEach((d,i)=>d.classList.toggle('on',i===n))};
+function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
+ for(const s of S.sale){const mx=rp(val(s.it,true)*3);if(s.price>mx)s.price=mx}
+ for(const c of S.chats)if(c.k==='buy'&&c.st!=='done'&&c.st!=='gone'){const s=S.sale.find(y=>y.it.id===c.sid);if(s){const cap=rp(val(s.it,true)*CAPK);if(c.offer>cap)c.offer=cap;if(c.max>cap)c.max=cap}}
+ for(const m of S.meet||[]){const s=S.sale.find(y=>y.it.id===m.sid);if(s){const cap=rp(val(s.it,true)*1.3);if(m.price>cap)m.price=cap}}
+ // аннулируем сделки, сделанные через баг (дороже 1,5 млн за одну вещь)
+ for(const o of S.ops)if(o.a>1500000&&/^Продажа/.test(o.d||'')){cut+=o.a;o.d+=' (аннулировано)';o.void=1}
+ if(cut){S.money=Math.max(0,S.money-cut);S.st.p=Math.max(0,(S.st.p||0)-cut);S.st.best=Math.min(S.st.best||0,300000);
+  S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
+
+load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
