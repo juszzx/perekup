@@ -268,6 +268,26 @@ button:active,.li:active,.lc:active,.hcard:active,.evr:active,.trb:active{transf
 @media (max-height:720px){.home .spill{display:none}.pdots{bottom:calc(112px + env(safe-area-inset-bottom))}.hgrid{gap:12px 6px;padding-top:2px}.wd-m{height:96px}.wd-s{height:124px}.wq{-webkit-line-clamp:1}}
 .hpage{position:absolute;inset:0;padding:calc(54px + env(safe-area-inset-top)) 14px 0;overflow:hidden}
 .hpage .hgrid{gap:22px 6px;padding:6px 6px 0}
+.web{padding-top:46px}
+.wbar{display:flex;align-items:center;gap:8px;margin:0 -4px 12px}
+.wbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--chip);color:var(--txt,inherit);flex:none}.wbtn:disabled{opacity:.35}
+.waddr{flex:1;min-width:0;height:38px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap}
+.wlogo{font-size:34px;font-weight:800;letter-spacing:-1px;text-align:center;margin:18px 0 14px}.wlogo span{color:var(--acc)}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.wtile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;text-align:center;cursor:pointer}
+.wti{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff}
+.wres{background:var(--card);border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.wurl{font-size:11.5px;color:var(--grn);margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wttl{font-size:15.5px;font-weight:600;color:var(--acc);line-height:1.3}
+.wh{font-size:23px;font-weight:800;letter-spacing:-.4px;margin:2px 4px 10px}
+.wcrumb{font-size:12px;color:var(--mut);margin:0 4px 4px}
+.wlist{background:var(--card);border-radius:16px;overflow:hidden}
+.wrow{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.wrow:last-child{border-bottom:0}
+.wrow img{width:34px;height:34px;border-radius:9px;object-fit:cover}.wrow span{flex:1;min-width:0}.wrow i{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.wpr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}.wpr:last-child{border-bottom:0}
+.wtopic{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:8px;cursor:pointer;font-size:15px}
+.wpost{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:8px;font-size:14.5px;line-height:1.45}
+.wlink{color:var(--acc);font-weight:600;font-size:13.5px;padding:0}
 /* trip & sleep */
 .trip{position:absolute;inset:0;z-index:110;background:rgba(8,10,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:#fff}
 .trip.on{display:flex}
@@ -745,7 +765,7 @@ function openTalk(id){const x0=S.market.find(y=>y.id===id);if(x0&&!x0.seen)x0.se
   const it=x.it,price=x.deal||x.ask,chips=[];
   if(!x.pend){if(!x.talk.length)chips.push(['ask','Ещё актуально?']);
    if(!x.deal&&!x.off){[.9,.85,.8].forEach(p=>chips.push(['qoffer',`Отдадите за ${fm(rp(x.ask*p))}?`,p]));if(x.ctr)chips.unshift(['takectr',`Согласен на ${fm(x.ctr)}`]);chips.push(['offer1',`Беру за ${fm(x.ask)}`])}
-   if(!x.aT)chips.push(['ask','Торг уместен?']);if(!x.aD)chips.push(['ask','Есть дефекты?']);if(!x.aW)chips.push(['ask','Где можно посмотреть?']);if(it.cat==='phone'&&!x.aB)chips.push(['ask','Что с батареей?'])}
+   if(!x.aT)chips.push(['ask','Торг уместен?']);if(!x.aD)chips.push(['ask','Есть дефекты?']);if(!x.aW)chips.push(['ask','Где можно посмотреть?']);if(it.cat==='phone'&&!x.aB)chips.push(['ask','Что с батареей?']);if(!x.aY)chips.push(['ask','Почему продаёте?']);if(!x.aX)chips.push(['ask','Есть коробка и чек?'])}
   return `${chatHead(photo(it,0,200),fm(price),it.m,x.seller,x.scam?'был(а) 3 дня назад':x.seen||'онлайн',['back',x.id],x.nr>=3?x.rt:0)}
   <div class="chat">${x.talk.length?'':`<div class="msys">Напишите продавцу — например, спросите про состояние или предложите цену</div>`}${bubbles(x.talk,x.pend)}</div>
   ${x.deal?`<div class="msys" style="color:var(--grn)">Договорились на ${fm(x.deal)} · ${x.scam?'только доставка':'осталось доехать и забрать'}</div>`:''}
@@ -874,7 +894,7 @@ function render(fresh){
  if(locked)morph($('lock'),vLock());
  if(!cur){morph($('home'),vHome());if(!homeInit){homeInit=1;requestAnimationFrame(()=>homePage(homePg))}return}
  const w=$('aw');if(!w)return;
- morph(w,({market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet})[cur]());
+ morph(w,({market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb})[cur]());
  const nv=w.querySelector('.av');if(nv&&fresh)nv.scrollTop=0;
  if(cur==='market'&&TAB.market==='home')S.seenM=S.tk;
 }
@@ -948,7 +968,7 @@ function openListing(id){
   const parts=it.cat==='pc'?`<div class="card"><div class="sub" style="margin-bottom:6px">Комплектация</div>${it.parts.map(p=>`<div class="row sb2" style="font-size:13.5px;padding:3px 0"><span>${esc(p.m)}</span><span class="sub">${p.cond}%</span></div>`).join('')}</div>`:'';
   return `${gal(it,x.np)}
   <div class="row sb2"><div style="font-size:27px;font-weight:800;letter-spacing:-.6px">${fm(price)}</div><button class="fav" style="position:static" data-act="fav" data-id="${x.id}">${HEART(fav,1)}</button></div>
-  <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div><div class="mv" style="font-size:13.5px;margin-bottom:6px">Рыночная цена ≈ ${fm(val(it,true))} · возможная прибыль <b class="${val(it,true)-price>=0?'pos':'neg'}">${val(it,true)-price>=0?'+':''}${fm(val(it,true)-price)}</b>${x.nc?' · <span class="tag">Без проверки</span>':''}${x.rare?' · <span class="tag g">Редкая находка</span>':''}</div>
+  <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div><div class="mv" style="font-size:13.5px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button class="wlink" data-act="webp" data-id="${x.id}">🌐 Сравнить цены в интернете ›</button>${x.nc?'<span class="tag">Без проверки</span>':''}${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.imei?`<span class="tag ${x.imei==='ok'?'g':'r'}">IMEI: ${x.imei==='ok'?'чистый':x.imei==='lck'?'привязан':'подделка'}</span>`:''}</div>
   <div class="row wr" style="gap:6px;margin-bottom:6px">${pe(x)}${x.urgent?'<span class="tag r">Срочно</span>':''}</div><div class="sub" style="margin-bottom:10px">${IPIN} ${x.scam?'Другой город · только доставка':`${esc(x.area)} · ${x.km} км от тебя`} · ${ago(x)}</div>
   <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" data-act="write" data-id="${x.id}">Написать</button><button class="btn g" style="flex:1" data-act="call" data-id="${x.id}" ${x.called?'disabled':''}>${x.called?'Звонили':'Позвонить'}</button></div>
   ${x.deal?'<div class="df" style="background:rgba(0,160,70,.12)"><span class="n">🤝 Цена согласована: '+fm(x.deal)+'</span></div>':''}
@@ -967,7 +987,7 @@ function openListing(id){
   <h2 style="font-size:18px">Описание</h2><div class="card" style="font-size:14.5px">${esc(x.desc)}</div>
   ${kd.length?`<div class="sub" style="margin:2px 4px 6px">Известные дефекты</div>${kd.map(z=>`<div class="df"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);flex:none"></span><span class="n">${esc(DK[z.o.cat][z.d.k].n)}</span></div>`).join('')}`:x.insp?'<div class="df"><span style="width:8px;height:8px;border-radius:50%;background:var(--grn);flex:none"></span><span class="n">Проверка ничего не нашла</span></div>':''}
   ${x.np<nPh(it)?'<div class="sub" style="margin:6px 4px">🤔 Продавец выложил не все фото</div>':''}
-  <h2 style="font-size:18px">Продавец</h2><div class="card seller"><div class="ava" style="background:${avaBg(x.seller)}">${esc(x.seller[0])}</div><div style="flex:1"><b>${esc(x.seller)}</b><div class="sub">${x.nr<3?'<span class="tag y">Новый продавец</span>':`<span class="stars">${stars(x.rt)}</span> ${x.rt} · ${x.nr} отзывов`}</div><div class="sub">На Барахолке с ${x.since} · отвечает ${x.resp}</div></div></div>
+  <h2 style="font-size:18px">Продавец</h2><div class="card seller" data-act="srev" data-id="${x.id}" style="cursor:pointer"><div class="ava" style="background:${avaBg(x.seller)}">${esc(x.seller[0])}</div><div style="flex:1"><b>${esc(x.seller)}</b><div class="sub">${x.nr<3?'<span class="tag y">Новый продавец</span>':`<span class="stars">${stars(x.rt)}</span> ${x.rt} · ${x.nr} отзывов`}</div><div class="sub">На Барахолке с ${x.since} · отвечает ${x.resp}</div></div><span class="sub" style="align-self:center;font-weight:600;color:var(--acc)">Отзывы ›</span></div>
   <button class="btn s w" style="margin-top:4px;color:var(--red)" data-act="report" data-id="${x.id}" ${x.rep?'disabled':''}>${x.rep?'Жалоба отправлена':'Пожаловаться на объявление'}</button>`;
  });
 }
@@ -1266,7 +1286,7 @@ function tick(){
  S.tk++;
  const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,24*60-1);
  if(m0<NIGHT&&S.min>=NIGHT)toast('Ночь. Продавцы спят — пора в «Сон»','sleep');
- if(R()<.2&&S.market.length<16&&S.min<LATE){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||val(nx.it,true)>nx.ask*1.2))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
+ if(R()<.38&&S.market.length<34&&S.min<LATE){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||nx.urgent))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
  for(const s of S.sale){
   const V=val(s.it,true),ratio=s.price/V,pm=(s.pr===S.day?3:1)*(s.it.pq?1.4:1);
   if(R()<.6){const v0=s.v||0,dv=Math.round(rnd(0,3)*pm*cl(1.6-ratio*.6,.3,1.2));s.v=v0+dv;s.vh=s.vh||[0];s.vh[s.vh.length-1]+=dv;if(Math.floor(s.v/15)>Math.floor(v0/15))ev(`«${s.it.m}» — уже ${s.v} просмотров`,'my',s.it.id)}if(R()<.05*pm)s.f=(s.f||0)+1;
@@ -1294,7 +1314,7 @@ function newDay(){
  if(R()<.35){const cs=catsOpen().filter(c=>c!=='pc'),c=pick(cs),up=R()<.45,m=up?rnd(1.08,1.15):rnd(.85,.92);S.cm[c]=m;const pc=Math.round(Math.abs(m-1)*100),nm=CATS[c].n.toLowerCase();S.newsLog.unshift({d:S.day,t:up?`Дефицит: ${nm} подорожали на ${pc}%`:`Вышли новинки — б/у ${nm} подешевели на ${pc}%`});S.news=S.newsLog[0].t}
  if(S.debt){const add=Math.round(S.debt*.03);S.debt+=add;S.newsLog.unshift({d:S.day,t:`Банк: начислены проценты по кредиту ${fm(add)}`})}
  const keep=S.market.filter(x=>x.deal);for(const x of keep){x.here=0}
- S.market=keep.concat(Array.from({length:10},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
+ S.market=keep.concat(Array.from({length:ri(20,26)},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
  let got=0,lost=0;for(const d of S.deliv.filter(d=>d.day<=S.day)){if(d.scam){S.deliv=S.deliv.filter(z=>z!==d);lost++;S.chats.unshift({id:uid(),k:'info',who:'Служба доставки',it:d.it.m,ls:[{f:0,t:`Отправление «${d.it.m}» не поступило: продавец ${d.who} удалил аккаунт. Похоже на мошенничество — деньги не вернуть.`}],st:'done',un:1});continue}if(used()>=S.cap)break;S.inv.unshift(d.it);S.deliv=S.deliv.filter(z=>z!==d);got++}
  for(const s of S.sale)if(R()<.5)newBuyer(s);
  S.tk+=3;save();render();
@@ -1490,7 +1510,7 @@ function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
  return `<div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Поиск по объявлениям" value="${esc(q)}" autocomplete="off"></div>
  <div class="loc"><span>${IPIN} Весь город · до 25 км</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
  <div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all"><span>Все<br>категории</span></button>${CORDER.map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
- <div class="sort">${[['rec','Рекомендации'],['profit','Самые выгодные'],['cheap','Дешевле'],['exp','Дороже'],['new','Новые'],['near','Ближе']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
+ <div class="sort">${[['rec','Рекомендации'],['cheap','Дешевле'],['exp','Дороже'],['new','Новые'],['near','Ближе']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
  ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.map(card).join('')}</div>`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
 function mMy(){return `<div class="ah"><h1>Мои объявления</h1></div>
  ${S.sale.length?S.sale.map(s=>{const it=s.it,n=S.chats.filter(c=>c.sid===it.id&&c.st==='open').length,V=val(it,true),c=it.paid+it.spent,pr=s.price-c,vh=s.vh||[];const mx=Math.max(1,...vh);
@@ -1528,7 +1548,7 @@ function vMe(){const l=lvl(S.xp),lo=LV[l-1],hi=LV[l]||LV[l-1]*2,r=S.rev||[],avg=
  <div class="xpb" style="margin-top:8px"><i style="width:${cl((S.xp-lo)/(hi-lo)*100,0,100)}%"></i></div><div class="sub" style="font-size:12px;margin-top:4px">${fm(S.xp).replace(' ₽','')} опыта${LV[l]?` · до ${l+1} ур. ${fm(LV[l]-S.xp).replace(' ₽','')}`:''}</div></div></div>
  <div class="st4"><div><span>Репутация</span><b>${S.rep}</b></div><div><span>Сделок</span><b>${S.st.b+S.st.s}</b></div><div><span>Продано</span><b>${S.st.s}</b></div><div><span>Общая прибыль</span><b class="${S.st.p>=0?'pos':'neg'}">${fm(S.st.p)}</b></div><div><span>Лучшая сделка</span><b class="pos">+${fm(S.st.best)}</b></div><div><span>Самая дорогая продажа</span><b>${fm(S.st.maxSale||0)}</b></div></div>
  <h2>Достижения <span class="sub">${(S.ach||[]).length} из ${ACH.length}</span></h2><div class="achg" style="margin-bottom:12px">${ACH.map(([k,n,d])=>{const on=(S.ach||[]).includes(k);return `<div class="${on?'':'off'}">${MEDAL(on)}<div>${n}</div><div class="sub" style="font-size:10.5px;font-weight:400;margin-top:2px">${d}</div></div>`}).join('')}</div>
- <div class="card"><b>Как играть</b><div class="sub" style="margin-top:6px;line-height:1.55">1. В Барахолке смотри на «рынок ≈» и возможную прибыль. Пиши и звони продавцу — иногда расскажут про дефекты.<br>2. Новые продавцы и «троечники» чаще скрывают брак. «Без проверки» — риск.<br>3. Рядом — пешком, дальше — автобус или такси. Пока едешь, товар могут увести.<br>4. Проверка при встрече точнее с оборудованием со Склада.<br>5. Чини, чисти, фоткай и размещай. Продвижение и лайтбокс дают больше просмотров.<br>6. Кредит в Банке — 3% за ночь. После 22:00 — спать.</div></div></div>`}
+ <div class="card"><b>Как играть</b><div class="sub" style="margin-top:6px;line-height:1.55">1. В Барахолке ищи, что продают дешевле. Цены сверяй в «Интернете» → ЦенаТех, там же форум и проверка IMEI. Пиши и звони продавцу — иногда расскажут про дефекты.<br>2. Новые продавцы и «троечники» чаще скрывают брак. «Без проверки» — риск.<br>3. Рядом — пешком, дальше — автобус или такси. Пока едешь, товар могут увести.<br>4. Проверка при встрече точнее с оборудованием со Склада.<br>5. Чини, чисти, фоткай и размещай. Продвижение и лайтбокс дают больше просмотров.<br>6. Кредит в Банке — 3% за ночь. После 22:00 — спать.</div></div></div>`}
 
 /* ================== v3: настройки ================== */
 function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</div>${d?`<div class="sub" style="font-size:12px">${d}</div>`:''}</div><button class="tgl ${on?'on':''}" data-a="${k}"><i></i></button></div>`;
@@ -1574,11 +1594,289 @@ function vToday(){const un=unread(),bd=bestDeal(),evs=(S.ev||[]).slice(0,6),r=S.
  <div class="hcard" data-o="rep"><div class="row sb2"><div><div class="ttl">Репутация</div><div class="sub" style="font-size:12.5px;margin-top:4px">${r.filter(z=>z.s>=4).length} хороших отзывов из ${r.length}</div></div><b style="font-size:24px">${S.rep}</b></div></div>
  <div class="tip"><b>Совет перекупа.</b> ${TIPS[(S.day*7+Math.floor(S.min/180))%TIPS.length]}</div>`}`}
 function vHome(){
- return `<div class="hpage"><div class="hgrid">${['tasks','build','news','map','me','set','sleep'].map(icon).join('')}</div></div>
+ return `<div class="hpage"><div class="hgrid">${['web','tasks','build','news','map','me','set','sleep'].map(icon).join('')}</div></div>
  <div class="dock glass">${['market','msg','bank','inv'].map(icon).join('')}</div>`}
 function homePage(n,smooth){const p=$('pages');if(!p)return;homePg=n;p.scrollTo({left:n*p.clientWidth,behavior:smooth?'smooth':'auto'})}
 
-load();migrate();applyTheme();setWall();save();showLock();render();
+/* ================== v3.2: больше объявлений, Интернет, ответы, отзывы ================== */
+M.phone.push(
+ {n:'iPhone 12 mini 64 ГБ',b:20000,k:'i2d',f:'notch',c:['#1c1c1e','#f2f2f2','#1e3f66','#c8102e']},
+ {n:'iPhone 13 Pro 128 ГБ',b:48000,k:'i3',f:'notch',c:['#4a4a4c','#ecebe6','#e8d9b5','#9bb5ce']},
+ {n:'iPhone 14 128 ГБ',b:44000,k:'i2d',f:'notch',c:['#1c1c1e','#f4ece4','#a7c1d9','#c8102e','#e6d8f0']},
+ {n:'iPhone 15 128 ГБ',b:60000,k:'i2d',f:'island',c:['#2a2a2c','#f2f2ef','#f4d6dc','#d9e7d0','#cfe0ea']},
+ {n:'Samsung Galaxy A15',b:8000,k:'s3',f:'punch',c:['#2b2b33','#cfe0f0','#f2e7a8']},
+ {n:'Samsung Galaxy A34',b:14000,k:'s3',f:'punch',c:['#2b2b33','#c8d9ea','#e3d6ef','#e8e3a5']},
+ {n:'Samsung S23 Ultra',b:58000,k:'ultra',f:'punch',c:['#1e1e22','#efe9de','#bfd4c2','#d8c3dc']},
+ {n:'Redmi 12',b:7000,k:'r4',f:'punch',c:['#1d1d1f','#9fc6e8','#e9e9ef']},
+ {n:'Redmi Note 11',b:7500,k:'r4',f:'punch',c:['#3b3f46','#7aa7d9','#e9e9ef']},
+ {n:'Xiaomi 12',b:20000,k:'sq3',f:'punch',c:['#1d1d1f','#7fa7d6','#c5b8de']},
+ {n:'POCO F5',b:22000,k:'poco',f:'punch',c:['#1d1d1f','#f2f2f2','#4f7bd6']},
+ {n:'realme 11 Pro',b:15000,k:'r4',f:'punch',c:['#1d1d1f','#e7dcc5','#6c9c6a']},
+ {n:'OnePlus 11',b:30000,k:'sq3',f:'punch',c:['#1d1d1f','#2f5a3a']},
+ {n:'Tecno Spark 20',b:6000,k:'r4',f:'punch',c:['#1d1d1f','#e9e9ef','#7ec8d6']},
+ {n:'Honor X8',b:9000,k:'hon',f:'punch',c:['#1d1d1f','#9ad0e8','#e9e9ef']},
+ {n:'Google Pixel 6',b:16000,k:'pix',f:'punch',c:['#1d1d1f','#f2eee3','#f2b7a0']});
+M.gpu.push({n:'GTX 1650 4 ГБ',b:8000,tdp:75},{n:'RTX 3060 Ti',b:25000,tdp:200},{n:'RX 6700 XT',b:26000,tdp:230},{n:'RTX 4070',b:45000,tdp:200},{n:'RX 7800 XT',b:42000,tdp:263},{n:'RTX 4080',b:85000,tdp:320});
+M.cpu.push({n:'Intel i5-11400F',b:7000,s:'LGA1200',tdp:65},{n:'Intel i5-14600K',b:27000,s:'LGA1700',tdp:125},{n:'Ryzen 5 5600X',b:9000,s:'AM4',tdp:65},{n:'Ryzen 7 5700X',b:12000,s:'AM4',tdp:65},{n:'Ryzen 9 7900X',b:30000,s:'AM5',tdp:170});
+M.ram.push({n:'DDR4 16 ГБ 2666',b:2200,t:'DDR4'},{n:'DDR5 64 ГБ 6000',b:16000,t:'DDR5'});
+M.ssd.push({n:'HDD 1 ТБ',b:1800},{n:'HDD 2 ТБ',b:2800},{n:'NVMe 1 ТБ Samsung 980',b:6500});
+M.psu.push({n:'БП 600 Вт Bronze',b:4000,w:600},{n:'БП 750 Вт Gold',b:7000,w:750});
+M.case.push({n:'Корпус Zalman',b:2500},{n:'Башенный кулер',b:2000},{n:'Водянка 240 мм',b:5000});
+
+/* фразы */
+const PH={
+ gen:['Состояние на фото, торг у капота 😄','Пользовался аккуратно','Продаю за ненадобностью','Только самовывоз','Обмен не интересует','Возможен небольшой торг','Всё работает, проверяйте при встрече','Покупал себе, не подошло','Подарили, не пользуюсь','Брал в магазине, есть чек','Без коробки, только сам аппарат','В комплекте всё, что на фото','Отвечаю быстро, пишите','Звонить после 18:00','Не перекупам!','Цена окончательная','Торг только при осмотре','Могу привезти к метро','Разумный торг','Отдам в хорошие руки 🙂','Не бит, не крашен','Срочно не нужна, продаю потому что лежит','Пишите в чат, на звонки не всегда отвечаю','Продаю, потому что купил новее','Лежал в шкафу, включал пару раз','Есть мелкие потёртости, на работу не влияют','Состояние 5/5, без нюансов','Проверка на месте — пожалуйста'],
+ urg:['Срочно, переезд!','Нужны деньги, отдам быстро','Уезжаю, заберите сегодня','Продаю за копейки, жена ругается','Срочно! Сегодня-завтра','Горит, нужны деньги на ремонт машины','Уезжаю на вахту, отдам дёшево','Скидка тому, кто заберёт сегодня'],
+ cat:{
+  phone:['Аккумулятор менял в сервисе','Стекло с завода, не меняли','Защитное стекло и чехол в подарок','Все функции работают','Без сколов и царапин','Память почти пустая, сброшен'],
+  gpu:['Игры тянет без проблем','В майнинге не была','Чистил, менял термопасту','Коробка и документы есть','Ставил в корпус с хорошим обдувом'],
+  cpu:['Без разгона','Коробочная версия','Снят с рабочего ПК','Термопасту стёр'],
+  mb:['Все слоты рабочие','BIOS обновлён','Заглушка в комплекте'],
+  ram:['Работала в паре','Без радиаторов','Проверена в MemTest'],
+  ssd:['Здоровье по CrystalDiskInfo хорошее','Отформатирован','Работал как системный'],
+  psu:['Все кабели в комплекте','Тихий, не свистит','Модульный'],
+  case:['Все винты на месте','Стекло без царапин','Фильтры от пыли есть'],
+  laptop:['Для учёбы и работы самое то','Зарядка в комплекте','Клавиатура с подсветкой','Батарея держит пару часов'],
+  monitor:['Без битых пикселей','Подставка регулируется','Кабель в комплекте'],
+  console:['Два геймпада в комплекте','Аккаунт отвязан','Пара дисков в подарок'],
+  tablet:['Для учёбы и мультиков','Стилус в комплекте','Чехол-книжка в подарок'],
+  hp:['Звук чистый','Амбушюры новые'],mic:['Поп-фильтр в подарок','Для стримов отлично'],
+  kbd:['Все клавиши работают','Переключатели не менял'],mouse:['Не даблкликает','Сенсор работает чётко'],
+  other:['Работает, проверял перед продажей','Отдам с зарядкой'],
+ },
+ actual:['Да, актуально','Актуально 👍','Да, ещё не продал','Добрый день! Да, в продаже','Актуально, приезжайте','Да. Только сегодня до вечера могу показать','Здравствуйте, да','Пока да, но уже звонили'],
+ why:['Купил новый, этот лежит','Деньги нужны, если честно','Переезжаю, лишнее распродаю','Подарили, мне не подходит','Перешёл на другую модель','Жена сказала — или он, или я 😅','Брал сыну, ему не понравился','Обновляюсь, старое не нужно'],
+ box:['Коробка есть, чека нет','Только коробка','Ничего нет, только сам аппарат','Есть и коробка, и чек','Чек где-то потерялся, коробка есть'],
+ age:['Где-то год','Покупал года два назад','Месяцев восемь','Брал в прошлом году на распродаже','Не помню точно, года полтора'],
+ repair:['Нет, не вскрывался','В ремонте не был','Менял только стекло','Аккумулятор меняли, больше ничего'],
+ orig:['Конечно оригинал','Оригинал, брал в магазине','Да, оригинал, можете проверить'],
+ swap:['Обмен не интересует','Только продажа','Нет, только деньги'],
+ photo:['Сейчас не могу, на работе. Всё видно на фото','Вечером скину','Приезжайте, вживую посмотрите','Фото все в объявлении'],
+ hi:['Здравствуйте!','Добрый день','Привет 👋','Здравствуйте, слушаю'],
+ thx:['Пожалуйста','Обращайтесь 🙂','Не за что'],
+ rude:['Повежливее можно?','Ну и не покупайте','Без хамства, пожалуйста'],
+ def:['Да','Приезжайте, посмотрите','Пишите по делу 🙂','Ок','Всё есть на фото','Не понял вопрос','Уточните, что именно интересует?','Звоните, так проще','Могу по видеосвязи показать','Давайте при встрече всё обсудим'],
+ agree:['Ладно, забирай','Эх, ну давай','Ок, договорились','Только сегодня, ок','Давай, но приезжай быстрее','Ну хорошо, уговорил','Договорились, жду','Ладно, но это последняя цена','По рукам 🤝','Ок, только без опозданий'],
+ refuse:['Не, так не пойдёт. Цена в объявлении.','Ты угараешь? Нет.','Торг окончен, только за полную.','Нет, за такие деньги не отдам','Это даже не смешно','Неинтересно, извините','Ищите дешевле, удачи','Слишком мало, не продам'],
+ counter:['Давай за {p} и разойдёмся','Могу за {p}, не меньше','{p} — и забирай','Ну давай {p}, дешевле никак','Последняя цена {p}'],
+ b_open:['Здравствуйте! Ещё актуально? Беру за {p}','Забираю за вашу цену, когда можно подъехать?','Добрый день! Готов взять за {p}, сегодня удобно?','Привет! Беру за {p}, куда подъехать?'],
+ b_low:['За {o} отдашь? Мне на запчасти','{o} и забираю прямо сейчас, наличкой','Больше {o} не дам, решайте','Отдадите за {o}? Сразу переведу'],
+ b_mid:['Добрый день, за {o} отдадите?','Торг уместен? Предлагаю {o}','Привет, скинешь до {o}?','{o} — и сегодня забираю','Здравствуйте! А {o} не устроит?','Добрый вечер. Готов взять за {o}, если всё работает','Привет, а за {o} отдашь? Могу через час','Скинете немного? {o} норм?','Интересует. За {o} отдадите?','Здравствуйте, без торга или можно {o}?'],
+ b_bye:['Дорого, поищу другой','Не, спасибо','Тогда мимо','Найду дешевле, удачи','Жаль, но не потяну','Ну нет так нет','Окей, подумаю','Дороговато для меня'],
+ b_last:['Максимум {p}, это последнее слово','Могу {p}, больше правда нет','{p} — и сразу приеду','Давайте сойдёмся на {p}?'],
+ b_ok:['Отлично, выезжаю!','Перевёл, спасибо!','Забрал, всё супер 👍','Супер, уже еду','Договорились, буду через полчаса','Спасибо! Всё работает, доволен','Класс, деньги отправил'],
+ b_dec:['Ну ладно','Жаль. Если передумаете — пишите','Окей','Понял, спасибо'],
+ rev5:['Всё отлично, как в описании!','Быстро договорились, рекомендую','Вежливый продавец, товар огонь 🔥','Всё работает, спасибо!','Немного торганулись, всё честно','Встретились вовремя, всё показал','Лучший продавец, буду брать ещё','Товар в идеале, рекомендую','Честный человек, без сюрпризов','Отдал дешевле, чем в других местах 👍','Ответил на все вопросы, всё чётко','Супер, проверили на месте — всё работает'],
+ rev4:['Всё нормально, но долго отвечал','Товар хороший, цена чуть завышена','Норм, есть мелкие потёртости, которых не было на фото','Опоздал минут на 15, а так всё ок','Всё работает, торговаться не захотел','В целом доволен'],
+ rev3:['Средне. Состояние хуже, чем на фото','Долго договаривались','Был брак, но деньги вернул без проблем'],
+ rev1:['Продал брак и отказался вернуть деньги. Не советую!','Обманщик! Скрыл дефект.','Не берите у него ничего','Через пару дней всё вылезло, на связь не выходит','Кинул, в чёрный список'],
+ srv5:['Всё как в описании','Нормальный продавец, рекомендую','Быстро встретились, всё показал','Честно рассказал про все нюансы','Отличная сделка','Вежливый, пунктуальный','Цена норм, товар норм','Всё проверили на месте, без вопросов','Приятный человек, сделка за 5 минут','Уже второй раз беру у него','Описание честное, рекомендую','Подвёз к метро, спасибо','Скинул немного, всё супер','Товар как новый','Без проблем, всё чисто'],
+ srv4:['Долго отвечал, но всё ок','Чуть-чуть торганулись, всё нормально','Опоздал, но товар хороший','Есть потёртости, не указал в описании','Торговаться не захотел, но всё работает','Переносил встречу два раза','Нормально, но цена великовата','Коробки не было, хотя обещал'],
+ srv2:['Через неделю вылезли проблемы, продавец не отвечает','Сказал, что всё работает, а дома выяснилось обратное','Фото явно не этого товара','Состояние хуже, чем на фото','На встрече поднял цену','Не стал показывать товар в работе — насторожило'],
+ srv1:['Скрыл дефект. Не берите!','Обманул, деньги не вернул','Продал нерабочее, теперь игнорит'],
+};
+const fmt=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>fm(o[k]));
+const NICK=['Барыга_77','tehnoded','Ksenia_flip','perekup_sever','Mr.Smart','zhenya_pc','vitalik2003','oldschool_gsm','PCmaster','dyadya_vova','Санёк_Ремонт','iFixer','Лиса','gpu_hunter','Tolik','nastya.sells'];
+
+/* больше объявлений и разнообразие описаний */
+function genListing(){
+ const open=catsOpen();
+ let cat;
+ if(open.length===1)cat='phone';
+ else{const r=R();cat=r<.35?'phone':(open.includes('pc')&&r>.82)?'pc':pick(open.filter(c=>c!=='phone'&&c!=='pc'))}
+ const it=cat==='pc'?genPC():genItem(cat);
+ const hid=defs(it).filter(x=>!x.d.kn);
+ let honest='';
+ if(hid.length&&R()<.3){const x=hid[0];x.d.kn=1;honest='Честно: '+DK[x.o.cat][x.d.k].n.toLowerCase()+'.'}
+ const vis=val(it,true);
+ const urgent=R()<.13;
+ let ask=rp(vis*(urgent?rnd(.55,.75):rnd(.84,1.22)));
+ const fake=defs(it).find(x=>x.d.k==='fak'&&!x.d.kn);
+ if(fake)ask=rp(it.b*S.mkt*rnd(.45,.6));
+ const mood=rnd(.72,.96);
+ const lines=[];
+ if(urgent)lines.push(pick(PH.urg));
+ const h=defs(it).find(x=>!x.d.kn&&HINT[x.d.k]&&R()<.6);
+ if(h)lines.push(HINT[h.d.k]);else lines.push(pick(PH.gen));
+ const cl2=PH.cat[cat==='pc'?'gpu':cat];if(cl2&&R()<.55&&!fake)lines.push(pick(cl2));
+ if(R()<.3)lines.push(pick(PH.gen));
+ if(honest)lines.push(honest);
+ if(mood>.93)lines.push('Без торга.');
+ const km=+(R()<.38?rnd(.4,3.5):rnd(3.6,24)).toFixed(1);
+ const np=it.cat==='phone'?(hid.length&&R()<.55?2:3):2;
+ const L0={id:uid(),it,ask,mood,urgent,seller:pick(SELL.concat(['Лёха','Ксюша','Вадим','Марина','Стас','Гоша','Эльдар','Света','Миша','Оксана'])),area:pick(AREAS),km,np,desc:[...new Set(lines)].map(l=>/[.!?)]$/.test(l)||/\p{Extended_Pictographic}$/u.test(l)?l:l+'.').join(' '),tries:0,off:0,deal:0,ctr:0,insp:0,here:0,tc:0,talk:[],t:S.tk,pm:Math.max(420,S.min-ri(0,150)),dy:S.day};sellerInfo(L0);L0.pt=postTime();if(NOWM()-L0.pt>2880)L0.mood=Math.max(.68,L0.mood-.06);if(S.day>1&&R()<.05&&it.cat!=='pc')makeScam(L0);else if(R()<.03){L0.rare=1;L0.ask=rp(val(it,true)*rnd(.5,.65));L0.rt=+rnd(4.6,5).toFixed(1);L0.nr=ri(20,200)}else if(R()<.09){L0.nc=1;L0.desc+=' Без проверок — смотрим на месте, и всё.'}return L0;
+}
+function topUpMarket(n){for(let i=0;i<n;i++){const x=genListing();S.market.push(x)}}
+
+/* без подсказок прибыли */
+function pe(){return ''}
+function card(x){const fav=S.fav.includes(x.id),it=x.it,p=x.deal||x.ask;
+ return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" loading="lazy" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.urgent?'<span class="tag r">Срочно</span>':''}${x.nc?'<span class="tag">Без проверки</span>':''}${x.deal?'<span class="tag b">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}${x.imei==='ok'?'<span class="tag g">IMEI чистый</span>':''}</div></div>
+ <div class="pr">${fm(p)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>
+ <div class="ct">${x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
+
+/* отзывы продавца */
+function sellerRevs(x){
+ if(x.revs)return x.revs;
+ const n=Math.min(x.nr||0,ri(6,14)),hid=defs(x.it).filter(z=>!z.d.kn),out=[];
+ const yrs=['день назад','3 дня назад','неделю назад','2 недели назад','месяц назад','2 месяца назад','полгода назад','год назад'];
+ const ub=new Set(),uw=new Set(),uniq=(arr,set)=>{const f=arr.filter(z=>!set.has(z));const v=pick(f.length?f:arr);set.add(v);return v};
+ for(let i=0;i<n;i++){const r=R(),q=x.rt;let s=r<(q-3.2)/1.9?5:r<(q-2.6)/1.9?4:r<.92?(q<4.3?2:4):1;
+  const t=uniq(s===5?PH.srv5:s===4?PH.srv4:s===2?PH.srv2:PH.srv1,uw);out.push({n:uniq(BUY.concat(NICK),ub),s,t,w:yrs[Math.min(yrs.length-1,Math.floor(i*yrs.length/Math.max(1,n)))]})}
+ if(hid.length&&x.rt<4.4&&out.length&&R()<.6){const z=hid[0],o=out[ri(0,out.length-1)];o.s=2;o.t=`Брал у него технику, потом выяснилось: ${DK[z.o.cat][z.d.k].n.toLowerCase().replace(/[!.]+$/,'')}. Будьте внимательны`}
+ x.revs=out;return out}
+function sellerRevSheet(id){openSheet(()=>{const x=S.market.find(y=>y.id===id);if(!x)return '<div class="empty">Объявление снято</div>';const rv=sellerRevs(x);
+ return `<div class="chh"><button class="chb" data-act="back" data-id="${x.id}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ava" style="width:38px;height:38px;font-size:16px;background:${avaBg(x.seller)}">${esc(x.seller[0])}</div><div style="flex:1"><b>${esc(x.seller)}</b><div class="sub" style="font-size:12px">${x.nr>=3?`★ ${x.rt} · ${x.nr} отзывов`:'Новый продавец'}</div></div></div>
+ ${rv.length?rv.map(v=>`<div class="card"><div class="row sb2"><b>${esc(v.n)}</b><span class="stars">${stars(v.s)}</span></div><div style="margin-top:4px;font-size:14.5px">${esc(v.t)}</div><div class="sub" style="margin-top:4px">${v.w}</div></div>`).join('')+(x.nr>rv.length?`<div class="sub" style="text-align:center;margin:6px 0 10px">Показаны последние ${rv.length} из ${x.nr}</div>`:''):'<div class="empty">У продавца пока нет отзывов. Новые аккаунты — повод быть внимательнее.</div>'}`})}
+
+/* ответы продавца */
+const sellerSays0=sellerSays;
+sellerSays=function(x,t){const s=t.toLowerCase();
+ if(x.scam)return pick(['Пишите в WhatsApp, там быстрее','Только предоплата, отправлю сразу','Да, отправлю доставкой, переведите на карту','Отправлю СДЭКом, предоплата 100%','Сейчас много желающих, кто первый оплатит','Могу скинуть фото паспорта, если не доверяете']);
+ if(/^(привет|здравств|добрый|доброе|хай|салам)/.test(s)&&s.length<22){return pick(PH.hi)+(R()<.5?' '+pick(PH.actual).toLowerCase():'')}
+ if(/спасиб|благодар/.test(s))return pick(PH.thx);
+ if(/дурак|лох|развод|обман|кидал/.test(s))return pick(PH.rude);
+ if(/почему|зачем прода/.test(s)){x.aY=1;return pick(PH.why)}
+ if(/короб|чек|документ|комплект/.test(s)){x.aX=1;return pick(PH.box)}
+ if(/сколько.*(лет|год|месяц)|когда покуп|давно/.test(s))return pick(PH.age);
+ if(/ремонт|вскрыв|меняли|чинил/.test(s)){const hid=defs(x.it).filter(z=>!z.d.kn);if(hid.length&&R()<.25){const z=hid[0];z.d.kn=1;hap('warn');return 'Был ремонт, если честно: '+DK[z.o.cat][z.d.k].n.toLowerCase().replace(/[!.]+$/,'')}return pick(PH.repair)}
+ if(/оригин|реплик|копи|подделк/.test(s)){if(hasD(x.it,'fak')&&R()<.2)return 'Ну... это хорошая копия, но работает как оригинал';return pick(PH.orig)}
+ if(/обмен|поменя/.test(s))return pick(PH.swap);
+ if(/скидк|скин|дешевле|уступ|подвин/.test(s)){x.aT=1;return x.mood>.9?'Нет, и так дёшево':x.mood>.8?'Немного могу, предлагайте цену':'Предлагайте, обсудим'}
+ if(/фото|видео|покажи/.test(s))return pick(PH.photo);
+ if(/icloud|айклауд|аккаунт|привяз|imei|имей/.test(s)){if(hasD(x.it,'lck')&&R()<.3){const z=defs(x.it).find(y=>y.d.k==='lck');z.d.kn=1;hap('warn');return 'Там аккаунт бывшей... пароль не помню, поэтому и цена такая'}return pick(['Отвязан, сброшен до заводских','Всё отвязано, можете проверить IMEI','Чистый, без аккаунтов'])}
+ if(/гарант/.test(s))return pick(['Гарантии нет, проверяйте при встрече','Гарантия закончилась','Какая гарантия, это б/у 🙂']);
+ if(/сегодня|сейчас|когда.*(можно|удобно)|во сколько/.test(s))return pick(['Сегодня до 21:00 могу','В любое время, я дома','После работы, часов в 7','Хоть сейчас, подъезжайте']);
+ if(/торг/.test(s)&&!/уместен/.test(s)){x.aT=1}
+ const r=sellerSays0(x,t);
+ if(['Да','Приезжайте, посмотрите','Пишите по делу 🙂','Ок','Всё есть на фото'].includes(r))return pick(PH.def);
+ if(['Да, актуально','Актуально 👍','Да, ещё не продал'].includes(r))return pick(PH.actual);
+ return r};
+
+/* ================== Интернет ================== */
+let WB={pg:'home',a:'',q:'',hist:[]};
+const WSITE={home:'поиск.рф',search:'поиск.рф',cat:'ценатех.рф',model:'ценатех.рф',forum:'форум-перекупов.рф',topic:'форум-перекупов.рф',imei:'imei-проверка.рф',scam:'чёрный-список.рф'};
+const hsh=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const fuzz=(k,a,b)=>a+(hsh(k+'|'+S.day)%1000)/1000*(b-a);
+const r100=v=>Math.round(v/100)*100;
+function modelOf(cat,n){return (M[cat]||[]).find(z=>z.n===n)}
+function webGo(pg,a){WB.hist.push({pg:WB.pg,a:WB.a});if(WB.hist.length>30)WB.hist.shift();WB.pg=pg;WB.a=a||'';render(1)}
+function priceTbl(cat,m){const base=m.b*S.mkt*((S.cm||{})[cat]||1),k=cat+m.n;
+ const rows=[['Как новый','90–100%',.95,1],['Хорошее','75–89%',.875,.945],['Б/у','55–74%',.775,.87],['Убитый','до 55%',.69,.77]];
+ return rows.map(([n,c,a,b],i)=>{const lo=r100(base*a*fuzz(k+i,.97,1.01)),hi=r100(base*b*fuzz(k+i+'h',.99,1.03));return `<div class="wpr"><div><b>${n}</b><div class="sub">${c}</div></div><b>${fm(lo)} – ${fm(hi)}</b></div>`}).join('')}
+const STORES=['ТехноМир','Цифроград','Электроник+','МегаТех','Пиксель'];
+function wNav(){const site=WSITE[WB.pg]||'поиск.рф';
+ return `<div class="wbar"><button class="wbtn" data-a="wback" ${WB.hist.length?'':'disabled'}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="waddr"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${site}</div><button class="wbtn" data-a="whome"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button></div>`}
+function wSearchBox(ph){return `<div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wq" placeholder="${ph}" value="${esc(WB.q)}" autocomplete="off" enterkeyhint="search"></div>`}
+function wResults(){const ql=WB.q.trim().toLowerCase();if(ql.length<2)return '';const out=[];
+ for(const c of Object.keys(M))for(const m of M[c])if(m.n.toLowerCase().includes(ql))out.push([c,m]);
+ const fr=FORUM.filter(f=>f.t.toLowerCase().includes(ql)||f.p.some(p=>p[1].toLowerCase().includes(ql)));
+ return `<div class="sub" style="margin:6px 4px 8px">Найдено: ${out.length+fr.length}</div>${out.slice(0,25).map(([c,m])=>`<div class="wres" data-a="wmodel" data-v="${c}|${esc(m.n)}"><div class="wurl">ценатех.рф › ${CATS[c].n.toLowerCase()}</div><div class="wttl">${esc(m.n)} — цены б/у и новых</div><div class="sub">Новый от ${fm(r100(m.b*1.5*S.mkt*fuzz(m.n,.97,1.05)))} · б/у от ${fm(r100(m.b*S.mkt*.69))}</div></div>`).join('')}
+ ${fr.map(f=>`<div class="wres" data-a="wtopic" data-v="${f.id}"><div class="wurl">форум-перекупов.рф › ${f.s}</div><div class="wttl">${esc(f.t)}</div><div class="sub">${f.p.length} ответов</div></div>`).join('')}${!out.length&&!fr.length?'<div class="empty">Ничего не нашлось. Попробуй «iPhone 13» или «RTX».</div>':''}`}
+function vWeb(){let b='';const pg=WB.pg;
+ if(pg==='home'||pg==='search'){b=`<div class="wlogo">поиск<span>.рф</span></div>${wSearchBox('Модель, вопрос или сайт')}${WB.q.trim().length>=2?wResults():`
+  <div class="wgrid">
+   <div class="wtile" data-a="wcat" data-v=""><div class="wti" style="background:#2f7cf6">₽</div><span>ЦенаТех</span></div>
+   <div class="wtile" data-a="wforum"><div class="wti" style="background:#ff7a2f">💬</div><span>Форум</span></div>
+   <div class="wtile" data-a="wimei"><div class="wti" style="background:#20b26b">#</div><span>IMEI</span></div>
+   <div class="wtile" data-a="wscam"><div class="wti" style="background:#e5484d">!</div><span>Чёрный список</span></div>
+  </div>
+  <div class="sub" style="margin:16px 4px 8px">Популярное сегодня</div>
+  ${FORUM.slice(0,3).map(f=>`<div class="wres" data-a="wtopic" data-v="${f.id}"><div class="wurl">форум-перекупов.рф</div><div class="wttl">${esc(f.t)}</div></div>`).join('')}
+  <div class="wres" data-a="wtopic" data-v="news"><div class="wurl">форум-перекупов.рф › новости</div><div class="wttl">Обсуждаем: ${esc(S.news)}</div></div>`}`}
+ else if(pg==='cat'){if(!WB.a){b=`<h2 class="wh">ЦенаТех — цены на технику</h2><div class="sub" style="margin:-4px 4px 12px">Средние цены в магазинах и на вторичке. Обновляются каждый день.</div>${wSearchBox('Найти модель')}${WB.q.trim().length>=2?wResults():''}<div class="wlist">${CORDER.filter(c=>c!=='pc'&&M[c]).map(c=>`<div class="wrow" data-a="wcat" data-v="${c}"><img alt="" src="${catImg(c)}"><span>${CATS[c].n}</span><i>${M[c].length}</i></div>`).join('')}<div class="wrow" data-a="wpc"><img alt="" src="${catImg('pc')}"><span>Игровые ПК</span><i>?</i></div></div>`}
+  else{const c=WB.a,cm=(S.cm||{})[c];b=`<h2 class="wh">${CATS[c].n}</h2>${cm?`<div class="card" style="margin-bottom:10px"><b class="${cm>1?'pos':'neg'}">${cm>1?'▲ Подорожали':'▼ Подешевели'} на ${Math.round(Math.abs(cm-1)*100)}% сегодня</b></div>`:''}<div class="wlist">${M[c].slice().sort((a,b)=>a.b-b.b).map(m=>`<div class="wrow" data-a="wmodel" data-v="${c}|${esc(m.n)}"><span>${esc(m.n)}</span><i>от ${fm(r100(m.b*S.mkt*(cm||1)*.69))}</i></div>`).join('')}</div>`}}
+ else if(pg==='pcinfo'){b=`<h2 class="wh">Игровые ПК</h2><div class="card" style="line-height:1.55">Готовый компьютер на вторичке стоит примерно как <b>сумма комплектующих + 20%</b>. Смотри цену каждой детали в ЦенаТехе и складывай.<br><br>Если хоть одна деталь с дефектом — весь ПК теряет в цене.</div>`}
+ else if(pg==='model'){const [c,n]=WB.a.split('|'),m=modelOf(c,n);if(!m)b='<div class="empty">Страница не найдена</div>';else{
+  const nw=r100(m.b*(c==='phone'?1.55:1.4)*S.mkt),L=S.market.filter(x=>x.it.m===n&&!x.scam),av=L.length?Math.round(L.reduce((s,x)=>s+x.ask,0)/L.length):0;
+  b=`<div class="wcrumb">ЦенаТех › ${CATS[c].n}</div><h2 class="wh">${esc(n)}</h2>
+  <div class="card"><div class="sub">Новый в магазинах</div>${STORES.slice(0,3).map((st,i)=>`<div class="wpr"><span>${st}</span><b>${fm(r100(nw*fuzz(n+st,.96,1.08)))}</b></div>`).join('')}</div>
+  <div class="card"><div class="sub" style="margin-bottom:4px">Б/у — средние цены по состоянию</div>${priceTbl(c,m)}</div>
+  <div class="card"><div class="sub" style="margin-bottom:4px">Сколько отнимают дефекты</div>${(DEF[c]||[]).map(d=>`<div class="wpr"><span>${esc(d.n)}</span><b class="neg">−${Math.round((1-d.m)*100)}%</b></div>`).join('')||'<div class="sub">Нет данных</div>'}</div>
+  <div class="card"><div class="sub">Сейчас на Барахолке</div>${L.length?`<div class="wpr"><span>${L.length} объявл.</span><b>в среднем ${fm(av)}</b></div><button class="btn s w sm" style="margin-top:8px" data-a="wtomkt" data-v="${esc(n)}">Открыть в Барахолке</button>`:'<div style="margin-top:4px">Сейчас никто не продаёт</div>'}</div>`}}
+ else if(pg==='forum'){b=`<h2 class="wh">Форум перекупов</h2><div class="sub" style="margin:-4px 4px 12px">${ri(400,460)} онлайн · тут делятся опытом</div>
+  <div class="wtopic" data-a="wtopic" data-v="news"><div class="row sb2"><b>🔥 Обсуждаем новости дня</b><span class="sub">${S.day}д</span></div><div class="sub" style="margin-top:3px">${esc(S.news)}</div></div>
+  ${FORUM.map(f=>`<div class="wtopic" data-a="wtopic" data-v="${f.id}"><b>${esc(f.t)}</b><div class="row sb2 sub" style="margin-top:4px"><span>${f.s} · ${esc(f.p[0][0])}</span><span>💬 ${f.p.length-1+ (hsh(f.id)%40)}</span></div></div>`).join('')}`}
+ else if(pg==='topic'){const f=WB.a==='news'?newsTopic():FORUM.find(z=>z.id===WB.a);if(!f)b='<div class="empty">Тема удалена</div>';else
+  b=`<div class="wcrumb">Форум › ${f.s}</div><h2 class="wh">${esc(f.t)}</h2>${f.p.map(([u,t],i)=>`<div class="wpost"><div class="row" style="gap:8px"><div class="ava" style="width:30px;height:30px;font-size:13px;background:${avaBg(u)}">${esc(u[0])}</div><b style="flex:1">${esc(u)}</b><span class="sub">${i?'#'+(i+1):'автор'}</span></div><div style="margin-top:6px;line-height:1.5;font-size:14.5px">${esc(t)}</div><div class="sub" style="margin-top:6px">👍 ${hsh(f.id+i)%60+(i?1:5)}</div></div>`).join('')}`}
+ else if(pg==='imei'){const ph=S.market.filter(x=>x.it.cat==='phone'&&!x.scam&&(x.talk.length||x.called)),inv=S.inv.filter(i=>i.cat==='phone');
+  b=`<h2 class="wh">Проверка IMEI</h2><div class="card" style="line-height:1.5;font-size:14.5px">Покажет, привязан ли телефон к аккаунту и не подделка ли он. Стоимость — <b>199 ₽</b>.<br><span class="sub">IMEI продавец присылает в чате — сначала напиши ему.</span></div>
+  ${ph.length||inv.length?'':'<div class="empty">Нет телефонов для проверки. Напиши продавцу телефона в Барахолке — и он пришлёт IMEI.</div>'}
+  ${ph.map(x=>`<div class="li"><div class="ti"><img alt="" src="${photo(x.it,0,200)}"></div><div class="bx"><div class="t1">${esc(x.it.m)}</div><div class="t2">${esc(x.seller)} · ${fm(x.ask)}</div></div>${x.imei?`<span class="tag ${x.imei==='ok'?'g':'r'}">${x.imei==='ok'?'Чистый':x.imei==='lck'?'Привязан':'Подделка'}</span>`:`<button class="btn sm" data-a="wimeichk" data-v="L${x.id}">Проверить</button>`}</div>`).join('')}
+  ${inv.map(it=>`<div class="li"><div class="ti"><img alt="" src="${photo(it,0,200)}"></div><div class="bx"><div class="t1">${esc(it.m)}</div><div class="t2">На складе</div></div>${it.imei?`<span class="tag ${it.imei==='ok'?'g':'r'}">${it.imei==='ok'?'Чистый':it.imei==='lck'?'Привязан':'Подделка'}</span>`:`<button class="btn sm" data-a="wimeichk" data-v="I${it.id}">Проверить</button>`}</div>`).join('')}`}
+ else if(pg==='scam'){b=`<h2 class="wh">Чёрный список</h2><div class="sub" style="margin:-4px 4px 12px">Признаки мошенников, которые собрали пользователи</div>
+  ${['Продаёт из другого города и просит только предоплату','Просит перейти в WhatsApp или Telegram','Цена в 2 раза ниже рынка на новую технику','Аккаунт создан пару дней назад, отзывов нет','Не берёт трубку, «звонки не принимаю»','Присылает ссылку на «безопасную сделку» на левом сайте'].map((t,i)=>`<div class="wpost"><b>${i+1}.</b> ${t}</div>`).join('')}
+  ${S.market.filter(x=>x.scam&&x.rep).length?`<div class="sub" style="margin:12px 4px 6px">Твои жалобы</div>${S.market.filter(x=>x.scam&&x.rep).map(x=>`<div class="wpost">${esc(x.seller)} — ${esc(x.it.m)} <span class="tag r">Мошенник</span></div>`).join('')}`:''}`}
+ return `<div class="av web">${wNav()}<div class="wbody">${b}</div></div>`}
+function newsTopic(){return {id:'news',s:'Новости',t:'Обсуждаем: '+S.news,p:[['Барыга_77',S.news+'. Кто что думает?'],[pick2('a'),S.mkt>1.03?'Самое время продавать, покупатели сейчас не торгуются.':S.mkt<.97?'Закупаюсь, пока дёшево. Через пару дней отскочит.':'Обычный день, работаем.'],[pick2('b'),Object.keys(S.cm||{}).length?`${Object.entries(S.cm).map(([c,m])=>`${CATS[c].n}: ${m>1?'дорожают':'дешевеют'}`).join(', ')}. Учитывайте.`:'По категориям без сюрпризов.'],[pick2('c'),'Главное — проверять при встрече. Остальное ерунда.']]}}
+function pick2(k){return NICK[hsh(k+S.day)%NICK.length]}
+const FORUM=[
+ {id:'f1',s:'Телефоны',t:'Как не нарваться на реплику айфона',p:[['oldschool_gsm','Ребят, купил «новый 15 Про» за полцены, а он оказался копией. Как вы проверяете?'],['iFixer','Первое — цена. Новый флагман за 50% от рынка = почти всегда реплика. Второе — «оригинал 100%!!!» с тремя восклицаниями.'],['Ksenia_flip','Проверяй IMEI до встречи. 199 рублей, а нервов экономит кучу.'],['Барыга_77','И при встрече тест-проверку делай, со стендом ещё надёжнее.']]},
+ {id:'f2',s:'Видеокарты',t:'Карты после майнинга: брать или нет?',p:[['gpu_hunter','Вижу кучу 3060 и 3070 по вкусным ценам. Подвох?'],['PCmaster','Половина с ферм. Фразы «использовалась бережно» и «в майнинге не была» — классика.'],['zhenya_pc','Если высохли прокладки — не беда, замена копеечная. Хуже, если артефакты — это уже на выброс.'],['tehnoded','Стресс-тест на месте и смотри температуры. Без теста не бери.']]},
+ {id:'f3',s:'Мошенники',t:'Предоплата и доставка из другого города',p:[['Лиса','Продавец из другого города, просит перевести на карту и обещает отправить. Нормально?'],['dyadya_vova','Нет. Это 99% развод. Особенно если зовёт в WhatsApp и не берёт трубку.'],['perekup_sever','Жалуйся на такие объявления, их потом снимают.']]},
+ {id:'f4',s:'Продажа',t:'За сколько выставлять, чтобы быстро ушло?',p:[['vitalik2003','Выставил по рынку — тишина неделю. Что не так?'],['Барыга_77','Покупатели всегда торгуются на 10–15%. Ставь чуть выше рынка, но не сильно.'],['nastya.sells','Хорошие фото решают. Лайтбокс + продвижение — и просмотров в разы больше.'],['Tolik','Дорого поставил — будут писать «отдашь за полцены?». Не ведись, жди нормального.']]},
+ {id:'f5',s:'Покупка',t:'Продавцы без отзывов — стоит связываться?',p:[['Mr.Smart','Новый аккаунт, 0 отзывов, цена норм. Брать?'],['Ksenia_flip','Можно, но проверяй всё. Новички и «троечники» чаще скрывают брак.'],['oldschool_gsm','Читай отзывы продавца! Если кто-то пишет «через неделю вылезло» — это звоночек.']]},
+ {id:'f6',s:'Покупка',t:'Звонить или писать в чат?',p:[['Санёк_Ремонт','Заметил, что по телефону люди честнее. В чате «всё работает», а по звонку — «ну, батарея слабая».'],['tehnoded','Да, звонок — must have. И спрашивай прямо: «есть дефекты?», «был ремонт?», «почему продаёте?».'],['Лиса','А я ещё спрашиваю про коробку и чек. Если нет ничего — повод напрячься.']]},
+ {id:'f7',s:'Телефоны',t:'Привязанный к аккаунту — это кирпич?',p:[['vitalik2003','Купил телефон, а он просит пароль от чужого аккаунта.'],['iFixer','Да, это кирпич. Только на запчасти, процентов 15 от цены.'],['Барыга_77','Фраза «без коробки и чеков, отдам быстро» — частый признак. Проверка IMEI это сразу показывает.']]},
+ {id:'f8',s:'ПК',t:'Сборка ПК на перепродажу — выгодно?',p:[['zhenya_pc','Собираю из б/у деталей и продаю целиком. Готовый комп уходит примерно на 20% дороже суммы деталей.'],['PCmaster','Следи за совместимостью: сокет процессора и платы, DDR4/DDR5, и блок питания с запасом.'],['gpu_hunter','И чисти всё перед продажей, покупатели любят чистое железо.']]},
+ {id:'f9',s:'Рынок',t:'Когда техника дорожает?',p:[['Mr.Smart','Есть закономерность?'],['dyadya_vova','Читай новости каждое утро. Дефицит категории — продавай её, новинки вышли — закупайся.'],['nastya.sells','Перед праздниками ажиотаж, цены вверх.']]},
+ {id:'f10',s:'Продажа',t:'Покупатель требует вернуть деньги',p:[['Tolik','Продал видюху, через пару дней пишет «брак, верни деньги». Что делать?'],['Барыга_77','Если реально скрытый дефект — лучше вернуть. Откажешь — получишь кол в отзывах и репутацию в минус.'],['Ksenia_flip','Проверяй товар до продажи, тогда и возвратов не будет.']]},
+ {id:'f11',s:'Торг',t:'Как правильно торговаться',p:[['Лиса','Сколько скидывать предлагать?'],['perekup_sever','Начинай с 85–90%. Ниже 70% — продавец обидится и закроет торг.'],['tehnoded','Не наглей по три раза. После третьей попытки многие говорят «только за полную».'],['Санёк_Ремонт','Срочные объявления — там скидки охотнее дают.']]},
+ {id:'f12',s:'Телефоны',t:'Батарея ниже 80% — сильно влияет?',p:[['vitalik2003','Стоит ли брать айфон с ёмкостью 76%?'],['iFixer','Цена минус процентов 14, а замена стоит недорого. Если торгуешься — бери.'],['oldschool_gsm','Спрашивай у продавца ёмкость в чате, многие честно скажут.']]},
+ {id:'f13',s:'Ноутбуки',t:'Что смотреть у б/у ноутбука',p:[['Mr.Smart','Беру первый ноут на перепродажу.'],['PCmaster','Петли, клавиатуру, батарею. Батарея «на 40 минут» — частая история.'],['zhenya_pc','Игровые ноуты часто перегреты, проси запустить игру.']]},
+ {id:'f14',s:'Новичкам',t:'С чего начать перекупу?',p:[['dyadya_vova','Начинай с телефонов и мелочи: мышки, наушники, клавы. Риски маленькие.'],['Ksenia_flip','Сравнивай цены на ЦенаТехе перед покупкой — так поймёшь, где реально выгодно.'],['Барыга_77','Не бери в кредит на первых порах, 3% в день съедят всё.']]},
+];
+
+/* переходы */
+Object.assign(A,{
+ wback(){const h=WB.hist.pop();if(h){WB.pg=h.pg;WB.a=h.a}render(1)},
+ whome(){WB.hist.push({pg:WB.pg,a:WB.a});WB.pg='home';WB.a='';WB.q='';render(1)},
+ wcat(v){WB.q='';webGo('cat',v)},wpc(){webGo('pcinfo')},wmodel(v){webGo('model',v)},wforum(){webGo('forum')},wtopic(v){webGo('topic',v)},wimei(){webGo('imei')},wscam(){webGo('scam')},
+ wtomkt(v){q=v;filt='all';TAB.market='home';WB.hist=[];goHome();setTimeout(()=>openApp('market'),360)},
+ wimeichk(v){const isL=v[0]==='L',id=v.slice(1),o=isL?S.market.find(x=>x.id===id):S.inv.find(x=>x.id===id);if(!o)return;const it=isL?o.it:o;
+  if(S.money<199){toast('Не хватает денег','bank');hap('err');return}addMoney(-199,'Проверка IMEI','🔎');if(!isL)it.spent+=199;
+  const bad=defs(it).find(z=>z.d.k==='fak')||defs(it).find(z=>z.d.k==='lck');
+  if(bad){bad.d.kn=1;o.imei=bad.d.k;hap('warn');toast(bad.d.k==='fak'?'IMEI не найден в базе — это подделка!':'Телефон привязан к чужому аккаунту!','web')}else{o.imei='ok';hap('ok');toast('IMEI чистый: не привязан, оригинал','web')}
+  save();render()},
+});
+APPS.web={n:'Интернет',bg:'#fff',light:1,svg:IB('#fff','<circle cx="30" cy="30" r="17" fill="none" stroke="#1a8cff" stroke-width="3.4"/><ellipse cx="30" cy="30" rx="7.5" ry="17" fill="none" stroke="#1a8cff" stroke-width="3"/><path d="M13.5 30h33M16 21.5h28M16 38.5h28" stroke="#1a8cff" stroke-width="3"/>')};
+
+/* окно: подключаем Интернет к рендеру и поиску */
+const _oi=$('apps').oninput;$('apps').oninput=e=>{if(e.target.id==='wq'){WB.q=e.target.value;render();return}_oi(e)};
+$('apps').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wq'){e.target.blur()}});
+
+/* ответы покупателей и отзывы — обёртка над act */
+const _act=act;
+act=function(b,a,id,L,I,C){
+ if(a==='srev'){sellerRevSheet(id);return}
+ if(a==='webp'){const x=L();if(!x)return;closeSheet();const tgt=x.it.cat==='pc'?['pcinfo','']:['model',x.it.cat+'|'+x.it.m];WB.hist=[{pg:'home',a:''}];WB.pg=tgt[0];WB.a=tgt[1];if(cur==='web')render(1);else openApp('web');return}
+ if(a==='ctr'){const c=C();if(!c)return;const n0=c.ls.length;_act(b,a,id,L,I,C);const last=c.ls[c.ls.length-1];
+  if(c.ls.length>n0&&last.f===0){if(c.st==='gone'&&['Дорого, поищу другой','Не, спасибо','Тогда мимо'].includes(last.t))last.t=pick(PH.b_bye);else if(/^Максимум /.test(last.t))last.t=fmt(pick(PH.b_last),{p:c.max})}return}
+ if(a==='dec'){const c=C();_act(b,a,id,L,I,C);if(c&&R()<.6)c.ls.push({f:0,t:pick(PH.b_dec)});return}
+ if(a==='call'){const x=L();const had=x&&x.called;_act(b,a,id,L,I,C);if(x&&!had&&!x.scam){const last=x.talk[x.talk.length-1];if(last&&['Да, всё работает, приезжайте смотреть','Актуально. Торг при встрече','Состояние как на фото, ничего не скрываю','Да-да, ещё не продал'].includes(last.t))last.t=pick(['Да, всё работает, приезжайте смотреть','Актуально. Торг при встрече','Состояние как на фото, ничего не скрываю','Да-да, ещё не продал','Алло, да, продаю. Подъезжайте, всё покажу','Да, есть. По цене — при встрече поговорим','Работает отлично, сам бы пользовался, но деньги нужны','Всё норм, только побыстрее, есть ещё желающие'])}return}
+ return _act(b,a,id,L,I,C)};
+
+/* реплики в торге и у покупателей — замена в готовых сообщениях */
+const _offer=offer;
+offer=function(x,v,txt){const n0=x.talk.length;_offer(x,v,txt);for(let i=n0;i<x.talk.length;i++){const m=x.talk[i];if(m.f!==0)continue;
+ if(['Ладно, забирай','Эх, ну давай','Ок, договорились','Только сегодня, ок'].includes(m.t))m.t=pick(PH.agree);
+ else if(['Не, так не пойдёт. Цена в объявлении.','Ты угараешь? Нет.','Торг окончен, только за полную.'].includes(m.t))m.t=pick(PH.refuse);
+ else if(/^Давай за .* и разойдёмся$/.test(m.t))m.t=fmt(pick(PH.counter),{p:x.ctr})}};
+const _newBuyer=newBuyer;
+newBuyer=function(s){_newBuyer(s);const c=S.chats[0];if(!c||c.k!=='buy'||c.sid!==s.it.id)return;const m=c.ls[0],o={p:s.price,o:c.offer};
+ if(c.offer===s.price)m.t=fmt(pick(PH.b_open),o);else if(c.offer<s.price*.62)m.t=fmt(pick(PH.b_low),o);else m.t=fmt(pick(PH.b_mid),o);
+ if(R()<.25&&c.offer!==s.price)c.ls.unshift({f:0,t:pick(['Здравствуйте!','Добрый день','Привет','Ещё продаёте?'])})};
+const _sellTo=sellTo;
+sellTo=function(c,price,said){const n0=c.ls.length;_sellTo(c,price,said);const m=c.ls[c.ls.length-1];if(c.ls.length>n0&&m&&m.f===0)m.t=pick(PH.b_ok)};
+const _finish=finish;
+finish=function(it,price,scrap,who){const n0=S.rev.length,top=S.rev[0];_finish(it,price,scrap,who);
+ if(S.rev[0]&&S.rev[0]!==top&&S.rev[0].n===who){const v=S.rev[0],r=price/Math.max(1,val(it,true));
+  if(r>1.12&&R()<.6){v.s=4;v.t=pick(PH.rev4)}else{v.s=R()<.85?5:4;v.t=v.s===5?pick(PH.rev5):pick(PH.rev4)}}};
+
+/* миграция: подсыпать объявлений в старые сохранения */
+function v32mig(){if(!S.v32){S.v32=1;if(S.market.length<22)topUpMarket(22-S.market.length)}}
+
+load();migrate();v32mig();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
