@@ -742,7 +742,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -1634,7 +1634,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.6</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.7</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2756,7 +2756,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.6';
+const BUILD='4.7';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -2796,7 +2796,27 @@ function v46mig(){if(S.v46)return;S.v46=1;
  S.inv.forEach(fix);S.sale.forEach(s=>{const k=fix(s.it);if(k!==1)s.price=rp(s.price*k)});(S.deliv||[]).forEach(d=>fix(d.it));if(S.shop)(S.shop.items||[]).forEach(x=>{const k=fix(x.it);if(k!==1)x.price=rp(x.price*k)});
  S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'На Авито появились RTX 5060 Ti, 5070 Ti и 5090 — видеокарты всё дороже из-за дефицита памяти'});S.news=S.newsLog[0].t;S.nun=1}
 
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();v46mig();applyCtl();applyTheme();setWall();save();showLock();render();
+/* ---------- v4.7: сверка б/у цен с рынком (декабрь 2026) ---------- */
+const PRICE47={
+ 'iPhone 13 128 ГБ':25000,'iPhone 13 Pro 128 ГБ':34000,'iPhone 15 Pro 256 ГБ':53000,
+ 'PlayStation 4 Slim':11500,'Nintendo Switch OLED':23000,'PlayStation 5':41000,'Xbox Series S':28000,'Xbox Series X':50000,'Steam Deck 512 ГБ':50000,
+ 'MacBook Air M1':47000,'Ardor Gaming Blade':2000,'Fifine K669':2000,'Logitech G Pro X':6500,'SteelSeries Rival 3':1500,
+ 'RX 580 8 ГБ':5000,'RX 6600':14000,'RTX 2060':10500,'RTX 3060 12 ГБ':18500,'RTX 3060 Ti':20000,'RTX 3070':22000,'RX 6700 XT':22000,
+ 'RTX 4070':45000,'RTX 4070 Super':54000,'RTX 5070':58000,'RTX 5070 Ti':125000,'RTX 4080':115000,'RTX 5080':160000,'RTX 4090':230000,'RTX 5090':400000,
+ 'Ryzen 5 5600':8000,'Ryzen 7 5800X3D':33000,'Ryzen 7 7800X3D':33000,'B550 (AM4, DDR4)':7500,
+ 'DDR4 16 ГБ 3200':11000,'DDR4 32 ГБ 3600':22000,'DDR5 16 ГБ 5600':19000,'DDR5 32 ГБ 6000':40000,
+ 'NVMe 512 ГБ':5000,'HDD 1 ТБ':2500,'HDD 2 ТБ':4000,'Башенный кулер':1500,
+};
+for(const c in M)for(const m of M[c])if(PRICE47[m.n])m.b=PRICE47[m.n];
+M.gpu.sort((a,b)=>a.b-b.b);
+for(const cs of (typeof CASES!=='undefined'?CASES:[])){delete cs.pool;delete cs.pool46}
+function v47mig(){if(S.v47)return;S.v47=1;
+ const fix=it=>{if(!it)return 1;if(it.cat==='pc'){(it.parts||[]).forEach(fix);return 1}const nb=PRICE47[it.m];if(nb&&it.b!==nb){const k=nb/it.b;it.b=nb;return k}return 1};
+ for(const x of S.market){if(x.it.cat==='pc'){const v0=val(x.it,true);fix(x.it);const v1=val(x.it,true);if(v0>0)x.ask=rp(x.ask*v1/v0)}else{const k=fix(x.it);if(k!==1){x.ask=rp(x.ask*k);if(x.ctr)x.ctr=rp(x.ctr*k);if(x.deal)x.deal=rp(x.deal*k)}}}
+ S.inv.forEach(fix);S.sale.forEach(s=>{const k=fix(s.it);if(k!==1)s.price=rp(s.price*k)});(S.deliv||[]).forEach(d=>fix(d.it));if(S.shop)(S.shop.items||[]).forEach(x=>{const k=fix(x.it);if(k!==1)x.price=rp(x.price*k)});
+ S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Цены сверены с Авито: дорожают консоли, топовые видеокарты и память, дешевеют старые видюхи и HDD'});S.news=S.newsLog[0].t;S.nun=1}
+
+load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();v46mig();v47mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
