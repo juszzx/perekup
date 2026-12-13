@@ -288,6 +288,8 @@ button:active,.li:active,.lc:active,.hcard:active,.evr:active,.trb:active{transf
 .wtopic{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:8px;cursor:pointer;font-size:15px}
 .wpost{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:8px;font-size:14.5px;line-height:1.45}
 .wlink{color:var(--acc);font-weight:600;font-size:13.5px;padding:0}
+.mvbox{display:flex;align-items:center;gap:14px;padding:15px 16px;margin:8px 0 10px;border-radius:18px;background:rgba(84,169,255,.12);border:1.5px solid rgba(84,169,255,.45);color:#54A9FF}
+.mvl{font-size:14px;color:var(--mut)}.mvv{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
 /* trip & sleep */
 .trip{position:absolute;inset:0;z-index:110;background:rgba(8,10,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:#fff}
 .trip.on{display:flex}
@@ -968,7 +970,7 @@ function openListing(id){
   const parts=it.cat==='pc'?`<div class="card"><div class="sub" style="margin-bottom:6px">Комплектация</div>${it.parts.map(p=>`<div class="row sb2" style="font-size:13.5px;padding:3px 0"><span>${esc(p.m)}</span><span class="sub">${p.cond}%</span></div>`).join('')}</div>`:'';
   return `${gal(it,x.np)}
   <div class="row sb2"><div style="font-size:27px;font-weight:800;letter-spacing:-.6px">${fm(price)}</div><button class="fav" style="position:static" data-act="fav" data-id="${x.id}">${HEART(fav,1)}</button></div>
-  <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div><div class="mv" style="font-size:13.5px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button class="wlink" data-act="webp" data-id="${x.id}">🌐 Сравнить цены в интернете ›</button>${x.nc?'<span class="tag">Без проверки</span>':''}${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.imei?`<span class="tag ${x.imei==='ok'?'g':'r'}">IMEI: ${x.imei==='ok'?'чистый':x.imei==='lck'?'привязан':'подделка'}</span>`:''}</div>
+  <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div>${mvBox(x)}<div class="mv" style="font-size:13.5px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button class="wlink" data-act="webp" data-id="${x.id}">🌐 Сравнить цены в интернете ›</button>${x.nc?'<span class="tag">Без проверки</span>':''}${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.imei?`<span class="tag ${x.imei==='ok'?'g':'r'}">IMEI: ${x.imei==='ok'?'чистый':x.imei==='lck'?'привязан':'подделка'}</span>`:''}</div>
   <div class="row wr" style="gap:6px;margin-bottom:6px">${pe(x)}${x.urgent?'<span class="tag r">Срочно</span>':''}</div><div class="sub" style="margin-bottom:10px">${IPIN} ${x.scam?'Другой город · только доставка':`${esc(x.area)} · ${x.km} км от тебя`} · ${ago(x)}</div>
   <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" data-act="write" data-id="${x.id}">Написать</button><button class="btn g" style="flex:1" data-act="call" data-id="${x.id}" ${x.called?'disabled':''}>${x.called?'Звонили':'Позвонить'}</button></div>
   ${x.deal?'<div class="df" style="background:rgba(0,160,70,.12)"><span class="n">🤝 Цена согласована: '+fm(x.deal)+'</span></div>':''}
@@ -1876,7 +1878,39 @@ finish=function(it,price,scrap,who){const n0=S.rev.length,top=S.rev[0];_finish(i
 /* миграция: подсыпать объявлений в старые сохранения */
 function v32mig(){if(!S.v32){S.v32=1;if(S.market.length<22)topUpMarket(22-S.market.length)}}
 
-load();migrate();v32mig();applyTheme();setWall();save();showLock();render();
+/* ================== v3.4: цены как в реальности (декабрь 2026) + рыночная стоимость ================== */
+M.gpu.push({n:'RTX 5060',b:35000,tdp:145},{n:'RTX 5070',b:65000,tdp:250},{n:'RTX 5080',b:130000,tdp:360});
+M.cpu.push({n:'Ryzen 7 9800X3D',b:45000,s:'AM5',tdp:120});
+M.phone.push({n:'iPhone 16 128 ГБ',b:55000,k:'i2d',f:'island',c:['#2a2a2c','#f2f2ef','#9bb7e0','#a8d5c8','#f2b8d8']});
+const PRICE26={
+ /* оперативка: дефицит памяти, новая DDR5 ~2000 ₽/ГБ, DDR4 ~800 ₽/ГБ */
+ 'DDR4 8 ГБ 2666':4500,'DDR4 16 ГБ 2666':8500,'DDR4 16 ГБ 3200':9500,'DDR4 32 ГБ 3600':18500,'DDR5 16 ГБ 5600':21000,'DDR5 32 ГБ 6000':41000,'DDR5 64 ГБ 6000':82000,
+ /* накопители */
+ 'SSD 256 ГБ SATA':2500,'NVMe 512 ГБ':4200,'NVMe 1 ТБ':7000,'NVMe 1 ТБ Samsung 980':9000,'NVMe 2 ТБ':13500,'HDD 1 ТБ':4000,'HDD 2 ТБ':6500,
+ /* видеокарты (б/у) */
+ 'RX 580 8 ГБ':5500,'GTX 1060 6 ГБ':5000,'GTX 1650 4 ГБ':7500,'GTX 1660 Super':10000,'RTX 2060':13000,'RX 6600':16000,'RTX 3060 12 ГБ':22000,'RTX 3060 Ti':24000,'RTX 4060':28000,'RX 6700 XT':27000,'RTX 3070':28000,'RTX 3080':40000,'RX 7800 XT':45000,'RTX 4070':50000,'RTX 4070 Super':58000,'RTX 4080':95000,'RTX 4090':190000,
+ /* процессоры */
+ 'Intel i3-10100F':4000,'Intel i5-10400F':5500,'Intel i5-11400F':6500,'Intel i5-12400F':9500,'Intel i7-12700K':20000,'Intel i5-13600K':22000,'Intel i5-14600K':26000,'Ryzen 5 3600':5000,'Ryzen 5 5600':8500,'Ryzen 5 5600X':9000,'Ryzen 7 5700X':11500,'Ryzen 7 5800X3D':25000,'Ryzen 5 7600':15000,'Ryzen 7 7800X3D':35000,'Ryzen 9 7900X':30000,
+ /* платы */
+ 'H410M (LGA1200, DDR4)':4500,'B560M (LGA1200, DDR4)':7000,'B660M (LGA1700, DDR4)':9000,'B760M (LGA1700, DDR5)':12500,'A520M (AM4, DDR4)':5000,'B550 (AM4, DDR4)':9000,'B650 (AM5, DDR5)':15000,
+ /* телефоны (б/у, Авито) */
+ 'iPhone XR 64 ГБ':8000,'iPhone 11 64 ГБ':11000,'iPhone 12 128 ГБ':17000,'iPhone 12 mini 64 ГБ':14000,'iPhone 13 128 ГБ':26000,'iPhone 13 Pro 128 ГБ':33000,'iPhone 14 128 ГБ':30000,'iPhone 14 Pro 256 ГБ':40000,'iPhone 15 128 ГБ':42000,'iPhone 15 Pro 256 ГБ':50000,'iPhone 16 Pro 256 ГБ':75000,
+ 'Samsung Galaxy A54':13000,'Samsung Galaxy S21':11000,'Samsung Galaxy S23':25000,'Samsung S22 Ultra':28000,'Samsung S24 Ultra':60000,'Samsung Galaxy A15':7000,'Samsung Galaxy A34':11000,'Samsung S23 Ultra':45000,
+ 'Redmi Note 12':7500,'Redmi Note 13 Pro':15000,'POCO X6 Pro':17000,'Xiaomi 13T':22000,'Google Pixel 7':17000,'Google Pixel 8 Pro':35000,'Honor 90':14000,'Redmi 12':6500,'Redmi Note 11':6500,'Xiaomi 12':17000,'POCO F5':20000,'realme 11 Pro':13000,'OnePlus 11':27000,'Tecno Spark 20':5500,'Honor X8':8500,'Google Pixel 6':13000,
+ /* ноутбуки и прочее тоже подорожали из-за памяти */
+ 'Lenovo IdeaPad 3 (i3)':17000,'Acer Aspire 5 (Ryzen 5)':27000,'HP Victus 15 (RTX 3050)':48000,'Lenovo Legion 5 (RTX 3060)':62000,'ASUS TUF A15 (RTX 4060)':78000,'MacBook Air M1':45000,'MacBook Pro 14 M3':125000,
+ 'PlayStation 5':45000,'Steam Deck 512 ГБ':40000,'iPad Pro 11 M2':62000,
+};
+for(const c in M)for(const m of M[c])if(PRICE26[m.n])m.b=PRICE26[m.n];
+function v33mig(){if(S.v33)return;S.v33=1;
+ const fix=it=>{if(!it)return;if(it.cat==='pc'){(it.parts||[]).forEach(fix);return}const nb=PRICE26[it.m];if(nb&&it.b!==nb){const k=nb/it.b;it.b=nb;return k}return 1};
+ for(const x of S.market){if(x.it.cat==='pc'){const v0=val(x.it,true);fix(x.it);const v1=val(x.it,true);if(v0>0)x.ask=rp(x.ask*v1/v0)}else{const k=fix(x.it);if(k&&k!==1){x.ask=rp(x.ask*k);if(x.ctr)x.ctr=rp(x.ctr*k);if(x.deal)x.deal=rp(x.deal*k)}}}
+ S.inv.forEach(fix);S.sale.forEach(s=>fix(s.it));(S.deliv||[]).forEach(d=>fix(d.it));
+ S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Дефицит памяти: оперативка и SSD подорожали в несколько раз, телефоны и видеокарты — пересчитаны по рынку'});S.news=S.newsLog[0].t;S.nun=1}
+function mvBox(x){const it=x.it,v=val(it,true);
+ return `<div class="mvbox"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-3M12 16V8M16 16v-5" stroke-linecap="round"/></svg><div style="flex:1;min-width:0"><div class="mvl">Рыночная стоимость</div><div class="mvv">${fm(v)}</div></div></div>`}
+
+load();migrate();v32mig();v33mig();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
