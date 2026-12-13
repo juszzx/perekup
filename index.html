@@ -356,6 +356,7 @@ body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:
 .cstrip{display:flex;gap:8px;will-change:transform}.citm{flex:0 0 104px;border:2px solid;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center}.citm img{width:100%;border-radius:10px}.citm span{font-size:11px;line-height:1.2;text-align:center;height:26px;overflow:hidden}
 .dnp{display:flex;align-items:center;gap:12px}.dnp.hot{box-shadow:inset 0 0 0 2px #ffd60a}.dnb{background:linear-gradient(135deg,#ffcf3d,#ff9500);color:#3a2400;font-weight:800;min-width:84px}
 .hpg{padding:calc(54px + env(safe-area-inset-top)) 14px 0;overflow:hidden}.hpg .hgrid{gap:22px 6px;padding:6px 6px 0}.hpg .wxw{margin:6px 0 14px}
+.chf{display:flex;gap:6px;margin:0 0 12px;background:var(--chip);border-radius:12px;padding:3px}.chf button{flex:1;padding:8px;border-radius:10px;font-weight:700;font-size:14px;color:inherit;opacity:.7}.chf button.on{background:var(--card);opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.2)}.chf .badge{position:static;display:inline-grid;margin-left:4px}
 </style>
 </head>
 <body>
@@ -840,7 +841,7 @@ function openTalk(id){const x0=S.market.find(y=>y.id===id);if(x0&&!x0.seen)x0.se
    if(!x.aT)chips.push(['ask','Торг уместен?']);if(!x.aD)chips.push(['ask','Есть дефекты?']);if(!x.aW)chips.push(['ask','Где можно посмотреть?']);if(it.cat==='phone'&&!x.aB)chips.push(['ask','Что с батареей?']);if(!x.aY)chips.push(['ask','Почему продаёте?']);if(!x.aX)chips.push(['ask','Есть коробка и чек?'])}
   return `${chatHead(photo(it,0,200),fm(price),it.m,x.seller,x.scam?'был(а) 3 дня назад':x.seen||'онлайн',['back',x.id],x.nr>=3?x.rt:0)}
   <div class="chat">${x.talk.length?'':`<div class="msys">Напишите продавцу — например, спросите про состояние или предложите цену</div>`}${bubbles(x.talk,x.pend)}</div>
-  ${x.deal?`<div class="msys" style="color:var(--grn)">Договорились на ${fm(x.deal)} · ${x.scam?'только доставка':'осталось доехать и забрать'}</div>`:''}
+  ${x.deal?(x.scam?`<div class="msys" style="color:var(--grn)">Договорились на ${fm(x.deal)} · только доставка</div>`:talkGo(x)):''}
   <div class="cmpw"><div class="qch">${chips.map(([a,t,p])=>`<button data-act="${a}" data-id="${x.id}" ${p?`data-p="${p}"`:''} data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <div class="cmp"><input id="cm" placeholder="Сообщение" autocomplete="off" enterkeyhint="send"><button class="snd" data-act="send" data-id="${x.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div></div>`;
  });
@@ -1633,7 +1634,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.4.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.5</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2745,6 +2746,32 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
  for(const o of S.ops)if(o.a>1500000&&/^Продажа/.test(o.d||'')){cut+=o.a;o.d+=' (аннулировано)';o.void=1}
  if(cut){S.money=Math.max(0,S.money-cut);S.st.p=Math.max(0,(S.st.p||0)-cut);S.st.best=Math.min(S.st.best||0,300000);
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
+
+/* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
+const BUILD='4.5.0';
+(function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
+ fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
+
+let CHF='sell';
+const buyTalks=()=>S.market.filter(x=>x.talk&&x.talk.length).sort((a,b)=>(b.deal?1:0)-(a.deal?1:0)||(b.lt||0)-(a.lt||0));
+mChats=function(){const cs=S.chats.slice().sort((a,b)=>(b.st==='open')-(a.st==='open')),bt=buyTalks(),uS=cs.filter(c=>c.un).length,uB=bt.filter(x=>x.deal&&!x.here).length;
+ const tabs=`<div class="chf"><button class="${CHF==='sell'?'on':''}" data-a="chf" data-v="sell">Продажи${uS?` <span class="badge">${uS}</span>`:''}</button><button class="${CHF==='buy'?'on':''}" data-a="chf" data-v="buy">Покупки${bt.length?` <span class="sub">${bt.length}</span>`:''}</button></div>`;
+ if(CHF==='buy')return `<div class="ah"><h1>Сообщения</h1></div>${tabs}${bt.length?bt.map(x=>{const last=x.talk[x.talk.length-1];return `<div class="li" data-a="otalk" data-v="${x.id}"><div class="ti"><img alt="" src="${photo(x.it,0,160)}"></div><div class="bx"><div class="t1">${esc(x.seller)} · ${fm(x.deal||x.ask)}</div><div class="t2">${esc(x.it.m)} · ${esc((last.t||'').slice(0,50))}</div></div>${x.here?'<span class="tag b">на месте</span>':x.deal?'<span class="tag g">договорились</span>':''}</div>`}).join(''):'<div class="empty">Здесь будут переписки с продавцами — напиши кому-нибудь на Барахолке</div>'}`;
+ return `<div class="ah"><h1>Сообщения</h1></div>${tabs}${cs.length?cs.map(c=>{const last=c.ls[c.ls.length-1];return `<div class="li" data-c="${c.id}"><div class="ti" style="border-radius:50%;background:${c.k==='ret'?'#ff3b30':c.k==='info'?'#ff9500':avaBg(c.who)}">${esc(c.who[0])}</div><div class="bx"><div class="t1">${esc(c.who)}${c.un?' <span class="tag r">новое</span>':''}</div><div class="t2">${c.it?esc(c.it)+' · ':''}${esc(last.t.slice(0,60))}</div></div>${c.st==='open'?'<span class="tag b">ждёт</span>':c.st==='meet'?'<span class="tag g">встреча</span>':''}</div>`}).join(''):'<div class="empty">Пока никто не пишет</div>'}`};
+Object.assign(A,{chf(v){CHF=v;render(1)},otalk(v){openTalk(v)}});
+
+/* продавец называет место встречи, когда договорились */
+const _act45=act;
+act=function(b,a,id,L,I,C){const x=S.market.find(y=>y.id===id);const r=_act45(b,a,id,L,I,C);
+ if(x&&S.market.includes(x)){x.lt=Date.now();if(x.deal&&!x.pS&&!x.scam){x.pS=1;const m=METRO[x.area];
+  x.talk.push({f:0,t:pick([`Договорились! Я в районе ${x.area}${m?`, у метро «${m}»`:''}. Подъезжай, выйду к метро`,`Отлично. Встречаемся ${m?`у метро «${m}»`:`в районе ${x.area}`}, напиши как будешь подъезжать`,`Жду тебя: ${x.area}${m?`, м. «${m}»`:''}. Как подъедешь — позвони`])});}}
+ return r};
+/* вместо надписи «осталось доехать» — кнопки поездки прямо в чате */
+function talkGo(x){if(!x.deal||x.scam)return '';const m=METRO[x.area];
+ if(x.here)return `<div class="card" style="margin:8px 0"><b>✅ Ты на месте</b><div class="sub">Проверь товар и забирай</div><button class="btn w sm" style="margin-top:8px" data-act="back" data-id="${x.id}">Открыть объявление</button></div>`;
+ const late=S.min>=LATE,tr=trips(x);
+ return `<div class="card" style="margin:8px 0"><b>🤝 Договорились на ${fm(x.deal)}</b><div class="sub">📍 ${esc(x.area)}${m?`, метро «${esc(m)}»`:''} · ${x.km} км · 🚦 ${trafficAt(S.min)} б.</div>
+ ${late?`<div class="sub" style="margin-top:6px">🌙 Уже ${hhmm(S.min)} — поедешь завтра утром</div>`:`<div class="tr" style="margin-top:8px">${tr.map(o=>`<button class="trb" data-act="go" data-id="${x.id}" data-m="${o.m}" ${S.money<o.p||S.min+o.t>NIGHT?'disabled':''}>${TRI[o.m]}<b>${o.n}</b><span class="sub">~${o.t} мин</span><span style="font-weight:700">${o.p?fm(o.p):'бесплатно'}</span></button>`).join('')}</div>`}</div>`}
 
 load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
