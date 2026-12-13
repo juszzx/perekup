@@ -2392,7 +2392,7 @@ function vWork(){const left=Math.max(0,480-(S.wk||0)),night=S.min>=1260||S.min<5
  <div class="card"><div class="wpr"><span>Осталось смены сегодня</span><b>${Math.floor(left/60)} ч ${left%60} мин</b></div><div class="wpr"><span>Заработано сегодня</span><b class="pos">${fm(S.wkm||0)}</b></div><div class="wpr"><span>Рекорд подряд</span><b>${S.wkb||0} тел.</b></div></div>
  <button class="btn w" data-a="wstart" ${left<30||night?'disabled':''}>${night?'Сервис закрыт до 9:00':left<30?'Смена на сегодня закончилась':'Начать смену'}</button>`}</div>`}
 function wgNew(){WG.k=0;WG.res=[];WG.n++;wgZone()}
-function wgZone(){const w=Math.max(.09,.22-.026*WG.streak);const a=rnd(.08,.92-w);WG.z=[a,a+w];WG.sp=.55+.07*WG.streak+rnd(0,.15)}
+function wgZone(){const w=Math.max(.09,.22-.012*WG.streak);const a=rnd(.08,.92-w);WG.z=[a,a+w];WG.sp=.55+.07*WG.streak+rnd(0,.15)}
 function wgLoop(t){if(!WG||cur!=='work'){WG&&(WG.raf=0);return}const c=$('wgc');if(c){const x=c.getContext('2d'),Wd=c.width,Hd=c.height,dt=Math.min(.05,(t-(WG.lt||t))/1000);WG.lt=t;
   WG.p+=WG.dir*WG.sp*dt;if(WG.p>1){WG.p=1;WG.dir=-1}if(WG.p<0){WG.p=0;WG.dir=1}
   x.fillStyle='#0d3b2a';x.fillRect(0,0,Wd,Hd);x.strokeStyle='rgba(120,220,160,.25)';x.lineWidth=3;
