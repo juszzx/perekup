@@ -1155,7 +1155,7 @@ const A={
  build(){const P=SLOT.map(k=>S.inv.find(i=>i.id===B[k]));if(P.some(x=>!x)||S.money<1000)return;
   addMoney(-1000,'Сборка ПК','🔧');const pc=mkPC(P);pc.paid=P.reduce((s,p)=>s+p.paid,0);pc.spent=P.reduce((s,p)=>s+p.spent,0)+1000;pc.diag=P.every(p=>p.diag)?1:0;
   S.inv=S.inv.filter(i=>!P.includes(i));S.inv.unshift(pc);SLOT.forEach(k=>B[k]='');hap('ok');S.flags=S.flags||{};S.flags.pc=1;toast('Компьютер собран! Он на складе','build');save();render()},
- reset(){if(!resetArm){resetArm=1;toast('Нажми ещё раз, чтобы стереть прогресс');setTimeout(()=>resetArm=0,3000);return}S=NEW();migrate();for(let i=0;i<70;i++)S.market.push(genListing());resetArm=0;save();goHome();toast('Новая игра')},
+ reset(){if(!resetArm){resetArm=1;toast('Нажми ещё раз, чтобы стереть прогресс');setTimeout(()=>resetArm=0,3000);return}S=NEW();migrate();for(let i=0;i<160;i++)S.market.push(genListing());resetArm=0;save();goHome();toast('Новая игра')},
  vib(){S.vib=S.vib===0?1:0;save();render()},
  ssave(){const t=q.trim();if(!t)return;S.ss=S.ss||[];if(!S.ss.includes(t)){S.ss.push(t);if(S.ss.length>8)S.ss.shift();toast(`Пришлю уведомление, когда появится «${t}»`,'market')}save();render()},
  ssdel(v){S.ss=(S.ss||[]).filter(z=>z!==v);save();render()},
@@ -1306,7 +1306,7 @@ function tick(){
  S.tk++;
  const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,24*60-1);
  if(m0<NIGHT&&S.min>=NIGHT)toast('Ночь. Продавцы спят — пора в «Сон»','sleep');
- if(R()<.75&&S.market.length<120&&S.min<LATE){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||nx.urgent))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
+ if(S.market.length<260&&S.min<LATE)for(let j=0,jn=ri(1,3);j<jn;j++){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||nx.urgent))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
  for(const s of S.sale){
   const V=val(s.it,true),ratio=s.price/V,pm=(s.pr===S.day?3:1)*(s.it.pq?1.4:1);
   if(R()<.6){const v0=s.v||0,dv=Math.round(rnd(0,3)*pm*cl(1.6-ratio*.6,.3,1.2));s.v=v0+dv;s.vh=s.vh||[0];s.vh[s.vh.length-1]+=dv;if(Math.floor(s.v/15)>Math.floor(v0/15))ev(`«${s.it.m}» — уже ${s.v} просмотров`,'my',s.it.id)}if(R()<.05*pm)s.f=(s.f||0)+1;
@@ -1334,7 +1334,7 @@ function newDay(){
  if(R()<.35){const cs=catsOpen().filter(c=>c!=='pc'),c=pick(cs),up=R()<.45,m=up?rnd(1.08,1.15):rnd(.85,.92);S.cm[c]=m;const pc=Math.round(Math.abs(m-1)*100),nm=CATS[c].n.toLowerCase();S.newsLog.unshift({d:S.day,t:up?`Дефицит: ${nm} подорожали на ${pc}%`:`Вышли новинки — б/у ${nm} подешевели на ${pc}%`});S.news=S.newsLog[0].t}
  if(S.debt){const add=Math.round(S.debt*.03);S.debt+=add;S.newsLog.unshift({d:S.day,t:`Банк: начислены проценты по кредиту ${fm(add)}`})}
  const keep=S.market.filter(x=>x.deal);for(const x of keep){x.here=0}
- S.market=keep.concat(Array.from({length:ri(65,85)},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
+ S.market=keep.concat(Array.from({length:ri(150,180)},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
  let got=0,lost=0;for(const d of S.deliv.filter(d=>d.day<=S.day)){if(d.scam){S.deliv=S.deliv.filter(z=>z!==d);lost++;S.chats.unshift({id:uid(),k:'info',who:'Служба доставки',it:d.it.m,ls:[{f:0,t:`Отправление «${d.it.m}» не поступило: продавец ${d.who} удалил аккаунт. Похоже на мошенничество — деньги не вернуть.`}],st:'done',un:1});continue}if(used()>=S.cap)break;S.inv.unshift(d.it);S.deliv=S.deliv.filter(z=>z!==d);got++}
  for(const s of S.sale)if(R()<.5)newBuyer(s);
  S.tk+=3;save();render();
@@ -2079,7 +2079,7 @@ const PKM=new Map();
 function PHC_HAS(it,i,w){const k=[it.id,i,w,it.pq?1:0,it.cond,it.bh||0,(it.def||[]).map(d=>d.k).join(''),it.cat==='pc'?it.parts.map(p=>(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|');return PHC.has(k)}
 const _card36=card;
 card=function(x){PEEK=1;let h;try{h=_card36(x)}finally{PEEK=0}PKM.set(x.id,[x.it,0,360]);return h.replace('<img alt="" loading="lazy" src=','<img alt="" data-pk="'+x.id+'" src=')};
-function v36mig(){if(S.v36)return;S.v36=1;const need=70-S.market.length;if(need>0)topUpMarket(need)}
+function v36mig(){if(S.v37)return;S.v36=1;S.v37=1;const need=160-S.market.length;if(need>0)topUpMarket(need)}
 
 load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
