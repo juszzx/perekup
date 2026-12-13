@@ -75,7 +75,29 @@ async function toAdmin(env, title, from, msg) {
   if (msg) await tg(env, 'forwardMessage', { chat_id: env.ADMIN_ID, from_chat_id: msg.chat.id, message_id: msg.message_id });
 }
 
+const PACKS = {
+  m100: { t: '100 000 ₽ в игре', st: 25 },
+  m500: { t: '500 000 ₽ в игре', st: 99 },
+  m2m: { t: '2 000 000 ₽ в игре', st: 299 },
+  cap10: { t: 'Склад +10 мест', st: 49 },
+};
+
 async function onUpdate(env, u) {
+  if (u.pre_checkout_query) {
+    const q = u.pre_checkout_query, pk = String(q.invoice_payload || '').split('|')[0];
+    const ok = !!PACKS[pk] && q.currency === 'XTR' && q.total_amount === PACKS[pk].st;
+    return tg(env, 'answerPreCheckoutQuery', ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: 'Этот товар больше недоступен, обнови игру' });
+  }
+  if (u.message && u.message.successful_payment) {
+    const m = u.message, sp = m.successful_payment, [pk, uid] = String(sp.invoice_payload || '').split('|');
+    if (env.DB) {
+      await dbInit(env);
+      await env.DB.prepare('INSERT OR IGNORE INTO pays (charge, uid, pack, stars, ts, claimed) VALUES (?1,?2,?3,?4,?5,0)').bind(sp.telegram_payment_charge_id, Number(uid) || m.from.id, pk, sp.total_amount, Date.now()).run();
+    }
+    await tg(env, 'sendMessage', { chat_id: m.chat.id, text: `Спасибо за поддержку! ⭐ «${PACKS[pk] ? PACKS[pk].t : pk}» уже в игре — открой её 👇`, reply_markup: kb() });
+    if (env.ADMIN_ID) await tg(env, 'sendMessage', { chat_id: env.ADMIN_ID, parse_mode: 'HTML', text: `⭐ <b>Донат ${sp.total_amount} звёзд</b>\nОт: ${who(m.from)}\nПакет: ${esc(PACKS[pk] ? PACKS[pk].t : pk)}` });
+    return;
+  }
   if (u.callback_query) {
     const q = u.callback_query, chat = q.message.chat.id;
     await tg(env, 'answerCallbackQuery', { callback_query_id: q.id });
@@ -115,6 +137,7 @@ async function dbInit(env) {
   if (dbReady) return;
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS scores (id INTEGER PRIMARY KEY, name TEXT, profit INTEGER, sold INTEGER, lvl INTEGER, money INTEGER, ts INTEGER)').run();
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, name TEXT, first INTEGER, ts INTEGER)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS pays (charge TEXT PRIMARY KEY, uid INTEGER, pack TEXT, stars INTEGER, ts INTEGER, claimed INTEGER)').run();
   dbReady = true;
 }
 const ONLINE_MS = 5 * 60 * 1000, DAY_MS = 24 * 3600 * 1000;
@@ -133,7 +156,8 @@ async function statsText(env) {
   await dbInit(env);
   const c = await counts(env);
   const top = (await env.DB.prepare('SELECT name,profit FROM scores ORDER BY profit DESC LIMIT 3').all()).results || [];
-  return `📊 <b>Статистика</b>\n\n🟢 Сейчас в игре: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>` + (top.length ? `\n\n🏆 Топ:\n` + top.map((p, i) => `${i + 1}. ${esc(p.name)} — ${Math.round(p.profit).toLocaleString('ru-RU')} ₽`).join('\n') : '');
+  const don = await env.DB.prepare('SELECT COUNT(*) AS c, COALESCE(SUM(stars),0) AS s FROM pays').first();
+  return `📊 <b>Статистика</b>\n\n🟢 Сейчас в игре: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>\n⭐ Донатов: <b>${don ? don.c : 0}</b> на <b>${don ? don.s : 0}</b> звёзд` + (top.length ? `\n\n🏆 Топ:\n` + top.map((p, i) => `${i + 1}. ${esc(p.name)} — ${Math.round(p.profit).toLocaleString('ru-RU')} ₽`).join('\n') : '');
 }
 const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...CORS, 'content-type': 'application/json' } });
 const nm = u => ((u.first_name || 'Игрок') + (u.last_name ? ' ' + u.last_name[0] + '.' : '')).slice(0, 24);
@@ -178,6 +202,24 @@ export default {
       await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts').bind(user.id, nm(user), now).run();
       return J({ ok: true, online: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - ONLINE_MS) });
     }
+    // донат: счёт на оплату звёздами
+    if (url.pathname === '/invoice' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
+      const p = PACKS[b.pack]; if (!p) return J({ ok: false, error: 'pack' }, 400);
+      const r = await tg(env, 'createInvoiceLink', { title: 'Перекуп: Техника', description: p.t, payload: `${b.pack}|${user.id}|${Date.now()}`, currency: 'XTR', prices: [{ label: p.t, amount: p.st }] });
+      return r.ok ? J({ ok: true, link: r.result }) : J({ ok: false, error: r.description || 'tg' }, 500);
+    }
+    // донат: забрать оплаченное
+    if (url.pathname === '/claim' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
+      if (!env.DB) return J({ ok: false, error: 'db' }, 500);
+      await dbInit(env);
+      const rows = (await env.DB.prepare('SELECT charge, pack FROM pays WHERE uid=?1 AND claimed=0').bind(user.id).all()).results || [];
+      for (const x of rows) await env.DB.prepare('UPDATE pays SET claimed=1 WHERE charge=?1').bind(x.charge).run();
+      return J({ ok: true, items: rows });
+    }
     if (url.pathname === '/top' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
@@ -192,7 +234,7 @@ export default {
       return J({ ok: true, me, total: tot ? tot.c : 0, online: c.online, players: c.total, top: top.map(p => ({ name: p.name, profit: p.profit, sold: p.sold, lvl: p.lvl, me: p.id === user.id })) });
     }
     if (url.pathname === '/setup') {
-      const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+      const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
       const cmd = await tg(env, 'setMyCommands', { commands: [
         { command: 'start', description: '🎮 Играть и меню' },
         { command: 'bug', description: '🐞 Сообщить о баге' },
