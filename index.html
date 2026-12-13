@@ -873,7 +873,7 @@ function migrate(){const d={min:540,fav:[],ops:[],debt:0,rev:[],deliv:[],newsLog
  for(const s of S.sale)if(s.v==null){s.v=0;s.f=0}}
 function sellerInfo(x){const hid=defs(x.it).some(z=>!z.d.kn);x.rt=+(hid?rnd(3.4,4.7):rnd(4.2,5)).toFixed(1);x.nr=R()<.15?ri(0,2):ri(3,160);x.since=ri(2014,2025);x.resp=pick(['за 5 минут','за 15 минут','в течение часа','за пару часов'])}
 const hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const LATE=22*60,NIGHT=23*60;
+const LATE=22*60,NIGHT=23*60,MIDN=24*60,TMAX=24*60+359;
 function trips(x){if(x.scam)return [];const k=x.km,o=[],w=(S.wx||{}).k,wm=w==='rain'?1.35:w==='snow'?1.6:1,bm=w==='rain'?1.1:w==='snow'?1.25:1,tm=(w==='rain'||w==='snow'?1.3:1)*(surge()?1.4:1);
  if(k<=3.5)o.push({m:'walk',e:'🚶',n:'Пешком',t:Math.max(5,Math.round(k*12*wm)),p:0,note:wm>1?(w==='snow'?'по снегу':'под дождём'):''});
  o.push({m:'bus',e:'🚌',n:'Автобус',t:Math.round((10+k*3.2)*bm),p:k>12?120:60,note:k>12?'с пересадкой':''});
@@ -979,7 +979,7 @@ function spark(){const pts=[];let m=S.money;const ops=S.ops.slice(0,24);pts.push
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="34" preserveAspectRatio="none"><polyline fill="none" stroke="#34c759" stroke-width="2" points="${pts.map((v,i)=>`${(i/(pts.length-1||1)*W).toFixed(1)},${(H-2-(mx===mn?.5:(v-mn)/(mx-mn))*(H-4)).toFixed(1)}`).join(' ')}"/></svg>`}
 function vHome(){const l=lvl(S.xp),lo=LV[l-1],hi=LV[l]||LV[l-1]*2,w=WX[(S.wx||{}).k]||WX.clear;
  return `<div class="wgs">
- <div class="wg glass" data-o="sleep"><div class="ttl">${wday()} · день ${S.day}</div><div class="big">${hhmm(S.min)}</div><div class="sm">${S.min>=NIGHT?'Ночь, пора спать':S.min>=LATE?'Продавцы расходятся':'Рынок открыт до 22:00'}</div></div>
+ <div class="wg glass" data-o="sleep"><div class="ttl">${wday()} · день ${S.day}</div><div class="big">${hhmm(S.min)}</div><div class="sm">${S.min>=MIDN?'Нет сил, иди спать 😴':S.min>=NIGHT?'Ночь, пора спать':S.min>=LATE?'Продавцы расходятся':'Рынок открыт до 22:00'}</div></div>
  <div class="wg glass" data-o="map"><div class="ttl">Погода</div><div class="row sb2"><div class="big" style="font-size:44px">${S.wx.t>0?'+':''}${S.wx.t}°</div><div style="width:40px;height:40px">${w.ic}</div></div><div class="sm">${w.n}${S.wx.k==='rain'||S.wx.k==='snow'?' · пешком дольше':''}${surge()?' · такси дороже':''}</div></div>
  <div class="wg wide glass" data-o="bank" style="flex-direction:column;align-items:stretch;gap:4px"><div class="row sb2"><span class="ttl">Перекуп Банк</span><span class="sm">${S.debt?'кредит '+fm(S.debt):'уровень '+l}</span></div><div class="row sb2" style="align-items:flex-end"><div class="md" style="font-size:28px">${fm(S.money)}</div><div style="width:46%">${spark()}</div></div><div class="bar" style="margin-top:2px"><i style="width:${cl((S.xp-lo)/(hi-lo)*100,0,100)}%"></i></div></div>
  </div>
@@ -1236,7 +1236,7 @@ $('apps').onclick=e=>{
  const i=t.closest('[data-i]');if(i){hap();openItem(i.dataset.i);return}
  const s=t.closest('[data-s]');if(s){hap();openSale(s.dataset.s);return}
  const c=t.closest('[data-c]');if(c){hap();openChat(c.dataset.c);return}
- const a=t.closest('[data-a]');if(a&&A[a.dataset.a]){hap();A[a.dataset.a](a.dataset.v);return}
+ const a=t.closest('[data-a]');if(a&&A[a.dataset.a]){if(tired(a.dataset.a)){noEnergy();return}hap();A[a.dataset.a](a.dataset.v);return}
 };
 $('apps').oninput=e=>{if(e.target.id==='q'){q=e.target.value;render()}};
 $('apps').onchange=e=>{const s=e.target.closest('[data-slot]');if(s){B[s.dataset.slot]=s.value;render()}};
@@ -1245,13 +1245,17 @@ $('shB').addEventListener('scroll',e=>{const g=e.target;if(g.classList&&g.classL
 $('shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cm'){e.preventDefault();const b=$('shB').querySelector('.snd');if(b)b.click()}});
 $('shB').onclick=e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
- const a=b.dataset.act,id=b.dataset.id;hap();
+ const a=b.dataset.act,id=b.dataset.id;
+ if(tired(a)){noEnergy();return}hap();
  const L=()=>S.market.find(x=>x.id===id),I=()=>S.inv.find(x=>x.id===id),C=()=>S.chats.find(x=>x.id===id);
  const tx=['offer','qoffer','takectr','call','ask','offer1','send'].includes(a)?L():null,tc=['ctr','acc','dec','refund','deny','csend'].includes(a)?C():null,n0=tx?tx.talk.length:tc?tc.ls.length:0;
  act(b,a,id,L,I,C);
  if(tx&&S.market.includes(tx))hold(tx,'talk',n0);if(tc)hold(tc,'ls',n0);
  save();drawSheet();render();
 };
+const TIRED=new Set(['go','mgo','mgot','fix','diag','clean','insp','disasm','scrap','buy','dlv','call','write','offer','offer1','qoffer','send','ask','acc','ctr','takectr','list','reprice','shopput','wstart','weld']);
+function tired(a){return S.min>=MIDN&&TIRED.has(a)}
+function noEnergy(){toast('Не хватает энергии 😴 Поспи','sleep');hap('err')}
 function act(b,a,id,L,I,C){
  if(a==='reset2'){S=NEW();migrate();for(let i=0;i<10;i++)S.market.push(genListing());save();closeSheet();goHome();applyTheme();setWall();toast('Новая игра');return}
  if(a==='close'){closeSheet();return}
@@ -1278,7 +1282,7 @@ function act(b,a,id,L,I,C){
  if(a==='pq'){const it=I();if(!it||S.money<300)return;addMoney(-300,'Фотосессия товара','📸');it.spent+=300;it.pq=1;toast('📸 Новые фото готовы','inv');hap('ok')}
  if(a==='promo'){const s=S.sale.find(y=>y.it.id===id);if(!s||S.money<300)return;addMoney(-300,'Продвижение объявления','🚀');s.it.spent+=300;s.pr=S.day;qp('promo');toast('🚀 Объявление продвигается','market');hap('ok')}
  if(a==='insp'){const x=L();if(!x.here){toast('Сначала доберись до продавца','map');return}if(x.nc){toast('Продавец не даёт проверять','market');return}const c=diagCost(x.it)/2;if(S.money<c){toast('Не хватает денег','bank');return}
-  addMoney(-c,'Проверка при встрече','🔍');x.insp=1;x.inspCost=c;qp('insp');S.min=Math.min(S.min+15,24*60-1);let f=0;for(const z of defs(x.it))if(!z.d.kn&&R()<inspP(x.it)){z.d.kn=1;f++}
+  addMoney(-c,'Проверка при встрече','🔍');x.insp=1;x.inspCost=c;qp('insp');S.min=Math.min(S.min+15,TMAX);let f=0;for(const z of defs(x.it))if(!z.d.kn&&R()<inspP(x.it)){z.d.kn=1;f++}
   x.talk.push({f:2,t:f?`🔍 Проверка: нашёл ${f} проблем${f===1?'у':'ы'}`:'🔍 Проверка: на вид всё нормально'});hap(f?'warn':'ok')}
  if(a==='offer'){const x=L();offer(x,+$('ofr').value)}
  if(a==='qoffer'){const x=L();offer(x,rp(x.ask*+b.dataset.p))}
@@ -1289,10 +1293,10 @@ function act(b,a,id,L,I,C){
   if(S.money<p)return;
   addMoney(-p,'Покупка: '+x.it.m,'🛒');qp('buy');x.it.paid=p;x.it.spent=(x.inspCost||0)+(x.tc||0);S.inv.unshift(x.it);S.market=S.market.filter(y=>y!==x);S.st.b++;hap('ok');toast('Куплено! Товар на складе','inv');save();closeSheet();return}
  if(a==='fix'){const it=I();const o=it.cat==='pc'?it.parts.find(p=>p.id===b.dataset.o):it;const c=fixCost(o,b.dataset.k);if(S.money<c)return;
-  addMoney(-c,'Ремонт: '+DK[o.cat][b.dataset.k].n.toLowerCase(),'🔧');it.spent+=c;o.def=o.def.filter(d=>d.k!==b.dataset.k);if(b.dataset.k==='bat')o.bh=100;const tm=ri(40,90);S.min=Math.min(S.min+tm,24*60-1);qp('fix');toast(`Починено за ${tm} мин`,'inv');hap('ok')}
- if(a==='diag'){const it=I();const c=diagCost(it);if(S.money<c)return;addMoney(-c,'Диагностика','🔬');it.spent+=c;it.diag=1;S.min=Math.min(S.min+25,24*60-1);let f=0;for(const z of defs(it))if(!z.d.kn){z.d.kn=1;f++}
+  addMoney(-c,'Ремонт: '+DK[o.cat][b.dataset.k].n.toLowerCase(),'🔧');it.spent+=c;o.def=o.def.filter(d=>d.k!==b.dataset.k);if(b.dataset.k==='bat')o.bh=100;const tm=ri(40,90);S.min=Math.min(S.min+tm,TMAX);qp('fix');toast(`Починено за ${tm} мин`,'inv');hap('ok')}
+ if(a==='diag'){const it=I();const c=diagCost(it);if(S.money<c)return;addMoney(-c,'Диагностика','🔬');it.spent+=c;it.diag=1;S.min=Math.min(S.min+25,TMAX);let f=0;for(const z of defs(it))if(!z.d.kn){z.d.kn=1;f++}
   toast(f?`Найдено скрытых дефектов: ${f}`:'Скрытых дефектов нет ✅','inv');hap(f?'warn':'ok')}
- if(a==='clean'){const it=I();const c=cleanCost(it);if(S.money<c)return;addMoney(-c,'Чистка','✨');it.spent+=c;it.clean=1;S.min=Math.min(S.min+20,24*60-1);
+ if(a==='clean'){const it=I();const c=cleanCost(it);if(S.money<c)return;addMoney(-c,'Чистка','✨');it.spent+=c;it.clean=1;S.min=Math.min(S.min+20,TMAX);
   if(it.cat==='pc')it.parts.forEach(p=>p.cond=Math.min(97,p.cond+ri(4,8)));else it.cond=Math.min(97,it.cond+ri(6,14));toast('Как новенький ✨','inv')}
  if(a==='list'){const it=I();const p=Math.round(+$('sp').value);if(!p||p<100){toast('Укажи цену','market');return}
   if((S.eq||{}).light)it.pq=1;S.inv=S.inv.filter(y=>y!==it);S.sale.unshift({it,price:p,day:S.day,v:0,f:0,vh:[0]});toast('Объявление опубликовано','market');save();closeSheet();return}
@@ -1320,7 +1324,7 @@ function travel(x,o){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.transition=`left ${dur}ms linear`;v.style.left='100%'}));
  const upd=()=>{const f=Math.min(1,(Date.now()-t0)/dur);$('tripS').textContent=`${x.area} · ${x.km} км · осталось ~${Math.ceil(o.t*(1-f))} мин`};upd();
  const iv=setInterval(upd,200);
- setTimeout(()=>{clearInterval(iv);$('trip').classList.remove('on');travelling=0;S.min=Math.min(S.min+o.t,24*60-1);
+ setTimeout(()=>{clearInterval(iv);$('trip').classList.remove('on');travelling=0;S.min=Math.min(S.min+o.t,TMAX);
   if(!S.market.includes(x)){save();render();return}
   const V=val(x.it,true),rate=.0035*(x.urgent?2.5:1)*(x.ask<V*.85?1.8:1)*(x.deal?.4:1);
   if(R()<1-Math.exp(-o.t*rate)){S.market=S.market.filter(y=>y!==x);save();render();hap('err');
@@ -1358,8 +1362,9 @@ function newBuyer(s){
 }
 function tick(){
  S.tk++;
- const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,24*60-1);
+ const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,TMAX);
  if(m0<NIGHT&&S.min>=NIGHT)toast('Ночь. Продавцы спят — пора в «Сон»','sleep');
+ if(m0<MIDN&&S.min>=MIDN)toast('Полночь. Сил больше нет — пора спать 😴','sleep');
  if(S.market.length<380&&S.min<LATE)for(let j=0,jn=ri(1,4);j<jn;j++){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||nx.urgent))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
  for(const s of S.sale){if(s.res)continue;
   const V=val(s.it,true),ratio=s.price/V,pm=(s.pr===S.day?3:1)*(s.it.pq?1.4:1);
@@ -1634,7 +1639,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.7</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.8</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2341,7 +2346,7 @@ function meetGo(id){const m=(S.meet||[]).find(z=>z.id===id);if(!m)return;
  if(m.day!==S.day){toast('Встреча не сегодня','cal');return}
  if(S.min>m.at+60){meetMiss(m);return}
  const c=S.chats.find(z=>z.id===m.cid);S.meet=S.meet.filter(z=>z!==m);
- S.min=Math.min(Math.max(S.min+20,m.at+10),24*60-1);
+ S.min=Math.min(Math.max(S.min+20,m.at+10),TMAX);
  if(!c){toast('Покупатель пропал','cal');return}
  c._go=1;c.st='open';c.ls.push({f:2,t:`Ты на месте · ${hhmm(S.min)}`});sellTo(c,m.price,true);delete c._go;save();render(1)}
 function meetMiss(m){S.meet=S.meet.filter(z=>z!==m);const c=S.chats.find(z=>z.id===m.cid);const s=S.sale.find(y=>y.it.id===m.sid);if(s)delete s.res;
@@ -2464,7 +2469,7 @@ function wgWeld(){const g=WG;if(!g)return;const ok=g.p>=g.z[0]&&g.p<=g.z[1];g.re
  if(hits>=3){g.streak++;pay=rp((hits===4?230:130)*(1+Math.min(.3,g.streak*.03)));S.wkb=Math.max(S.wkb||0,g.streak);toast(hits===4?`Идеально! +${fm(pay)}`:`Починил, но криво. +${fm(pay)}`,'work')}
  else{g.streak=0;toast('Клиент недоволен — телефон не починен 😬','work')}
  if(pay){addMoney(pay,'Подработка в сервисе','🛠');S.wkm=(S.wkm||0)+pay;gainXp(12)}
- S.wk=(S.wk||0)+45;S.min=Math.min(S.min+45,24*60-1);save();
+ S.wk=(S.wk||0)+45;S.min=Math.min(S.min+45,TMAX);save();
  if((S.wk||0)>=480||S.min>=1260){toast('Смена окончена','work');WG=null;render(1);return}
  wgNew();render(1)}
 Object.assign(A,{wstart(){wgStart()},weld(){wgWeld()},wstop(){WG=null;render(1)}});
@@ -2606,7 +2611,7 @@ function meetTravel(id,mode){const m=(S.meet||[]).find(z=>z.id===id);if(!m)retur
  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.transition=`left ${dur}ms linear`;v.style.left='100%'}));
  const upd=()=>{const f=Math.min(1,(Date.now()-t0)/dur);$('tripS').textContent=`м. ${m.place} · ${m.km} км · осталось ~${Math.ceil(o.t*(1-f))} мин`};upd();const iv=setInterval(upd,200);
  setTimeout(()=>{clearInterval(iv);$('trip').classList.remove('on');travelling=0;
-  const arr=Math.min(S.min+o.t,24*60-1),late=arr-m.at;S.min=Math.max(arr,m.at);
+  const arr=Math.min(S.min+o.t,TMAX),late=arr-m.at;S.min=Math.max(arr,m.at);
   const c=S.chats.find(z=>z.id===m.cid);S.meet=S.meet.filter(z=>z!==m);
   if(!c){toast('Покупатель пропал','cal');save();render();return}
   if(late>45){const s=S.sale.find(y=>y.it.id===m.sid);if(s)delete s.res;S.rep=Math.max(0,S.rep-3);c.ls.push({f:2,t:`Ты на месте · ${hhmm(S.min)}, опоздал на ${late} мин`},{f:0,t:pick(['Я тебя час ждал, уже уехал. Не пиши больше','Ты серьёзно? Я ушёл давно'])});c.st='gone';
@@ -2756,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.7';
+const BUILD='4.8';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
