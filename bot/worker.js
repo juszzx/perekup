@@ -1,0 +1,140 @@
+// Бот «Перекуп: Техника» — Cloudflare Worker
+// Секрет BOT_TOKEN (токен от @BotFather), переменная ADMIN_ID (твой Telegram ID, куда слать баги)
+const GAME_URL = 'https://juszzx.github.io/perekup/';
+const CHANNEL_URL = 'https://t.me/perekup_tech_news';
+const WELCOME_IMG = 'https://juszzx.github.io/perekup/welcome.jpg';
+const BUG_ASK = '🐞 Опиши баг одним сообщением: что делал и что пошло не так. Можно приложить скриншот.';
+
+const WELCOME = `<b>📱 Перекуп: Техника</b>
+
+Привет! Это симулятор перекупа прямо в Телеграме 💰
+
+🔎 Ищи телефоны, видеокарты, ноуты и консоли дешевле рынка
+🗣 Торгуйся с продавцами — и не дай себя развести
+🗺 Катайся за товаром по настоящей карте Москвы
+💸 Продавай с наваром, качай репутацию и стань королём перекупа
+
+Жми <b>«Играть»</b> 👇`;
+
+const HELP = `<b>❓ Как играть</b>
+
+1. Открой <b>Барахолку</b> и найди то, что продают дешевле рынка. Цены сверяй в приложении «Интернет».
+2. Напиши или позвони продавцу, поторгуйся.
+3. Доберись до него (пешком, на автобусе или такси), проверь товар и купи.
+4. Почини или почисти, выстави подороже и дождись покупателя.
+5. Остерегайся реплик, утопленников и мошенников с предоплатой 😉
+
+Новости и обновления — в канале 📢`;
+
+const kb = () => ({
+  inline_keyboard: [
+    [{ text: '🎮 Играть', web_app: { url: GAME_URL } }],
+    [{ text: '📢 Канал с новостями', url: CHANNEL_URL }],
+    [{ text: '🐞 Сообщить о баге', callback_data: 'bug' }, { text: '❓ Как играть', callback_data: 'help' }],
+  ],
+});
+
+async function tg(env, method, body) {
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  return r.json();
+}
+async function sha256hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? new TextEncoder().encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(data)));
+}
+// проверка подписи Telegram WebApp initData
+async function checkInit(env, initData) {
+  try {
+    const p = new URLSearchParams(initData); const hash = p.get('hash'); if (!hash) return null; p.delete('hash');
+    const dcs = [...p.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => `${k}=${v}`).join('\n');
+    const secret = await hmac('WebAppData', env.BOT_TOKEN);
+    const h = [...await hmac(secret, dcs)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (h !== hash) return null;
+    return JSON.parse(p.get('user') || '{}');
+  } catch (e) { return null; }
+}
+const esc = s => String(s || '').replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+const who = u => `${esc([u.first_name, u.last_name].filter(Boolean).join(' '))}${u.username ? ' @' + esc(u.username) : ''} (id ${u.id})`;
+
+async function sendWelcome(env, chat) {
+  const r = await tg(env, 'sendPhoto', { chat_id: chat, photo: WELCOME_IMG, caption: WELCOME, parse_mode: 'HTML', reply_markup: kb() });
+  if (!r.ok) await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: kb() });
+}
+async function askBug(env, chat) {
+  await tg(env, 'sendMessage', { chat_id: chat, text: BUG_ASK, reply_markup: { force_reply: true, input_field_placeholder: 'Что сломалось?' } });
+}
+async function toAdmin(env, title, from, msg) {
+  if (!env.ADMIN_ID) return;
+  await tg(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: `${title}\nОт: ${who(from)}`, parse_mode: 'HTML' });
+  if (msg) await tg(env, 'forwardMessage', { chat_id: env.ADMIN_ID, from_chat_id: msg.chat.id, message_id: msg.message_id });
+}
+
+async function onUpdate(env, u) {
+  if (u.callback_query) {
+    const q = u.callback_query, chat = q.message.chat.id;
+    await tg(env, 'answerCallbackQuery', { callback_query_id: q.id });
+    if (q.data === 'bug') await askBug(env, chat);
+    if (q.data === 'help') await tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: kb() });
+    return;
+  }
+  const m = u.message; if (!m || m.chat.type !== 'private') return;
+  const chat = m.chat.id, t = (m.text || m.caption || '').trim();
+  if (t.startsWith('/start')) {
+    if (t.includes('bug')) return askBug(env, chat);
+    return sendWelcome(env, chat);
+  }
+  if (t.startsWith('/bug')) {
+    const rest = t.replace(/^\/bug(@\w+)?/, '').trim();
+    if (!rest) return askBug(env, chat);
+    await toAdmin(env, '🐞 <b>Баг-репорт</b>', m.from, m);
+    return tg(env, 'sendMessage', { chat_id: chat, text: 'Спасибо! Передал разработчику 🙌', reply_markup: kb() });
+  }
+  if (t.startsWith('/help')) return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: kb() });
+  if (t.startsWith('/myid')) return tg(env, 'sendMessage', { chat_id: chat, text: `Твой ID: ${m.from.id}` });
+  if (String(m.from.id) === String(env.ADMIN_ID) && m.reply_to_message && m.reply_to_message.forward_origin) return; // админ отвечает в своём чате — игнор
+  const isBug = m.reply_to_message && (m.reply_to_message.text || '').startsWith('🐞 Опиши баг');
+  await toAdmin(env, isBug ? '🐞 <b>Баг-репорт</b>' : '💬 <b>Сообщение боту</b>', m.from, m);
+  return tg(env, 'sendMessage', { chat_id: chat, text: isBug ? 'Спасибо! Баг передал разработчику, скоро починим 🛠' : 'Спасибо, передал разработчику 👌 А играть — тут 👇', reply_markup: kb() });
+}
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    const secret = (await sha256hex('wh:' + env.BOT_TOKEN)).slice(0, 48);
+    // Telegram webhook
+    if (url.pathname === '/tg' && req.method === 'POST') {
+      if (req.headers.get('x-telegram-bot-api-secret-token') !== secret) return new Response('no', { status: 403 });
+      try { await onUpdate(env, await req.json()); } catch (e) { console.log('err', e && e.stack); }
+      return new Response('ok');
+    }
+    // баг-репорт прямо из игры
+    if (url.pathname === '/bug' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const user = await checkInit(env, b.initData || '');
+      if (!user) return new Response(JSON.stringify({ ok: false, error: 'auth' }), { status: 401, headers: { ...CORS, 'content-type': 'application/json' } });
+      const text = String(b.text || '').slice(0, 1500), info = String(b.info || '').slice(0, 800);
+      if (env.ADMIN_ID) await tg(env, 'sendMessage', { chat_id: env.ADMIN_ID, parse_mode: 'HTML', text: `🐞 <b>Баг из игры</b>\nОт: ${who(user)}\n\n${esc(text)}\n\n<i>${esc(info)}</i>` });
+      return new Response(JSON.stringify({ ok: true }), { headers: { ...CORS, 'content-type': 'application/json' } });
+    }
+    // однократная настройка: вебхук + команды
+    if (url.pathname === '/setup') {
+      const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+      const cmd = await tg(env, 'setMyCommands', { commands: [
+        { command: 'start', description: '🎮 Играть и меню' },
+        { command: 'bug', description: '🐞 Сообщить о баге' },
+        { command: 'help', description: '❓ Как играть' },
+      ] });
+      return new Response(JSON.stringify({ webhook: wh, commands: cmd, admin: !!env.ADMIN_ID }, null, 2), { headers: { 'content-type': 'application/json' } });
+    }
+    return new Response('Перекуп: Техника bot ✔');
+  },
+};
