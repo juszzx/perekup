@@ -105,6 +105,12 @@ async function onUpdate(env, u) {
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
+async function dbInit(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS scores (id INTEGER PRIMARY KEY, name TEXT, profit INTEGER, sold INTEGER, lvl INTEGER, money INTEGER, ts INTEGER)').run();
+}
+const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...CORS, 'content-type': 'application/json' } });
+const nm = u => ((u.first_name || 'Игрок') + (u.last_name ? ' ' + u.last_name[0] + '.' : '')).slice(0, 24);
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -126,6 +132,28 @@ export default {
       return new Response(JSON.stringify({ ok: true }), { headers: { ...CORS, 'content-type': 'application/json' } });
     }
     // однократная настройка: вебхук + команды
+    if (url.pathname === '/score' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
+      if (!env.DB) return J({ ok: false, error: 'db' }, 500);
+      await dbInit(env);
+      const n = (v, mx) => Math.max(-mx, Math.min(mx, Math.round(+v || 0)));
+      await env.DB.prepare('INSERT INTO scores (id,name,profit,sold,lvl,money,ts) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(id) DO UPDATE SET name=excluded.name, profit=excluded.profit, sold=excluded.sold, lvl=excluded.lvl, money=excluded.money, ts=excluded.ts')
+        .bind(user.id, nm(user), n(b.profit, 1e10), n(b.sold, 1e6), n(b.lvl, 100), n(b.money, 1e10), Date.now()).run();
+      return J({ ok: true });
+    }
+    if (url.pathname === '/top' && req.method === 'POST') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
+      if (!env.DB) return J({ ok: false, error: 'db' }, 500);
+      await dbInit(env);
+      const top = (await env.DB.prepare('SELECT id,name,profit,sold,lvl FROM scores ORDER BY profit DESC LIMIT 50').all()).results || [];
+      const meRow = await env.DB.prepare('SELECT profit FROM scores WHERE id=?1').bind(user.id).first();
+      let me = null;
+      if (meRow) { const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE profit > ?1').bind(meRow.profit).first(); me = { rank: (r ? r.c : 0) + 1, profit: meRow.profit }; }
+      const tot = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores').first();
+      return J({ ok: true, me, total: tot ? tot.c : 0, top: top.map(p => ({ name: p.name, profit: p.profit, sold: p.sold, lvl: p.lvl, me: p.id === user.id })) });
+    }
     if (url.pathname === '/setup') {
       const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
       const cmd = await tg(env, 'setMyCommands', { commands: [
