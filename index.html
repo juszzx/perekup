@@ -714,24 +714,36 @@ function genListing(){
 }
 
 /* ================== сохранение ================== */
-let cloudT=0;
+let cloudT=0,cloudOK=false,bkDay=-1;
+const hasCloud=()=>!!(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'));
+function cloudPut(pre,s){const n=Math.ceil(s.length/3800);for(let i=0;i<n;i++)tg.CloudStorage.setItem(pre+i,s.slice(i*3800,(i+1)*3800));tg.CloudStorage.setItem(pre+'n',String(n))}
 function save(){
  S.ts=Date.now();
  const s=JSON.stringify(S);
  try{localStorage.setItem(KEY,s)}catch(e){}
- if(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')&&Date.now()-cloudT>8000){
+ try{if(!S.fresh)localStorage.setItem(KEY+'_bk',s)}catch(e){}
+ // в облако пишем только после того, как прочитали, что там лежит, — иначе новая игра затрёт прогресс
+ if(hasCloud()&&cloudOK&&Date.now()-cloudT>8000){
   cloudT=Date.now();
-  tgTry(()=>{const n=Math.ceil(s.length/3800);for(let i=0;i<n;i++)tg.CloudStorage.setItem('c'+i,s.slice(i*3800,(i+1)*3800));tg.CloudStorage.setItem('cn',String(n))});
+  tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
+function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
+ if(!S||S.v!==1){try{const s=localStorage.getItem(KEY+'_bk');if(s){const c=JSON.parse(s);if(c&&c.v===1)S=c}}catch(e){}}
 
- if(!S||S.v!==1){S=NEW();for(let i=0;i<10;i++)S.market.push(genListing());S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
- if(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')){
-  tgTry(()=>tg.CloudStorage.getItem('cn',(e,n)=>{n=+n;if(e||!n)return;const ks=[...Array(n)].map((_,i)=>'c'+i);
-   tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return;try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));if(c&&c.v===1&&c.ts>(S.ts||0)){S=c;migrate();render()}}catch(x){}})}));
- }
+ if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
+ if(hasCloud()){
+  let done=false;
+  const fin=c=>{if(done)return;done=true;
+   // берём облако, если тут новая игра, или если облако свежее и это та же (не сброшенная) игра
+   if(c&&(S.fresh||(c.ts>(S.ts||0)&&(c.day||0)>=(S.day||0)))){const was=S.fresh;S=c;delete S.fresh;fullMig();try{applyTheme();setWall()}catch(e){}render();if(was)setTimeout(()=>toast('Прогресс восстановлен из облака ☁️'),900)}
+   delete S.fresh;cloudOK=true;cloudT=0;save()};
+  tgTry(()=>cloudGet('c',c=>{if(c&&!(S.fresh&&(c.day||0)<=1&&(c.xp||0)<20))return fin(c);cloudGet('b',b=>{if(b&&(!c||(b.day||0)>(c.day||0)))fin(b);else fin(c)})}));
+  setTimeout(()=>{if(!done&&!S.fresh){cloudOK=true}},15000);
+ }else delete S.fresh;
 }
 
 /* ================== обои ================== */
@@ -1607,7 +1619,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.2</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.2.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
