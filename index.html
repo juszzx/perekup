@@ -196,6 +196,59 @@ h2{font-size:20px;font-weight:700;margin:18px 2px 10px;letter-spacing:-.4px}
 .qrow{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:5px}.qrow .qb{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.qrow .qb i{display:block;height:100%;background:#34c759}
 .ico{width:18px;height:18px;vertical-align:-3px;display:inline-block}
 .wps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wps button{aspect-ratio:9/16;border-radius:12px;overflow:hidden;position:relative}.wps button.on{box-shadow:0 0 0 3px var(--acc)}.wps svg{width:100%;height:100%}
+/* ===== v3 design system ===== */
+.dk{--bg:#101114;--bg2:#17191E;--card:#1D2027;--chip:#252933;--ink:#F4F5F7;--mut:#9298A5;--line:rgba(255,255,255,.07);--acc:#54A9FF;--grn:#35D07F;--red:#FF5B64;--org:#FFAD55;--yel:#FFAD55}
+:root{--hk:#F4F5F7}
+.pos{color:var(--grn,#35D07F)}.neg{color:var(--red,#FF5B64)}
+#scr{--grn:#35D07F;--red:#FF5B64;--acc:#54A9FF;--org:#FFAD55}
+.noanim *,.noanim *::before,.noanim *::after{animation:none!important;transition:none!important}
+button,.li,.lc,.hcard,.evr,.slc,.trb{transition:transform .18s var(--ease),opacity .18s,background .2s}
+button:active,.li:active,.lc:active,.hcard:active,.evr:active,.trb:active{transform:scale(.97)}
+.card{border-radius:16px}.li{border-radius:16px}
+.dk .card,.dk .li,.dk .lastm{background:var(--card)}
+.dk .bb.i{background:#252933}.dk .bb.o{background:#2d5f99;color:#fff}.dk .bb .bt{color:rgba(255,255,255,.55)}
+.dk .ck.rd{color:#9fd0ff}
+.dk .tb{background:rgba(23,25,30,.92)}
+.dk .bcard{background:linear-gradient(135deg,#1f6f4f,#16302a 70%);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.dk .op{border-color:var(--line)}
+/* home */
+.home{padding:0;display:block}
+.hsc{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:46px 14px 130px;-webkit-overflow-scrolling:touch}.hsc::-webkit-scrollbar{width:0}
+.home .dock{position:absolute;left:10px;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));margin:0;z-index:5}
+.hh{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 2px 12px}
+.hd{font-size:26px;font-weight:700;letter-spacing:-.5px}.hdt{font-size:13px;color:rgba(255,255,255,.6);margin-top:1px}
+.chipb{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;background:rgba(29,32,39,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:.5px solid rgba(255,255,255,.08);font-size:13.5px;font-weight:600;color:#fff}
+.hsrch{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:rgba(37,41,51,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:rgba(255,255,255,.6);margin-bottom:12px;border:.5px solid rgba(255,255,255,.06)}
+.hsrch input{flex:1;border:0;background:none;outline:none;color:#fff;height:100%;font-size:15px}.hsrch input::placeholder{color:rgba(255,255,255,.45)}
+.hcard{background:rgba(29,32,39,.78);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:.5px solid rgba(255,255,255,.07);border-radius:18px;padding:14px;margin-bottom:10px;color:#F4F5F7;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.hcard .sub{color:#9298A5}
+.ttl{font-size:11.5px;font-weight:700;color:#9298A5;text-transform:uppercase;letter-spacing:.5px}
+.ttl2{font-size:13px;font-weight:700;color:var(--mut)}
+.fin{background:linear-gradient(160deg,rgba(37,41,51,.85),rgba(23,25,30,.85))}
+.bigm{font-size:34px;font-weight:700;letter-spacing:-1px;margin-top:4px;font-variant-numeric:tabular-nums}
+.lvb{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(84,169,255,.15);color:#54A9FF}
+.xpb{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}.xpb i{display:block;height:100%;background:linear-gradient(90deg,#54A9FF,#35D07F);border-radius:3px;transition:width .5s}
+.bz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bz button{background:#252933;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#F4F5F7}.bz b{font-size:22px;font-weight:700}.bz span{font-size:11.5px;color:#9298A5}
+.qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.qa4 button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#F4F5F7;line-height:1.15;text-align:center}
+.qa4 .qi{width:54px;height:54px;border-radius:16px;background:rgba(29,32,39,.78);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:.5px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;position:relative;color:#54A9FF}
+.qa4 .dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#FF5B64;color:#fff;font-size:11px;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.evr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05);color:inherit}.hcard .evr:first-of-type{border-top:0}
+.evi{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:none;color:#fff}.evi svg,.evi img{width:34px;height:34px;display:block;object-fit:cover}
+.evt{font-size:13.5px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.w2 .hcard{margin-bottom:10px}
+.tip{font-size:13px;line-height:1.4;color:rgba(244,245,247,.75);padding:10px 14px;border-radius:14px;background:rgba(29,32,39,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);margin-bottom:18px}
+.home .grid{margin-top:4px}
+/* market */
+.mv{font-size:12px;color:var(--mut);margin-top:2px}.mv b{font-weight:700}
+.slc{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}.slc img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:26px;width:64px}.vbars i{flex:1;background:var(--acc);border-radius:2px;opacity:.75}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:2px}.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}.seg.w{display:flex}.seg.w button{flex:1;padding:9px}
+.st4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.st4>div{background:var(--card);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:3px}.st4 span{font-size:12px;color:var(--mut)}.st4 b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.pcard{display:flex;gap:14px;align-items:center;background:linear-gradient(150deg,var(--card),var(--chip));border-radius:20px;padding:16px;margin:4px 0 10px}
+.tgl{width:50px;height:30px;border-radius:15px;background:var(--chip);position:relative;flex:none}.tgl i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.3)}.tgl.on{background:var(--grn)}.tgl.on i{transform:translateX(20px)}
+.wps{grid-template-columns:repeat(4,1fr)}
+
 /* trip & sleep */
 .trip{position:absolute;inset:0;z-index:110;background:rgba(8,10,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:#fff}
 .trip.on{display:flex}
@@ -493,7 +546,7 @@ function photo(it,i,w){
  const H=Math.round(w*.75),cv=document.createElement('canvas');cv.width=w;cv.height=H;const c=cv.getContext('2d');
  const r=mb32(s*7+i*131+(it.pq?99:0)),q=it.pq?.95:.22+(s%1000)/1000*.5;
  if(it.cat==='phone'&&i===2)shotBat(c,w,H,it);
- else{const sc=it.pq?'studio':(it.cat==='case'||it.cat==='pc')?'room':SCN[s%SCN.length];
+ else{const sc=it.pq?'studio':(it.cat==='case'||it.cat==='pc'||it.cat==='monitor')?'room':SCN[s%SCN.length];
   c.save();const tl=it.pq?0:(r()-.5)*.06;c.translate(w/2,H/2);c.rotate(tl);c.scale(1.06,1.06);c.translate(-w/2,-H/2);
   {const bg=document.createElement('canvas');bg.width=w;bg.height=H;const bc=bg.getContext('2d');scene(bc,w,H,sc,r);c.filter=`blur(${it.pq?2.4:1.2}px)`;c.drawImage(bg,0,0);c.filter='none'}
   drawItem(c,it,i,w,H,r);c.restore();fx(c,w,H,r,q);
@@ -571,7 +624,7 @@ function genListing(){
  if(mood>.93)lines.push('Без торга.');
  const km=+(R()<.38?rnd(.4,3.5):rnd(3.6,24)).toFixed(1);
  const np=it.cat==='phone'?(hid.length&&R()<.55?2:3):2;
- const L0={id:uid(),it,ask,mood,urgent,seller:pick(SELL),area:pick(AREAS),km,np,desc:lines.map(l=>/[.!?)]$/.test(l)||/\p{Extended_Pictographic}$/u.test(l)?l:l+'.').join(' '),tries:0,off:0,deal:0,ctr:0,insp:0,here:0,tc:0,talk:[],t:S.tk,pm:Math.max(420,S.min-ri(0,150)),dy:S.day};sellerInfo(L0);L0.pt=postTime();if(NOWM()-L0.pt>2880)L0.mood=Math.max(.68,L0.mood-.06);if(S.day>1&&R()<.05&&it.cat!=='pc')makeScam(L0);return L0;
+ const L0={id:uid(),it,ask,mood,urgent,seller:pick(SELL),area:pick(AREAS),km,np,desc:lines.map(l=>/[.!?)]$/.test(l)||/\p{Extended_Pictographic}$/u.test(l)?l:l+'.').join(' '),tries:0,off:0,deal:0,ctr:0,insp:0,here:0,tc:0,talk:[],t:S.tk,pm:Math.max(420,S.min-ri(0,150)),dy:S.day};sellerInfo(L0);L0.pt=postTime();if(NOWM()-L0.pt>2880)L0.mood=Math.max(.68,L0.mood-.06);if(S.day>1&&R()<.05&&it.cat!=='pc')makeScam(L0);else if(R()<.03){L0.rare=1;L0.ask=rp(val(it,true)*rnd(.5,.65));L0.rt=+rnd(4.6,5).toFixed(1);L0.nr=ri(20,200)}else if(R()<.09){L0.nc=1;L0.desc+=' Без проверок — смотрим на месте, и всё.'}return L0;
 }
 
 /* ================== сохранение ================== */
@@ -597,7 +650,7 @@ function load(){
 
 /* ================== обои ================== */
 function ridge(seed,base,amp,W){const r=mb32(seed);let d=`M0 ${base}`;const ph=[r()*6,r()*6,r()*6];for(let x=0;x<=W;x+=10){const y=base-amp*(.55*Math.sin(x/70+ph[0])+.3*Math.sin(x/31+ph[1])+.15*Math.sin(x/13+ph[2]));d+=` L${x} ${y.toFixed(1)}`}return d+` L${W} 900 L0 900Z`}
-function wpSVG(k){const W=400,H=860;
+function wpSVG0(k){const W=400,H=860;
  if(k==='sea')return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a18"/><stop offset=".55" stop-color="#1b2f55"/><stop offset=".62" stop-color="#3a4f78"/><stop offset="1" stop-color="#060c1a"/></linearGradient><radialGradient id="wm" cx=".68" cy=".26" r=".22"><stop offset="0" stop-color="#fffbe8" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#ws)"/><rect width="${W}" height="${H}" fill="url(#wm)"/><circle cx="272" cy="225" r="26" fill="#fdf6dc"/>${Array.from({length:40},(_,i)=>{const r=mb32(i+7);return `<circle cx="${r()*W}" cy="${r()*420}" r="${r()*1.1+.3}" fill="#fff" opacity="${.3+r()*.6}"/>`}).join('')}<path d="${ridge(3,535,26,W)}" fill="#0c1528"/>${Array.from({length:26},(_,i)=>`<rect x="${262-(i%5)*4+Math.sin(i)*8}" y="${560+i*11}" width="${22+(i%3)*10}" height="2" rx="1" fill="#fdf6dc" opacity="${.45-i*.015}"/>`).join('')}</svg>`;
  if(k==='sand')return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fc6"/><stop offset=".45" stop-color="#f0c79a"/><stop offset="1" stop-color="#c46a3c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#ws)"/><circle cx="120" cy="330" r="40" fill="#fff4dc" opacity=".9"/><path d="${ridge(11,470,30,W)}" fill="#e2a874"/><path d="${ridge(12,580,40,W)}" fill="#cf8a57"/><path d="${ridge(13,700,45,W)}" fill="#b56a3d"/><path d="${ridge(14,800,30,W)}" fill="#8f4b29"/></svg>`;
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1a3d"/><stop offset=".38" stop-color="#3b4a87"/><stop offset=".55" stop-color="#d9826a"/><stop offset=".64" stop-color="#f4b88a"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#ws)"/><circle cx="250" cy="455" r="34" fill="#ffe2b8" opacity=".85"/><path d="${ridge(1,470,40,W)}" fill="#6d5a8c" opacity=".85"/><path d="${ridge(2,545,55,W)}" fill="#3f3a6b"/><path d="${ridge(4,640,60,W)}" fill="#25264a"/><path d="${ridge(5,745,50,W)}" fill="#14152b"/></svg>`}
@@ -702,7 +755,7 @@ const MEDAL=(on)=>`<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="2
 function ssMatch(x){const ss=S.ss||[];const m=x.it.m.toLowerCase();return ss.find(q=>m.includes(q.toLowerCase()))}
 
 /* ================== система ================== */
-function migrate(){const d={min:540,fav:[],ops:[],debt:0,rev:[],deliv:[],newsLog:[],nun:0,cm:{},wp:'peaks',vib:1};for(const k in d)if(S[k]==null)S[k]=d[k];if(!S.wx)rollWx();if(!S.q)genQuests();
+function migrate(){const d={min:540,fav:[],ops:[],debt:0,rev:[],deliv:[],newsLog:[],nun:0,cm:{},wp:'graphite',vib:1,snd:1,anim:1,theme:'dark',eq:{},ev:[],dh:[],invGrid:0,d0:Date.now()};for(const k in d)if(S[k]==null)S[k]=d[k];if(!S.v3){S.v3=1;S.theme='dark';S.wp='graphite';S.fin=S.fin||{inc:S.ops.filter(o=>o.a>0&&o.ic!=='🏦').reduce((a,o)=>a+o.a,0),exp:-S.ops.filter(o=>o.a<0&&o.ic!=='🏦').reduce((a,o)=>a+o.a,0)}}if(!S.wx)rollWx();if(!S.q)genQuests();
  for(const x of S.market)if(x.pend){x.talk.push(...x.pend);x.pend=null}for(const c of S.chats)if(c.pend){c.ls.push(...c.pend);c.pend=null}
  for(const x of S.market){if(x.km==null){x.km=+rnd(.5,15).toFixed(1);x.area=pick(AREAS)}if(x.np==null)x.np=nPh(x.it);if(x.here==null)x.here=0;if(x.rt==null)sellerInfo(x);if(x.pm==null){x.pm=S.min;x.dy=S.day}if(x.pt==null)x.pt=x.dy*1440+x.pm;}
  for(const s of S.sale)if(s.v==null){s.v=0;s.f=0}}
@@ -749,7 +802,7 @@ let banQ=[],banOn=0;
 function toast(t,app){if(banQ.length>3)banQ.shift();banQ.push({t,app:app||'sys'});if(!banOn)nextBan()}
 function nextBan(){const n=banQ.shift();if(!n){banOn=0;return}banOn=1;const A=APPS[n.app]||APPS.sys,b=$('ban');
  b.innerHTML=`<div class="bi" style="overflow:hidden">${A.svg}</div><div style="flex:1"><div class="bt">${A.n}<span>сейчас</span></div><div class="bm">${esc(n.t)}</div></div>`;
- b.classList.add('on');setTimeout(()=>{b.classList.remove('on');setTimeout(nextBan,380)},2300)}
+ b.classList.add('on');snd('note');setTimeout(()=>{b.classList.remove('on');setTimeout(nextBan,380)},2300)}
 
 /* ================== навигация ================== */
 let cur=null,sheetFn=null,q='',filt='all',sortBy='rec';const TAB={market:'home'};
@@ -759,13 +812,13 @@ function openApp(k,el){
  if(k==='msg'){TAB.market='chats';k='market'}
  if(k==='build'&&lvl(S.xp)<3){toast('Сборка ПК откроется на 3 уровне','build');hap('err');return}
  const old=$('aw');if(old)old.remove();
- cur=k;const w=document.createElement('div');w.className='aw'+(APPS[k].light?'':' dk');w.id='aw';
+ cur=k;const w=document.createElement('div');w.className='aw'+(S.theme==='light'?'':' dk')+(S.anim===0?' noanim':'');w.id='aw';
  if(el){const r=el.getBoundingClientRect(),sr=$('scr').getBoundingClientRect();w.style.setProperty('--ox',(r.left+r.width/2-sr.left)+'px');w.style.setProperty('--oy',(r.top+r.height/2-sr.top)+'px')}
  $('apps').appendChild(w);$('home').classList.add('behind');render(1);hap();
  if(tg)tgTry(()=>tg.BackButton.show());
 }
 function goHome(){if(sheetFn)closeSheet();const w=$('aw');cur=null;if(w){w.classList.add('out');w.id='';setTimeout(()=>w.remove(),340)}$('home').classList.remove('behind');if(tg)tgTry(()=>tg.BackButton.hide());render()}
-function openSheet(fn){sheetFn=fn;const dark=!cur||!APPS[cur].light;$('sh').classList.toggle('dk',dark);drawSheet();$('ov').classList.add('on');$('sh').classList.add('on');$('shB').scrollTop=0;if(tg)tgTry(()=>tg.BackButton.show())}
+function openSheet(fn){sheetFn=fn;const dark=S.theme!=='light';$('sh').classList.toggle('dk',dark);drawSheet();$('ov').classList.add('on');$('sh').classList.add('on');$('shB').scrollTop=0;if(tg)tgTry(()=>tg.BackButton.show())}
 /* ---------- обновление без мерцания: меняем только то, что изменилось ---------- */
 const KEYA=['data-l','data-i','data-s','data-c','data-o','data-mt','data-f','data-sort'];
 const keyOf=n=>{if(n.nodeType!==1)return null;for(const a of KEYA){const v=n.getAttribute(a);if(v!=null)return a+'='+v}return null};
@@ -797,7 +850,7 @@ if(tg)tgTry(()=>tg.BackButton.onClick(()=>{if(sheetFn)closeSheet();else if(cur)g
 /* ================== рендер ================== */
 function render(fresh){
  $('sbT').textContent=hhmm(S.min);
- const light=cur&&APPS[cur].light&&!sheetFn;$('sb').classList.toggle('dark',!!light);$('hbar').classList.toggle('dark',!!light);
+ const light=cur&&S.theme==='light'&&!sheetFn;$('sb').classList.toggle('dark',!!light);$('hbar').classList.toggle('dark',!!light);
  $('batI').style.width=cl(100-(S.min-540)/8.5,7,100)+'%';
  if(locked)morph($('lock'),vLock());
  if(!cur){morph($('home'),vHome());return}
@@ -876,13 +929,13 @@ function openListing(id){
   const parts=it.cat==='pc'?`<div class="card"><div class="sub" style="margin-bottom:6px">Комплектация</div>${it.parts.map(p=>`<div class="row sb2" style="font-size:13.5px;padding:3px 0"><span>${esc(p.m)}</span><span class="sub">${p.cond}%</span></div>`).join('')}</div>`:'';
   return `${gal(it,x.np)}
   <div class="row sb2"><div style="font-size:27px;font-weight:800;letter-spacing:-.6px">${fm(price)}</div><button class="fav" style="position:static" data-act="fav" data-id="${x.id}">${HEART(fav,1)}</button></div>
-  <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div>
+  <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div><div class="mv" style="font-size:13.5px;margin-bottom:6px">Рыночная цена ≈ ${fm(val(it,true))} · возможная прибыль <b class="${val(it,true)-price>=0?'pos':'neg'}">${val(it,true)-price>=0?'+':''}${fm(val(it,true)-price)}</b>${x.nc?' · <span class="tag">Без проверки</span>':''}${x.rare?' · <span class="tag g">Редкая находка</span>':''}</div>
   <div class="row wr" style="gap:6px;margin-bottom:6px">${pe(x)}${x.urgent?'<span class="tag r">Срочно</span>':''}</div><div class="sub" style="margin-bottom:10px">${IPIN} ${x.scam?'Другой город · только доставка':`${esc(x.area)} · ${x.km} км от тебя`} · ${ago(x)}</div>
   <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" data-act="write" data-id="${x.id}">Написать</button><button class="btn g" style="flex:1" data-act="call" data-id="${x.id}" ${x.called?'disabled':''}>${x.called?'Звонили':'Позвонить'}</button></div>
   ${x.deal?'<div class="df" style="background:rgba(0,160,70,.12)"><span class="n">🤝 Цена согласована: '+fm(x.deal)+'</span></div>':''}
   ${x.talk.length?(()=>{const lm=[...x.talk].reverse().find(m=>m.f!==2)||x.talk[x.talk.length-1];return `<div class="lastm" data-act="write" data-id="${x.id}"><div class="ava" style="width:34px;height:34px;font-size:14px;background:${avaBg(x.seller)}">${esc(x.seller[0])}</div><div style="flex:1;min-width:0"><b style="font-size:13px">Чат с продавцом</b><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${lm.f===1?'Вы: ':''}${esc(lm.t)}</div></div>${x.pend?'<span class="sub">печатает…</span>':''}</div>`})():''}
   ${x.here?`<div class="df" style="margin-top:12px"><span class="n">📍 Ты на месте · ${esc(x.area)}</span>${x.tc?`<span class="sub">дорога ${fm(x.tc)}</span>`:''}</div>
-  ${x.insp?'':`<button class="btn s w" style="margin-top:4px" data-act="insp" data-id="${x.id}" ${S.money<diagCost(it)/2?'disabled':''}>Проверить при встрече · ${fm(diagCost(it)/2)}</button>`}
+  ${x.insp?'':x.nc?'<div class="df"><span class="n">Продавец не даёт проверять — только осмотр</span></div>':`<button class="btn s w" style="margin-top:4px" data-act="insp" data-id="${x.id}" ${S.money<diagCost(it)/2?'disabled':''}>${inspName(it)} · ${fm(diagCost(it)/2)}${inspP(it)>.9?' · точно':''}</button>`}
   <button class="btn g w" style="margin-top:8px" data-act="buy" data-id="${x.id}" ${S.money<price?'disabled':''}>Купить за ${fm(price)}</button>`
   :x.scam?`<div class="df" style="margin-top:12px"><span class="n">Продавец в другом городе — встретиться нельзя</span></div>
   <button class="btn s w" style="margin-top:8px" data-act="dlv" data-id="${x.id}" ${S.money<price+fee?'disabled':''}>Купить с доставкой · +${fm(fee)}</button>`
@@ -1055,7 +1108,8 @@ const A={
   openSheet(()=>`<div style="font-size:21px;font-weight:800;margin:6px 0 10px">📊 Итоги дня ${S.day}</div>${Object.keys(g).length?Object.entries(g).map(([k,v])=>`<div class="op"><div class="ot">${esc(k)}</div><span class="oa ${v>0?'pos':''}">${v>0?'+':''}${fm(v)}</span></div>`).join(''):'<div class="empty">Сегодня без операций</div>'}`)},
 };
 
-$('home').onclick=e=>{const o=e.target.closest('[data-o]');if(o){openApp(o.dataset.o,o.querySelector('.ic')||o)}};
+$('home').onclick=e=>{if(homeTap(e))return;const o=e.target.closest('[data-o]');if(o){openApp(o.dataset.o,o.querySelector('.ic')||o)}};
+$('home').oninput=e=>{if(e.target.id==='hq'){hq=e.target.value;render()}};
 $('apps').onclick=e=>{
  const t=e.target;
  const fv=t.closest('[data-fav]');if(fv){e.stopPropagation();const id=fv.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(z=>z!==id):S.fav.concat(id);hap();save();render();return}
@@ -1084,6 +1138,7 @@ $('shB').onclick=e=>{
  save();drawSheet();render();
 };
 function act(b,a,id,L,I,C){
+ if(a==='reset2'){S=NEW();migrate();for(let i=0;i<10;i++)S.market.push(genListing());save();closeSheet();goHome();applyTheme();setWall();toast('Новая игра');return}
  if(a==='close'){closeSheet();return}
  if(a==='sleep'){doSleep();return}
  if(a==='takeloan'){const v=Math.min(+b.dataset.v,loanLim());if(v>0){addMoney(v,'Кредит','🏦');S.debt+=v;toast(`Зачислено ${fm(v)}`,'bank');hap('ok')}save();closeSheet();return}
@@ -1107,8 +1162,8 @@ function act(b,a,id,L,I,C){
   if(S.money<p+fee)return;addMoney(-p,'Покупка: '+x.it.m,'🛒');addMoney(-fee,'Доставка','📦');if(!x.scam)qp('buy');x.it.paid=p;x.it.spent=fee;S.deliv.push({it:x.it,day:S.day+1,scam:x.scam?1:0,who:x.seller});S.market=S.market.filter(y=>y!==x);S.st.b++;hap('ok');toast('Оплачено! Привезут завтра утром','inv');save();closeSheet();return}
  if(a==='pq'){const it=I();if(!it||S.money<300)return;addMoney(-300,'Фотосессия товара','📸');it.spent+=300;it.pq=1;toast('📸 Новые фото готовы','inv');hap('ok')}
  if(a==='promo'){const s=S.sale.find(y=>y.it.id===id);if(!s||S.money<300)return;addMoney(-300,'Продвижение объявления','🚀');s.it.spent+=300;s.pr=S.day;qp('promo');toast('🚀 Объявление продвигается','market');hap('ok')}
- if(a==='insp'){const x=L();if(!x.here){toast('Сначала доберись до продавца','map');return}const c=diagCost(x.it)/2;if(S.money<c){toast('Не хватает денег','bank');return}
-  addMoney(-c,'Проверка при встрече','🔍');x.insp=1;x.inspCost=c;qp('insp');S.min=Math.min(S.min+15,24*60-1);let f=0;for(const z of defs(x.it))if(!z.d.kn&&R()<.8){z.d.kn=1;f++}
+ if(a==='insp'){const x=L();if(!x.here){toast('Сначала доберись до продавца','map');return}if(x.nc){toast('Продавец не даёт проверять','market');return}const c=diagCost(x.it)/2;if(S.money<c){toast('Не хватает денег','bank');return}
+  addMoney(-c,'Проверка при встрече','🔍');x.insp=1;x.inspCost=c;qp('insp');S.min=Math.min(S.min+15,24*60-1);let f=0;for(const z of defs(x.it))if(!z.d.kn&&R()<inspP(x.it)){z.d.kn=1;f++}
   x.talk.push({f:2,t:f?`🔍 Проверка: нашёл ${f} проблем${f===1?'у':'ы'}`:'🔍 Проверка: на вид всё нормально'});hap(f?'warn':'ok')}
  if(a==='offer'){const x=L();offer(x,+$('ofr').value)}
  if(a==='qoffer'){const x=L();offer(x,rp(x.ask*+b.dataset.p))}
@@ -1125,7 +1180,7 @@ function act(b,a,id,L,I,C){
  if(a==='clean'){const it=I();const c=cleanCost(it);if(S.money<c)return;addMoney(-c,'Чистка','✨');it.spent+=c;it.clean=1;S.min=Math.min(S.min+20,24*60-1);
   if(it.cat==='pc')it.parts.forEach(p=>p.cond=Math.min(97,p.cond+ri(4,8)));else it.cond=Math.min(97,it.cond+ri(6,14));toast('Как новенький ✨','inv')}
  if(a==='list'){const it=I();const p=Math.round(+$('sp').value);if(!p||p<100){toast('Укажи цену','market');return}
-  S.inv=S.inv.filter(y=>y!==it);S.sale.unshift({it,price:p,day:S.day,v:0,f:0});toast('Объявление опубликовано','market');save();closeSheet();return}
+  if((S.eq||{}).light)it.pq=1;S.inv=S.inv.filter(y=>y!==it);S.sale.unshift({it,price:p,day:S.day,v:0,f:0,vh:[0]});toast('Объявление опубликовано','market');save();closeSheet();return}
  if(a==='scrap'){const it=I();const p=rp(val(it,false)*.6);S.inv=S.inv.filter(y=>y!==it);addMoney(p,'Скупщик: '+it.m,'♻️');finish(it,p,true);toast(`Скупщик забрал за ${fm(p)}`,'inv');save();closeSheet();return}
  if(a==='disasm'){const it=I();S.inv=S.inv.filter(y=>y!==it);const share=(it.paid+it.spent)/it.parts.length;it.parts.forEach(p=>{p.paid=Math.round(share);p.spent=0;p.diag=it.diag;S.inv.unshift(p)});toast('Разобрано на детали','inv');save();closeSheet();return}
  if(a==='reprice'){const s=S.sale.find(y=>y.it.id===id);const p=Math.round(+$('np').value);if(s&&p>=100){s.price=p;toast('Цена обновлена','market')}}
@@ -1163,7 +1218,7 @@ function closeChats(sid,why){for(const c of S.chats)if(c.sid===sid&&c.st==='open
 function sellTo(c,price,said){
  const s=S.sale.find(y=>y.it.id===c.sid);if(!s){c.st='gone';c.ls.push({f:2,t:'Товар уже не продаётся'});return}
  if(!said)c.ls.push({f:1,t:'Договорились, приезжайте'});c.ls.push({f:0,t:pick(['Отлично, выезжаю!','Перевёл, спасибо!','Забрал, всё супер 👍'])});
- c.st='done';S.sale=S.sale.filter(y=>y!==s);addMoney(price,'Продажа: '+s.it.m,'💰');qp('sell');closeChats(s.it.id,'Уже продано');finish(s.it,price,false,c.who);hap('ok');toast(`Продано за ${fm(price)}`,'market');
+ c.st='done';S.sale=S.sale.filter(y=>y!==s);addMoney(price,'Продажа: '+s.it.m,'💰');qp('sell');closeChats(s.it.id,'Уже продано');finish(s.it,price,false,c.who);S.st.maxSale=Math.max(S.st.maxSale||0,price);ev(`Продано: ${s.it.m} за ${fm(price)}`,'bank');hap('ok');toast(`Продано за ${fm(price)}`,'market');
 }
 function finish(it,price,scrap,who){
  const cost=it.paid+it.spent,pr=price-cost;
@@ -1184,22 +1239,22 @@ function newBuyer(s){
  else if(r>.86){offer=rp(p*rnd(.45,.6));max=rp(offer*1.12);t=pick([`За ${fm(offer)} отдашь? Мне на запчасти`,`${fm(offer)} и забираю прямо сейчас, наличкой`])}
  else{offer=rp(p*rnd(.76,.94));max=rp(Math.min(p,Math.max(offer,V*rnd(.92,1.08))));t=pick([`Добрый день, за ${fm(offer)} отдадите?`,`Торг уместен? Предлагаю ${fm(offer)}`,`Привет, скинешь до ${fm(offer)}?`,`${fm(offer)} — и сегодня забираю`])}
  S.chats.unshift({id:uid(),k:'buy',sid:s.it.id,it:s.it.m,who:pick(BUY),ls:[{f:0,t}],offer,max,st:'open',un:1});
- hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');
+ hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${S.chats[0].who} предлагает ${fm(offer)} за «${s.it.m}»`,'chat',S.chats[0].id);
 }
 function tick(){
  S.tk++;
  const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,24*60-1);
  if(m0<NIGHT&&S.min>=NIGHT)toast('Ночь. Продавцы спят — пора в «Сон»','sleep');
- if(R()<.2&&S.market.length<16&&S.min<LATE){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}}
+ if(R()<.2&&S.market.length<16&&S.min<LATE){const nx=genListing();nx.pt=NOWM()-ri(0,3);S.market.unshift(nx);const ssq=ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market');hap('light')}if(!nx.scam&&(ssq||val(nx.it,true)>nx.ask*1.2))ev(`Новое объявление: ${nx.it.m} за ${fm(nx.ask)}`,'listing',nx.id)}
  for(const s of S.sale){
   const V=val(s.it,true),ratio=s.price/V,pm=(s.pr===S.day?3:1)*(s.it.pq?1.4:1);
-  if(R()<.6)s.v=(s.v||0)+Math.round(rnd(0,3)*pm*cl(1.6-ratio*.6,.3,1.2));if(R()<.05*pm)s.f=(s.f||0)+1;
+  if(R()<.6){const v0=s.v||0,dv=Math.round(rnd(0,3)*pm*cl(1.6-ratio*.6,.3,1.2));s.v=v0+dv;s.vh=s.vh||[0];s.vh[s.vh.length-1]+=dv;if(Math.floor(s.v/15)>Math.floor(v0/15))ev(`«${s.it.m}» — уже ${s.v} просмотров`,'my',s.it.id)}if(R()<.05*pm)s.f=(s.f||0)+1;
   if(S.chats.filter(c=>c.sid===s.it.id&&c.st==='open').length>=3)continue;
   if(R()<.09*cl(1.75-ratio,0,1.4)*(.45+S.rep/90)*(s.it.pq?1.35:1)*(s.pr===S.day?1.8:1))newBuyer(s);
  }
  for(const r of S.rets.filter(x=>x.at<=S.tk)){
   S.chats.unshift({id:uid(),k:'ret',it:r.item.m,who:r.who,item:r.item,price:r.price,cost:r.cost,ls:[{f:0,t:`Ты что мне продал?! ${r.def}! Возвращай деньги, иначе пишу отзыв.`}],st:'open',un:1});
-  toast('😡 Покупатель требует вернуть деньги','msg');hap('warn');
+  toast('😡 Покупатель требует вернуть деньги','msg');hap('warn');ev(`${r.who} требует вернуть деньги за «${r.item.m}»`,'chat',S.chats[0].id);
  }
  S.rets=S.rets.filter(x=>x.at>S.tk);
  if(S.chats.length>40)S.chats=S.chats.filter((c,i)=>i<40||c.st==='open');
@@ -1209,7 +1264,7 @@ function tick(){
  if(sheetFn){if(!typing)drawSheet();$('sbT').textContent=hhmm(S.min)}else if(!typing)render();else $('sbT').textContent=hhmm(S.min);
 }
 function newDay(){
- S.day++;S.min=540;
+ pushDayHist();S.day++;S.min=540;for(const s of S.sale){s.vh=s.vh||[];s.vh.push(0);if(s.vh.length>14)s.vh.shift()}
  const old=S.mkt;S.mkt=cl(S.mkt*rnd(.94,1.07),.8,1.25);
  const ch=Math.round((S.mkt/old-1)*100);
  S.news=ch>=3?pick([`Курс вырос — техника подорожала на ${ch}%`,`Ажиотаж перед праздниками: цены +${ch}%`]):ch<=-3?pick([`Завезли партию с Китая — цены упали на ${-ch}%`,`Затишье на рынке, цены −${-ch}%`]):pick(['Рынок спокойный, цены стоят','Обычный день на барахолке','Новые объявления уже ждут']);
@@ -1222,11 +1277,265 @@ function newDay(){
  let got=0,lost=0;for(const d of S.deliv.filter(d=>d.day<=S.day)){if(d.scam){S.deliv=S.deliv.filter(z=>z!==d);lost++;S.chats.unshift({id:uid(),k:'info',who:'Служба доставки',it:d.it.m,ls:[{f:0,t:`Отправление «${d.it.m}» не поступило: продавец ${d.who} удалил аккаунт. Похоже на мошенничество — деньги не вернуть.`}],st:'done',un:1});continue}if(used()>=S.cap)break;S.inv.unshift(d.it);S.deliv=S.deliv.filter(z=>z!==d);got++}
  for(const s of S.sale)if(R()<.5)newBuyer(s);
  S.tk+=3;save();render();
- if(got)setTimeout(()=>toast(`Доставка приехала: ${got} шт. — на складе`,'inv'),2700);
+ ev(S.news,'news');if(got){ev(`Посылка прибыла: ${got} шт. на складе`,'inv');setTimeout(()=>toast(`Доставка приехала: ${got} шт. — на складе`,'inv'),2700)}if(lost)ev('Посылка не пришла — продавец оказался мошенником','chat');
  if(lost)setTimeout(()=>toast('Посылка не пришла — продавец оказался мошенником','msg'),3200);
 }
 
-load();migrate();setWall();save();showLock();render();
+/* ================== v3: новые категории ================== */
+Object.assign(CATS,{
+ laptop:{n:'Ноутбуки',lvl:2,g:['#6b7280','#1f2937']},monitor:{n:'Мониторы',lvl:2,g:['#3b82f6','#1e3a8a']},
+ kbd:{n:'Клавиатуры',lvl:1,g:['#a78bfa','#4c1d95']},mouse:{n:'Мыши',lvl:1,g:['#f472b6','#831843']},
+ hp:{n:'Наушники',lvl:1,g:['#34d399','#065f46']},mic:{n:'Микрофоны',lvl:1,g:['#fbbf24','#78350f']},
+ console:{n:'Консоли',lvl:2,g:['#60a5fa','#1e40af']},tablet:{n:'Планшеты',lvl:1,g:['#93c5fd','#1d4ed8']},
+ other:{n:'Другая электроника',lvl:1,g:['#9ca3af','#374151']}});
+CATS.ssd.n='SSD и HDD';CATS.case.n='Корпуса и охлаждение';CATS.pc.n='Игровые ПК';CATS.mb.n='Материнские платы';CATS.ram.n='Оперативная память';
+const CORDER=['phone','gpu','cpu','mb','ram','ssd','psu','case','pc','laptop','monitor','kbd','mouse','hp','mic','console','tablet','other'];
+M.ssd.push({n:'HDD 1 ТБ WD Blue',b:2000},{n:'HDD 4 ТБ Seagate',b:5500});
+Object.assign(M,{
+ laptop:[{n:'Lenovo IdeaPad 3 (i3)',b:15000},{n:'Acer Aspire 5 (Ryzen 5)',b:24000},{n:'HP Victus 15 (RTX 3050)',b:45000},{n:'Lenovo Legion 5 (RTX 3060)',b:65000},{n:'ASUS TUF A15 (RTX 4060)',b:70000},{n:'MacBook Air M1',b:48000},{n:'MacBook Pro 14 M3',b:120000}],
+ monitor:[{n:'Samsung 24" 75 Гц',b:6000},{n:'ASUS TUF 24" 165 Гц',b:12000},{n:'AOC 27" 144 Гц',b:13000},{n:'LG 27" 4K',b:22000},{n:'Samsung Odyssey G5 32"',b:24000}],
+ kbd:[{n:'Ardor Gaming Blade',b:1500},{n:'HyperX Alloy Origins',b:5000},{n:'Keychron K2',b:6500},{n:'Razer BlackWidow V3',b:7000},{n:'Logitech G Pro X',b:8000}],
+ mouse:[{n:'Logitech G102',b:1200},{n:'SteelSeries Rival 3',b:1800},{n:'Razer DeathAdder V2',b:2800},{n:'Zowie EC2',b:4500},{n:'Logitech G Pro X Superlight',b:8000}],
+ hp:[{n:'JBL Tune 510BT',b:2000},{n:'Galaxy Buds2',b:4000},{n:'AirPods 2',b:4500},{n:'HyperX Cloud II',b:5000},{n:'AirPods Pro 2',b:13000},{n:'Sony WH-1000XM4',b:14000}],
+ mic:[{n:'Fifine K669',b:2500},{n:'Shure SM58',b:7000},{n:'HyperX QuadCast',b:7500},{n:'Blue Yeti',b:8000},{n:'Rode NT-USB',b:9500}],
+ console:[{n:'PlayStation 4 Slim',b:15000},{n:'Xbox Series S',b:20000},{n:'Nintendo Switch OLED',b:24000},{n:'Xbox Series X',b:38000},{n:'Steam Deck 512 ГБ',b:38000},{n:'PlayStation 5',b:42000}],
+ tablet:[{n:'iPad 9 64 ГБ',b:18000},{n:'Xiaomi Pad 6',b:20000},{n:'Galaxy Tab S7',b:25000},{n:'iPad Air 5',b:38000},{n:'iPad Pro 11 M2',b:65000}],
+ other:[{n:'Яндекс Станция Мини',b:3500},{n:'JBL Charge 5',b:7000},{n:'Kindle Paperwhite',b:7000},{n:'Apple Watch SE',b:9000},{n:'GoPro Hero 10',b:18000},{n:'DJI Mini 2',b:25000}]});
+Object.assign(DEF,{
+ laptop:[{k:'lbat',n:'Батарея держит 40 минут',m:.85,v:0,f:.1,p:.2},{k:'hinge',n:'Сломана петля',m:.7,v:1,f:.12,p:.1},{k:'lkey',n:'Не работают клавиши',m:.85,v:0,f:.06,p:.08},{k:'chip',n:'Отвал видеочипа',m:.25,v:0,f:0,p:.05}],
+ monitor:[{k:'pix',n:'Битые пиксели',m:.7,v:0,f:0,p:.12},{k:'bl',n:'Сильный засвет',m:.85,v:0,f:0,p:.1},{k:'mscr',n:'Царапины на матрице',m:.85,v:1,f:0,p:.1}],
+ kbd:[{k:'key',n:'Западают клавиши',m:.8,v:0,f:.1,p:.15},{k:'spill',n:'Была залита',m:.4,v:0,f:.25,p:.06}],
+ mouse:[{k:'dbl',n:'Даблклик',m:.6,v:0,f:.2,p:.15},{k:'sens',n:'Плывёт сенсор',m:.5,v:0,f:0,p:.06},{k:'skt',n:'Стёрты ножки',m:.9,v:1,f:.05,p:.15}],
+ hp:[{k:'chan',n:'Не работает один канал',m:.4,v:0,f:0,p:.1},{k:'ear',n:'Облезли амбушюры',m:.85,v:1,f:.12,p:.15},{k:'hbat',n:'Слабая батарея',m:.75,v:0,f:.15,p:.1}],
+ mic:[{k:'noise',n:'Фонит и шумит',m:.6,v:0,f:.1,p:.12},{k:'cable',n:'Отходит разъём',m:.85,v:0,f:.08,p:.1}],
+ console:[{k:'drv',n:'Не читает диски',m:.7,v:0,f:.12,p:.1},{k:'chot',n:'Перегрев и шум',m:.8,v:0,f:.05,p:.12},{k:'ban',n:'Бан в онлайне',m:.5,v:0,f:0,p:.05},{k:'pad',n:'Дрейф стиков',m:.9,v:0,f:.04,p:.15}],
+ tablet:[{k:'scr',n:'Разбит экран',m:.6,v:1,f:.14,p:.12},{k:'tbat',n:'Изношена батарея',m:.85,v:0,f:.07,p:.18},{k:'lck',n:'Привязан к аккаунту',m:.15,v:0,f:0,p:.04}],
+ other:[{k:'obat',n:'Плохо держит заряд',m:.8,v:0,f:.1,p:.15},{k:'dmg',n:'Следы падения',m:.85,v:1,f:0,p:.15},{k:'dead',n:'Не включается',m:.1,v:0,f:0,p:.04}]});
+for(const c of ['laptop','monitor','kbd','mouse','hp','mic','console','tablet','other']){DK[c]={};for(const d of DEF[c])DK[c][d.k]=d}
+Object.assign(HINT,{chip:'Работает, но игры не тянет',pix:'Пару точек не заметно',sens:'Иногда дёргается, норм',chan:'Звук есть',ban:'Онлайн не пробовал',dead:'Лежал без дела, заряжать не пробовал',spill:'Немного пролил чай, всё работает',drv:'Играю только в цифру'});
+const INSP={gpu:'Стресс-тест и температуры',cpu:'Запуск на стенде',mb:'Запуск на стенде',ram:'Прогон MemTest',ssd:'Проверка износа (SMART)',psu:'Проверка под нагрузкой',pc:'Стресс-тест и температуры',phone:'Проверка батареи и экрана',tablet:'Проверка батареи и экрана',laptop:'Тест батареи и видеочипа',monitor:'Проверка пикселей и засвета',kbd:'Тест всех клавиш',mouse:'Тест кнопок и сенсора',hp:'Проверка звука',mic:'Проверка записи',console:'Запуск игры и проверка',other:'Проверка при встрече',case:'Осмотр при встрече'};
+const inspName=it=>INSP[it.cat]||'Проверить при встрече';
+const EQ=[{k:'bench',n:'Тестовый стенд для ПК',d:'Точнее проверка видеокарт, процессоров, памяти и SSD',p:8000,c:['gpu','cpu','mb','ram','ssd','psu','pc']},
+ {k:'tester',n:'Тестер батарей и диагностика',d:'Точнее проверка телефонов, планшетов, ноутбуков',p:3500,c:['phone','tablet','laptop','other']},
+ {k:'kit',n:'Набор для периферии и звука',d:'Точнее проверка клавиатур, мышей, наушников, мониторов, консолей',p:3000,c:['kbd','mouse','hp','mic','monitor','console','case']},
+ {k:'light',n:'Лайтбокс для фото',d:'Все новые объявления сразу с красивыми фото',p:4000,c:[]}];
+const inspP=it=>EQ.some(e=>(S.eq||{})[e.k]&&e.c.includes(it.cat))?.97:.8;
+
+/* ---------- рисунки новых категорий ---------- */
+function scrn(c,x,y,w,h,r,hu){const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,`hsl(${hu},60%,55%)`);g.addColorStop(1,`hsl(${hu+60},55%,22%)`);c.fillStyle=g;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.55,y);c.lineTo(x,y+h*.7);c.fill()}
+function dLaptop(c,it,W,H,r,i){const mac=/MacBook/.test(it.m),col=mac?'#c9ccd1':'#2a2d33',L=W*.5;rot(c,W/2,H*.58,(r()-.5)*.25,()=>{
+ if(i===0){c.save();sh0(c,L);c.fillStyle=shd(col,-.2);c.beginPath();c.roundRect(-L/2,0,L,L*.6,L*.03);c.fill();c.restore();
+  c.fillStyle=col;c.beginPath();c.roundRect(-L/2,0,L,L*.6,L*.03);c.fill();c.fillStyle=shd(col,-.35);c.fillRect(-L*.44,L*.05,L*.88,L*.32);
+  c.fillStyle=mac?'#9a9da2':'#111';for(let rw=0;rw<5;rw++)for(let k=0;k<14;k++)c.fillRect(-L*.43+k*L*.062,L*.06+rw*L*.062,L*.052,L*.05);
+  c.fillStyle=shd(col,-.12);c.beginPath();c.roundRect(-L*.15,L*.41,L*.3,L*.16,L*.015);c.fill();
+  c.fillStyle='#0b0c0f';c.beginPath();c.roundRect(-L/2,-L*.62,L,L*.62,L*.03);c.fill();scrn(c,-L*.47,-L*.59,L*.94,L*.56,r,sdOf(it)%360);
+  if(hasD(it,'hinge')){c.strokeStyle='#ff5b64';c.lineWidth=3;c.beginPath();c.moveTo(-L*.45,0);c.lineTo(-L*.38,-L*.05);c.stroke()}}
+ else{c.save();sh0(c,L);c.fillStyle=col;c.beginPath();c.roundRect(-L/2,-L*.33,L,L*.66,L*.04);c.fill();c.restore();const g=c.createLinearGradient(-L/2,-L*.33,L/2,L*.33);g.addColorStop(0,shd(col,.2));g.addColorStop(1,shd(col,-.2));c.fillStyle=g;c.beginPath();c.roundRect(-L/2,-L*.33,L,L*.66,L*.04);c.fill()}})}
+function dMon(c,it,W,H,r,i){const L=W*.62,h=L*.6,cx=W/2,by=H*.9;c.save();c.translate(cx,by);
+ c.fillStyle='#202227';c.fillRect(-L*.04,-h*.45,L*.08,h*.45);c.beginPath();c.ellipse(0,0,L*.2,L*.04,0,0,7);c.fill();
+ c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=20;c.shadowOffsetY=8;c.fillStyle='#111216';c.beginPath();c.roundRect(-L/2,-h*1.4,L,h,8);c.fill();c.restore();
+ if(i===0){scrn(c,-L*.48,-h*1.37,L*.96,h*.9,r,sdOf(it)%360);if(hasD(it,'pix')&&(defs(it).find(z=>z.d.k==='pix')||{}).d?.kn){c.fillStyle='#fff';for(let k=0;k<6;k++)c.fillRect(-L*.4+r()*L*.8,-h*1.3+r()*h*.8,2,2)}}
+ else{c.fillStyle='#1b1d22';c.beginPath();c.roundRect(-L*.48,-h*1.37,L*.96,h*.9,6);c.fill();c.fillStyle='#2a2d33';c.beginPath();c.roundRect(-L*.15,-h*1.1,L*.3,h*.35,8);c.fill()}
+ c.restore()}
+function dKbd(c,it,W,H,r,i){const L=W*.82,h=L*.34,gam=!/Keychron/.test(it.m);rot(c,W/2,H/2,(r()-.5)*.25,()=>{c.save();sh0(c,h*2);c.fillStyle='#16171b';c.beginPath();c.roundRect(-L/2,-h/2,L,h,10);c.fill();c.restore();
+ c.fillStyle='#1c1e23';c.beginPath();c.roundRect(-L/2,-h/2,L,h,10);c.fill();const hu=sdOf(it)%360;
+ for(let rw=0;rw<5;rw++)for(let k=0;k<15;k++){const x=-L*.47+k*L*.063,y=-h*.42+rw*h*.17;if(gam){c.fillStyle=`hsla(${hu+k*12},90%,60%,.35)`;c.fillRect(x-1,y-1,L*.058,h*.15)}c.fillStyle=i?'#2a2c31':'#30333a';c.beginPath();c.roundRect(x,y,L*.055,h*.14,3);c.fill()}})}
+function dMouse(c,it,W,H,r,i){const h=H*.62,w=h*.58;rot(c,W/2,H/2,(r()-.5)*.6,()=>{c.save();sh0(c,h);c.fillStyle='#17181b';c.beginPath();c.ellipse(0,0,w/2,h/2,0,0,7);c.fill();c.restore();
+ const g=c.createLinearGradient(-w/2,-h/2,w/2,h/2);g.addColorStop(0,'#3a3d44');g.addColorStop(1,'#15161a');c.fillStyle=g;c.beginPath();c.ellipse(0,0,w/2,h/2,0,0,7);c.fill();
+ if(i===0){c.strokeStyle='#0b0c0e';c.lineWidth=2;c.beginPath();c.moveTo(0,-h/2);c.lineTo(0,-h*.08);c.stroke();c.fillStyle='#55595f';c.beginPath();c.roundRect(-w*.06,-h*.36,w*.12,h*.16,4);c.fill();c.fillStyle=`hsl(${sdOf(it)%360},80%,60%)`;c.beginPath();c.arc(0,h*.2,w*.08,0,7);c.fill()}
+ else{c.fillStyle='#0a0a0c';c.beginPath();c.arc(0,-h*.05,w*.1,0,7);c.fill();c.fillStyle='rgba(255,60,60,.8)';c.beginPath();c.arc(0,-h*.05,w*.04,0,7);c.fill();c.fillStyle=hasD(it,'skt')?'#555':'#ddd';[[-.3,-.35],[.3,-.35],[-.32,.32],[.32,.32]].forEach(([a,b])=>{c.beginPath();c.roundRect(w*a-w*.08,h*b-h*.04,w*.16,h*.08,4);c.fill()})}})}
+function dHp(c,it,W,H,r,i){const buds=/AirPods|Buds/.test(it.m),col=/AirPods/.test(it.m)?'#f4f4f6':/Buds/.test(it.m)?'#e8e6f0':'#222428';
+ if(buds){const s=H*.38;rot(c,W/2,H/2,(r()-.5)*.4,()=>{c.save();sh0(c,s);c.fillStyle=col;c.beginPath();c.roundRect(-s*.7,-s*.5,s*1.4,s,s*.45);c.fill();c.restore();c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=2;c.beginPath();c.moveTo(-s*.68,-s*.12);c.lineTo(s*.68,-s*.12);c.stroke();
+  if(i===1){for(const d of[-1,1]){c.fillStyle=col;c.beginPath();c.ellipse(d*s*1.05,s*.1,s*.22,s*.3,d*.3,0,7);c.fill();c.fillRect(d*s*1.05-s*.07,s*.2,s*.14,s*.45)}}c.fillStyle='#58d68d';c.beginPath();c.arc(0,s*.15,s*.04,0,7);c.fill()})}
+ else rot(c,W/2,H*.55,(r()-.5)*.3,()=>{const R0=H*.32;c.strokeStyle=col;c.lineWidth=H*.06;c.lineCap='round';c.beginPath();c.arc(0,0,R0,Math.PI*1.05,Math.PI*1.95);c.stroke();
+  for(const d of[-1,1]){c.save();sh0(c,R0);c.fillStyle=shd(col,-.2);c.beginPath();c.ellipse(d*R0*.98,R0*.15,R0*.28,R0*.36,0,0,7);c.fill();c.restore();c.fillStyle=hasD(it,'ear')?'#5a4a3a':'#2d2f35';c.beginPath();c.ellipse(d*R0*.98,R0*.15,R0*.2,R0*.28,0,0,7);c.fill()}})}
+function dMic(c,it,W,H,r,i){rot(c,W/2,H*.5,(r()-.5)*.2,()=>{const h=H*.7,w=h*.32;c.fillStyle='#1a1b1f';c.fillRect(-w*.12,h*.1,w*.24,h*.38);c.beginPath();c.ellipse(0,h*.48,w*.9,w*.18,0,0,7);c.fill();
+ c.save();sh0(c,h);const g=c.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#2b2d33');g.addColorStop(.5,/Yeti|NT/.test(it.m)?'#8d9097':'#3d4048');g.addColorStop(1,'#1d1f24');c.fillStyle=g;c.beginPath();c.roundRect(-w/2,-h*.45,w,h*.6,w*.45);c.fill();c.restore();
+ c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=1;for(let y=-h*.38;y<-h*.05;y+=4){c.beginPath();c.moveTo(-w*.4,y);c.lineTo(w*.4,y);c.stroke()}if(/QuadCast/.test(it.m)){c.fillStyle='rgba(255,40,60,.5)';c.fillRect(-w/2,-h*.45,w,h*.35)}})}
+function dConsole(c,it,W,H,r,i){const m=it.m;rot(c,W/2,H/2,(r()-.5)*.25,()=>{
+ if(/Switch|Steam Deck/.test(m)){const L=W*.7,h=L*.42;c.save();sh0(c,h*2);c.fillStyle='#1b1c20';c.beginPath();c.roundRect(-L/2,-h/2,L,h,h*.3);c.fill();c.restore();if(/Switch/.test(m)){c.fillStyle='#00a6d6';c.beginPath();c.roundRect(-L/2,-h/2,L*.16,h,h*.3);c.fill();c.fillStyle='#ff4554';c.beginPath();c.roundRect(L*.34,-h/2,L*.16,h,h*.3);c.fill()}scrn(c,-L*.3,-h*.4,L*.6,h*.8,r,sdOf(it)%360)}
+ else{const ps=/PlayStation 5/.test(m),L=H*.62,w=ps?L*.42:L*.5,col=ps?'#f2f2f4':/Series S/.test(m)?'#eceef1':'#16171a';c.save();sh0(c,L);c.fillStyle=col;c.beginPath();c.roundRect(-w/2,-L/2,w,L,ps?w*.4:8);c.fill();c.restore();
+  if(ps){c.fillStyle='#16171a';c.fillRect(-w*.1,-L/2,w*.2,L)}else if(/Series X/.test(m)){c.fillStyle='#0a0a0b';c.beginPath();c.arc(0,-L*.4,w*.3,0,7);c.fill();c.fillStyle='#3fd36b';c.beginPath();c.arc(0,-L*.4,w*.22,0,7);c.fill()}else{c.fillStyle='#0b0b0c';c.beginPath();c.arc(w*.2,-L*.3,w*.12,0,7);c.fill()}
+  c.fillStyle=ps?'#f2f2f4':'#202226';c.beginPath();c.ellipse(w*1.2,L*.28,w*.6,w*.32,0,0,7);c.fill();c.fillStyle='#55595f';c.beginPath();c.arc(w*1.0,L*.28,w*.08,0,7);c.arc(w*1.4,L*.28,w*.08,0,7);c.fill()}})}
+function dTablet(c,it,W,H,r,i){const L=W*.62,h=L*.7;rot(c,W/2,H/2,(r()-.5)*.35,()=>{c.save();sh0(c,h);c.fillStyle='#1c1d21';c.beginPath();c.roundRect(-L/2,-h/2,L,h,L*.05);c.fill();c.restore();
+ if(i===0){scrn(c,-L*.46,-h*.44,L*.92,h*.88,r,sdOf(it)%360);if(hasD(it,'scr'))crack(c,-L*.46,-h*.44,L*.92,h*.88,r)}else{c.fillStyle=/iPad/.test(it.m)?'#c9ccd1':'#555a62';c.beginPath();c.roundRect(-L/2,-h/2,L,h,L*.05);c.fill();lens(c,-L*.4,-h*.36,L*.04)}})}
+function dOther(c,it,W,H,r,i){const m=it.m;rot(c,W/2,H/2,(r()-.5)*.35,()=>{
+ if(/Watch/.test(m)){const s=H*.34;c.fillStyle='#2a2c31';c.fillRect(-s*.35,-s*1.3,s*.7,s*2.6);c.save();sh0(c,s);c.fillStyle='#16171a';c.beginPath();c.roundRect(-s*.5,-s*.6,s,s*1.2,s*.25);c.fill();c.restore();scrn(c,-s*.42,-s*.52,s*.84,s*1.04,r,200)}
+ else if(/JBL|Станция/.test(m)){const w=H*.7,h=H*.32;c.save();sh0(c,h);c.fillStyle=/Станция/.test(m)?'#5b4fe0':'#1f5fbf';c.beginPath();c.roundRect(-w/2,-h/2,w,h,h*.5);c.fill();c.restore();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;for(let x=-w*.4;x<w*.4;x+=5){c.beginPath();c.moveTo(x,-h*.4);c.lineTo(x,h*.4);c.stroke()}}
+ else if(/GoPro/.test(m)){const s=H*.42;c.save();sh0(c,s);c.fillStyle='#1b1c20';c.beginPath();c.roundRect(-s*.7,-s*.5,s*1.4,s,s*.12);c.fill();c.restore();lens(c,-s*.3,0,s*.32)}
+ else if(/DJI/.test(m)){const s=H*.18;c.fillStyle='#8d9097';c.beginPath();c.roundRect(-s,-s*.6,s*2,s*1.2,s*.3);c.fill();for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){c.strokeStyle='#5a5d63';c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(a*s*2,b*s*1.5);c.stroke();c.fillStyle='rgba(30,30,34,.6)';c.beginPath();c.ellipse(a*s*2,b*s*1.5,s*.9,s*.2,0,0,7);c.fill()}}
+ else{const w=H*.45,h=H*.62;c.save();sh0(c,h);c.fillStyle='#1d1e22';c.beginPath();c.roundRect(-w/2,-h/2,w,h,10);c.fill();c.restore();c.fillStyle='#e8e4da';c.fillRect(-w*.42,-h*.42,w*.84,h*.8);c.fillStyle='#777';for(let y=-h*.35;y<h*.3;y+=8)c.fillRect(-w*.35,y,w*.7*(0.6+((y*7)%5)/12),2)}})}
+function drawItem(c,it,i,W,H,r){const k=it.cat;
+ if(k==='phone')drawPhone(c,it,(i===0)!==(sdOf(it)%2===1)?'front':'back',W/2+(r()-.5)*W*.12,H/2,H*.84,(r()-.5)*.55,r,r()>.2);
+ else if(k==='gpu')dGpu(c,it,W,H,r,i);else if(k==='cpu')dCpu(c,it,W,H,r,i);else if(k==='mb')dMb(c,it,W,H,r,i);
+ else if(k==='ram')dRam(c,it,W,H,r,i);else if(k==='ssd')dSsd(c,it,W,H,r,i);else if(k==='psu')dPsu(c,it,W,H,r,i);
+ else if(k==='case')dCase(c,it,W,H,r,i,false);else if(k==='pc')i===0?dCase(c,it,W,H,r,1,true):dCase(c,it,W,H,r,0,false);
+ else if(k==='laptop')dLaptop(c,it,W,H,r,i);else if(k==='monitor')dMon(c,it,W,H,r,i);else if(k==='kbd')dKbd(c,it,W,H,r,i);else if(k==='mouse')dMouse(c,it,W,H,r,i);
+ else if(k==='hp')dHp(c,it,W,H,r,i);else if(k==='mic')dMic(c,it,W,H,r,i);else if(k==='console')dConsole(c,it,W,H,r,i);else if(k==='tablet')dTablet(c,it,W,H,r,i);else dOther(c,it,W,H,r,i);
+}
+/* ================== v3: тема, звук, события ================== */
+const DARK=()=>S.theme!=='light';
+function applyTheme(){const d=DARK();$('scr').classList.toggle('lt',!d);const w=$('aw');if(w)w.classList.toggle('dk',d);$('sh').classList.toggle('dk',d);$('scr').classList.toggle('noanim',S.anim===0);$('sh').classList.toggle('noanim',S.anim===0);
+ if(tg)tgTry(()=>{tg.setHeaderColor(d?'#101114':'#ffffff');tg.setBackgroundColor(d?'#101114':'#ffffff')})}
+let AC=null;
+function snd(kind){if(!S||S.snd===0)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+ const f=kind==='coin'?[880,1320]:kind==='err'?[220,180]:[660,990];o.type='sine';o.frequency.setValueAtTime(f[0],t);o.frequency.setValueAtTime(f[1],t+.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25)}catch(e){}}
+function ev(t,app,ref,k){S.ev=S.ev||[];S.ev.unshift({t,app,ref:ref||'',k:k||'',tm:NOWM()});if(S.ev.length>30)S.ev.length=30}
+function dateOf(day){const d0=S.d0||Date.now(),d=new Date(d0+(day-1)*864e5);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
+function addMoney(x,d,ic){x=Math.round(x);S.money+=x;if(!x)return;S.ops.unshift({a:x,d:d||(x>0?'Пополнение':'Списание'),ic:ic||(x>0?'💰':'💳'),day:S.day,m:S.min});if(S.ops.length>200)S.ops.length=200;
+ S.fin=S.fin||{inc:0,exp:0};if(ic!=='🏦'){if(x>0)S.fin.inc+=x;else S.fin.exp-=x}if(x>0&&ic==='💰')snd('coin')}
+function dayStats(day){let inc=0,exp=0;for(const o of S.ops)if(o.day===day&&o.ic!=='🏦'){if(o.a>0)inc+=o.a;else exp-=o.a}return{inc,exp}}
+function pushDayHist(){S.dh=S.dh||[];const st=dayStats(S.day);S.dh.push({d:S.day,bal:S.money,inc:st.inc,exp:st.exp});if(S.dh.length>60)S.dh.shift()}
+const TIPS=['Видеокарту после майнинга выдают ровные температуры и запах пыли — проси стресс-тест.','У телефона проверь, не привязан ли он к аккаунту, — иначе это «кирпич».','Новый продавец без отзывов и только предоплата — почти всегда мошенник.','Объявление висит неделю — продавец сговорчивее, торгуйся смелее.','Почистить и сфоткать красиво дешевле, чем потерять покупателя.','SSD смотри по SMART: износ выше 80% — только на запчасти.','Наушники проверяй на оба канала — один «молчащий» режет цену вдвое.','Вечером такси дороже, а в дождь пешком дольше — планируй поездки.'];
+
+/* ================== v3: иконки в едином стиле ================== */
+const GI=(c1,c2,glyph)=>`<svg viewBox="0 0 60 60"><defs><linearGradient id="g${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="60" height="60" fill="url(#g${c1.slice(1)})"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+const ICONS={
+ market:GI('#5cb4ff','#2f7bea','<path d="M16 30V18a3 3 0 0 1 3-3h11l14 14a3 3 0 0 1 0 4.2L33.2 44a3 3 0 0 1-4.2 0z"/><circle cx="23" cy="22.5" r="2.4" fill="#fff"/>'),
+ msg:GI('#4fe08f','#1fa45f','<path d="M30 15c8.3 0 15 5.6 15 12.5S38.3 40 30 40c-1.6 0-3.1-.2-4.5-.6L18 43l2-6c-3-2.3-5-5.7-5-9.5C15 20.6 21.7 15 30 15z"/>'),
+ bank:GI('#2f3542','#1d2027','<rect x="15" y="19" width="30" height="22" rx="3.5"/><path d="M15 26h30"/><path d="M20 35h7" stroke="#35d07f"/>'),
+ inv:GI('#ffbd6e','#e88a2a','<path d="M30 14l15 8v16l-15 8-15-8V22z"/><path d="M15 22l15 8 15-8M30 30v16"/>'),
+ build:GI('#ff7a85','#d8434f','<rect x="20" y="13" width="20" height="34" rx="3"/><circle cx="30" cy="23" r="4"/><circle cx="30" cy="35" r="4"/>'),
+ map:GI('#6fe0a6','#1f9e66','<path d="M30 46s-10-8.6-10-16.5a10 10 0 0 1 20 0C40 37.4 30 46 30 46z"/><circle cx="30" cy="29.5" r="3.2"/>'),
+ news:GI('#ff8a8f','#e0404c','<rect x="15" y="16" width="24" height="28" rx="3"/><path d="M39 22h5v17a5 5 0 0 1-5 5M20 23h14M20 30h14M20 37h8"/>'),
+ tasks:GI('#ffcf7a','#f0a030','<rect x="17" y="14" width="26" height="32" rx="3.5"/><path d="M22 24l2.5 2.5L29 22M22 34l2.5 2.5L29 32M33 24.5h5M33 34.5h5"/>'),
+ me:GI('#8fa1c4','#56627d','<circle cx="30" cy="24" r="7"/><path d="M17 45c1.5-7.5 7-11 13-11s11.5 3.5 13 11"/>'),
+ set:GI('#9aa0ab','#5b616d','<circle cx="30" cy="30" r="5.5"/><path d="M30 14v5M30 41v5M14 30h5M41 30h5M18.7 18.7l3.5 3.5M37.8 37.8l3.5 3.5M18.7 41.3l3.5-3.5M37.8 22.2l3.5-3.5"/>'),
+ sleep:GI('#5d5fe0','#2c2d8a','<path d="M40 35.5A12 12 0 1 1 26.5 20a9.5 9.5 0 0 0 13.5 15.5z" fill="#fff" stroke="none"/><path d="M40 16v4M38 18h4" stroke-width="2"/>')};
+for(const k in ICONS)if(APPS[k])APPS[k].svg=ICONS[k];APPS.sys=APPS.me;
+
+/* ================== v3: рабочий стол ================== */
+let hq='';
+function lineChart(pts,W,H,col){if(pts.length<2)pts=[pts[0]||0,pts[0]||0];const mx=Math.max(...pts),mn=Math.min(...pts),sx=i=>(i/(pts.length-1)*W).toFixed(1),sy=v=>(H-3-(mx===mn?.5:(v-mn)/(mx-mn))*(H-8)).toFixed(1),p=pts.map((v,i)=>`${sx(i)},${sy(v)}`).join(' ');
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><defs><linearGradient id="lc${col.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#lc${col.slice(1)})" points="0,${H} ${p} ${W},${H}"/><polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" points="${p}"/></svg>`}
+function moneyPts(){const pts=[];let m=S.money;pts.push(m);for(const o of S.ops.slice(0,30)){m-=o.a;pts.push(m)}return pts.reverse()}
+function bizStats(){let sv=0,cost=0;for(const it of S.inv){sv+=val(it,true);cost+=it.paid+it.spent}let lv=0,lc=0;for(const s of S.sale){lv+=s.price;lc+=s.it.paid+s.it.spent}return{stock:S.inv.length+S.deliv.length,list:S.sale.length,sold:S.st.s,value:sv+lv,profit:(sv-cost)+(lv-lc)}}
+function bestDeal(){let b=null,bp=0;for(const x of S.market){if(x.scam||CATS[x.it.cat].lvl>lvl(S.xp))continue;const p=val(x.it,true)-(x.deal||x.ask);if(p>bp){bp=p;b=x}}return b?{x:b,p:bp}:null}
+const EVI={chat:'msg',listing:'market',my:'market',news:'news',inv:'inv',bank:'bank',tasks:'tasks'};
+function evRow(e){const A=APPS[EVI[e.app]||e.app]||APPS.me;return `<div class="evr" data-ev="${e.app}" data-ref="${esc(e.ref)}"><div class="evi">${A.svg}</div><div style="flex:1;min-width:0"><div class="evt">${esc(e.t)}</div><div class="sub" style="font-size:11.5px">${agoT(e.tm)}</div></div><svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".4"/></svg></div>`}
+function homeSearch(){const t=hq.trim().toLowerCase();if(!t)return '';const out=[];
+ for(const k of ['market','msg','bank','inv','build','map','news','tasks','me','set','sleep'])if(APPS[k].n.toLowerCase().includes(t))out.push(`<div class="evr" data-o="${k}"><div class="evi">${APPS[k].svg}</div><div class="evt">${APPS[k].n}</div><span class="sub">приложение</span></div>`);
+ for(const x of S.market)if(x.it.m.toLowerCase().includes(t)||CATS[x.it.cat].n.toLowerCase().includes(t))out.push(`<div class="evr" data-ev="listing" data-ref="${x.id}"><div class="evi"><img alt="" src="${photo(x.it,0,200)}"></div><div style="flex:1;min-width:0"><div class="evt">${esc(x.it.m)}</div><div class="sub" style="font-size:12px">${fm(x.deal||x.ask)} · ${x.scam?'доставка':esc(x.area)}</div></div><span class="sub">объявление</span></div>`);
+ for(const it of S.inv)if(it.m.toLowerCase().includes(t))out.push(`<div class="evr" data-ev="inv" data-ref="${it.id}"><div class="evi"><img alt="" src="${photo(it,0,200)}"></div><div class="evt">${esc(it.m)}</div><span class="sub">на складе</span></div>`);
+ for(const c of S.chats)if(c.who.toLowerCase().includes(t)||(c.it||'').toLowerCase().includes(t)||c.ls.some(m=>m.t.toLowerCase().includes(t)))out.push(`<div class="evr" data-ev="chat" data-ref="${c.id}"><div class="evi" style="background:${avaBg(c.who)};display:flex;align-items:center;justify-content:center;font-weight:700">${esc(c.who[0])}</div><div style="flex:1;min-width:0"><div class="evt">${esc(c.who)}</div><div class="sub" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.ls[c.ls.length-1].t)}</div></div><span class="sub">чат</span></div>`);
+ return `<div class="hcard">${out.length?out.slice(0,20).join(''):'<div class="sub" style="padding:14px;text-align:center">Ничего не найдено</div>'}</div>`}
+function vHome(){const l=lvl(S.xp),lo=LV[l-1],hi=LV[l]||LV[l-1]*2,w=WX[(S.wx||{}).k]||WX.clear,un=unread(),td=dayStats(S.day),dn=td.inc-td.exp,b=bizStats(),bd=bestDeal(),q=(S.q||[]).find(z=>!z.done),lastD=S.ops.find(o=>/^Покупка|^Продажа/.test(o.d));
+ const evs=(S.ev||[]).slice(0,3);
+ return `<div class="hsc">
+ <div class="hh"><div><div class="hd">${wday()}</div><div class="hdt">${dateOf(S.day)} · день ${S.day}</div></div>
+  <div class="row" style="gap:6px"><button class="chipb" data-o="map"><span style="width:18px;height:18px;display:inline-block">${w.ic}</span>${S.wx.t>0?'+':''}${S.wx.t}°</button><button class="chipb" data-qa="chats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg>${un}</button></div></div>
+ <div class="hsrch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" placeholder="Приложения, товары, сообщения" value="${esc(hq)}" autocomplete="off">${hq?'<button data-hqc="1" style="opacity:.6">✕</button>':''}</div>
+ ${hq?homeSearch():`
+ <div class="hcard fin" data-o="bank"><div class="row sb2"><span class="ttl">Баланс</span><span class="lvb">Ур. ${l}</span></div>
+  <div class="bigm">${fm(S.money)}</div>
+  <div class="row" style="gap:14px;font-size:13px;margin-top:2px"><span class="${dn>=0?'pos':'neg'}">${dn>=0?'+':''}${fm(dn)} сегодня</span><span class="sub">прибыль всего <b class="${S.st.p>=0?'pos':'neg'}">${S.st.p>=0?'+':''}${fm(S.st.p)}</b></span></div>
+  <div style="margin:8px -2px 6px">${lineChart(moneyPts(),300,46,dn>=0?'#35d07f':'#ff5b64')}</div>
+  <div class="row sb2 sub" style="font-size:12px"><span>${fm(Math.max(0,S.xp-lo)).replace(' ₽','')} / ${fm(hi-lo).replace(' ₽','')} опыта</span>${S.debt?`<span class="neg">кредит ${fm(S.debt)}</span>`:''}</div><div class="xpb"><i style="width:${cl((S.xp-lo)/(hi-lo)*100,0,100)}%"></i></div></div>
+ <div class="hcard"><div class="row sb2" style="margin-bottom:8px"><span class="ttl">Мой бизнес</span><span class="sub" style="font-size:12px">${lastD?`последняя: ${esc(lastD.d.replace(/^(Покупка|Продажа): /,(m,a)=>a.toLowerCase()+' '))}`:''}</span></div>
+  <div class="bz"><button data-o="inv"><b>${b.stock}</b><span>на складе</span></button><button data-qa="my"><b>${b.list}</b><span>объявлений</span></button><button data-o="me"><b>${b.sold}</b><span>продано</span></button></div>
+  <div class="row sb2" style="margin-top:10px;font-size:13px"><span class="sub">Стоимость товаров <b style="color:var(--hk)">${fm(b.value)}</b></span><span class="${b.profit>=0?'pos':'neg'}">${b.profit>=0?'+':''}${fm(b.profit)}</span></div></div>
+ <div class="qa4">${[['search','Найти товар','<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>'],['inv','Склад','<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'],['chats','Сообщения','<path d="M4 5h16v11H9l-5 4z"/>'],['my','Мои объявления','<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>']].map(([k,n,p])=>`<button data-qa="${k}"><span class="qi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${k==='chats'&&un?`<i class="dot">${un}</i>`:''}</span>${n}</button>`).join('')}</div>
+ ${evs.length?`<div class="hcard"><div class="ttl" style="margin-bottom:4px">События</div>${evs.map(evRow).join('')}</div>`:''}
+ <div class="w2">${q?`<div class="hcard" data-o="tasks"><div class="ttl">Цель дня</div><div style="font-size:14px;font-weight:600;margin:6px 0 8px;line-height:1.25">${esc(q.txt)}</div><div class="xpb"><i style="width:${q.p/q.g*100}%;background:#ffad55"></i></div><div class="sub" style="font-size:12px;margin-top:5px">награда ${fm(q.rw)}</div></div>`:`<div class="hcard" data-o="tasks"><div class="ttl">Цель дня</div><div style="font-size:14px;font-weight:600;margin-top:6px">Все задания выполнены</div></div>`}
+ ${bd?`<div class="hcard" data-ev="listing" data-ref="${bd.x.id}"><div class="ttl">Выгодная находка</div><div class="row" style="gap:8px;margin-top:6px"><img alt="" src="${photo(bd.x.it,0,200)}" style="width:40px;height:40px;border-radius:8px;object-fit:cover"><div style="min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(bd.x.it.m)}</div><div style="font-size:13px">${fm(bd.x.deal||bd.x.ask)}</div></div></div><div class="pos" style="font-size:12.5px;margin-top:6px">≈ +${fm(bd.p)} к рынку</div></div>`:`<div class="hcard" data-o="rep"><div class="ttl">Репутация</div><div style="font-size:26px;font-weight:700;margin-top:6px">${S.rep}</div><div class="sub" style="font-size:12px">${(S.rev||[]).filter(r=>r.s>=4).length} хороших отзывов</div></div>`}</div>
+ ${Object.keys(S.cm||{}).length?`<div class="hcard" data-o="news"><div class="ttl">Рынок сегодня</div>${Object.entries(S.cm).map(([c,m])=>`<div class="row sb2" style="margin-top:6px;font-size:14px"><span>${CATS[c].n}</span><b class="${m>1?'pos':'neg'}">${m>1?'+':''}${Math.round((m-1)*100)}%</b></div>`).join('')}</div>`:''}
+ <div class="tip"><b>Совет перекупа.</b> ${TIPS[(S.day*7+Math.floor(S.min/180))%TIPS.length]}</div>
+ <div class="grid">${['msg','tasks','build','news','me','set','sleep'].map(icon).join('')}</div>`}
+ </div>
+ <div class="dock glass">${['market','bank','inv','map'].map(icon).join('')}</div>`}
+function homeTap(e){const t=e.target;
+ if(t.closest('[data-hqc]')){hq='';render();return true}
+ const qa=t.closest('[data-qa]');if(qa){const k=qa.dataset.qa;if(k==='inv')openApp('inv',qa);else{TAB.market=k==='search'?'home':k;openApp('market',qa)}return true}
+ const evn=t.closest('[data-ev]');if(evn){openEv(evn.dataset.ev,evn.dataset.ref,evn);return true}
+ const rp=t.closest('[data-o="rep"]');if(rp){TAB.market='prof';openApp('market',rp);return true}
+ return false}
+function openEv(app,ref,el){
+ if(app==='chat'){TAB.market='chats';openApp('market',el);if(S.chats.some(c=>c.id===ref))setTimeout(()=>openChat(ref),60)}
+ else if(app==='listing'){TAB.market='home';openApp('market',el);if(S.market.some(x=>x.id===ref))setTimeout(()=>openListing(ref),60);else toast('Объявление уже снято','market')}
+ else if(app==='my'){TAB.market='my';openApp('market',el);if(S.sale.some(s=>s.it.id===ref))setTimeout(()=>openSale(ref),60)}
+ else if(app==='inv'){openApp('inv',el);if(S.inv.some(i=>i.id===ref))setTimeout(()=>openItem(ref),60)}
+ else openApp(EVI[app]||app,el)}
+/* ================== v3: Барахолка ================== */
+function card(x){const fav=S.fav.includes(x.id),it=x.it,p=x.deal||x.ask,V=val(it,true),pr=V-p,good=!x.scam&&pr/p>=.15;
+ return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.urgent?'<span class="tag r">Срочно</span>':''}${good&&!x.rare?'<span class="tag g">Выгодно</span>':''}${x.nc?'<span class="tag">Без проверки</span>':''}${x.deal?'<span class="tag b">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}</div></div>
+ <div class="pr">${fm(p)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>
+ <div class="mv">рынок ≈ ${fm(V)} <b class="${pr>=0?'pos':'neg'}">${pr>=0?'+':''}${fm(pr)}</b></div>
+ <div class="ct">${x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
+function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
+ const list=S.market.filter(x=>(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
+ const P=x=>x.deal||x.ask,G=x=>x.scam?-1:(val(x.it,true)-P(x))/P(x);
+ if(sortBy==='cheap')list.sort((a,b)=>P(a)-P(b));else if(sortBy==='exp')list.sort((a,b)=>P(b)-P(a));else if(sortBy==='profit')list.sort((a,b)=>G(b)-G(a));else if(sortBy==='near')list.sort((a,b)=>(a.scam?99:a.km)-(b.scam?99:b.km));else if(sortBy==='new')list.sort((a,b)=>(b.pt||0)-(a.pt||0));
+ return `<div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Поиск по объявлениям" value="${esc(q)}" autocomplete="off"></div>
+ <div class="loc"><span>${IPIN} Весь город · до 25 км</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
+ <div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all"><span>Все<br>категории</span></button>${CORDER.map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
+ <div class="sort">${[['rec','Рекомендации'],['profit','Самые выгодные'],['cheap','Дешевле'],['exp','Дороже'],['new','Новые'],['near','Ближе']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
+ ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.map(card).join('')}</div>`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
+function mMy(){return `<div class="ah"><h1>Мои объявления</h1></div>
+ ${S.sale.length?S.sale.map(s=>{const it=s.it,n=S.chats.filter(c=>c.sid===it.id&&c.st==='open').length,V=val(it,true),c=it.paid+it.spent,pr=s.price-c,vh=s.vh||[];const mx=Math.max(1,...vh);
+  return `<div class="slc"><div class="row" style="gap:12px;align-items:flex-start" data-s="${it.id}"><img alt="" src="${photo(it,0,200)}"><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.m)}</div><div style="font-size:18px;font-weight:700;margin-top:2px">${fm(s.price)}</div><div class="sub" style="font-size:12px">рынок ≈ ${fm(V)} · прибыль <b class="${pr>=0?'pos':'neg'}">${pr>=0?'+':''}${fm(pr)}</b></div></div></div>
+  <div class="row sb2" style="margin-top:10px"><div class="row" style="gap:12px;font-size:13px"><span>👁 ${s.v||0}</span><span>❤ ${s.f||0}</span><span>💬 ${n}</span><span class="sub">${S.day-s.day?`${S.day-s.day} ${plur(S.day-s.day,'день','дня','дней')}`:'сегодня'}</span>${s.pr===S.day?'<span class="tag b">В топе</span>':''}</div>
+  <div class="vbars">${(vh.length?vh:[0]).slice(-7).map(v=>`<i style="height:${Math.max(8,v/mx*100)}%"></i>`).join('')}</div></div>
+  <div class="row" style="gap:6px;margin-top:10px"><button class="btn sm s" style="flex:1" data-a="pdn" data-v="${it.id}">−5%</button><button class="btn sm s" style="flex:1" data-a="pup" data-v="${it.id}">+5%</button><button class="btn sm s" style="flex:1.4" data-s="${it.id}">Подробнее</button></div></div>`}).join(''):'<div class="empty">Нет активных объявлений</div>'}
+ <h2>Можно разместить</h2>
+ ${S.inv.length?S.inv.map(rowInv).join(''):'<div class="empty">Склад пуст — сначала купи что-нибудь</div>'}`}
+
+/* ================== v3: склад ================== */
+function vInv(){const dl=S.deliv,b=bizStats();let inv=0,pot=0;for(const it of S.inv){const c=it.paid+it.spent;inv+=c;pot+=val(it,true)-c}const g=S.invGrid;
+ return `<div class="av"><div class="ah"><h1>Склад</h1><div class="seg"><button class="${g?'':'on'}" data-a="invl">Список</button><button class="${g?'on':''}" data-a="invg">Сетка</button></div></div>
+ <div class="st4"><div><span>Свободно</span><b>${Math.max(0,S.cap-used())} из ${S.cap}</b></div><div><span>Стоимость</span><b>${fm(b.value)}</b></div><div><span>Вложено</span><b>${fm(inv)}</b></div><div><span>Потенциал</span><b class="${pot>=0?'pos':'neg'}">${pot>=0?'+':''}${fm(pot)}</b></div></div>
+ <div class="card"><div class="row sb2"><b>Место: ${used()} из ${S.cap}</b><button class="btn sm s" data-a="upg">+3 места · ${fm(upCost())}</button></div><div class="capb"><i style="width:${Math.min(100,used()/S.cap*100)}%"></i></div><div class="sub" style="margin-top:6px">Вещи на продаже тоже занимают место</div></div>
+ ${dl.length?`<h2>Доставки</h2>${dl.map(d=>`<div class="li"><div class="ti"><img alt="" src="${photo(d.it,0,200)}"></div><div class="bx"><div class="t1">${esc(d.it.m)}</div><div class="t2">${d.day<=S.day?'Ждёт места на складе':'Приедет завтра утром'}</div></div></div>`).join('')}`:''}
+ <h2>Товары</h2>${S.inv.length?(g?`<div class="feed">${S.inv.map(it=>{const v=val(it,true),c=it.paid+it.spent;return `<div class="lc" data-i="${it.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><div class="bd">${defs(it).some(z=>z.d.kn)?'<span class="tag r">Дефект</span>':''}${it.diag?'<span class="tag b">Проверен</span>':''}</div></div><div class="nm" style="margin-top:6px">${esc(it.m)}</div><div class="pr" style="font-size:15px">≈ ${fm(v)}</div><div class="ct">${cond(it)}% · вложено ${fm(c)}</div><div class="mv"><b class="${v-c>=0?'pos':'neg'}">${v-c>=0?'+':''}${fm(v-c)}</b></div></div>`}).join('')}</div>`:S.inv.map(rowInv).join('')):'<div class="empty">Склад пуст. Открой Барахолку и найди выгодное объявление.</div>'}
+ ${S.sale.length?`<h2>На продаже</h2>${S.sale.map(s=>`<div class="li" data-s="${s.it.id}"><div class="ti"><img alt="" src="${photo(s.it,0,200)}"></div><div class="bx"><div class="t1">${esc(s.it.m)}</div><div class="t2">👁 ${s.v||0} · ❤ ${s.f||0}</div></div><div class="rt">${fm(s.price)}</div></div>`).join('')}`:''}
+ <h2>Оборудование</h2>${EQ.map(e=>{const own=(S.eq||{})[e.k];return `<div class="li" style="cursor:default"><div class="bx"><div class="t1">${e.n}</div><div class="t2">${e.d}</div></div>${own?'<span class="tag g">Есть</span>':`<button class="btn sm" data-a="buyeq" data-v="${e.k}" ${S.money<e.p?'disabled':''}>${fm(e.p)}</button>`}</div>`}).join('')}</div>`}
+
+/* ================== v3: банк ================== */
+function vBank(){const t=dayStats(S.day),fin=S.fin||{inc:0,exp:0},hist=(S.dh||[]).map(h=>h.bal).concat(S.money);let lastD=-1;
+ return `<div class="av"><div class="ah"><h1>Банк</h1><span class="sub">Перекуп Банк</span></div>
+ <div class="bcard"><div class="row sb2"><b style="font-size:15px">Перекуп Банк</b><span style="opacity:.85">•••• ${String(4000+hs(myName())%6000)}</span></div><div><div style="opacity:.75;font-size:13px">Баланс</div><div class="bal">${fm(S.money)}</div></div><div class="row sb2" style="opacity:.85;font-size:13px"><span>${esc(myName().toUpperCase())}</span><b>DEBIT</b></div></div>
+ <div class="card"><div class="row sb2"><span class="ttl2">Баланс по дням</span><span class="sub">${hist.length} ${plur(hist.length,'день','дня','дней')}</span></div><div style="margin-top:8px">${lineChart(hist,300,80,'#54a9ff')}</div></div>
+ <div class="st4"><div><span>Доходы сегодня</span><b class="pos">+${fm(t.inc)}</b></div><div><span>Расходы сегодня</span><b class="${t.exp?'neg':''}">${t.exp?'−':''}${fm(t.exp)}</b></div><div><span>Доходы всего</span><b>${fm(fin.inc)}</b></div><div><span>Расходы всего</span><b>${fm(fin.exp)}</b></div></div>
+ <div class="card row sb2"><span>Прибыль со сделок</span><b class="${S.st.p>=0?'pos':'neg'}">${S.st.p>=0?'+':''}${fm(S.st.p)}</b></div>
+ <div class="qa"><button data-a="loan"><span class="qi">💸</span>Кредит</button><button data-a="repay" ${S.debt?'':'disabled style="opacity:.4"'}><span class="qi">✅</span>Погасить</button><button data-a="bstat"><span class="qi">📊</span>Итоги дня</button></div>
+ <div class="card"><div class="row sb2"><b>Кредит</b><b class="${S.debt?'neg':''}">${S.debt?fm(S.debt):'нет'}</b></div><div class="sub" style="margin-top:4px">Ставка 3% за каждую ночь · доступно ещё ${fm(loanLim())}${S.debt?` · завтра будет ${fm(Math.round(S.debt*1.03))}`:''}</div></div>
+ <h2>Операции</h2>${S.ops.length?S.ops.map(o=>{const h=o.day!==lastD?`<div class="sub" style="margin:12px 4px 2px;font-weight:700">День ${o.day} · ${dateOf(o.day)}</div>`:'';lastD=o.day;return h+`<div class="op"><span class="oi">${o.ic}</span><div class="ot">${esc(o.d)}<div class="sub">${hhmm(o.m)}</div></div><span class="oa ${o.a>0?'pos':''}">${o.a>0?'+':''}${fm(o.a)}</span></div>`}).join(''):'<div class="empty">Операций пока нет</div>'}</div>`}
+
+/* ================== v3: профиль ================== */
+function vMe(){const l=lvl(S.xp),lo=LV[l-1],hi=LV[l]||LV[l-1]*2,r=S.rev||[],avg=r.length?r.reduce((a,b)=>a+b.s,0)/r.length:0;
+ return `<div class="av"><div class="pcard"><div class="ava" style="width:72px;height:72px;font-size:30px;background:${avaBg(myName())}">${esc(myName()[0])}</div><div style="flex:1;min-width:0"><div style="font-size:22px;font-weight:700">${esc(myName())}</div><div class="sub">Перекуп ${l} уровня · ${r.length?`★ ${avg.toFixed(1)} (${r.length})`:'без отзывов'}</div>
+ <div class="xpb" style="margin-top:8px"><i style="width:${cl((S.xp-lo)/(hi-lo)*100,0,100)}%"></i></div><div class="sub" style="font-size:12px;margin-top:4px">${fm(S.xp).replace(' ₽','')} опыта${LV[l]?` · до ${l+1} ур. ${fm(LV[l]-S.xp).replace(' ₽','')}`:''}</div></div></div>
+ <div class="st4"><div><span>Репутация</span><b>${S.rep}</b></div><div><span>Сделок</span><b>${S.st.b+S.st.s}</b></div><div><span>Продано</span><b>${S.st.s}</b></div><div><span>Общая прибыль</span><b class="${S.st.p>=0?'pos':'neg'}">${fm(S.st.p)}</b></div><div><span>Лучшая сделка</span><b class="pos">+${fm(S.st.best)}</b></div><div><span>Самая дорогая продажа</span><b>${fm(S.st.maxSale||0)}</b></div></div>
+ <h2>Достижения <span class="sub">${(S.ach||[]).length} из ${ACH.length}</span></h2><div class="achg" style="margin-bottom:12px">${ACH.map(([k,n,d])=>{const on=(S.ach||[]).includes(k);return `<div class="${on?'':'off'}">${MEDAL(on)}<div>${n}</div><div class="sub" style="font-size:10.5px;font-weight:400;margin-top:2px">${d}</div></div>`}).join('')}</div>
+ <div class="card"><b>Как играть</b><div class="sub" style="margin-top:6px;line-height:1.55">1. В Барахолке смотри на «рынок ≈» и возможную прибыль. Пиши и звони продавцу — иногда расскажут про дефекты.<br>2. Новые продавцы и «троечники» чаще скрывают брак. «Без проверки» — риск.<br>3. Рядом — пешком, дальше — автобус или такси. Пока едешь, товар могут увести.<br>4. Проверка при встрече точнее с оборудованием со Склада.<br>5. Чини, чисти, фоткай и размещай. Продвижение и лайтбокс дают больше просмотров.<br>6. Кредит в Банке — 3% за ночь. После 22:00 — спать.</div></div></div>`}
+
+/* ================== v3: настройки ================== */
+function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</div>${d?`<div class="sub" style="font-size:12px">${d}</div>`:''}</div><button class="tgl ${on?'on':''}" data-a="${k}"><i></i></button></div>`;
+ return `<div class="av"><div class="ah"><h1>Настройки</h1></div>
+ <div class="sub" style="margin:0 4px 8px;font-weight:600">ОФОРМЛЕНИЕ</div>
+ <div class="card"><div class="seg w"><button class="${DARK()?'on':''}" data-a="thd">Тёмная</button><button class="${DARK()?'':'on'}" data-a="thl">Светлая</button></div></div>
+ <div class="wps card">${['graphite','peaks','sea','sand'].map(k=>`<button class="${(S.wp||'graphite')===k?'on':''}" data-wp="${k}">${wpSVG(k)}</button>`).join('')}</div>
+ ${sw('anim',S.anim!==0,'Анимации','Открытие приложений, появление карточек')}
+ <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
+ ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
+ <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">3.0</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
+ <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
+
+function wpSVG(k){if(k!=='graphite')return wpSVG0(k);const W=400,H=860;let dots='';for(let y=18;y<H;y+=22)for(let x=9;x<W;x+=22)dots+=`<circle cx="${x}" cy="${y}" r="1"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="gr1" cx=".15" cy=".05" r=".9"><stop offset="0" stop-color="#28324a"/><stop offset="1" stop-color="#101114"/></radialGradient><radialGradient id="gr2" cx=".95" cy=".8" r=".6"><stop offset="0" stop-color="#2a2140" stop-opacity=".9"/><stop offset="1" stop-color="#101114" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#gr1)"/><rect width="${W}" height="${H}" fill="url(#gr2)"/><g fill="#fff" opacity=".06">${dots}</g></svg>`}
+Object.assign(A,{
+ pdn(id){const s=S.sale.find(y=>y.it.id===id);if(s){s.price=rp(s.price*.95);toast(`Новая цена ${fm(s.price)}`,'market');save();render()}},
+ pup(id){const s=S.sale.find(y=>y.it.id===id);if(s){s.price=rp(s.price*1.05);toast(`Новая цена ${fm(s.price)}`,'market');save();render()}},
+ invl(){S.invGrid=0;save();render()},invg(){S.invGrid=1;save();render()},
+ buyeq(k){const e=EQ.find(z=>z.k===k);if(!e||S.money<e.p||(S.eq||{})[k])return;addMoney(-e.p,'Оборудование: '+e.n,'🧰');S.eq=S.eq||{};S.eq[k]=1;toast(`Куплено: ${e.n}`,'inv');hap('ok');save();render()},
+ thd(){S.theme='dark';applyTheme();save();render()},thl(){S.theme='light';applyTheme();save();render()},
+ anim(){S.anim=S.anim===0?1:0;applyTheme();save();render()},sndt(){S.snd=S.snd===0?1:0;save();render();snd('note')},
+ savenow(){S.ts=0;save();toast('Прогресс сохранён','set');hap('ok')},
+ resetask(){openSheet(()=>`<div style="text-align:center;padding:14px 6px"><div style="font-size:20px;font-weight:700">Сбросить прогресс?</div><div class="sub" style="margin:8px 0 16px">Деньги, склад, уровень и достижения удалятся. Отменить нельзя.</div></div><button class="btn r w" data-act="reset2">Да, начать заново</button><button class="btn s w" style="margin-top:8px" data-act="close">Отмена</button>`)}});
+APPS.set.n='Настройки';
+
+load();migrate();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
