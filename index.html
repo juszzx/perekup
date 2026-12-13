@@ -1580,7 +1580,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">3.0</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">3.9</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -2080,6 +2080,34 @@ function PHC_HAS(it,i,w){const k=[it.id,i,w,it.pq?1:0,it.cond,it.bh||0,(it.def||
 const _card36=card;
 card=function(x){PEEK=1;let h;try{h=_card36(x)}finally{PEEK=0}PKM.set(x.id,[x.it,0,360]);return h.replace('<img alt="" loading="lazy" src=','<img alt="" data-pk="'+x.id+'" src=')};
 function v36mig(){if(S.v37)return;S.v36=1;S.v37=1;const need=160-S.market.length;if(need>0)topUpMarket(need)}
+
+/* ================== v3.9: обратная связь и канал ================== */
+const BOTAPI='https://perekup-bot.denis26999.workers.dev',CHAN='https://t.me/perekup_tech_news',BOTLINK='https://t.me/perekup_tech_bot';
+const openTg=u=>{try{if(W&&W.openTelegramLink){W.openTelegramLink(u);return}}catch(e){}window.open(u,'_blank')};
+const _vSet38=vSet;
+vSet=function(){const h=_vSet38(),i=h.lastIndexOf('</div>');
+ return h.slice(0,i)+`<div class="sub" style="margin:16px 4px 8px;font-weight:600">СВЯЗЬ</div>
+ <div class="card row sb2" data-a="bugrep" style="cursor:pointer"><div><div>🐞 Сообщить о баге</div><div class="sub" style="font-size:12px">Что-то сломалось? Напиши — починим</div></div><span class="sub">›</span></div>
+ <div class="card row sb2" data-a="chan" style="cursor:pointer"><div><div>📢 Канал с новостями</div><div class="sub" style="font-size:12px">Обновления, советы и розыгрыши</div></div><span class="sub">›</span></div>
+ <div class="card row sb2" data-a="share" style="cursor:pointer"><div><div>🤝 Позвать друга</div><div class="sub" style="font-size:12px">Поделиться игрой в Телеграме</div></div><span class="sub">›</span></div>`+h.slice(i)};
+Object.assign(A,{
+ bugrep(){openSheet(()=>`<div style="padding:6px 2px"><div style="font-size:21px;font-weight:800">🐞 Сообщить о баге</div><div class="sub" style="margin:6px 0 12px;line-height:1.45">Опиши, что делал и что пошло не так. Сообщение сразу придёт разработчику.</div>
+  <textarea id="bugt" rows="6" maxlength="1500" placeholder="Например: купил видеокарту, а она пропала со склада…" style="width:100%;box-sizing:border-box;border-radius:14px;padding:12px;font:inherit;font-size:15px;background:var(--chip);color:inherit;border:1px solid var(--line);resize:vertical"></textarea>
+  <button class="btn w" data-act="bugsend" style="margin-top:12px">Отправить</button>
+  <button class="btn s w" data-act="bugbot" style="margin-top:8px">Написать боту в Телеграме</button></div>`)},
+ chan(){openTg(CHAN)},
+ share(){openTg('https://t.me/share/url?url='+encodeURIComponent(BOTLINK)+'&text='+encodeURIComponent('Зацени симулятор перекупа в Телеге 📱💸 Покупай дешевле — продавай дороже!'))},
+});
+const _act38=act;
+act=function(b,a,id,L,I,C){
+ if(a==='bugbot'){closeSheet();openTg(BOTLINK+'?start=bug');return}
+ if(a==='bugsend'){const t=($('bugt')||{}).value||'';if(t.trim().length<5){toast('Опиши баг чуть подробнее','set');return}
+  const info=`v3.9 · день ${S.day} · ур ${lvl(S.xp)} · ${fm(S.money)} · склад ${S.inv.length} · ${innerWidth}×${innerHeight} · ${(W&&W.platform)||'web'} · ${navigator.userAgent.slice(0,90)}`;
+  b.disabled=true;b.textContent='Отправляю…';
+  fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:(W&&W.initData)||'',text:t,info})}).then(r=>r.json()).then(j=>{
+   if(j.ok){closeSheet();toast('Спасибо! Баг отправлен разработчику 🙌','set');hap('ok')}else{closeSheet();openTg(BOTLINK+'?start=bug')}
+  }).catch(()=>{closeSheet();openTg(BOTLINK+'?start=bug')});return}
+ return _act38(b,a,id,L,I,C)};
 
 load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
