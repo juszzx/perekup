@@ -742,7 +742,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v481mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -967,7 +967,7 @@ function render(fresh){
  if(locked)morph($('lock'),vLock());
  if(!cur){morph($('home'),vHome());if(!homeInit){homeInit=1;requestAnimationFrame(()=>homePage(homePg))}return}
  const w=$('aw');if(!w)return;
- morph(w,({market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb,imp:vImp,cal:vCal,shop:vShop,work:vWork,top:vTop,wth:vWth,case:vCase,don:vDon,biz:vBiz})[cur]());
+ morph(w,({market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb,imp:vImp,cal:vCal,shop:vShop,work:vWork,top:vTop,wth:vWth,case:vCase,don:vDon})[cur]());
  const nv=w.querySelector('.av');if(nv&&fresh)nv.scrollTop=0;
  if(cur==='market'&&TAB.market==='home')S.seenM=S.tk;
 }
@@ -1003,13 +1003,13 @@ function vMarket(){const t=TAB.market,un=unread();
  return `<div class="av tabbed">${body}</div><nav class="tb">${tb.map(([k,n,b])=>`<button class="tbi ${t===k?'on':''}" data-mt="${k}">${TBI[k]}${n}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>`}
 function card(x){const fav=S.fav.includes(x.id),it=x.it;
  return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.urgent?'<span class="tag r">Срочно</span>':''}${x.deal?'<span class="tag g">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}</div></div>
- <div class="pr">${fm(x.deal||x.ask)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>${lvl(S.xp)>=2?`<div style="margin-top:3px">${pe(x)}</div>`:''}<div class="ct">${x.city?esc(x.city)+' · доставка':x.scam?'Другой город · доставка':`${esc(x.area)}, ${x.km} км`}</div><div class="ct">${ago(x)}</div></div>`}
+ <div class="pr">${fm(x.deal||x.ask)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>${lvl(S.xp)>=2?`<div style="margin-top:3px">${pe(x)}</div>`:''}<div class="ct">${x.scam?'Другой город · доставка':`${esc(x.area)}, ${x.km} км`}</div><div class="ct">${ago(x)}</div></div>`}
 function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
- const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
+ const list=S.market.filter(x=>(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
  if(sortBy==='cheap')list.sort((a,b)=>(a.deal||a.ask)-(b.deal||b.ask));else if(sortBy==='near')list.sort((a,b)=>(a.scam?99:a.km)-(b.scam?99:b.km));else if(sortBy==='new')list.sort((a,b)=>(b.pt||0)-(a.pt||0));
  return `<div class="srch"><span>🔍</span><input id="q" placeholder="Поиск по объявлениям" value="${esc(q)}" autocomplete="off"></div>
- <div class="loc"><span>${IPIN} ${cityLabel()}</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
- ${cityBar()}<div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all">Все<br>категории</button>${Object.keys(CATS).map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
+ <div class="loc"><span>${IPIN} Вся Москва</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
+ <div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all">Все<br>категории</button>${Object.keys(CATS).map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
  <h2 style="margin-top:2px">${ql?'Результаты поиска':filt==='all'?'Рекомендации для вас':CATS[filt].n}</h2>
  <div class="sort">${[['rec','По умолчанию'],['cheap','Дешевле'],['near','Ближе'],['new','Новые']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
  ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">🔒 ${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.slice(0,MLIM).map(card).join('')}</div>${list.length>MLIM?`<button class="btn s w" data-a="more" style="margin:12px 0 4px">Показать ещё (${list.length-MLIM})</button>`:''}`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
@@ -1042,20 +1042,20 @@ function openListing(id){
   return `${gal(it,x.np)}
   <div class="row sb2"><div style="font-size:27px;font-weight:800;letter-spacing:-.6px">${fm(price)}</div><button class="fav" style="position:static" data-act="fav" data-id="${x.id}">${HEART(fav,1)}</button></div>
   <div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(it.m)}</div>${mvBox(x)}<div class="mv" style="font-size:13.5px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button class="wlink" data-act="webp" data-id="${x.id}">🌐 Сравнить цены в интернете ›</button>${x.nc?'<span class="tag">Без проверки</span>':''}${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.imei?`<span class="tag ${x.imei==='ok'?'g':'r'}">IMEI: ${x.imei==='ok'?'чистый':x.imei==='lck'?'привязан':'подделка'}</span>`:''}</div>
-  <div class="row wr" style="gap:6px;margin-bottom:6px">${pe(x)}${x.urgent?'<span class="tag r">Срочно</span>':''}</div><div class="sub" style="margin-bottom:10px">${IPIN} ${x.city?esc(x.city)+' · доставка':x.scam?'Другой город · только доставка':`${esc(x.area)} · ${x.km} км от тебя`} · ${ago(x)}</div>
+  <div class="row wr" style="gap:6px;margin-bottom:6px">${pe(x)}${x.urgent?'<span class="tag r">Срочно</span>':''}</div><div class="sub" style="margin-bottom:10px">${IPIN} ${x.scam?'Другой город · только доставка':`${esc(x.area)} · ${x.km} км от тебя`} · ${ago(x)}</div>
   <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" data-act="write" data-id="${x.id}">Написать</button><button class="btn g" style="flex:1" data-act="call" data-id="${x.id}" ${x.called?'disabled':''}>${x.called?'Звонили':'Позвонить'}</button></div>
   ${x.deal?'<div class="df" style="background:rgba(0,160,70,.12)"><span class="n">🤝 Цена согласована: '+fm(x.deal)+'</span></div>':''}
   ${x.talk.length?(()=>{const lm=[...x.talk].reverse().find(m=>m.f!==2)||x.talk[x.talk.length-1];return `<div class="lastm" data-act="write" data-id="${x.id}"><div class="ava" style="width:34px;height:34px;font-size:14px;background:${avaBg(x.seller)}">${esc(x.seller[0])}</div><div style="flex:1;min-width:0"><b style="font-size:13px">Чат с продавцом</b><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${lm.f===1?'Вы: ':''}${esc(lm.t)}</div></div>${x.pend?'<span class="sub">печатает…</span>':''}</div>`})():''}
   ${x.here?`<div class="df" style="margin-top:12px"><span class="n">📍 Ты на месте · ${esc(x.area)}</span>${x.tc?`<span class="sub">дорога ${fm(x.tc)}</span>`:''}</div>
   ${x.insp?'':x.nc?'<div class="df"><span class="n">Продавец не даёт проверять — только осмотр</span></div>':`<button class="btn s w" style="margin-top:4px" data-act="insp" data-id="${x.id}" ${S.money<diagCost(it)/2?'disabled':''}>${inspName(it)} · ${fm(diagCost(it)/2)}${inspP(it)>.9?' · точно':''}</button>`}
   <button class="btn g w" style="margin-top:8px" data-act="buy" data-id="${x.id}" ${S.money<price?'disabled':''}>Купить за ${fm(price)}</button>`
-  :(x.scam||x.city)?`<div class="df" style="margin-top:12px"><span class="n">${x.city&&!x.scam?`📦 Продавец в г. ${x.city}: встретиться нельзя, только доставка ~${x.dd||3} дн.`:'Продавец в другом городе — встретиться нельзя'}</span></div>
+  :x.scam?`<div class="df" style="margin-top:12px"><span class="n">Продавец в другом городе — встретиться нельзя</span></div>
   <button class="btn s w" style="margin-top:8px" data-act="dlv" data-id="${x.id}" ${S.money<price+fee?'disabled':''}>Купить с доставкой · +${fm(fee)}</button>`
   :`<h2 style="font-size:18px">Как добраться</h2>
   ${late?`<div class="df"><span class="n">🌙 Уже ${hhmm(S.min)} — продавцы не встречаются. Ложись спать.</span></div>`:`<div class="tr">${tr.map(o=>`<button class="trb" data-act="go" data-id="${x.id}" data-m="${o.m}" ${S.money<o.p||S.min+o.t>NIGHT?'disabled':''}>${TRI[o.m]}<b>${o.n}</b><span class="sub">~${o.t} мин</span><span style="font-weight:700">${o.p?fm(o.p):'бесплатно'}</span>${o.note?`<span class="sub" style="font-size:11px">${o.note}</span>`:''}</button>`).join('')}</div>
   <div class="sub" style="margin:8px 4px 0">${x.km<=3.5?'Рядом — можно дойти пешком. ':''}Пока едешь, товар могут купить раньше тебя.${x.deal?' Цена согласована — продавец подождёт подольше.':''}</div>`}
   <button class="btn s w" style="margin-top:10px" data-act="dlv" data-id="${x.id}" ${S.money<price+fee?'disabled':''}>Купить с доставкой · +${fm(fee)}</button>
-  <div class="sub" style="margin:4px 4px 0">${x.city?`Из г. ${x.city}, придёт через ${x.dd||3} дн.`:'Привезут завтра утром'}. Проверить до покупки нельзя.</div>`}
+  <div class="sub" style="margin:4px 4px 0">Привезут завтра утром. Проверить до покупки нельзя.</div>`}
   <h2 style="font-size:18px">Характеристики</h2>${specs(it)}${parts}
   <h2 style="font-size:18px">Описание</h2><div class="card" style="font-size:14.5px">${esc(x.desc)}</div>
   ${kd.length?`<div class="sub" style="margin:2px 4px 6px">Известные дефекты</div>${kd.map(z=>`<div class="df"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);flex:none"></span><span class="n">${esc(DK[z.o.cat][z.d.k].n)}</span></div>`).join('')}`:x.insp?'<div class="df"><span style="width:8px;height:8px;border-radius:50%;background:var(--grn);flex:none"></span><span class="n">Проверка ничего не нашла</span></div>':''}
@@ -1080,7 +1080,7 @@ function rowInv(it){const v=val(it,true),c=it.paid+it.spent;return `<div class="
 function vInv(){const dl=S.deliv;
  return `<div class="av"><div class="ah"><h1>Склад</h1><span class="sub">${used()}/${S.cap}</span></div>
  <div class="card"><div class="row sb2"><b>Место: ${used()} из ${S.cap}</b><button class="btn sm s" data-a="upg">+3 места · ${fm(upCost())}</button></div><div class="capb"><i style="width:${Math.min(100,used()/S.cap*100)}%"></i></div><div class="sub" style="margin-top:6px">Вещи на продаже тоже занимают место</div></div>
- ${dl.length?`<h2>📦 Доставки</h2>${dl.map(d=>`<div class="li"><div class="ti"><img alt="" src="${photo(d.it,0,200)}"></div><div class="bx"><div class="t1">${esc(d.it.m)}</div><div class="t2">${d.day<=S.day?'Ждёт места на складе':d.day-S.day>1?`Приедет через ${d.day-S.day} дн.`:'Приедет завтра утром'}</div></div></div>`).join('')}`:''}
+ ${dl.length?`<h2>📦 Доставки</h2>${dl.map(d=>`<div class="li"><div class="ti"><img alt="" src="${photo(d.it,0,200)}"></div><div class="bx"><div class="t1">${esc(d.it.m)}</div><div class="t2">${d.day<=S.day?'Ждёт места на складе':'Приедет завтра утром'}</div></div></div>`).join('')}`:''}
  <h2>Товары</h2>${S.inv.length?S.inv.map(rowInv).join(''):'<div class="empty">Склад пуст. Открой Барахолку и найди выгодное объявление.</div>'}
  ${S.sale.length?`<h2>На продаже</h2>${S.sale.map(s=>`<div class="li" data-s="${s.it.id}"><div class="ti"><img alt="" src="${photo(s.it,0,200)}"></div><div class="bx"><div class="t1">${esc(s.it.m)}</div><div class="t2">👁 ${s.v||0} · ❤️ ${s.f||0}</div></div><div class="rt">${fm(s.price)}</div></div>`).join('')}`:''}</div>`}
 function openItem(id){
@@ -1318,7 +1318,7 @@ function act(b,a,id,L,I,C){
 
 function travel(x,o){
  closeSheet();travelling=1;
- $('tripT').textContent=o.m==='walk'?'🚶 Идёшь пешком':o.m==='bus'?'🚌 Едешь на автобусе':o.m==='car'?o.e+' Едешь на своей машине':'🚕 Едешь на такси';
+ $('tripT').textContent=o.m==='walk'?'🚶 Идёшь пешком':o.m==='bus'?'🚌 Едешь на автобусе':'🚕 Едешь на такси';
  const v=$('veh');v.textContent=o.e;v.style.transition='none';v.style.left='0%';$('trip').classList.add('on');
  const dur=cl(o.t*90,1600,7000),t0=Date.now();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.transition=`left ${dur}ms linear`;v.style.left='100%'}));
@@ -1581,14 +1581,14 @@ function card(x){const fav=S.fav.includes(x.id),it=x.it,p=x.deal||x.ask,V=val(it
  return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.urgent?'<span class="tag r">Срочно</span>':''}${good&&!x.rare?'<span class="tag g">Выгодно</span>':''}${x.nc?'<span class="tag">Без проверки</span>':''}${x.deal?'<span class="tag b">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}</div></div>
  <div class="pr">${fm(p)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>
  <div class="mv">рынок ≈ ${fm(V)} <b class="${pr>=0?'pos':'neg'}">${pr>=0?'+':''}${fm(pr)}</b></div>
- <div class="ct">${x.city?esc(x.city)+' · доставка':x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
+ <div class="ct">${x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
 function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
- const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
+ const list=S.market.filter(x=>(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
  const P=x=>x.deal||x.ask,G=x=>x.scam?-1:(val(x.it,true)-P(x))/P(x);
  if(sortBy==='cheap')list.sort((a,b)=>P(a)-P(b));else if(sortBy==='exp')list.sort((a,b)=>P(b)-P(a));else if(sortBy==='profit')list.sort((a,b)=>G(b)-G(a));else if(sortBy==='near')list.sort((a,b)=>(a.scam?99:a.km)-(b.scam?99:b.km));else if(sortBy==='new')list.sort((a,b)=>(b.pt||0)-(a.pt||0));
  return `<div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Поиск по объявлениям" value="${esc(q)}" autocomplete="off"></div>
- <div class="loc"><span>${IPIN} ${cityLabel()}</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
- ${cityBar()}<div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all"><span>Все<br>категории</span></button>${CORDER.map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
+ <div class="loc"><span>${IPIN} Вся Москва</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
+ <div class="cats"><button class="cat ${filt==='all'?'on':''}" data-f="all"><span>Все<br>категории</span></button>${CORDER.map(c=>{const lk=CATS[c].lvl>L;return `<button class="cat ${filt===c?'on':''} ${lk?'catlk':''}" data-f="${c}"><span>${CATS[c].n}${lk?`<br><span class="sub" style="font-size:11px">с ${CATS[c].lvl} ур.</span>`:''}</span><img alt="" src="${catImg(c)}"></button>`}).join('')}</div>
  <div class="sort">${[['rec','Рекомендации'],['cheap','Дешевле'],['exp','Дороже'],['new','Новые'],['near','Ближе']].map(([k,n])=>`<button class="${sortBy===k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div>
  ${filt!=='all'&&CATS[filt].lvl>L?`<div class="empty">${CATS[filt].n} откроются на ${CATS[filt].lvl} уровне</div>`:list.length?`<div class="feed">${list.slice(0,MLIM).map(card).join('')}</div>${list.length>MLIM?`<button class="btn s w" data-a="more" style="margin:12px 0 4px">Показать ещё (${list.length-MLIM})</button>`:''}`:`<div class="empty">Ничего не нашлось. Ложись спать — утром будут новые объявления.</div>`}`}
 function mMy(){return `<div class="ah"><h1>Мои объявления</h1></div>
@@ -1605,7 +1605,7 @@ function vInv(){const dl=S.deliv,b=bizStats();let inv=0,pot=0;for(const it of S.
  return `<div class="av"><div class="ah"><h1>Склад</h1><div class="seg"><button class="${g?'':'on'}" data-a="invl">Список</button><button class="${g?'on':''}" data-a="invg">Сетка</button></div></div>
  <div class="st4"><div><span>Свободно</span><b>${Math.max(0,S.cap-used())} из ${S.cap}</b></div><div><span>Стоимость</span><b>${fm(b.value)}</b></div><div><span>Вложено</span><b>${fm(inv)}</b></div><div><span>Потенциал</span><b class="${pot>=0?'pos':'neg'}">${pot>=0?'+':''}${fm(pot)}</b></div></div>
  <div class="card"><div class="row sb2"><b>Место: ${used()} из ${S.cap}</b><button class="btn sm s" data-a="upg">+3 места · ${fm(upCost())}</button></div><div class="capb"><i style="width:${Math.min(100,used()/S.cap*100)}%"></i></div><div class="sub" style="margin-top:6px">Вещи на продаже тоже занимают место</div></div>
- ${dl.length?`<h2>Доставки</h2>${dl.map(d=>`<div class="li"><div class="ti"><img alt="" src="${photo(d.it,0,200)}"></div><div class="bx"><div class="t1">${esc(d.it.m)}</div><div class="t2">${d.day<=S.day?'Ждёт места на складе':d.day-S.day>1?`Приедет через ${d.day-S.day} дн.`:'Приедет завтра утром'}</div></div></div>`).join('')}`:''}
+ ${dl.length?`<h2>Доставки</h2>${dl.map(d=>`<div class="li"><div class="ti"><img alt="" src="${photo(d.it,0,200)}"></div><div class="bx"><div class="t1">${esc(d.it.m)}</div><div class="t2">${d.day<=S.day?'Ждёт места на складе':'Приедет завтра утром'}</div></div></div>`).join('')}`:''}
  <h2>Товары</h2>${S.inv.length?(g?`<div class="feed">${S.inv.map(it=>{const v=val(it,true),c=it.paid+it.spent;return `<div class="lc" data-i="${it.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><div class="bd">${defs(it).some(z=>z.d.kn)?'<span class="tag r">Дефект</span>':''}${it.diag?'<span class="tag b">Проверен</span>':''}</div></div><div class="nm" style="margin-top:6px">${esc(it.m)}</div><div class="pr" style="font-size:15px">≈ ${fm(v)}</div><div class="ct">${cond(it)}% · вложено ${fm(c)}</div><div class="mv"><b class="${v-c>=0?'pos':'neg'}">${v-c>=0?'+':''}${fm(v-c)}</b></div></div>`}).join('')}</div>`:S.inv.map(rowInv).join('')):'<div class="empty">Склад пуст. Открой Барахолку и найди выгодное объявление.</div>'}
  ${S.sale.length?`<h2>На продаже</h2>${S.sale.map(s=>`<div class="li" data-s="${s.it.id}"><div class="ti"><img alt="" src="${photo(s.it,0,200)}"></div><div class="bx"><div class="t1">${esc(s.it.m)}</div><div class="t2">👁 ${s.v||0} · ❤ ${s.f||0}</div></div><div class="rt">${fm(s.price)}</div></div>`).join('')}`:''}
  <h2>Оборудование</h2>${EQ.map(e=>{const own=(S.eq||{})[e.k];return `<div class="li" style="cursor:default"><div class="bx"><div class="t1">${e.n}</div><div class="t2">${e.d}</div></div>${own?'<span class="tag g">Есть</span>':`<button class="btn sm" data-a="buyeq" data-v="${e.k}" ${S.money<e.p?'disabled':''}>${fm(e.p)}</button>`}</div>`}).join('')}</div>`}
@@ -1639,7 +1639,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ЗВУК И ОТКЛИК</div>
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
- <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.9</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.8.1</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -1792,7 +1792,7 @@ function pe(){return ''}
 function card(x){const fav=S.fav.includes(x.id),it=x.it,p=x.deal||x.ask;
  return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" loading="lazy" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.rare?'<span class="tag g">Редкая находка</span>':''}${x.urgent?'<span class="tag r">Срочно</span>':''}${x.nc?'<span class="tag">Без проверки</span>':''}${x.deal?'<span class="tag b">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}${x.imei==='ok'?'<span class="tag g">IMEI чистый</span>':''}</div></div>
  <div class="pr">${fm(p)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>
- <div class="ct">${x.city?esc(x.city)+' · доставка':x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
+ <div class="ct">${x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
 
 /* отзывы продавца */
 function sellerRevs(x){
@@ -2027,9 +2027,9 @@ const RED=[[55.865,37.745],[55.792,37.680],[55.765,37.637],[55.757,37.614],[55.7
 const pth=a=>a.map(([la,lo],i)=>(i?'L':'M')+PX(lo).toFixed(2)+' '+PY(la).toFixed(2)).join('');
 const PARKS=[[55.635,37.555,2.2,3.4,'Битцевский лес'],[55.86,37.75,3.2,2.2,'Лосиный остров'],[55.785,37.79,1.8,1.3,''],[55.80,37.675,1.1,1.1,''],[55.67,37.67,1.2,1,'Коломенское'],[55.71,37.545,1.1,.7,'Воробьёвы горы'],[55.69,37.47,1.4,1.5,'']];
 function vMap(){
- const vb=MAPZ?[HOME.x-5.5,HOME.y-6.5,11,13]:[-17.5,-17.5,35,43],k=vb[2]/360,near=S.market.filter(x=>!x.scam&&!x.city).sort((a,b)=>a.km-b.km).slice(0,6);
+ const vb=MAPZ?[HOME.x-5.5,HOME.y-6.5,11,13]:[-17.5,-17.5,35,43],k=vb[2]/360,near=S.market.filter(x=>!x.scam).sort((a,b)=>a.km-b.km).slice(0,6);
  const lbl=MSK.filter(d=>MAPZ||['Тверской','Черёмушки','Митино','Бутово','Измайлово','Бибирево','Солнцево','Марьино','Сокольники','Кунцево','Царицыно','Ховрино','Выхино'].includes(d.n));
- const pins=S.market.filter(x=>!x.scam&&!x.city).map(x=>{const [px,py]=mxy(x);const p=x.deal||x.ask;
+ const pins=S.market.filter(x=>!x.scam).map(x=>{const [px,py]=mxy(x);const p=x.deal||x.ask;
   return `<g class="mp ${x.here?'h':x.urgent?'u':x.deal?'d':''}" data-l="${x.id}" transform="translate(${px} ${py}) scale(${k})"><rect x="-18" y="-25" width="36" height="18" rx="9"/><path d="M-4.5 -7.6L0 -2 4.5 -7.6z"/><text y="-12.2">${p>=1000?Math.round(p/1000)+'к':p}</text></g>`}).join('');
  return `<div class="av"><div class="ah"><h1>Карты</h1><span class="sub">Москва</span></div>
  <div class="mzb"><button class="${MAPZ?'on':''}" data-a="mapz" data-v="1">Рядом со мной</button><button class="${MAPZ?'':'on'}" data-a="mapz" data-v="0">Вся Москва</button></div>
@@ -2085,8 +2085,8 @@ function mapApply(){const s=$('msvg');if(!s)return;const pw=s.parentNode.offsetW
  const lb=s.querySelector('.lbls');if(lb)lb.style.fontSize=(10.5*k).toFixed(4)+'px';
  s.classList.toggle('zl',MV.w<15);s.classList.toggle('zx',MV.w<6);
 }
-function vMap(){const vb=mvb(),k=mk(),near=S.market.filter(x=>!x.scam&&!x.city).sort((a,b)=>a.km-b.km).slice(0,6);
- const pins=S.market.filter(x=>!x.scam&&!x.city).map(x=>{const [px,py]=mxy(x),p=x.deal||x.ask;
+function vMap(){const vb=mvb(),k=mk(),near=S.market.filter(x=>!x.scam).sort((a,b)=>a.km-b.km).slice(0,6);
+ const pins=S.market.filter(x=>!x.scam).map(x=>{const [px,py]=mxy(x),p=x.deal||x.ask;
   return `<g class="mp ${x.here?'h':x.urgent?'u':x.deal?'d':''}" data-l="${x.id}" data-x="${px}" data-y="${py}" transform="translate(${px} ${py}) scale(${k})"><rect x="-18" y="-25" width="36" height="18" rx="9"/><path d="M-4.5 -7.6L0 -2 4.5 -7.6z"/><text y="-12.2">${p>=1000?Math.round(p/1000)+'к':p}</text></g>`}).join('');
  return `<div class="av"><div class="ah"><h1>Карты</h1><span class="sub">Москва</span></div>
  <div class="mapw"><svg id="msvg" class="msk ${MV.w<15?'zl':''} ${MV.w<6?'zx':''}" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid slice">
@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9';
+const BUILD='4.8.1';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -2821,9 +2821,8 @@ function v47mig(){if(S.v47)return;S.v47=1;
  S.inv.forEach(fix);S.sale.forEach(s=>{const k=fix(s.it);if(k!==1)s.price=rp(s.price*k)});(S.deliv||[]).forEach(d=>fix(d.it));if(S.shop)(S.shop.items||[]).forEach(x=>{const k=fix(x.it);if(k!==1)x.price=rp(x.price*k)});
  S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Цены сверены с Авито: дорожают консоли, топовые видеокарты и память, дешевеют старые видюхи и HDD'});S.news=S.newsLog[0].t;S.nun=1}
 
-/* ================== v4.8: фикс торга, другие города, бизнес, машины ================== */
-/* --- торг: сумма выше цены в объявлении больше не даёт полную цену --- */
-const _act48=act;
+/* ================== v4.8.1: фикс торга (сумма выше цены объявления) ================== */
+const _act481=act;
 act=function(b,a,id,L,I,C){
  if(a==='ctr'){const c=C();if(c&&c.k==='buy'&&c.st!=='gone'){const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity,v=Math.round(+(b.dataset.v||($('cm')?$('cm').value.replace(/\D/g,''):0)));
   if(v&&v>p){c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
@@ -2831,91 +2830,13 @@ act=function(b,a,id,L,I,C){
    else if(c.bump||R()<.45){c.ls.push({f:0,t:pick(['Это дороже, чем у вас в объявлении 🤨 Поищу другой','Странная цена, мимо','Это шутка? Не, спасибо'])});c.st='gone';hap('err')}
    else{c.offer=c.max;c.bump=1;c.ls.push({f:0,t:pick([`Это же дороже, чем в объявлении 😄 Могу ${fm(c.max)}, не больше`,`Ну вы шутник. Максимум ${fm(c.max)}`])})}
    if($('cm'))$('cm').value='';save();render();if(sheetFn)drawSheet();return}}}
- if(a==='dlv'){const x=L();if(x&&x.city){const p=x.deal||x.ask,fee=rp(p*.04+300);
-  if(used()+S.deliv.length>=S.cap){toast('Склад забит — продай что-нибудь или расширь','inv');hap('err');return}
-  if(S.money<p+fee)return;addMoney(-p,'Покупка: '+x.it.m,'🛒');addMoney(-fee,'Доставка из г. '+x.city,'📦');if(!x.scam)qp('buy');x.it.paid=p;x.it.spent=fee;
-  S.deliv.push({it:x.it,day:S.day+(x.dd||3),scam:x.scam?1:0,who:x.seller});S.market=S.market.filter(y=>y!==x);S.st.b++;hap('ok');toast(`Оплачено! Посылка из г. ${x.city} придёт через ${x.dd||3} дн.`,'inv');save();closeSheet();return}}
- return _act48(b,a,id,L,I,C)};
+ return _act481(b,a,id,L,I,C)};
+/* убрать объявления из других городов, если игрок успел открыть 4.9 (вернутся утром) */
+function v481mig(){if(S.v481)return;S.v481=1;if(S.v48){S.market=S.market.filter(x=>!x.city);delete S.v48;
+ if(S.newsLog&&S.newsLog[0]&&/Обнова 4\.9/.test(S.newsLog[0].t)){S.newsLog.shift();S.news=(S.newsLog[0]||{}).t||S.news}}
+ if(S.fav)S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id))}
 
-/* --- другие города --- */
-const CITIES=[
- {k:'spb',n:'Санкт-Петербург',s:'Питер',km:710,dd:2,f:.92},
- {k:'nn',n:'Нижний Новгород',s:'Нижний',km:420,dd:2,f:.9},
- {k:'kzn',n:'Казань',s:'Казань',km:820,dd:3,f:.88},
- {k:'rnd',n:'Ростов-на-Дону',s:'Ростов',km:1070,dd:3,f:.89},
- {k:'krd',n:'Краснодар',s:'Краснодар',km:1350,dd:3,f:.88},
- {k:'ekb',n:'Екатеринбург',s:'Екб',km:1790,dd:3,f:.86},
- {k:'nsk',n:'Новосибирск',s:'Новосиб',km:3300,dd:4,f:.83}];
-const CITYK={};for(const c of CITIES)CITYK[c.k]=c;
-const CITYPER=22;
-let city='msk';
-function cityOk(x){return city==='msk'?!x.city:city==='all'?!!x.city:x.city===(CITYK[city]||{}).n}
-function genCity(ct){const x=genListing();x.city=ct.n;x.dd=ct.dd;delete x.mx;delete x.my;x.here=0;
- if(!x.scam){x.area=ct.n;x.km=ct.km;x.ask=rp(x.ask*ct.f*rnd(.96,1.03))}
- return x}
-function cityFill(){for(const ct of CITIES){let n=S.market.filter(x=>x.city===ct.n).length;while(n<CITYPER){S.market.push(genCity(ct));n++}}}
-function cityBar(){return `<div class="sort" style="margin:2px 0 10px">${[['msk','Москва'],['all','Все города']].concat(CITIES.map(c=>[c.k,c.s])).map(([k,n])=>`<button class="${city===k?'on':''}" data-a="city" data-v="${k}">${n}</button>`).join('')}</div>`}
-function cityLabel(){return city==='msk'?'Вся Москва':city==='all'?'Все города · доставка':(CITYK[city]||{}).n+' · доставка'}
-Object.assign(A,{city(v){city=v;hap();render(1)}});
-const _trips48=trips;
-trips=function(x){if(x&&x.city)return [];const o=_trips48(x);
- const car=S.car&&CARS.find(c=>c.k===S.car),tx=o.find(t=>t.m==='taxi');
- if(car&&tx)o.push({m:'car',e:car.e,n:car.n,t:Math.max(3,Math.round(tx.t*car.sp)),p:Math.round((40+(x.km||5)*car.fuel)/10)*10,note:'своя машина, бензин'});
- return o};
-const _ss48=sellerSays;
-sellerSays=function(x,t){if(x.city&&!x.scam&&/где|адрес|посмотр|встрет|метро|приех|подъех|доставк|отправ|сдэк/i.test(t))return pick([`Я в г. ${x.city}. Отправлю СДЭКом, через ${x.dd} дн. будет у вас`,`Я не в Москве, я в ${x.city}. Только доставка, упакую хорошо`,`Отправлю из ${x.city}, по времени ${x.dd}–${x.dd+1} дня`]);return _ss48(x,t)};
-const _newDay48=newDay;
-newDay=function(){_newDay48();cityFill();bizIncome()};
-
-/* --- бизнес, машины, недвижимость --- */
-const BIZ=[
- {k:'b1',n:'Точка ремонта в переходе',e:'🔧',p:1500000,inc:30000,d:'Меняет стёкла и батарейки, пока ты перекупаешь'},
- {k:'b2',n:'Павильон на Горбушке',e:'🏪',p:5000000,inc:100000,d:'Продавцы сами торгуют твоим товаром'},
- {k:'b3',n:'Сервисный центр',e:'🛠',p:15000000,inc:300000,d:'Свои мастера, поток клиентов каждый день'},
- {k:'b4',n:'Сеть магазинов «Перекуп»',e:'🏬',p:50000000,inc:1000000,d:'Магазины в 5 районах Москвы'},
- {k:'b5',n:'Маркетплейс электроники',e:'🌐',p:150000000,inc:3200000,d:'Свой Авито для техники по всей России'}];
-const CARS=[
- {k:'c1',n:'Lada Granta',e:'🚗',p:900000,sp:1.1,fuel:7,d:'Чуть медленнее такси, зато дёшево'},
- {k:'c2',n:'Toyota Camry',e:'🚙',p:3500000,sp:.95,fuel:9,d:'Быстрее такси и всегда под рукой'},
- {k:'c3',n:'BMW M5',e:'🏎',p:12000000,sp:.78,fuel:14,d:'Самая быстрая дорога до продавца'}];
-const ESTATE=[
- {k:'e1',n:'Гараж в кооперативе',e:'🏚',p:2000000,cap:15,d:'+15 мест на складе'},
- {k:'e2',n:'Склад на Каширке',e:'🏭',p:8000000,cap:40,d:'+40 мест на складе'},
- {k:'e3',n:'Офис в Москва-Сити',e:'🏙',p:30000000,cap:60,d:'+60 мест и вид на всю Москву'}];
-TRI.car='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V12l2-5h12l2 5v4M4 16h16M4 16v2.5M20 16v2.5"/><circle cx="7.5" cy="13" r="1" fill="currentColor"/><circle cx="16.5" cy="13" r="1" fill="currentColor"/></svg>';
-const bizDay=()=>BIZ.filter(z=>(S.biz||{})[z.k]).reduce((a,z)=>a+z.inc,0);
-function bizIncome(){const own=BIZ.filter(z=>(S.biz||{})[z.k]);if(!own.length)return;let tot=0,bad=null;
- for(const z of own){let k=rnd(.85,1.15);if(R()<.06){k=.3;bad=z}const v=rp(z.inc*k);tot+=v;addMoney(v,'Доход: '+z.n,z.e)}
- S.bizT=(S.bizT||0)+tot;ev(`Бизнес принёс ${fm(tot)} за день${bad?` · ${bad.n}: плохой день, проверка`:''}`,'biz')}
-function vBiz(){const own=S.biz||{},est=S.est||{},inc=bizDay();
- const card=(z,owned,info,act)=>`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">${z.e}</div><div style="flex:1"><b>${z.n}</b><div class="sub">${z.d}</div><div style="margin-top:4px;font-weight:700">${info}</div></div></div>
-  ${owned?`<div class="sub" style="margin-top:8px;color:var(--grn,#30d158);font-weight:700">${owned}</div>`:`<button class="btn w ${S.money<z.p?'s':''}" style="margin-top:10px" data-a="bbuy" data-v="${act}" ${S.money<z.p?'disabled':''}>Купить · ${fm(z.p)}</button>`}</div>`;
- return `<div class="av"><div class="ah"><h1>Бизнес</h1><span class="sub">для тех, у кого миллионы</span></div>
- <div class="card" style="margin-bottom:14px"><div class="row sb2"><span>Пассивный доход</span><b class="pos">${fm(inc)}/день</b></div><div class="row sb2" style="margin-top:4px"><span class="sub">Заработано бизнесом</span><span class="sub">${fm(S.bizT||0)}</span></div><div class="sub" style="margin-top:6px">Деньги приходят каждое утро, когда ты просыпаешься.</div></div>
- <h2>Бизнесы</h2>${BIZ.map(z=>card(z,own[z.k]?`✅ Твой · ~${fm(z.inc)} в день`:'',`+${fm(z.inc)} в день · окупится за ${Math.round(z.p/z.inc)} дн.`,'b:'+z.k)).join('')}
- <h2>Машины</h2>${CARS.map(z=>card(z,S.car===z.k?'✅ Ты на ней ездишь':(S.cars||[]).includes(z.k)?'В гараже':'',`Поездка ${z.sp<1?'на '+Math.round((1-z.sp)*100)+'% быстрее':'на '+Math.round((z.sp-1)*100)+'% дольше'} такси, бензин дешевле`,'c:'+z.k)).join('')}
- ${(S.cars||[]).length>1?`<div class="sort" style="margin:-2px 0 12px">${CARS.filter(z=>S.cars.includes(z.k)).map(z=>`<button class="${S.car===z.k?'on':''}" data-a="bcar" data-v="${z.k}">${z.e} ${z.n}</button>`).join('')}</div>`:''}
- <h2>Недвижимость</h2>${ESTATE.map(z=>card(z,est[z.k]?`✅ Твоё · склад +${z.cap} мест`:'',`Склад +${z.cap} мест`,'e:'+z.k)).join('')}
- </div>`}
-Object.assign(A,{
- bbuy(v){const [t,k]=String(v).split(':'),L=t==='b'?BIZ:t==='c'?CARS:ESTATE,z=L.find(q=>q.k===k);if(!z||S.money<z.p){hap('err');return}
-  if(t==='b'){S.biz=S.biz||{};if(S.biz[k])return;S.biz[k]=1;toast(`${z.e} ${z.n} теперь твой! Доход каждое утро`,'biz')}
-  if(t==='c'){S.cars=S.cars||[];if(S.cars.includes(k))return;S.cars.push(k);S.car=k;toast(`${z.e} ${z.n} куплена! Теперь можно ездить на своей`,'biz')}
-  if(t==='e'){S.est=S.est||{};if(S.est[k])return;S.est[k]=1;S.cap+=z.cap;toast(`${z.e} ${z.n}: склад +${z.cap} мест`,'biz')}
-  addMoney(-z.p,'Покупка: '+z.n,z.e);gainXp(Math.round(z.p/20000));hap('ok');save();render()},
- bcar(k){if((S.cars||[]).includes(k)){S.car=k;hap();save();render()}}});
-APPS.biz={n:'Бизнес',bg:'#1c1c1e',svg:IB('#1c1c1e','<rect x="12" y="20" width="36" height="26" rx="4" fill="#ffd60a"/><path d="M23 20v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" stroke="#ffd60a" stroke-width="3.2" fill="none"/><rect x="12" y="29" width="36" height="3" fill="#1c1c1e"/><rect x="26" y="27" width="8" height="7" rx="1.5" fill="#1c1c1e"/>')};
-
-/* --- главный экран: сон и бизнес на 1-й странице --- */
-vHome=function(){const p1=['imp','shop','work','cal','wth','case','web','top','biz','build','map','sleep'],p2=['tasks','news','me','don','set'];
- return `<div class="pages" id="pages"><div class="pg hpg">${wxWidget()}<div class="hgrid">${p1.map(icon).join('')}</div></div><div class="pg hpg"><div class="hgrid" style="margin-top:4px">${p2.map(icon).join('')}</div></div></div>
- <div class="pdots"><i class="${homePg===0?'on':''}"></i><i class="${homePg===1?'on':''}"></i></div>
- <div class="dock glass">${['market','msg','bank','inv'].map(icon).join('')}</div>`};
-
-function v48mig(){if(S.v48)return;S.v48=1;cityFill();
- S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова 4.9: объявления из 7 городов России с доставкой, приложение «Бизнес» с пассивным доходом, свои машины и склады'});S.news=S.newsLog[0].t;S.nun=1}
-
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();v46mig();v47mig();v48mig();applyCtl();applyTheme();setWall();save();showLock();render();
+load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();v46mig();v47mig();v481mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
