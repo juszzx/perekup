@@ -866,7 +866,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -1091,7 +1091,7 @@ function render(fresh){
  if(locked)morph($('lock'),vLock());
  if(!cur){morph($('home'),vHome());if(!homeInit){homeInit=1;requestAnimationFrame(()=>homePage(homePg))}return}
  const w=$('aw');if(!w)return;
- morph(w,({calc:vCalc,notes:vNotes,market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb,imp:vImp,cal:vCal,shop:vShop,work:vWork,top:vTop,wth:vWth,case:vCase,don:vDon,biz:vBiz,stk:vStk,auto:vAuto,orders:vOrders,taxes:vTaxes})[cur]());
+ morph(w,({lab:vLab,calc:vCalc,notes:vNotes,market:vMarket,bank:vBank,inv:vInv,build:vBuild,map:vMap,news:vNews,me:vMe,tasks:vTasks,set:vSet,web:vWeb,imp:vImp,cal:vCal,shop:vShop,work:vWork,top:vTop,wth:vWth,case:vCase,don:vDon,biz:vBiz,stk:vStk,auto:vAuto,orders:vOrders,taxes:vTaxes})[cur]());
  const nv=w.querySelector('.av');if(nv&&fresh)nv.scrollTop=0;
  if(cur==='market'&&TAB.market==='home')S.seenM=S.tk;
 }
@@ -2889,7 +2889,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.13.1-beta';
+const BUILD='4.14.0-beta';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4029,7 +4029,7 @@ const _sellTo413=sellTo;sellTo=function(c,price,said){if(!c.swapOk||!c._go)retur
  if(c.st==='done'&&mine){const it=w.it;if(w.add<0)addMoney(w.add,'Доплата за обмен','🔁');const base=mine.paid+mine.spent;it.paid=Math.max(0,base-Math.max(0,w.add)+Math.max(0,-w.add));it.spent=0;it.diag=0;S.inv.unshift(it);
   c.ls.push({f:2,t:`Обмен: ${it.m} теперь у тебя на складе`});toast(`Обменял на ${it.m}`,'inv');ev(`Обмен: ${mine.m} → ${it.m}${w.add?(w.add>0?' + '+fm(w.add):' − '+fm(-w.add)):''}`,'inv')}};
 
-function v413mig(){if(!S.nolg){S.nolg=1;S.lgl=0;if(S.wp==='liquid'){S.wp='graphite';try{setWall()}catch(e){}}}if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}if(S.v413)return;S.v413=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: обмены с доплатой, комплекты, разбор на запчасти и самопроверка на встречах'});S.news=S.newsLog[0].t;S.nun=1}
+function v413mig(){if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}if(!S.nolg){S.nolg=1;S.lgl=0;if(S.wp==='liquid'){S.wp='graphite';try{setWall()}catch(e){}}}if(S.v413)return;S.v413=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: обмены с доплатой, комплекты, разбор на запчасти и самопроверка на встречах'});S.news=S.newsLog[0].t;S.nun=1}
 
 /* --- быстрое перелистывание страниц рабочего стола: палец ведёт экран, отпускание доводит за ~0.25 с --- */
 (function(){const st=document.createElement('style');st.textContent='.pages{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:none}';document.head.appendChild(st);
@@ -4048,13 +4048,118 @@ function v413mig(){if(!S.nolg){S.nolg=1;S.lgl=0;if(S.wp==='liquid'){S.wp='graphi
   let n=Math.round(G.s0/w);if(dx<-w*.22||G.v<-.35)n++;else if(dx>w*.22||G.v>.35)n--;go(n,Math.abs(G.v))};
  window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true)})();
 
+/* ================== 4.14: заблокированные телефоны + перепрошивка, флешки с ОС, Windows на MacBook ================== */
+DEF.phone.push({k:'pwd',n:'Заблокирован паролем',m:.42,v:1,f:0,p:.07});
+DEF.tablet.push({k:'pwd',n:'Заблокирован паролем',m:.42,v:1,f:0,p:.06});
+DEF.laptop.push({k:'nos',n:'Нет системы, не загружается',m:.72,v:1,f:0,p:.1});
+for(const c of ['phone','tablet','laptop'])for(const d of DEF[c])DK[c][d.k]=d;
+HINT.pwd='Забыли пароль, телефон отключён. На запчасти или прошить';HINT.nos='Слетела винда, не загружается';
+const isApple=it=>/iPhone|iPad|MacBook/.test(it.m);
+const isMac=it=>/MacBook/.test(it.m);
+const OSN={win:'Windows 11',mac:'macOS',lnx:'Linux'};
+/* идентификатор модели для выбора прошивки */
+const IDS={'iPhone XR':'iPhone11,8','iPhone 11 Pro':'iPhone12,3','iPhone 11':'iPhone12,1','iPhone 12 Pro':'iPhone13,3','iPhone 12':'iPhone13,2','iPhone 13 Pro Max':'iPhone14,3','iPhone 13 Pro':'iPhone14,2','iPhone 13':'iPhone14,5','iPhone 14 Pro Max':'iPhone15,3','iPhone 14 Pro':'iPhone15,2','iPhone 14':'iPhone14,7','iPhone 15 Pro Max':'iPhone16,2','iPhone 15 Pro':'iPhone16,1','iPhone 15':'iPhone15,4','iPhone 16 Pro':'iPhone17,1','iPhone 16':'iPhone17,3','iPad':'iPad13,18'};
+function devId(it){for(const k of Object.keys(IDS).sort((a,b)=>b.length-a.length))if(it.m.startsWith(k))return IDS[k];
+ const h=hs(it.m);if(/Samsung|Galaxy/.test(it.m))return 'SM-'+'ASGNF'[h%5]+(100+h%900)+'B';const cn=['venus','marble','ruby','fuxi','sunstone','garnet','zircon','sapphire','corot','vermeer'];return cn[h%cn.length]}
+function fwOpts(it){const id=devId(it),ap=isApple(it);const fake=x=>{if(ap){const m=id.match(/(\D+)(\d+),(\d+)/);return m?m[1]+(+m[2]+x)+','+(+m[3]+(x>0?1:0)):id+'x'}const h=hs(id+x);return ap?id:(id.startsWith('SM-')?'SM-'+'ASGNF'[(h>>3)%5]+(100+h%900)+'B':['lisa','spes','tapas','mondrian','peridot'][h%5])};
+ const ver=ap?pick(['15.8','16.7.10','17.6.1','18.1']):pick(['HyperOS 1.0','MIUI 14','One UI 6']);
+ const right=ap?`${id}_${ver}_Restore.ipsw`:`${id}_${ver.replace(/\s/g,'_')}_fastboot.tgz`;
+ const w1=ap?`${fake(-1)}_${ver}_Restore.ipsw`:`${fake(1)}_${ver.replace(/\s/g,'_')}_fastboot.tgz`,w2=ap?`${fake(1)}_${ver}_Restore.ipsw`:`${fake(2)}_${ver.replace(/\s/g,'_')}_fastboot.tgz`;
+ const o=[right,w1,w2].filter((v,i,a)=>a.indexOf(v)===i);return {right,o:o.sort(()=>R()-.5),ver}}
+
+/* ---------- мини-игра «Перепрошивка» ---------- */
+let RF=null,RFI=0;
+function rfLog(t){RF.log.push(t);if(RF.log.length>8)RF.log.shift()}
+function openFlash(id){const it=S.inv.find(y=>y.id===id);if(!it)return;clearInterval(RFI);const ap=isApple(it);
+ RF={id,step:1,pw:0,vd:0,t:0,ph:'a',msg:'',log:['$ '+(ap?'idevice connect':'adb devices'),`Подключено: ${devId(it)}${ap?', iOS '+pick(['15.8','16.5','17.2']):''}`],fw:fwOpts(it),prog:0,cab:0,cabT:0,done:0,fails:0};
+ RFI=setInterval(rfTick,100);openSheet(()=>vFlash())}
+function rfTick(){if(!RF||!sheetFn){clearInterval(RFI);return}const it=S.inv.find(y=>y.id===RF.id);if(!it){clearInterval(RFI);return}
+ if(RF.step===1){if(RF.ph==='a'){if(RF.pw&&RF.vd){RF.t+=.1;if(RF.t>=6){RF.ph='b';RF.t=0;RF.bt=0;hap('medium')}}else if(RF.t>0){RF.t=0;RF.msg='Рано отпустил — держи обе кнопки 6 секунд';hap('err')}}
+  else{RF.bt+=.1;if(!RF.vd){rfFail('Громкость отпущена раньше времени — телефон просто перезагрузился');return}
+   if(RF.pw&&RF.bt>2){rfFail('Не отпустил ПИТАНИЕ вовремя — включился логотип, а не DFU');return}
+   if(!RF.pw){RF.t+=.1;if(RF.t>=3.5){RF.step=2;RF.msg='';rfLog('✓ Устройство в режиме '+(isApple(it)?'DFU':'Fastboot'));hap('ok')}}}}
+ else if(RF.step===3&&!RF.done){if(RF.cab){RF.cabT-=.1;if(RF.cabT<=0){RF.cab=0;RF.prog=Math.max(0,RF.prog-25);RF.fails++;rfLog('✗ Связь потеряна, прогресс откатился');RF.msg='Не успел — прогресс откатился';hap('err')}}
+  else{RF.prog+=cl(1.1+R()*.8,0,100);if(RF.prog>=30&&!RF.c1&&R()<.06){RF.c1=1;RF.cab=1;RF.cabT=2.8;hap('warn')}else if(RF.prog>=65&&!RF.c2&&R()<.05){RF.c2=1;RF.cab=1;RF.cabT=2.4;hap('warn')}
+   if(RF.prog>=40&&!RF.l1){RF.l1=1;rfLog('Отправка iBSS…')}if(RF.prog>=55&&!RF.l2){RF.l2=1;rfLog('Загрузка iBEC…')}if(RF.prog>=75&&!RF.l3){RF.l3=1;rfLog('Запись системы…')}
+   if(RF.prog>=100){RF.prog=100;RF.done=1;rfDone(it)}}}
+ drawSheet()}
+function rfFail(m){RF.msg=m;RF.ph='a';RF.t=0;RF.pw=0;RF.vd=0;RF.fails++;hap('err')}
+function rfDone(it){it.def=it.def.filter(d=>d.k!=='pwd');rfLog('✓ Прошивка завершена');S.min=Math.min(S.min+ri(30,45),TMAX);it.os=null;S.st.flash=(S.st.flash||0)+1;
+ const l=(it.def||[]).find(d=>d.k==='lck');if(l){l.kn=1;rfLog('⚠️ Просит чужой аккаунт — блокировка активации');RF.msg='Прошил, но телефон привязан к чужому аккаунту 😬'}else RF.msg='Готово! Пароль снят, телефон как новый ✨';
+ hap(l?'warn':'ok');save();clearInterval(RFI)}
+function vFlash(){if(!RF)return '';const it=S.inv.find(y=>y.id===RF.id);if(!it)return '<div class="empty">Телефона нет на складе</div>';const ap=isApple(it);
+ const G='#36f08a',sc=RF.step===1?(RF.ph==='a'&&RF.pw&&RF.vd?'#1d2a52':'#151b33'):RF.step===3?'#000':'#000';
+ const screen=RF.step===1?(RF.pw&&RF.vd?`<text x="80" y="140" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="-apple-system,Arial">${ap?'':'mi'}</text>`:'')
+  :RF.step===3?`<path d="M80 112c8 0 13-6 13-14s-5-14-13-14-13 6-13 14 5 14 13 14z" fill="#e8e8ee"/><rect x="45" y="150" width="70" height="4" rx="2" fill="#333"/><rect x="45" y="150" width="${.7*RF.prog}" height="4" rx="2" fill="#e8e8ee"/>`:RF.step===2?`<text x="80" y="128" text-anchor="middle" fill="#fff" font-size="13" font-family="-apple-system,Arial">${ap?'DFU':'FASTBOOT'}</text>`:'';
+ const phone=`<svg viewBox="0 0 160 260" style="height:220px;display:block;margin:auto"><rect x="30" y="10" width="100" height="200" rx="18" fill="#111" stroke="#8a90a0" stroke-width="5"/><rect x="38" y="18" width="84" height="184" rx="12" fill="${sc}"/><rect x="65" y="24" width="30" height="7" rx="3.5" fill="#000"/>
+  <rect x="24" y="60" width="5" height="18" rx="2" fill="#8a90a0"/><rect x="24" y="84" width="5" height="18" rx="2" fill="${RF.vd?G:'#8a90a0'}"/><rect x="131" y="70" width="5" height="26" rx="2" fill="${RF.pw?G:'#8a90a0'}"/>${screen}
+  <path d="M80 210v12h-45" fill="none" stroke="${RF.cab?'#ff453a':'#ccc'}" stroke-width="3" ${RF.cab?'stroke-dasharray="4 4"':''}/></svg>`;
+ const hdr=`<div style="font-family:ui-monospace,Menlo,monospace;color:${G};font-weight:700;font-size:14px;margin-bottom:6px">Перепрошивка · ${esc(it.m)}</div>`;
+ let body='';
+ if(RF.step===1){const bar=RF.ph==='a'?RF.t/6*50:50+RF.t/3.5*50;
+  body=`<div style="font-size:20px;font-weight:800">Шаг 1 из 3 · режим ${ap?'DFU':'Fastboot'}</div><div class="sub" style="margin:4px 0 10px">Зажми ПИТАНИЕ и ГРОМКОСТЬ − вместе на 6 секунд. Потом отпусти ПИТАНИЕ, а ГРОМКОСТЬ − держи ещё 3 секунды.</div>${phone}
+  <div class="capb" style="margin:10px 0"><i style="width:${bar}%;background:${G}"></i></div>
+  <div style="text-align:center;font-weight:800;margin-bottom:8px;color:${RF.ph==='b'?'#ffd60a':'var(--ink)'}">${RF.ph==='b'?(RF.pw?'Отпусти ПИТАНИЕ! Громкость − держи':'Держи громкость…'):RF.pw&&RF.vd?'Держи…':'Зажми обе кнопки'}</div>
+  <div class="row" style="gap:10px"><button data-plus="rfb" data-key="pw" style="flex:1;padding:18px;border-radius:18px;font-weight:800;font-size:17px;background:${RF.pw?G:'var(--chip)'};color:${RF.pw?'#062':'var(--ink)'}">⏻ Питание</button><button data-plus="rfb" data-key="vd" style="flex:1;padding:18px;border-radius:18px;font-weight:800;font-size:17px;background:${RF.vd?G:'var(--chip)'};color:${RF.vd?'#062':'var(--ink)'}">Громкость −</button></div>
+  <div class="sub" style="text-align:center;margin-top:6px">Кнопки нажимаются тапом и залипают</div>`}
+ else if(RF.step===2){body=`<div style="font-size:20px;font-weight:800">Шаг 2 из 3 · выбор прошивки</div><div class="sub" style="margin:4px 0 10px">Выбери файл именно под ${esc(devId(it))}. Чужая прошивка не встанет.</div>${phone}
+  ${RF.fw.o.map(f=>`<button class="li" data-plus="rffw" data-key="${esc(f)}" style="width:100%;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:13px">💾 ${esc(f)}</button>`).join('')}`}
+ else{body=`<div style="font-size:20px;font-weight:800">Шаг 3 из 3 · прошивка</div><div class="sub" style="margin:4px 0 10px">Идёт запись. Если кабель отойдёт — быстро жми «Переподключить», иначе прогресс откатится.</div>${phone}
+  <div class="capb" style="margin:10px 0"><i style="width:${RF.prog}%;background:${G}"></i></div>
+  ${RF.done?`<div style="text-align:center;font-weight:800;font-size:17px;margin:6px 0">${esc(RF.msg)}</div><button class="btn w" data-plus="rfclose">Готово</button>`:RF.cab?`<button class="btn w" data-plus="rfcab" style="background:#ff453a;font-size:18px;padding:16px">🔌 Кабель отошёл! Переподключить</button>`:`<div style="text-align:center;font-weight:800">Не отключай телефон… ${Math.floor(RF.prog)}%</div>`}`}
+ return `${hdr}${body}${RF.msg&&!RF.done?`<div class="df" style="margin-top:8px"><span class="n">${esc(RF.msg)}</span></div>`:''}
+ <div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#0b0f0c;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;color:#9fe6b8;min-height:70px">${RF.log.map(l=>`<div style="color:${l.startsWith('✓')?G:l.startsWith('✗')||l.startsWith('⚠')?'#ff6b6b':l.startsWith('$')?'#6b7d72':'#c9f5d8'}">${esc(l)}</div>`).join('')}</div>`}
+Object.assign(plusActions,{
+ rfb(k){if(!RF||RF.step!==1)return;RF[k]=RF[k]?0:1;if(RF.msg&&RF.ph==='a')RF.msg='';hap('light');drawSheet()},
+ rffw(f){if(!RF||RF.step!==2)return;if(f===RF.fw.right){rfLog('✓ Выбрана '+f);RF.step=3;RF.msg='';hap('ok')}else{rfLog('✗ '+f+': неподходящее устройство');RF.msg='Это прошивка от другой модели';RF.fails++;S.min=Math.min(S.min+3,TMAX);hap('err')}drawSheet()},
+ rfcab(){if(!RF||!RF.cab)return;RF.cab=0;rfLog('✓ Кабель переподключён');RF.msg='';hap('ok');drawSheet()},
+ rfclose(){const id=RF&&RF.id;RF=null;clearInterval(RFI);if(id)openItem(id);render()},
+ rfgo(id){const it=S.inv.find(y=>y.id===id);if(!it)return;if(S.min>=TMAX){toast('Не хватает энергии 😴 Поспи','sleep');return}openFlash(id)}
+});
+
+/* ---------- флешки и установка системы ---------- */
+const USBP=700,WRT=20;
+function usbList(){S.usb=S.usb||[];return S.usb}
+function needOS(it){return it.cat==='laptop'&&((it.def||[]).some(d=>d.k==='nos')||isMac(it))}
+function osInstall(it,os){const u=usbList().find(z=>z.os===os);if(!u){toast(`Нужна флешка с ${OSN[os]} — запиши в «Мастерской»`,'lab');return}
+ if(S.min>=TMAX){toast('Не хватает энергии 😴 Поспи','sleep');return}
+ it.def=(it.def||[]).filter(d=>d.k!=='nos');it.os=os;S.min=Math.min(S.min+ri(35,55),TMAX);if(isMac(it)&&os==='win')it.bc=1;else delete it.bc;
+ toast(`${OSN[os]} установлена на ${it.m}`,'inv');hap('ok');save();drawSheet();render()}
+Object.assign(plusActions,{
+ usbbuy(){if(S.money<USBP){toast('Не хватает денег','bank');return}addMoney(-USBP,'Флешка 32 ГБ','💾');usbList().push({id:uid(),os:null});toast('Флешка куплена','lab');hap('ok');save();render()},
+ usbw(key){const [id,os]=key.split('|');const u=usbList().find(z=>z.id===id);if(!u)return;if(S.min>=TMAX){toast('Не хватает энергии 😴 Поспи','sleep');return}u.os=os;S.min=Math.min(S.min+WRT,TMAX);toast(`На флешку записан ${OSN[os]}`,'lab');hap('ok');save();render()},
+ osi(key){const [id,os]=key.split('|');const it=S.inv.find(y=>y.id===id);if(it)osInstall(it,os)}
+});
+APPS.lab={n:'Мастерская',bg:'#0f3d2a',svg:IB('#0f3d2a','<rect x="12" y="16" width="36" height="24" rx="3" fill="none" stroke="#36f08a" stroke-width="3"/><path d="M20 46h20M30 40v6" stroke="#36f08a" stroke-width="3" stroke-linecap="round"/><path d="M19 25l5 4-5 4M27 34h9" stroke="#36f08a" stroke-width="2.6" stroke-linecap="round" fill="none"/>')};
+if(!defaultGrid.includes('lab'))defaultGrid.splice(defaultGrid.length-4,0,'lab');
+function vLab(){const U=usbList(),lockd=S.inv.filter(it=>(it.def||[]).some(d=>d.k==='pwd'&&d.kn)),nos=S.inv.filter(it=>needOS(it));
+ return `<div class="av"><div class="ah"><h1>Мастерская</h1></div>
+ <h2>🔌 Перепрошивка</h2>${lockd.length?lockd.map(it=>`<div class="li" data-plus="rfgo" data-key="${it.id}"><div class="ti"><img alt="" src="${photo(it,0,200)}"></div><div class="bx"><div class="t1">${esc(it.m)}</div><div class="t2">Заблокирован паролем · прошить</div></div><div class="rt">›</div></div>`).join(''):'<div class="card sub">Заблокированных телефонов нет. Ищи на Барахолке «забыли пароль» — они сильно дешевле.</div>'}
+ <h2>💾 Флешки</h2><div class="card"><div class="row sb2"><b>Флешек: ${U.length}</b><button class="btn sm" data-plus="usbbuy" ${S.money<USBP?'disabled':''}>Купить · ${fm(USBP)}</button></div>
+ ${U.map((u,i)=>`<div class="row sb2" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span>💾 Флешка ${i+1} · <b>${u.os?OSN[u.os]:'пустая'}</b></span><span class="row" style="gap:6px">${['win','mac'].filter(o=>o!==u.os).map(o=>`<button class="btn sm s" data-plus="usbw" data-key="${u.id}|${o}">${o==='win'?'Записать Windows':'Записать macOS'}</button>`).join('')}</span></div>`).join('')}
+ <div class="sub" style="margin-top:8px">Запись образа — ${WRT} мин. Флешка не тратится, ею можно ставить систему сколько угодно раз.</div></div>
+ <h2>💻 Установка системы</h2>${nos.length?nos.map(it=>`<div class="card"><div class="row" style="gap:10px;align-items:center"><img alt="" src="${photo(it,0,160)}" style="width:56px;height:42px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(it.m)}</b><div class="sub" style="font-size:12px">${(it.def||[]).some(d=>d.k==='nos')?'Нет системы':'Сейчас: '+(it.os?OSN[it.os]:'macOS')}</div></div></div>
+  <div class="row" style="gap:6px;margin-top:8px">${(isMac(it)?['mac','win']:['win']).map(o=>`<button class="btn sm ${U.some(u=>u.os===o)?'g':'s'}" style="flex:1" data-plus="osi" data-key="${it.id}|${o}">Поставить ${OSN[o]}</button>`).join('')}</div></div>`).join(''):'<div class="card sub">Ноутбуков без системы и MacBook на складе нет.</div>'}
+ </div>`}
+/* предмет на складе: кнопки прошивки и системы, тег ОС */
+const _openItem414=openItem;openItem=function(id){_openItem414(id);if(!sheetFn)return;const f=sheetFn;sheetFn=()=>decoItem414(id,f());drawSheet()};
+function decoItem414(id,h){const it=S.inv.find(y=>y.id===id);if(!it||typeof h!=='string')return h;let add='';
+ if((it.def||[]).some(d=>d.k==='pwd'&&d.kn))add+=`<button class="btn w" style="margin-top:10px;background:#0f3d2a;color:#36f08a" data-plus="rfgo" data-key="${it.id}">🔌 Перепрошить — снять пароль</button><div class="sub" style="margin:4px 4px 0">Мини-игра: режим ${isApple(it)?'DFU':'Fastboot'}, выбор прошивки, запись. Бесплатно, ~40 мин.</div>`;
+ if(needOS(it)){const U=usbList();add+=`<div class="row" style="gap:6px;margin-top:10px">${(isMac(it)?['mac','win']:['win']).map(o=>`<button class="btn s" style="flex:1" data-plus="osi" data-key="${it.id}|${o}">💿 ${OSN[o]}${U.some(u=>u.os===o)?'':' · нет флешки'}</button>`).join('')}</div>`}
+ if(it.os||isMac(it))h=h.replace('<div class="row wr" style="margin:6px 0 12px">',`<div class="row wr" style="margin:6px 0 12px"><span class="tag b">${it.os?OSN[it.os]:'macOS'}${it.bc?' (Boot Camp)':''}</span>`);
+ if(!add)return h;const k='<h2 style="font-size:18px">Разместить на Барахолке</h2>';const i=h.indexOf(k);return i<0?h+add:h.slice(0,i)+add+h.slice(i)}
+/* самопроверка: экран блокировки показывает пароль */
+TESTS.phone.unshift({k:'unl',n:'Включить и разблокировать',ic:'🔒',d:['pwd'],ok:'Пускает на рабочий стол',bad:'«iPhone отключён» — пароль никто не помнит'});
+TESTS.laptop.unshift({k:'boot',n:'Включить',ic:'💻',d:['nos'],ok:'Система загружается',bad:'«No bootable device» — системы нет'});
+function v414mig(){if(S.v414)return;S.v414=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: заблокированные телефоны и перепрошивка, флешки с системами, Windows на MacBook — всё в «Мастерской»'});S.news=S.newsLog[0].t;S.nun=1}
+
 const BOOTERR=[];let ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
 window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+' '+((e.error&&e.error.stack)||'').split('\n').slice(0,3).join(' | ')));
 window.addEventListener('unhandledrejection',e=>errRep('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||String(e.reason)).slice(0,600)));
 const safe=(n,f)=>{try{f()}catch(e){BOOTERR.push(n+': '+(e&&e.message)+' '+((e&&e.stack)||'').split('\n').slice(0,2).join(' | '))}};
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
-safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','applyLG'])safe(f,()=>eval(f+'()'));
+safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','applyLG'])safe(f,()=>eval(f+'()'));
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
