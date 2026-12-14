@@ -3912,7 +3912,7 @@ let TSTI=0;
 function openTest(id,k){const x=S.market.find(y=>y.id===id);if(!x)return;clearInterval(TSTI);TST={id,k,i:0,lit:[],res:null,run:0};
  openSheet(()=>vTest());const t=testsFor(x.it).find(z=>z.k===k);if(t&&t.pix){TSTI=setInterval(()=>{if(!TST||!sheetFn||TST.k!==k){clearInterval(TSTI);return}TST.i=(TST.i+1)%5;drawSheet()},1300)}}
 function vTest(){const x=TST&&S.market.find(y=>y.id===TST.id);if(!x)return '<div class="empty">Продавец ушёл</div>';const it=x.it,t=testsFor(it).find(z=>z.k===TST.k);
- const back=`<button class="btn s w" style="margin-top:12px" data-plus="tback" data-key="${x.id}">‹ Назад к объявлению</button>`;
+ const back=`${TST.res?`<button class="btn w" style="margin-top:12px" data-plus="tself" data-key="${x.id}">🧪 Проверить дальше ›</button>`:''}<button class="btn s w" style="margin-top:${TST.res?8:12}px" data-plus="tback" data-key="${x.id}">‹ Назад к объявлению</button>`;
  if(t.pix){const C=['#ff0000','#00ff00','#0000ff','#ffffff','#000000'],has=(it.def||[]).some(d=>d.k==='pix'),rr=mb32(sdOf(it));const px=10+rr()*80,py=10+rr()*80;
   return `<div style="font-size:20px;font-weight:800;margin-bottom:4px">🟥 Битые пиксели</div><div class="sub" style="margin-bottom:10px">Экран переключает цвета. Присмотрись — если где-то есть точка другого цвета, жми «Вижу».</div>
   <div style="position:relative;aspect-ratio:16/10;border-radius:10px;border:6px solid #111;background:${C[TST.i]};transition:background .25s">${has?`<i style="position:absolute;left:${px}%;top:${py}%;width:3px;height:3px;background:${TST.i===4?'#fff':TST.i===3?'#000':'#111'};border-radius:1px"></i>`:''}</div>
