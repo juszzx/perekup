@@ -2661,11 +2661,12 @@ function caseBuy(id,free){const cs=CASES.find(z=>z.id===id);if(!cs||CS&&CS.ph===
  addMoney(-cs.price,'Кейс «'+cs.n+'»','🎁')}
  const win=caseRoll(cs),strip=[];for(let i=0;i<44;i++){const x=i===38?win:caseRoll(cs);strip.push({x,it:genItem(x.cat,x.m,0)})}
  const it=genItem(win.cat,win.m,0);it.cond=cs.stars?ri(85,99):ri(68,96);it.def=[];it.paid=cs.stars?0:cs.price;it.box=1;
- CS={cs,strip,it,ph:'spin',off:R()*.6+.2};hap('light');closeSheet();render(1);
+ CS={cs,strip,it,ph:'spin',off:R()*.6+.2};S.caseWin={it,cs:cs.id};save();hap('light');closeSheet();render(1);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=document.getElementById('cstrip');if(!s)return;const cw=s.firstElementChild.offsetWidth+8,box=s.parentElement.offsetWidth;
   CS.tx=Math.round(-(38*cw+CS.off*cw-box/2+cw/2));s.style.transition='transform 5.2s cubic-bezier(.12,.72,.12,1)';s.style.transform=`translateX(${CS.tx}px)`}));
  setTimeout(()=>{if(!CS)return;CS.ph='done';const r=rarOf(val(CS.it,true)/cs.price);hap(r[1]==='Обычный'?'light':'ok');render()},5400)}
 function vCase(){
+ if(!CS&&S.caseWin&&S.caseWin.it){const cs=CASES.find(z=>z.id===S.caseWin.cs)||CASES[0];CS={cs,strip:[],it:S.caseWin.it,ph:'done'}}
  if(CS){const cs=CS.cs;
   if(CS.ph==='spin')return `<div class="av"><div class="ah"><h1>Кейсы</h1></div><div class="card" style="text-align:center"><b>Открываем «${cs.n}»…</b><div class="cwin"><div class="cmark"></div><div class="cstrip" id="cstrip" style="${CS.tx!=null?`transition:transform 5.2s cubic-bezier(.12,.72,.12,1);transform:translateX(${CS.tx}px)`:''}">${CS.strip.map(({x,it})=>{const r=rarOf(x.m.b/cs.price);return `<div class="citm" style="border-color:${r[2]};background:linear-gradient(180deg,${r[2]}22,transparent)"><img alt="" src="${photo(it,0,160)}"><span>${esc(x.m.n)}</span></div>`}).join('')}</div></div></div></div>`;
   const it=CS.it,v=val(it,true),r=rarOf(v/cs.price),full=used()>=S.cap,q=rp(v*.75);
@@ -2680,8 +2681,8 @@ function vCase(){
  <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычно выпадает дешевле кейса, но примерно каждый 4–5-й окупается, а иногда выпадает в 2–3 раза дороже.</div></div>`}
 Object.assign(A,{
  cbuy(v){caseBuy(v)},cfree(v){caseBuy(v,true)},
- ctake(){if(!CS||CS.ph!=='done')return;if(used()>=S.cap){toast('Склад полный','inv');return}S.inv.unshift(CS.it);toast(`${CS.it.m} — на складе`,'inv');CS=null;save();render(1)},
- csell(){if(!CS||CS.ph!=='done')return;const q=rp(val(CS.it,true)*.75);addMoney(q,'Продал выигрыш из кейса','🎁');toast(`+${fm(q)}`,'bank');CS=null;save();render(1)},
+ ctake(){if(!CS||CS.ph!=='done')return;if(used()>=S.cap){toast('Склад полный','inv');return}if(!S.inv.some(z=>z.id===CS.it.id))S.inv.unshift(CS.it);toast(`${CS.it.m} — на складе`,'inv');CS=null;S.caseWin=null;save();render(1)},
+ csell(){if(!CS||CS.ph!=='done')return;const q=rp(val(CS.it,true)*.75);addMoney(q,'Продал выигрыш из кейса','🎁');toast(`+${fm(q)}`,'bank');CS=null;S.caseWin=null;save();render(1)},
 });
 APPS.case={n:'Кейсы',bg:'#ff375f',light:1,svg:IB('#ff375f','<rect x="14" y="24" width="32" height="22" rx="3" fill="#fff"/><rect x="12" y="17" width="36" height="9" rx="2.5" fill="#ffd60a"/><rect x="27" y="17" width="6" height="29" fill="#ff375f"/><path d="M30 17c-3-6-11-6-9-1s9 1 9 1zm0 0c3-6 11-6 9-1s-9 1-9 1z" fill="#ffd60a"/>')};
 
@@ -2695,9 +2696,11 @@ const PACKS=[
  {id:'c_dia',n:'Алмазный кейс',e:'💎',st:39,g:{cs:'dia'},hide:1},
 ];
 let DONB=0;
-function grantPack(pid,charge){S.paidC=S.paidC||[];if(charge&&S.paidC.includes(charge))return;const p=PACKS.find(z=>z.id===pid);if(!p)return;
+function grantPack(pid,charge){S.paidC=S.paidC||[];if(charge&&S.paidC.includes(charge))return;
+ if(/^comp_\d+$/.test(pid)){const v=+pid.slice(5);if(charge)S.paidC.push(charge);addMoney(v,'Компенсация от разработчика','🎁');toast(`Компенсация: +${fm(v)}`,'bank');ev(`Компенсация за баг: +${fm(v)}`,'bank');save();render();return}const p=PACKS.find(z=>z.id===pid);if(!p)return;
  if(charge)S.paidC.push(charge);if(p.g.money)addMoney(p.g.money,'Донат: '+p.n,'⭐');if(p.g.cap)S.cap+=p.g.cap;if(p.g.cs){S.fcase=S.fcase||{};S.fcase[p.g.cs]=(S.fcase[p.g.cs]||0)+1}
  hap('ok');toast(`Спасибо за поддержку! ${p.e} ${p.n}`,'don');ev(`Донат зачислен: ${p.n} ⭐`,'don');save();render()}
+function caseRestore(){const w=S.caseWin;if(!w||!w.it||CS)return;if(!S.inv.some(z=>z.id===w.it.id))ev(`Выигрыш из кейса ждёт тебя: ${w.it.m}. Открой «Кейсы»`,'case')}
 async function donClaim(tries){if(!W||!W.initData)return;try{const r=await fetch(BOTAPI+'/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});const j=await r.json();
   if(j&&j.ok&&j.items&&j.items.length){for(const x of j.items)grantPack(x.pack,x.charge);return}}catch(e){}
  if(tries>0)setTimeout(()=>donClaim(tries-1),2500)}
@@ -2714,7 +2717,7 @@ function vDon(){return `<div class="av"><div class="ah"><h1>Донат</h1><span
  <div class="sub" style="text-align:center;margin:10px;line-height:1.5">Донат не влияет на место в рейтинге — там считается только прибыль с продаж.<br>Если оплатил, а деньги не пришли — просто перезайди в игру.</div></div>`}
 Object.assign(A,{don(v){donBuy(v)},gocase(){goHome();setTimeout(()=>openApp('case'),250)}});
 APPS.don={n:'Донат',bg:'#ffb800',light:1,svg:IB('#ffb800','<path d="M30 12l5.3 11.2 12.2 1.5-9 8.4 2.3 12.1L30 39.3l-10.8 5.9 2.3-12.1-9-8.4 12.2-1.5z" fill="#fff"/>')};
-setTimeout(()=>donClaim(0),4000);
+setTimeout(()=>donClaim(0),4000);setTimeout(()=>{try{caseRestore()}catch(e){}},2500);
 
 /* ---------- 6. подключение ---------- */
 const _openApp43=openApp;openApp=function(k,el){if(k==='case'&&CS&&CS.ph==='spin'){}else if(k!=='case')CS=CS&&CS.ph==='done'?CS:null;return _openApp43(k,el)};
@@ -2761,7 +2764,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.10.2';
+const BUILD='4.10.3';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
