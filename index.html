@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9.1';
+const BUILD='4.9.2';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3054,6 +3054,11 @@ TIRED.add('dbar');
 const _tick491=tick;tick=function(){_tick491();v491fix();if(S.min>=TMAX&&!travelling&&!S.pass){S.pass=1;toast('Ты вырубился от усталости 😵','sleep');setTimeout(doSleep,600)}};
 const _newDay491=newDay;newDay=function(){_newDay491();if(S.pass){delete S.pass;S.min=12*60;S.news='Ты не спал всю ночь и проспал до обеда 😴 '+(S.news||'')}};
 function v491mig(){v491fix()}
+
+/* ===== v4.9.2: заряд батареи как в реальном телефоне ===== */
+(function realBat(){const set=b=>{const el=$('batI');if(!el)return;const l=Math.round(b.level*100);el.style.width=Math.max(4,l)+'%';
+  el.style.background=b.charging?'#30d158':l<=20?'#ff453a':'';const w=el.parentNode;w.title=l+'%';w.style.color=b.charging?'#30d158':''};
+ try{if(navigator.getBattery)navigator.getBattery().then(b=>{set(b);['levelchange','chargingchange'].forEach(e=>b.addEventListener(e,()=>set(b)))}).catch(()=>{})}catch(e){}})();
 
 load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();v46mig();v47mig();v48mig();v49mig();v491mig();applyCtl();applyTheme();setWall();save();showLock();render();
 setInterval(tick,6000);
