@@ -658,7 +658,7 @@ const galOld=(it,n)=>`<div class="gal">${Array.from({length:n||nPh(it)},(_,i)=>`
 
 /* ================== состояние ================== */
 const KEY='perekup_tech_v1';
-const NEW=()=>({v:1,min:540,money:25000,day:1,xp:0,rep:50,cap:5,mkt:1,tk:0,inv:[],sale:[],market:[],chats:[],rets:[],st:{b:0,s:0,p:0,best:0},news:'Рынок открыт. Ищи то, что продают дешевле рынка.',ts:0,seenM:0});
+const NEW=()=>({v:1,v33:1,v43:1,v46:1,v47:1,min:540,money:25000,day:1,xp:0,rep:50,cap:5,mkt:1,tk:0,inv:[],sale:[],market:[],chats:[],rets:[],st:{b:0,s:0,p:0,best:0},news:'Рынок открыт. Ищи то, что продают дешевле рынка.',ts:0,seenM:0});
 let S;
 
 /* ================== предметы ================== */
@@ -712,7 +712,7 @@ function genListing(){
  if(hid.length&&R()<.3){const x=hid[0];x.d.kn=1;honest='Честно: '+DK[x.o.cat][x.d.k].n.toLowerCase()+'.'}
  const vis=val(it,true);
  const urgent=R()<.13;
- let ask=rp(vis*(urgent?rnd(.55,.75):rnd(.84,1.2)));
+ let ask=rp(vis*(urgent?rnd(.55,.75):commonAsk()));
  const fake=defs(it).find(x=>x.d.k==='fak'&&!x.d.kn);
  if(fake)ask=rp(it.b*S.mkt*rnd(.45,.6));
  const mood=rnd(.72,.96);
@@ -742,7 +742,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -1769,7 +1769,7 @@ function genListing(){
  if(hid.length&&R()<.3){const x=hid[0];x.d.kn=1;honest='Честно: '+DK[x.o.cat][x.d.k].n.toLowerCase()+'.'}
  const vis=val(it,true);
  const urgent=R()<.13;
- let ask=rp(vis*(urgent?rnd(.55,.75):rnd(.84,1.22)));
+ let ask=rp(vis*(urgent?rnd(.55,.75):commonAsk()));
  const fake=defs(it).find(x=>x.d.k==='fak'&&!x.d.kn);
  if(fake)ask=rp(it.b*S.mkt*rnd(.45,.6));
  const mood=rnd(.72,.96);
@@ -1850,7 +1850,7 @@ function wSearchBox(ph){return `<div class="srch"><svg width="16" height="16" vi
 function wResults(){const ql=WB.q.trim().toLowerCase();if(ql.length<2)return '';const out=[];
  for(const c of Object.keys(M))for(const m of M[c])if(m.n.toLowerCase().includes(ql))out.push([c,m]);
  const fr=FORUM.filter(f=>f.t.toLowerCase().includes(ql)||f.p.some(p=>p[1].toLowerCase().includes(ql)));
- return `<div class="sub" style="margin:6px 4px 8px">Найдено: ${out.length+fr.length}</div>${out.slice(0,25).map(([c,m])=>`<div class="wres" data-a="wmodel" data-v="${c}|${esc(m.n)}"><div class="wurl">ценатех.рф › ${CATS[c].n.toLowerCase()}</div><div class="wttl">${esc(m.n)} — цены б/у и новых</div><div class="sub">Новый от ${fm(r100(m.b*1.5*S.mkt*fuzz(m.n,.97,1.05)))} · б/у от ${fm(r100(m.b*S.mkt*.69))}</div></div>`).join('')}
+ return `<div class="sub" style="margin:6px 4px 8px">Найдено: ${out.length+fr.length}</div>${out.slice(0,25).map(([c,m])=>`<div class="wres" data-a="wmodel" data-v="${c}|${esc(m.n)}"><div class="wurl">ценатех.рф › ${CATS[c].n.toLowerCase()}</div><div class="wttl">${esc(m.n)} — цены б/у и новых</div><div class="sub">Новый от ${fm(r100(retailDec26(c,m)*fuzz(m.n,.97,1.05)))} · б/у от ${fm(r100(m.b*S.mkt*.69))}</div></div>`).join('')}
  ${fr.map(f=>`<div class="wres" data-a="wtopic" data-v="${f.id}"><div class="wurl">форум-перекупов.рф › ${f.s}</div><div class="wttl">${esc(f.t)}</div><div class="sub">${f.p.length} ответов</div></div>`).join('')}${!out.length&&!fr.length?'<div class="empty">Ничего не нашлось. Попробуй «iPhone 13» или «RTX».</div>':''}`}
 function vWeb(){let b='';const pg=WB.pg;
  if(pg==='home'||pg==='search'){b=`<div class="wlogo">поиск<span>.рф</span></div>${wSearchBox('Модель, вопрос или сайт')}${WB.q.trim().length>=2?wResults():`
@@ -1867,7 +1867,7 @@ function vWeb(){let b='';const pg=WB.pg;
   else{const c=WB.a,cm=(S.cm||{})[c];b=`<h2 class="wh">${CATS[c].n}</h2>${cm?`<div class="card" style="margin-bottom:10px"><b class="${cm>1?'pos':'neg'}">${cm>1?'▲ Подорожали':'▼ Подешевели'} на ${Math.round(Math.abs(cm-1)*100)}% сегодня</b></div>`:''}<div class="wlist">${M[c].slice().sort((a,b)=>a.b-b.b).map(m=>`<div class="wrow" data-a="wmodel" data-v="${c}|${esc(m.n)}"><span>${esc(m.n)}</span><i>от ${fm(r100(m.b*S.mkt*(cm||1)*.69))}</i></div>`).join('')}</div>`}}
  else if(pg==='pcinfo'){b=`<h2 class="wh">Игровые ПК</h2><div class="card" style="line-height:1.55">Готовый компьютер на вторичке стоит примерно как <b>сумма комплектующих + 20%</b>. Смотри цену каждой детали в ЦенаТехе и складывай.<br><br>Если хоть одна деталь с дефектом — весь ПК теряет в цене.</div>`}
  else if(pg==='model'){const [c,n]=WB.a.split('|'),m=modelOf(c,n);if(!m)b='<div class="empty">Страница не найдена</div>';else{
-  const nw=r100(m.b*(c==='phone'?1.55:1.4)*S.mkt),L=S.market.filter(x=>x.it.m===n&&!x.scam),av=L.length?Math.round(L.reduce((s,x)=>s+x.ask,0)/L.length):0;
+  const nw=r100(retailDec26(c,m)),L=S.market.filter(x=>x.it.m===n&&!x.scam),av=L.length?Math.round(L.reduce((s,x)=>s+x.ask,0)/L.length):0;
   b=`<div class="wcrumb">ЦенаТех › ${CATS[c].n}</div><h2 class="wh">${esc(n)}</h2>
   <div class="card"><div class="sub">Новый в магазинах</div>${STORES.slice(0,3).map((st,i)=>`<div class="wpr"><span>${st}</span><b>${fm(r100(nw*fuzz(n+st,.96,1.08)))}</b></div>`).join('')}</div>
   <div class="card"><div class="sub" style="margin-bottom:4px">Б/у — средние цены по состоянию</div>${priceTbl(c,m)}</div>
@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9.9';
+const BUILD='4.10';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3052,6 +3052,216 @@ TIRED.add('dbar');
 // не спал до 06:00 — вырубился и проспал до обеда
 const _tick491=tick;tick=function(){_tick491();v491fix();if(S.min>=TMAX&&!travelling&&!S.pass){S.pass=1;toast('Ты вырубился от усталости 😵','sleep');setTimeout(doSleep,600)}};
 const _newDay491=newDay;newDay=function(){_newDay491();if(S.pass){delete S.pass;S.min=12*60;S.news='Ты не спал всю ночь и проспал до обеда 😴 '+(S.news||'')}};
+// 14.12.2026 · исправное б/у при 80%, без колебаний рынка.
+const USED80 = Object.freeze({
+ "iPhone XR 64 ГБ": 6500,
+ "iPhone 11 64 ГБ": 8000,
+ "iPhone 12 128 ГБ": 13000,
+ "iPhone 13 128 ГБ": 19000,
+ "iPhone 14 Pro 256 ГБ": 35000,
+ "iPhone 15 Pro 256 ГБ": 47000,
+ "iPhone 16 Pro 256 ГБ": 62000,
+ "Samsung Galaxy A54": 11000,
+ "Samsung Galaxy S21": 13000,
+ "Samsung Galaxy S23": 21000,
+ "Samsung S22 Ultra": 23800,
+ "Samsung S24 Ultra": 40500,
+ "Redmi Note 12": 5000,
+ "Redmi Note 13 Pro": 10500,
+ "POCO X6 Pro": 13800,
+ "Xiaomi 13T": 14500,
+ "Google Pixel 7": 14800,
+ "Google Pixel 8 Pro": 25000,
+ "Honor 90": 11000,
+ "iPhone 12 mini 64 ГБ": 10500,
+ "iPhone 13 Pro 128 ГБ": 25000,
+ "iPhone 14 128 ГБ": 22000,
+ "iPhone 15 128 ГБ": 30000,
+ "Samsung Galaxy A15": 6200,
+ "Samsung Galaxy A34": 9000,
+ "Samsung S23 Ultra": 28200,
+ "Redmi 12": 5000,
+ "Redmi Note 11": 4200,
+ "Xiaomi 12": 10000,
+ "POCO F5": 12000,
+ "realme 11 Pro": 10000,
+ "OnePlus 11": 20500,
+ "Tecno Spark 20": 5500,
+ "Honor X8": 5000,
+ "Google Pixel 6": 11000,
+ "iPhone 16 128 ГБ": 45000,
+ "GTX 1060 6 ГБ": 8000,
+ "RX 580 8 ГБ": 6000,
+ "GTX 1650 4 ГБ": 11000,
+ "GTX 1660 Super": 12600,
+ "RTX 2060": 16500,
+ "RX 6600": 19000,
+ "RTX 3060 12 ГБ": 22500,
+ "RTX 3060 Ti": 23500,
+ "RTX 3070": 23900,
+ "RX 6700 XT": 25200,
+ "RTX 4060": 26600,
+ "RTX 5060": 39100,
+ "RTX 4060 Ti": 43000,
+ "RTX 3080": 34800,
+ "RX 7800 XT": 61000,
+ "RTX 4070": 67500,
+ "RTX 5060 Ti 16 ГБ": 68500,
+ "RTX 4070 Super": 74500,
+ "RTX 5070": 68900,
+ "RX 9070 XT": 88500,
+ "RTX 4070 Ti Super": 77600,
+ "RTX 4080": 122000,
+ "RTX 5070 Ti": 130000,
+ "RTX 5080": 127600,
+ "RTX 4090": 228300,
+ "RTX 5090": 380000,
+ "Intel i3-10100F": 2900,
+ "Intel i5-10400F": 4900,
+ "Intel i5-12400F": 8600,
+ "Intel i7-12700K": 16400,
+ "Intel i5-13600K": 17700,
+ "Ryzen 5 3600": 4900,
+ "Ryzen 5 5600": 8000,
+ "Ryzen 7 5800X3D": 27700,
+ "Ryzen 5 7600": 12000,
+ "Ryzen 7 7800X3D": 29500,
+ "Intel i5-11400F": 6500,
+ "Intel i5-14600K": 19000,
+ "Ryzen 5 5600X": 9000,
+ "Ryzen 7 5700X": 11500,
+ "Ryzen 9 7900X": 24600,
+ "Ryzen 7 9800X3D": 41300,
+ "H410M (LGA1200, DDR4)": 4000,
+ "B560M (LGA1200, DDR4)": 5500,
+ "B660M (LGA1700, DDR4)": 8200,
+ "B760M (LGA1700, DDR5)": 10900,
+ "A520M (AM4, DDR4)": 3900,
+ "B550 (AM4, DDR4)": 6800,
+ "B650 (AM5, DDR5)": 9500,
+ "DDR4 8 ГБ 2666": 3400,
+ "DDR4 16 ГБ 3200": 7000,
+ "DDR4 32 ГБ 3600": 14300,
+ "DDR5 16 ГБ 5600": 11500,
+ "DDR5 32 ГБ 6000": 20900,
+ "DDR4 16 ГБ 2666": 6300,
+ "DDR5 64 ГБ 6000": 44000,
+ "SSD 256 ГБ SATA": 2200,
+ "NVMe 512 ГБ": 5500,
+ "NVMe 1 ТБ": 8900,
+ "NVMe 2 ТБ": 14500,
+ "HDD 1 ТБ WD Blue": 2100,
+ "HDD 4 ТБ Seagate": 5400,
+ "HDD 1 ТБ": 1700,
+ "HDD 2 ТБ": 2700,
+ "NVMe 1 ТБ Samsung 980": 10000,
+ "БП 500 Вт noname": 900,
+ "БП 550 Вт Bronze": 2400,
+ "БП 650 Вт Gold": 4200,
+ "БП 850 Вт Gold": 6900,
+ "БП 1000 Вт Platinum": 11700,
+ "БП 600 Вт Bronze": 2900,
+ "БП 750 Вт Gold": 5500,
+ "Корпус noname": 1100,
+ "Корпус DeepCool": 2900,
+ "Корпус-аквариум": 4500,
+ "Корпус Zalman": 2200,
+ "Башенный кулер": 1500,
+ "Водянка 240 мм": 3600,
+ "Lenovo IdeaPad 3 (i3)": 19000,
+ "Acer Aspire 5 (Ryzen 5)": 23500,
+ "HP Victus 15 (RTX 3050)": 42000,
+ "Lenovo Legion 5 (RTX 3060)": 53000,
+ "ASUS TUF A15 (RTX 4060)": 75000,
+ "MacBook Air M1": 41500,
+ "MacBook Pro 14 M3": 90000,
+ "ASUS TUF A16 (RTX 5060)": 105000,
+ "Lenovo Legion Pro 5 (RTX 5070 Ti)": 190000,
+ "Samsung 24\" 75 Гц": 5000,
+ "ASUS TUF 24\" 165 Гц": 7500,
+ "AOC 27\" 144 Гц": 10500,
+ "LG 27\" 4K": 15000,
+ "Samsung Odyssey G5 32\"": 15500,
+ "Ardor Gaming Blade": 2200,
+ "HyperX Alloy Origins": 3500,
+ "Keychron K2": 5500,
+ "Razer BlackWidow V3": 3500,
+ "Logitech G Pro X": 4500,
+ "Logitech G102": 1000,
+ "SteelSeries Rival 3": 1600,
+ "Razer DeathAdder V2": 1300,
+ "Zowie EC2": 3200,
+ "Logitech G Pro X Superlight": 4000,
+ "JBL Tune 510BT": 1700,
+ "Galaxy Buds2": 3200,
+ "AirPods 2": 3500,
+ "HyperX Cloud II": 4000,
+ "AirPods Pro 2": 7900,
+ "Sony WH-1000XM4": 14000,
+ "Fifine K669": 1500,
+ "Shure SM58": 9000,
+ "HyperX QuadCast": 5000,
+ "Blue Yeti": 7000,
+ "Rode NT-USB": 9500,
+ "PlayStation 4 Slim": 13500,
+ "Xbox Series S": 22000,
+ "Nintendo Switch OLED": 19500,
+ "Xbox Series X": 48000,
+ "Steam Deck 512 ГБ": 34000,
+ "PlayStation 5": 48000,
+ "iPad 9 64 ГБ": 14500,
+ "Xiaomi Pad 6": 13500,
+ "Galaxy Tab S7": 22500,
+ "iPad Air 5": 31000,
+ "iPad Pro 11 M2": 48500,
+ "Яндекс Станция Мини": 2500,
+ "JBL Charge 5": 6000,
+ "Kindle Paperwhite": 8500,
+ "Apple Watch SE": 9000,
+ "GoPro Hero 10": 15000,
+ "DJI Mini 2": 22000
+});
+for(const items of Object.values(M))for(const model of items){
+ const price=USED80[model.n];
+ if(price>0)model.b=Math.round(price/condF(80));
+}
+M.gpu.sort((a,b)=>a.b-b.b);
+for(const cs of CASES){delete cs.pool;delete cs.pool46}
+function commonAsk(){return .9+.1*(R()+R())}
+function priceMean26(){
+ if(S.priceMean26)return;
+ function fix(it){
+  if(!it)return;
+  if(it.cat==='pc'){(it.parts||[]).forEach(fix);return}
+  const p=USED80[it.m];
+  if(p>0)it.b=Math.round(p/condF(80));
+ }
+ for(const x of S.market){
+  const before=val(x.it,true);
+  fix(x.it);
+  const after=val(x.it,true);
+  // Сохраняем договорённости и начатые переговоры.
+  if(before>0&&!x.deal&&!x.ctr&&!x.here&&!x.talk?.length&&!x.pend?.length)
+  {
+   const ratio=x.ask/before;
+   if(!x.urgent&&!x.scam&&!x.city&&ratio>=.83&&ratio<=1.24)
+    x.ask=rp(after*cl(1+(ratio-1.03)*.5,.9,1.1));
+   else if(after!==before)x.ask=rp(after*ratio);
+  }
+ }
+ S.inv.forEach(fix);
+ // Цены, заданные игроком, и фактические расходы остаются прежними.
+ for(const xs of [S.sale,S.deliv,S.shop?.items])for(const x of xs||[])fix(x.it);
+ for(const x of S.rets||[])fix(x.item);
+ for(const p of S.cnCat?.l||[])if(USED80[p.n]>0){
+  p.b=Math.round(USED80[p.n]/condF(80));p.moq=p.b<3000?3:1;
+ }
+ S.priceMean26=1;
+}
+function retailDec26(c,m){
+ const ref={'RTX 5060':57079,'RTX 5070':90348,'RTX 5060 Ti 16 ГБ':81730,'RTX 5070 Ti':144255,'RTX 5090':420530};
+ return (ref[m.n]||m.b*(c==='phone'?1.55:1.4))*S.mkt;
+}
 function v491mig(){v491fix()}
 
 /* ===== v4.9.2: заряд батареи как в реальном телефоне ===== */
@@ -3122,7 +3332,7 @@ window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+
 window.addEventListener('unhandledrejection',e=>errRep('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||String(e.reason)).slice(0,600)));
 const safe=(n,f)=>{try{f()}catch(e){BOOTERR.push(n+': '+(e&&e.message)+' '+((e&&e.stack)||'').split('\n').slice(0,2).join(' | '))}};
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
-safe('migrate',migrate);for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig'])safe(f,()=>eval(f+'()'));
+safe('migrate',migrate);for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26'])safe(f,()=>eval(f+'()'));
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
