@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9.2';
+const BUILD='4.9.3';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3060,7 +3060,18 @@ function v491mig(){v491fix()}
   el.style.background=b.charging?'#30d158':l<=20?'#ff453a':'';const w=el.parentNode;w.title=l+'%';w.style.color=b.charging?'#30d158':''};
  try{if(navigator.getBattery)navigator.getBattery().then(b=>{set(b);['levelchange','chargingchange'].forEach(e=>b.addEventListener(e,()=>set(b)))}).catch(()=>{})}catch(e){}})();
 
-load();migrate();v32mig();v33mig();v34mig();v35mig();v36mig();v41mig();v43mig();v431mig();v432mig();v46mig();v47mig();v48mig();v49mig();v491mig();applyCtl();applyTheme();setWall();save();showLock();render();
+const BOOTERR=[];let ERRN=0;
+function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+' '+((e.error&&e.error.stack)||'').split('\n').slice(0,3).join(' | ')));
+window.addEventListener('unhandledrejection',e=>errRep('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||String(e.reason)).slice(0,600)));
+const safe=(n,f)=>{try{f()}catch(e){BOOTERR.push(n+': '+(e&&e.message)+' '+((e&&e.stack)||'').split('\n').slice(0,2).join(' | '))}};
+safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
+safe('migrate',migrate);for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig'])safe(f,()=>eval(f+'()'));
+safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
+if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
+setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
+ d.innerHTML='<div style="font-size:48px">😵</div><b style="font-size:20px">Игра не загрузилась</b><div style="opacity:.7;font-size:14px">Отчёт уже ушёл разработчику. Попробуй перезапустить.</div><button id="rbt" style="background:#2f8cff;color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:700">Перезапустить</button><button id="rst" style="background:none;color:#ff6b6b;border:0;font-size:14px;margin-top:10px">Начать заново (прогресс удалится)</button>';
+ document.body.appendChild(d);$('rbt').onclick=()=>location.reload();let k=0;$('rst').onclick=()=>{if(++k<2){$('rst').textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_bk')}catch(e){}location.reload()};errRep('Пустой экран после запуска. '+BOOTERR.join(' ;; '))}},6000);
 setInterval(tick,6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
