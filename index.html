@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9.7';
+const BUILD='4.9.8';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3108,6 +3108,13 @@ vHome=function(){const p1=['imp','shop','work','cal','wth','case','web','top','b
  return `<div class="pages" id="pages"><div class="pg hpg">${wxWidget()}<div class="hgrid">${p1.map(icon).join('')}</div></div><div class="pg hpg"><div class="hgrid" style="margin-top:4px">${p2.map(icon).join('')}</div></div></div>
  <div class="pdots"><i class="${homePg===0?'on':''}"></i><i class="${homePg===1?'on':''}"></i></div>
  <div class="dock glass">${['market','msg','bank','inv'].map(icon).join('')}</div>`};
+
+/* ===== v4.9.8: объявления выходят весь день, старые снимаются ===== */
+const _tick498=tick;tick=function(){_tick498();try{
+ if(S.min>=7*60&&S.min<LATE&&R()<.55){const n=R()<.25?2:1;for(let j=0;j<n;j++){const nx=genListing();nx.pt=NOWM()-ri(0,4);S.market.unshift(nx);
+   const ssq=typeof ssMatch==='function'&&ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market')}}
+  const msk=S.market.filter(x=>!x.city);if(msk.length>360){const old=msk.filter(x=>!x.deal&&!x.here&&!(x.talk&&x.talk.length)&&!S.fav.includes(x.id)).sort((a,b)=>a.pt-b.pt).slice(0,msk.length-360);
+   if(old.length){const rm=new Set(old);S.market=S.market.filter(x=>!rm.has(x))}}}}catch(e){}};
 
 const BOOTERR=[];let ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
