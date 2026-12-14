@@ -3640,7 +3640,7 @@ Object.assign(plusActions,{
 plusActions.find411=cat=>{if(CATS[cat].lvl>lvl(S.xp))return toast('Категория ещё закрыта');q='';filt=cat;TAB.market='home';openApp('market')};
 plusActions.shift411=id=>changeTime(id);
 /* ================== 4.12: Жидкое стекло, Пункт управления, Уведомления, Поиск, Калькулятор, Заметки ================== */
-function applyLG(){document.body.classList.toggle('lgl',S.lgl!==0);const d=$('dimx');if(d)d.style.opacity=S.bri!=null?((1-S.bri)*.72).toFixed(2):0}
+function applyLG(){document.body.classList.toggle('lgl',S.lgl===1);const d=$('dimx');if(d)d.style.opacity=S.bri!=null?((1-S.bri)*.72).toFixed(2):0}
 (function(){const sc=$('scr');
  if(!$('ovx')){const o=document.createElement('div');o.id='ovx';sc.appendChild(o)}
  if(!$('dimx')){const d=document.createElement('div');d.id='dimx';sc.appendChild(d)}
@@ -3687,7 +3687,7 @@ function vCC(){const dk=DARK(),b=S.bri==null?1:S.bri;
  ${ccTile('theme',dk?'🌙':'☀️',!dk)}${ccTile('snd',S.snd===0?'🔕':'🔔',S.snd!==0)}
  <div class="ccs lgt" id="ccbri"><i style="height:${Math.round(b*100)}%"></i><span>☀︎</span></div>
  ${ccTile('vib','📳',S.vib!==0)}${ccTile('anim','✨',S.anim!==0)}${ccTile('sleep','😴',0)}
- ${ccTile('calc','🧮',0)}${ccTile('notes','📝',0)}${ccTile('lgl','💧',S.lgl!==0)}
+ ${ccTile('calc','🧮',0)}${ccTile('notes','📝',0)}${ccTile('bank','💳',0)}
  </div><div class="cch">Свайп вверх или тап по фону — закрыть</div>`}
 function vNC(){const L=S.nlog||[];const now=S.min;
  const ago=z=>z.d!==S.day?(S.day-z.d===1?'вчера':(S.day-z.d)+' дн.'):now-z.m<2?'сейчас':now-z.m<60?(now-z.m)+' мин':hhmm(z.m);
@@ -3813,12 +3813,12 @@ const _vSet412=vSet;vSet=function(){let h=_vSet412();
  h=h.replace(/(<button class="[^"]*" data-wp="liquid">)[\s\S]*?(<\/button>)/,`$1<div style="position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit">${LIQWP}</div>$2`);
  h=h.replace('<span class="sub">4.9</span>',`<span class="sub">${BUILD}</span>`);
  const k='<div class="sub" style="margin:0 4px 8px;font-weight:600">ОФОРМЛЕНИЕ</div>';
- const add=`${k}<div class="card row sb2"><div><div>Жидкое стекло</div><div class="sub" style="font-size:12px">Прозрачный док, шторки и уведомления</div></div><button class="tgl ${S.lgl!==0?'on':''}" data-a="lglt"><i></i></button></div>
+ const add=`${k}
  <div class="card"><b>Жесты</b><p class="sub" style="margin:6px 0 10px">Свайп вниз от правого верхнего угла — Пункт управления. От левого — уведомления. Свайп вниз по рабочему столу — поиск.</p><div class="row" style="gap:8px"><button class="btn sm s" data-a="ccopen" style="flex:1">Пункт управления</button><button class="btn sm s" data-a="ncopen" style="flex:1">Уведомления</button></div></div>`;
  return h.includes(k)?h.replace(k,add):h};
 
 /* --- миграция --- */
-function v412mig(){if(S.v412)return;S.v412=1;if(!S.wp||S.wp==='graphite'){S.wp='liquid';try{setWall()}catch(e){}}
+function v412mig(){if(S.v412)return;S.v412=1;
  S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: жидкое стекло, Пункт управления, поиск по свайпу, Калькулятор сделок и Заметки'});S.news=S.newsLog[0].t;S.nun=1}
 
 /* ================== 4.13: Обмены, Комплекты, Разбор на запчасти, Самопроверка ================== */
@@ -4029,7 +4029,7 @@ const _sellTo413=sellTo;sellTo=function(c,price,said){if(!c.swapOk||!c._go)retur
  if(c.st==='done'&&mine){const it=w.it;if(w.add<0)addMoney(w.add,'Доплата за обмен','🔁');const base=mine.paid+mine.spent;it.paid=Math.max(0,base-Math.max(0,w.add)+Math.max(0,-w.add));it.spent=0;it.diag=0;S.inv.unshift(it);
   c.ls.push({f:2,t:`Обмен: ${it.m} теперь у тебя на складе`});toast(`Обменял на ${it.m}`,'inv');ev(`Обмен: ${mine.m} → ${it.m}${w.add?(w.add>0?' + '+fm(w.add):' − '+fm(-w.add)):''}`,'inv')}};
 
-function v413mig(){if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}if(S.v413)return;S.v413=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: обмены с доплатой, комплекты, разбор на запчасти и самопроверка на встречах'});S.news=S.newsLog[0].t;S.nun=1}
+function v413mig(){if(!S.nolg){S.nolg=1;S.lgl=0;if(S.wp==='liquid'){S.wp='graphite';try{setWall()}catch(e){}}}if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}if(S.v413)return;S.v413=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: обмены с доплатой, комплекты, разбор на запчасти и самопроверка на встречах'});S.news=S.newsLog[0].t;S.nun=1}
 
 /* --- быстрое перелистывание страниц рабочего стола: палец ведёт экран, отпускание доводит за ~0.25 с --- */
 (function(){const st=document.createElement('style');st.textContent='.pages{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:none}';document.head.appendChild(st);
