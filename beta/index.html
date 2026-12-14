@@ -4031,6 +4031,23 @@ const _sellTo413=sellTo;sellTo=function(c,price,said){if(!c.swapOk||!c._go)retur
 
 function v413mig(){if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}if(S.v413)return;S.v413=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: обмены с доплатой, комплекты, разбор на запчасти и самопроверка на встречах'});S.news=S.newsLog[0].t;S.nun=1}
 
+/* --- быстрое перелистывание страниц рабочего стола: палец ведёт экран, отпускание доводит за ~0.25 с --- */
+(function(){const st=document.createElement('style');st.textContent='.pages{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:none}';document.head.appendChild(st);
+ let anim=0,mine=0,g=null;
+ function go(n,v){const p=$('pages');if(!p)return;const w=p.clientWidth,max=Math.max(0,Math.round(p.scrollWidth/w)-1);n=cl(n,0,max);homePg=n;cancelAnimationFrame(anim);
+  const from=p.scrollLeft,to=n*w,d=to-from;if(Math.abs(d)<1){p.scrollLeft=to;return}const T=cl(170+Math.abs(d)/w*130-(v||0)*60,150,300),t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3);p.scrollLeft=from+d*e;if(k<1)anim=requestAnimationFrame(step);else try{render()}catch(z){}};anim=requestAnimationFrame(step)}
+ homePage=function(n,smooth){if(smooth&&Date.now()-mine<120)return;const p=$('pages');if(!p)return;if(!smooth){cancelAnimationFrame(anim);homePg=n;p.scrollLeft=n*p.clientWidth;return}go(n)};
+ const home=$('home');
+ home.addEventListener('pointerdown',e=>{if(cur||locked||sheetFn||!e.isPrimary)return;const p=$('pages');if(!p)return;cancelAnimationFrame(anim);g={id:e.pointerId,x0:e.clientX,y0:e.clientY,s0:p.scrollLeft,on:0,lx:e.clientX,lt:performance.now(),v:0}},true);
+ window.addEventListener('pointermove',e=>{if(!g||g.id!==e.pointerId)return;if(document.querySelector('.ghost411')){g=null;return}
+  const dx=e.clientX-g.x0,dy=e.clientY-g.y0;if(!g.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2)g.on=1;else return}
+  const p=$('pages'),w=p.clientWidth,max=p.scrollWidth-w;let x=g.s0-dx;if(x<0)x=x/3;if(x>max)x=max+(x-max)/3;p.scrollLeft=x;
+  const t=performance.now();g.v=(e.clientX-g.lx)/Math.max(1,t-g.lt);g.lx=e.clientX;g.lt=t},true);
+ const end=e=>{if(!g||g.id!==e.pointerId)return;const G=g;g=null;if(!G.on)return;mine=Date.now();const p=$('pages'),w=p.clientWidth,dx=e.clientX-G.x0;
+  let n=Math.round(G.s0/w);if(dx<-w*.22||G.v<-.35)n++;else if(dx>w*.22||G.v>.35)n--;go(n,Math.abs(G.v))};
+ window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true)})();
+
 const BOOTERR=[];let ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
 window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+' '+((e.error&&e.error.stack)||'').split('\n').slice(0,3).join(' | ')));
