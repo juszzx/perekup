@@ -742,13 +742,13 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!S||S.v!==1){try{const s=localStorage.getItem(KEY+'_bk');if(s){const c=JSON.parse(s);if(c&&c.v===1)S=c}}catch(e){}}
 
- if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
+ if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());fixData();S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
  if(hasCloud()){
   let done=false;
   const fin=c=>{if(done)return;done=true;
@@ -1209,7 +1209,7 @@ const A={
  build(){const P=SLOT.map(k=>S.inv.find(i=>i.id===B[k]));if(P.some(x=>!x)||S.money<1000)return;
   addMoney(-1000,'Сборка ПК','🔧');const pc=mkPC(P);pc.paid=P.reduce((s,p)=>s+p.paid,0);pc.spent=P.reduce((s,p)=>s+p.spent,0)+1000;pc.diag=P.every(p=>p.diag)?1:0;
   S.inv=S.inv.filter(i=>!P.includes(i));S.inv.unshift(pc);SLOT.forEach(k=>B[k]='');hap('ok');S.flags=S.flags||{};S.flags.pc=1;toast('Компьютер собран! Он на складе','build');save();render()},
- reset(){if(!resetArm){resetArm=1;toast('Нажми ещё раз, чтобы стереть прогресс');setTimeout(()=>resetArm=0,3000);return}S=NEW();migrate();for(let i=0;i<160;i++)S.market.push(genListing());resetArm=0;save();goHome();toast('Новая игра')},
+ reset(){if(!resetArm){resetArm=1;toast('Нажми ещё раз, чтобы стереть прогресс');setTimeout(()=>resetArm=0,3000);return}S=NEW();migrate();for(let i=0;i<160;i++)S.market.push(genListing());fixData();resetArm=0;save();goHome();toast('Новая игра')},
  vib(){S.vib=S.vib===0?1:0;save();render()},
  ssave(){const t=q.trim();if(!t)return;S.ss=S.ss||[];if(!S.ss.includes(t)){S.ss.push(t);if(S.ss.length>8)S.ss.shift();toast(`Пришлю уведомление, когда появится «${t}»`,'market')}save();render()},
  ssdel(v){S.ss=(S.ss||[]).filter(z=>z!==v);save();render()},
@@ -1257,7 +1257,7 @@ const TIRED=new Set(['go','mgo','mgot','fix','diag','clean','insp','disasm','scr
 function tired(a){return S.min>=MIDN&&TIRED.has(a)}
 function noEnergy(){toast('Не хватает энергии 😴 Поспи','sleep');hap('err')}
 function act(b,a,id,L,I,C){
- if(a==='reset2'){S=NEW();migrate();for(let i=0;i<10;i++)S.market.push(genListing());save();closeSheet();goHome();applyTheme();setWall();toast('Новая игра');return}
+ if(a==='reset2'){S=NEW();migrate();for(let i=0;i<10;i++)S.market.push(genListing());fixData();save();closeSheet();goHome();applyTheme();setWall();toast('Новая игра');return}
  if(a==='close'){closeSheet();return}
  if(a==='sleep'){doSleep();return}
  if(a==='takeloan'){const v=Math.min(+b.dataset.v,loanLim());if(v>0){addMoney(v,'Кредит','🏦');S.loanB=(S.debt?(S.loanB||Math.round(S.debt/1.5)):0)+v;S.debt+=v;toast(`Зачислено ${fm(v)}`,'bank');hap('ok')}save();closeSheet();return}
@@ -1298,9 +1298,9 @@ function act(b,a,id,L,I,C){
   toast(f?`Найдено скрытых дефектов: ${f}`:'Скрытых дефектов нет ✅','inv');hap(f?'warn':'ok')}
  if(a==='clean'){const it=I();const c=cleanCost(it);if(S.money<c)return;addMoney(-c,'Чистка','✨');it.spent+=c;it.clean=1;S.min=Math.min(S.min+20,TMAX);
   if(it.cat==='pc')it.parts.forEach(p=>p.cond=Math.min(97,p.cond+ri(4,8)));else it.cond=Math.min(97,it.cond+ri(6,14));toast('Как новенький ✨','inv')}
- if(a==='list'){const it=I();const p=Math.round(+$('sp').value);if(!p||p<100){toast('Укажи цену','market');return}
+ if(a==='list'){const it=I();if(!it){closeSheet();return}const p=Math.round(+$('sp').value);if(!p||p<100){toast('Укажи цену','market');return}
   if((S.eq||{}).light)it.pq=1;S.inv=S.inv.filter(y=>y!==it);S.sale.unshift({it,price:p,day:S.day,v:0,f:0,vh:[0]});toast('Объявление опубликовано','market');save();closeSheet();return}
- if(a==='scrap'){const it=I();const p=rp(val(it,false)*.6);S.inv=S.inv.filter(y=>y!==it);addMoney(p,'Скупщик: '+it.m,'♻️');finish(it,p,true);toast(`Скупщик забрал за ${fm(p)}`,'inv');save();closeSheet();return}
+ if(a==='scrap'){const it=I();if(!it){closeSheet();return}const p=rp(val(it,false)*.6);S.inv=S.inv.filter(y=>y!==it);addMoney(p,'Скупщик: '+it.m,'♻️');finish(it,p,true);toast(`Скупщик забрал за ${fm(p)}`,'inv');save();closeSheet();return}
  if(a==='disasm'){const it=I();S.inv=S.inv.filter(y=>y!==it);const share=(it.paid+it.spent)/it.parts.length;it.parts.forEach(p=>{p.paid=Math.round(share);p.spent=0;p.diag=it.diag;S.inv.unshift(p)});toast('Разобрано на детали','inv');save();closeSheet();return}
  if(a==='reprice'){const s=S.sale.find(y=>y.it.id===id);const p=Math.round(+$('np').value);if(s&&p>=100){s.price=p;toast('Цена обновлена','market')}}
  if(a==='unlist'){const s=S.sale.find(y=>y.it.id===id);if(s){S.sale=S.sale.filter(y=>y!==s);S.inv.unshift(s.it);closeChats(s.it.id,'Объявление снято');toast('Снято с публикации','market')}save();closeSheet();return}
@@ -2500,7 +2500,7 @@ const _act42=act;act=function(b,a,id,L,I,C){if(a==='shopput'){A.shopput(id);retu
  if(a==='spall'){const G=spGroups();const sh=S.shop,L0=SHOPL[sh.lvl];let ok=true;while(ok&&sh.items.length<L0.slots){ok=false;for(const g of G){if(sh.items.length>=L0.slots)break;if(S.inv.some(x=>x.m===g.k)){spAdd(g.k);ok=true}}}save();return}
  if(a==='spnone'){for(const x of S.shop.items)S.inv.unshift(x.it);S.shop.items=[];save();return}
  return _act42(b,a,id,L,I,C)};
-const _tick42=tick;tick=function(){_tick42();meetCheck();shopSell()};
+const _tick42=tick;tick=function(){if(S.sale.some(z=>!z||!z.it||!z.it.cat))S.sale=S.sale.filter(z=>z&&z.it&&z.it.cat);_tick42();meetCheck();shopSell()};
 const _newDay42=newDay;newDay=function(){
  const sh=S.shop;if(sh&&sh.lvl){const L=SHOPL[sh.lvl];if(S.money>=L.rent){addMoney(-L.rent,'Аренда: '+L.n,'🏪')}else{for(const x of sh.items)S.inv.unshift(x.it);S.shop={lvl:0,items:[],log:sh.log||[]};ev('Не хватило денег на аренду — точку закрыли, товар вернулся на склад','shop');toast('Нечем платить аренду — точка закрыта','shop')}if(S.shop)S.shop.today=0}
  _newDay42();S.wk=0;S.wkm=0;meetCheck();topSend()};
@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.10.1';
+const BUILD='4.10.2';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3022,7 +3022,7 @@ function v49mig(){if(S.v49)return;S.v49=1;stkInit();
 /* ================== v4.9.1: фиксы: скупщик, нет денег на месте, обморок в 06:00, торг за дефекты ================== */
 function v491fix(){
  // предмет не может одновременно лежать на складе и висеть в продаже
- const ids=new Set(S.sale.map(z=>z.it.id));if(ids.size)S.inv=S.inv.filter(it=>!ids.has(it.id));
+ const ids=new Set(S.sale.filter(z=>z&&z.it).map(z=>z.it.id));if(ids.size)S.inv=S.inv.filter(it=>!ids.has(it.id));
  // приехал без денег — продавец уходит
  for(const x of S.market.slice())if(x.here&&!x.city&&S.money<(x.deal||x.ask)&&!travelling)broke(x)}
 function broke(x){const p=x.deal||x.ask;
@@ -3034,8 +3034,8 @@ openListing=function(id){const x=S.market.find(y=>y.id===id);if(x&&x.here&&!x.ci
 const dname=z=>DK[z.o.cat][z.d.k].n.toLowerCase().replace(/[!.]+$/,'');
 const _act491=act;
 act=function(b,a,id,L,I,C){
- if(a==='scrap'){const it=I();if(it){const s=S.sale.find(y=>y.it.id===it.id);if(s){S.sale=S.sale.filter(y=>y!==s);closeChats(it.id,'Товар продан скупщику')}S.meet=(S.meet||[]).filter(m=>m.sid!==it.id)}}
- if(a==='list'){const it=I();if(it&&S.sale.some(y=>y.it.id===it.id)){S.inv=S.inv.filter(y=>y!==it);closeSheet();render();return}}
+ if(a==='scrap'){const it=I();if(it){const s=S.sale.find(y=>y.it&&y.it.id===it.id);if(s){S.sale=S.sale.filter(y=>y!==s);closeChats(it.id,'Товар продан скупщику')}S.meet=(S.meet||[]).filter(m=>m.sid!==it.id)}}
+ if(a==='list'){const it=I();if(it&&S.sale.some(y=>y.it&&y.it.id===it.id)){S.inv=S.inv.filter(y=>y!==it);closeSheet();render();return}}
  if(a==='insp'){const x=L();const k0=x?defs(x.it).filter(z=>z.d.kn).length:0;_act491(b,a,id,L,I,C);if(x&&x.insp){const k1=defs(x.it).filter(z=>z.d.kn).length;if(k1>k0)x.dnew=defs(x.it).filter(z=>z.d.kn).slice(k0).map(dname)}return}
  if(a==='dbar'){const x=L();if(!x||!x.here||x.dbar||!x.dnew)return;x.dbar=1;const p=x.deal||x.ask;
   const c0=JSON.parse(JSON.stringify(x.it));for(const z of defs(c0))z.d.kn=0;const loss=Math.max(0,val(c0,true)-val(x.it,true));
@@ -3263,6 +3263,13 @@ function retailDec26(c,m){
  return (ref[m.n]||m.b*(c==='phone'?1.55:1.4))*S.mkt;
 }
 function v491mig(){v491fix()}
+/* v4.10.2: чистка битых записей и полный рынок с самого начала */
+function fixData(){
+ const ok=it=>it&&it.cat&&it.m&&(it.cat!=='pc'||Array.isArray(it.parts));
+ S.sale=(S.sale||[]).filter(z=>z&&ok(z.it));S.inv=(S.inv||[]).filter(ok);
+ S.market=(S.market||[]).filter(x=>x&&ok(x.it));S.deliv=(S.deliv||[]).filter(d=>d&&ok(d.it));
+ if(S.shop&&S.shop.items)S.shop.items=S.shop.items.filter(x=>x&&ok(x.it));
+ const n=S.market.filter(x=>!x.city).length;for(let i=n;i<220;i++)S.market.push(genListing())}
 
 /* ===== v4.9.2: заряд батареи как в реальном телефоне ===== */
 (function realBat(){const set=b=>{const el=$('batI');if(!el)return;const l=Math.round(b.level*100);el.style.width=Math.max(4,l)+'%';
@@ -3332,7 +3339,7 @@ window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+
 window.addEventListener('unhandledrejection',e=>errRep('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||String(e.reason)).slice(0,600)));
 const safe=(n,f)=>{try{f()}catch(e){BOOTERR.push(n+': '+(e&&e.message)+' '+((e&&e.stack)||'').split('\n').slice(0,2).join(' | '))}};
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
-safe('migrate',migrate);for(const f of ['v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26'])safe(f,()=>eval(f+'()'));
+safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData'])safe(f,()=>eval(f+'()'));
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
