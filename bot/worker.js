@@ -169,6 +169,32 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const secret = (await sha256hex('wh:' + env.BOT_TOKEN)).slice(0, 48);
+    if (url.pathname === '/news-reward' && req.method === 'POST') {
+      const body = await req.json().catch(() => null);
+      const data = body?.initData;
+      const user = typeof data === 'string' && await checkInit(env, data);
+      const age = Date.now()/1000 - Number(new URLSearchParams(data || '').get('auth_date'));
+      if (!Number.isSafeInteger(user?.id) || user.id <= 0 || !Number.isFinite(age) || age < -60 || age > 86400)
+        return J({ok:false,error:'auth'},401);
+      const key = body.requestId;
+      if (typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) return J({ok:false,error:'request'},400);
+      if (!env.DB) return J({ok:false,error:'db'},503);
+      try {
+        const db=env.DB;
+        await db.prepare('CREATE TABLE IF NOT EXISTS news_rewards (uid INTEGER PRIMARY KEY, receipt TEXT NOT NULL, ts INTEGER NOT NULL)').run();
+        const read = () => db.prepare('SELECT receipt FROM news_rewards WHERE uid=?1').bind(user.id).first();
+        const answer = row => J({ok:true,status:row.receipt===key?'credited':'already',amount:row.receipt===key?3000:0});
+        const prev=await read();
+        if(prev) return answer(prev);
+        const result=await tg(env,'getChatMember',{chat_id:'@perekup_tech_news',user_id:user.id});
+        if(!result.ok || result.result?.user?.id!==user.id) return J({ok:false,error:'telegram'},503);
+        const m=result.result;
+        if(!['member','administrator','creator'].includes(m.status) && !(m.status==='restricted' && m.is_member===true))
+          return J({ok:true,status:'missing'});
+        await db.prepare('INSERT OR IGNORE INTO news_rewards (uid,receipt,ts) VALUES (?1,?2,?3)').bind(user.id,key,Date.now()).run();
+        return answer(await read());
+      } catch {return J({ok:false,error:'unavailable'},503)}
+    }
     // Telegram webhook
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== secret) return new Response('no', { status: 403 });
