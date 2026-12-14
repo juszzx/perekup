@@ -971,7 +971,7 @@ function render(fresh){
  const nv=w.querySelector('.av');if(nv&&fresh)nv.scrollTop=0;
  if(cur==='market'&&TAB.market==='home')S.seenM=S.tk;
 }
-function icon(k){const A=APPS[k],lk=k==='build'&&lvl(S.xp)<3,b=k==='market'||k==='msg'?unread():k==='news'?S.nun:k==='tasks'?(S.q||[]).filter(q=>!q.done).length:0;
+function icon(k){const A=APPS[k],lk=k==='build'&&lvl(S.xp)<3,b=k==='market'||k==='msg'?unread():k==='news'?S.nun:k==='tasks'?(S.q||[]).filter(q=>!q.done).length+(newsLive&&!S.newsPaid?1:0):0;
  return `<div class="ai ${lk?'locked':''}" data-o="${k}"><div class="ic">${A.svg}</div>${b?`<span class="badge">${b}</span>`:''}<span>${A.n}</span></div>`}
 const WD=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const wday=()=>WD[(S.day+4)%7];
@@ -1168,7 +1168,7 @@ function vMe(){const l=lvl(S.xp);
  <h2>Достижения <span class="sub">${(S.ach||[]).length} из ${ACH.length}</span></h2><div class="achg" style="margin-bottom:12px">${ACH.map(([k,n,d])=>{const on=(S.ach||[]).includes(k);return `<div class="${on?'':'off'}">${MEDAL(on)}<div>${n}</div><div class="sub" style="font-size:10.5px;font-weight:400;margin-top:2px">${d}</div></div>`}).join('')}</div>
  <div class="card"><b>Как играть</b><div class="sub" style="margin-top:6px;line-height:1.55">1. В Барахолке ищи объявления дешевле рынка. Пиши продавцу и торгуйся, звони — иногда расскажут про дефекты.<br>2. Смотри на рейтинг продавца: у новичков и «троечников» чаще скрытый брак.<br>3. Рядом (до 3,5 км) — пешком, дальше — автобус (дёшево, долго) или такси (быстро, дорого). Пока едешь, товар могут увести.<br>4. На встрече проверь вещь и покупай. Можно и с доставкой — но без проверки.<br>5. На Складе чини, чисти, фоткай красиво и размещай. Продвижение даёт больше просмотров.<br>6. Не хватает денег — кредит в Банке (+3% за ночь).<br>7. После 22:00 продавцы не встречаются — ложись спать в приложении «Сон».</div></div>
  </div>`}
-function vTasks(){const qs=S.q||[];return `<div class="av"><div class="ah"><h1>Задания</h1><span class="sub">день ${S.day}</span></div><div class="sub" style="margin:-6px 2px 12px">Новые задания каждое утро. За выполнение — деньги и опыт.</div>
+function vTasks(){const qs=S.q||[];return `<div class="av"><div class="ah"><h1>Задания</h1><span class="sub">день ${S.day}</span></div>${newsTask()}<div class="sub" style="margin:-6px 2px 12px">Новые задания каждое утро. За выполнение — деньги и опыт.</div>
  ${qs.map(q=>`<div class="card"><div class="row sb2"><b style="${q.done?'text-decoration:line-through;opacity:.5':''}">${esc(q.txt)}</b><span class="tag ${q.done?'g':''}">${q.done?'Готово':'+'+fm(q.rw)}</span></div><div class="capb" style="margin-top:10px"><i style="width:${q.p/q.g*100}%;background:${q.done?'var(--grn)':'var(--org)'}"></i></div><div class="sub" style="margin-top:6px">${q.k==='profit'?fm(q.p)+' из '+fm(q.g):q.p+' из '+q.g}</div></div>`).join('')}</div>`}
 function vSet(){return `<div class="av"><div class="ah"><h1>Настройки</h1></div>
  <div class="sub" style="margin:0 4px 8px;font-weight:600">ОБОИ</div><div class="wps card">${['peaks','sea','sand'].map(k=>`<button class="${(S.wp||'peaks')===k?'on':''}" data-wp="${k}">${wpSVG(k)}</button>`).join('')}</div>
@@ -2479,7 +2479,7 @@ APPS.work={n:'Подработка',bg:'#ff9f0a',light:1,svg:IB('#ff9f0a','<path
 let TOPD=null,TOPT=0;
 async function topSend(){if(!W||!W.initData)return;if(Date.now()-TOPT<60000)return;TOPT=Date.now();
  try{await fetch(BOTAPI+'/score',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,profit:Math.round(S.st.p||0),sold:S.st.s||0,lvl:lvl(S.xp),money:Math.round(S.money)})})}catch(e){}}
-let PINGT=0;async function topPing(){if(!W||!W.initData||document.hidden)return;if(Date.now()-PINGT<55000)return;PINGT=Date.now();try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});const j=await r.json();if(j&&j.ok&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
+let PINGT=0;async function topPing(){if(!document.hidden)checkNewsService();if(!W||!W.initData||document.hidden)return;if(Date.now()-PINGT<55000)return;PINGT=Date.now();try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});const j=await r.json();if(j&&j.ok&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
 setInterval(topPing,60000);setTimeout(topPing,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)topPing()});
 async function topLoad(){if(!W||!W.initData){TOPD={err:'tg'};render(1);return}
  await topSend();try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});TOPD=await r.json()}catch(e){TOPD={err:'net'}}render(1)}
@@ -2764,7 +2764,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.10.4';
+const BUILD='4.10.5';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3335,6 +3335,57 @@ const _tick498=tick;tick=function(){_tick498();try{
    const ssq=typeof ssMatch==='function'&&ssMatch(nx);if(ssq&&!nx.scam){toast(`Новое по запросу «${ssq}»: ${nx.it.m} за ${fm(nx.ask)}`,'market')}}
   const msk=S.market.filter(x=>!x.city);if(msk.length>360){const old=msk.filter(x=>!x.deal&&!x.here&&!(x.talk&&x.talk.length)&&!S.fav.includes(x.id)).sort((a,b)=>a.pt-b.pt).slice(0,msk.length-360);
    if(old.length){const rm=new Set(old);S.market=S.market.filter(x=>!rm.has(x))}}}}catch(e){}};
+
+let newsLive=false,newsProbe=0;
+async function checkNewsService(){
+ if(newsLive||!tg?.initData||Date.now()-newsProbe<60000)return;
+ newsProbe=Date.now();
+ try{
+  // Empty, unauthenticated request checks route availability without claiming a reward.
+  const r=await fetch(BOTAPI+'/news-reward',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+  if(r.status===401&&(await r.json()).error==='auth'){
+   newsLive=true;
+   if(cur==='tasks'||!cur)render();
+  }
+ }catch{}
+}
+let newsBusy=false,newsHint='';
+function newsTask(){
+ if(!S.newsPaid&&!newsLive){checkNewsService();return ""}
+ const done=S.newsPaid;
+ return `<div class="card" id="newsQuest" style="border:1px solid #289fe84d;margin:6px 0 16px;padding:15px">
+ <div class="row sb2"><span class="tag b">Разовое задание</span><b class="pos">+3 000 ₽</b></div>
+ <div style="font-size:17px;font-weight:700;margin:12px 0 5px">Новости «Перекупа»</div>
+ <div class="sub" style="line-height:1.4">${done?'✓ Награда получена':'Подпишись на @perekup_tech_news и вернись за наградой. Уже подписан? Сразу нажми «Проверить».'}</div>
+ ${!done&&newsHint?'<p role="status" style="font-size:14px">'+esc(newsHint)+'</p>':''}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm s" style="flex:1;min-height:42px" data-a="chan">Открыть канал</button>
+ ${done?'':`<button class="btn sm" style="flex:1;min-height:42px" data-a="newsCheck" ${newsBusy?'disabled':''}>${newsBusy?'Проверяю…':'Проверить'}</button>`}</div></div>`
+}
+A.newsCheck=async function(){
+ if(newsBusy||S.newsPaid)return;
+ if(!tg?.initData){newsHint='Открой игру через @perekup_tech_bot в Telegram для проверки.';render();return}
+ newsBusy=true;newsHint='';render();
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000),state=S;
+ try{
+  if(!S.newsReceipt){
+   S.newsReceipt=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+   save()
+  }
+  const r=await fetch(BOTAPI+'/news-reward',{method:'POST',signal:ctrl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,requestId:S.newsReceipt})});
+  const j=await r.json();
+  if(S!==state||S.newsPaid)return;
+  if(j.error==='auth'){newsHint='Перезапусти игру в Telegram и повтори проверку.';return}
+  if(!r.ok||!j.ok)throw Error();
+  if(j.status==='missing'){newsHint='Подписка пока не найдена. Подпишись на канал и проверь ещё раз.';return}
+  const paid=j.status==='credited'&&j.amount===3000;
+  if(!paid&&j.status!=='already')throw Error();
+  S.newsPaid=1;delete S.newsReceipt;
+  if(paid)addMoney(3000,'Подписка на новости игры','🎁');
+  cloudT=0;save();
+  if(paid){hap('ok');toast('+3 000 ₽ за подписку на канал','tasks')}
+ }catch{newsHint='Не удалось проверить подписку. Попробуй ещё раз чуть позже.'}
+ finally{clearTimeout(timer);newsBusy=false;render()}
+};
 
 const BOOTERR=[];let ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
