@@ -1145,7 +1145,7 @@ function vBank(){const today=S.ops.filter(o=>o.day===S.day),inc=today.filter(o=>
  <div class="bcard"><div class="row sb2"><b style="font-size:16px">Перекуп Банк</b><span style="opacity:.9">•••• ${String(4000+hs(myName())%6000)}</span></div><div><div style="opacity:.8;font-size:13px">Баланс</div><div class="bal">${fm(S.money)}</div></div><div class="row sb2" style="opacity:.9;font-size:13px"><span>${esc(myName().toUpperCase())}</span><b>DEBIT</b></div></div>
  <div class="qa"><button data-a="loan"><span class="qi">💸</span>Кредит</button><button data-a="repay" ${S.debt?'':'disabled style="opacity:.4"'}><span class="qi">✅</span>Погасить</button><button data-a="bstat"><span class="qi">📊</span>Итоги дня</button></div>
  <div class="card"><div class="row sb2"><span class="sub">Сегодня</span><span class="sub">день ${S.day}</span></div><div class="row sb2" style="margin-top:6px"><span>Доходы</span><b class="pos">+${fm(inc)}</b></div><div class="row sb2"><span>Расходы</span><b>${fm(exp)}</b></div></div>
- ${S.debt?`<div class="card" style="border:1px solid rgba(255,59,48,.35)"><div class="row sb2"><b>Кредит</b><b class="neg">${fm(S.debt)}</b></div><div class="sub" style="margin-top:4px">+3% каждую ночь (максимум ×1,5 от взятого). Погаси, пока не вырос.</div></div>`:''}
+ ${S.debt?`<div class="card" style="border:1px solid rgba(255,59,48,.35)"><div class="row sb2"><b>Кредит</b><b class="neg">${fm(S.debt)}</b></div><div class="sub" style="margin-top:4px">+3% за ночь, потом рост замедляется. Погаси, пока не вырос.</div></div>`:''}
  <h2>Операции</h2>${S.ops.length?S.ops.map(o=>{const h=o.day!==lastD?`<div class="sub" style="margin:12px 4px 2px;font-weight:700">День ${o.day}</div>`:'';lastD=o.day;return h+`<div class="op"><span class="oi">${o.ic}</span><div class="ot">${esc(o.d)}<div class="sub">${hhmm(o.m)}</div></div><span class="oa ${o.a>0?'pos':''}">${o.a>0?'+':''}${fm(o.a)}</span></div>`}).join(''):'<div class="empty">Операций пока нет</div>'}</div>`}
 
 /* ---------- карты ---------- */
@@ -1391,7 +1391,7 @@ function newDay(){
  S.newsLog.unshift({d:S.day,t:S.news});if(S.newsLog.length>30)S.newsLog.length=30;S.nun=1;
  rollWx();genQuests();S.cm={};
  if(R()<.35){const cs=catsOpen().filter(c=>c!=='pc'),c=pick(cs),up=R()<.45,m=up?rnd(1.08,1.15):rnd(.85,.92);S.cm[c]=m;const pc=Math.round(Math.abs(m-1)*100),nm=CATS[c].n.toLowerCase();S.newsLog.unshift({d:S.day,t:up?`Дефицит: ${nm} подорожали на ${pc}%`:`Вышли новинки — б/у ${nm} подешевели на ${pc}%`});S.news=S.newsLog[0].t}
- if(S.debt){if(!S.loanB)S.loanB=Math.round(S.debt/1.5);const add=Math.max(0,Math.min(Math.round(S.debt*.03),Math.round(S.loanB*1.5)-S.debt));S.debt+=add;S.newsLog.unshift({d:S.day,t:`Банк: начислены проценты по кредиту ${fm(add)}`})}
+ if(S.debt){if(!S.loanB)S.loanB=Math.round(S.debt/1.5);const add=Math.round(S.debt*.03/Math.pow(Math.max(1,S.debt/S.loanB),2));S.debt+=add;S.newsLog.unshift({d:S.day,t:`Банк: начислены проценты по кредиту ${fm(add)}`})}
  const keep=S.market.filter(x=>x.deal);for(const x of keep){x.here=0}
  S.market=keep.concat(Array.from({length:ri(150,170)},genListing));S.fav=S.fav.filter(id=>S.market.some(x=>x.id===id));
  let got=0,lost=0;for(const d of S.deliv.filter(d=>d.day<=S.day)){if(d.scam){S.deliv=S.deliv.filter(z=>z!==d);lost++;S.chats.unshift({id:uid(),k:'info',who:'Служба доставки',it:d.it.m,ls:[{f:0,t:`Отправление «${d.it.m}» не поступило: продавец ${d.who} удалил аккаунт. Похоже на мошенничество — деньги не вернуть.`}],st:'done',un:1});continue}if(used()>=S.cap)break;S.inv.unshift(d.it);S.deliv=S.deliv.filter(z=>z!==d);got++}
@@ -1618,7 +1618,7 @@ function vBank(){const t=dayStats(S.day),fin=S.fin||{inc:0,exp:0},hist=(S.dh||[]
  <div class="st4"><div><span>Доходы сегодня</span><b class="pos">+${fm(t.inc)}</b></div><div><span>Расходы сегодня</span><b class="${t.exp?'neg':''}">${t.exp?'−':''}${fm(t.exp)}</b></div><div><span>Доходы всего</span><b>${fm(fin.inc)}</b></div><div><span>Расходы всего</span><b>${fm(fin.exp)}</b></div></div>
  <div class="card row sb2"><span>Прибыль со сделок</span><b class="${S.st.p>=0?'pos':'neg'}">${S.st.p>=0?'+':''}${fm(S.st.p)}</b></div>
  <div class="qa"><button data-a="loan"><span class="qi">💸</span>Кредит</button><button data-a="repay" ${S.debt?'':'disabled style="opacity:.4"'}><span class="qi">✅</span>Погасить</button><button data-a="bstat"><span class="qi">📊</span>Итоги дня</button></div>
- <div class="card"><div class="row sb2"><b>Кредит</b><b class="${S.debt?'neg':''}">${S.debt?fm(S.debt):'нет'}</b></div><div class="sub" style="margin-top:4px">Ставка 3% за ночь, но долг не вырастет больше чем в 1,5 раза от взятого · доступно ещё ${fm(loanLim())}${S.debt?` · завтра будет ${fm(Math.round(S.debt*1.03))}`:''}</div></div>
+ <div class="card"><div class="row sb2"><b>Кредит</b><b class="${S.debt?'neg':''}">${S.debt?fm(S.debt):'нет'}</b></div><div class="sub" style="margin-top:4px">Ставка 3% за ночь, чем больше долг, тем медленнее растёт · доступно ещё ${fm(loanLim())}${S.debt?` · завтра будет ${fm(S.debt+Math.round(S.debt*.03/Math.pow(Math.max(1,S.debt/(S.loanB||S.debt)),2)))}`:''}</div></div>
  <h2>Операции</h2>${S.ops.length?S.ops.map(o=>{const h=o.day!==lastD?`<div class="sub" style="margin:12px 4px 2px;font-weight:700">День ${o.day} · ${dateOf(o.day)}</div>`:'';lastD=o.day;return h+`<div class="op"><span class="oi">${o.ic}</span><div class="ot">${esc(o.d)}<div class="sub">${hhmm(o.m)}</div></div><span class="oa ${o.a>0?'pos':''}">${o.a>0?'+':''}${fm(o.a)}</span></div>`}).join(''):'<div class="empty">Операций пока нет</div>'}</div>`}
 
 /* ================== v3: профиль ================== */
@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9.5';
+const BUILD='4.9.6';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
