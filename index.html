@@ -2571,7 +2571,7 @@ function wxWidget(){const w=wxNow(),tr=trafficAt(S.min);
 /* ---------- 3. Встречи: где, сколько ехать, SMS «пора выезжать», поездка ---------- */
 function mFix(m){if(m.km==null){const d=MD.find(z=>METRO[z.n]===m.place)||HOMED;setPlace(m,d,randIn(d))}return m}
 function mLead(m){mFix(m);const o=trips(m).filter(t=>t.m!=='walk');const bus=o.find(t=>t.m==='bus');return bus?bus.t:30}
-function mPlace(){const far=MD.filter(d=>Math.hypot(d.cx-HX,d.cy-HY)*1.3<22);const d=R()<.45?pick(NEARD):pick(far);const m={};setPlace(m,d,randIn(d));m.place=METRO[d.n]||d.n;return m}
+function mPlace(){const far=MD.filter(d=>Math.hypot(d.cx-HX,d.cy-HY)*1.3<6);const r=R(),d=r<.6&&typeof HOMED!=='undefined'?HOMED:r<.9||!far.length?pick(NEARD):pick(far);const m={};setPlace(m,d,randIn(d));m.place=METRO[d.n]||d.n;return m}
 const _sellTo43=sellTo;
 sellTo=function(c,price,said){
  if(c.k!=='buy'||c._go)return _sellTo43(c,price,said);
@@ -2761,7 +2761,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.9.4';
+const BUILD='4.9.5';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
