@@ -150,7 +150,7 @@ async function dbInit(env) {
   ]) await env.DB.prepare(sql).run();
   dbReady = true;
 }
-const ONLINE_MS = 5 * 60 * 1000, DAY_MS = 24 * 3600 * 1000;
+const ONLINE_MS = 11 * 60 * 1000, DAY_MS = 24 * 3600 * 1000;
 async function cnt(env, sql, ...a) { const r = await env.DB.prepare(sql).bind(...a).first(); return r ? r.c : 0; }
 const answers=new Map();
 async function cached(key,ms,read){
@@ -178,7 +178,7 @@ async function statsText(env) {
   const c = await counts(env);
   const top = (await env.DB.prepare('SELECT name,profit FROM scores ORDER BY profit DESC LIMIT 3').all()).results || [];
   const don = await env.DB.prepare('SELECT COUNT(*) AS c, COALESCE(SUM(stars),0) AS s FROM pays').first();
-  return `📊 <b>Статистика</b>\n\n🟢 Сейчас в игре: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>\n⭐ Донатов: <b>${don ? don.c : 0}</b> на <b>${don ? don.s : 0}</b> звёзд` + (top.length ? `\n\n🏆 Топ:\n` + top.map((p, i) => `${i + 1}. ${esc(p.name)} — ${Math.round(p.profit).toLocaleString('ru-RU')} ₽`).join('\n') : '');
+  return `📊 <b>Статистика</b>\n\n🟢 Онлайн за 11 мин: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>\n⭐ Донатов: <b>${don ? don.c : 0}</b> на <b>${don ? don.s : 0}</b> звёзд` + (top.length ? `\n\n🏆 Топ:\n` + top.map((p, i) => `${i + 1}. ${esc(p.name)} — ${Math.round(p.profit).toLocaleString('ru-RU')} ₽`).join('\n') : '');
 }
 const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...CORS, 'content-type': 'application/json' } });
 const nm = u => ((u.first_name || 'Игрок') + (u.last_name ? ' ' + u.last_name[0] + '.' : '')).slice(0, 24);
@@ -240,7 +240,7 @@ export default {
       if (!env.DB) return J({ ok: false, error: 'db' }, 500);
       await dbInit(env);
       const n = (v, mx) => Math.max(-mx, Math.min(mx, Math.round(+v || 0)));
-      await env.DB.prepare('INSERT INTO scores (id,name,profit,sold,lvl,money,ts) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(id) DO UPDATE SET name=excluded.name, profit=excluded.profit, sold=excluded.sold, lvl=excluded.lvl, money=excluded.money, ts=excluded.ts')
+      await env.DB.prepare('INSERT INTO scores (id,name,profit,sold,lvl,money,ts) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(id) DO UPDATE SET name=excluded.name, profit=excluded.profit, sold=excluded.sold, lvl=excluded.lvl, money=excluded.money, ts=excluded.ts WHERE scores.profit IS NOT excluded.profit OR scores.sold IS NOT excluded.sold OR scores.lvl IS NOT excluded.lvl OR scores.name IS NOT excluded.name')
         .bind(user.id, nm(user), n(b.profit, 1e10), n(b.sold, 1e6), n(b.lvl, 100), n(b.money, 1e10), Date.now()).run();
       return J({ ok: true });
     }
@@ -250,8 +250,8 @@ export default {
       if (!env.DB) return J({ ok: false, error: 'db' }, 500);
       await dbInit(env);
       const now = Date.now();
-      await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts').bind(user.id, nm(user), now).run();
-      return J({ok:true,online:b.quiet===true?null:await onlineCount(env)});
+      const beat=await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts WHERE seen.ts <= excluded.ts-480000').bind(user.id, nm(user), now).run();
+      return J({ok:true,recorded:beat.meta?.changes!==0,online:b.quiet===true?null:await onlineCount(env)});
     }
     // донат: счёт на оплату звёздами
     if (url.pathname === '/invoice' && req.method === 'POST') {
