@@ -407,6 +407,8 @@ body.nb #scr{bottom:calc(50px + env(safe-area-inset-bottom))}body.nb .sh{bottom:
 .lr{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:14px}.lr img{width:72px;height:65px;object-fit:cover;border-radius:13px}.lr small{display:block;font-size:12px;margin-top:4px;opacity:.78}
 .ltabs{display:flex;gap:3px;margin:12px 0}.ltabs button,.bench .row button{padding:0 6px;font-size:12px;flex:1;min-height:39px}
 .lscope{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lscope button{aspect-ratio:1;border-radius:12px;color:white;font-size:24px}
+</style><style>.sh:has(.book){height:95%;max-height:95%;background:#101010;color:white}.sh:has(.book)>.gr,.sh:has(.book)>.x{display:none}#shB:has(.book){height:100%;max-height:none;padding:0;overflow:hidden}
+.book{display:flex;height:100%;flex-direction:column;font-size:15px;color:#fafafa}.book header,.book footer{background:#1e1e20;padding:14px 16px;font-size:19px}.book header button{font-size:23px;margin-right:15px;color:white}.book aside{background:#192f3e;color:#79d2ff;padding:12px 16px;line-height:1.5;font-size:14px}.book main{flex:1;overflow:auto;padding:16px}.book label{display:block;color:#aaa;background:#1e1e20;border:1px solid #393939;border-radius:10px;padding:12px;margin:14px 0;font-size:13px}.book select{display:block;width:100%;background:#1e1e20;color:#36bbff;font-weight:700;font-size:16px;margin-top:6px;border:none}.book h3{margin:15px 0 11px;font-size:19px}.dates{display:flex;gap:8px;overflow:auto;scrollbar-width:none}.book :is(.dates,.hours,footer) button{background:#1e1e20;border:1px solid #404043;color:white;border-radius:9px;font-size:16px;font-weight:700;height:42px}.book .dates button{flex:0 0 67px;height:76px;border-radius:16px;font-size:22px}.book small{display:block;font-weight:400;font-size:12px;opacity:.76;margin-bottom:5px}.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.book button.sel{background:#00a8ea;border-color:transparent}.book button:disabled{color:#777;background:#282828;text-decoration:line-through}.book footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}.book footer button{width:100%;height:52px;font-size:18px}.book footer button:disabled{text-decoration:none}.book p{color:#aaa;font-size:13px}
 </style></head>
 <body>
 <div id="scr">
@@ -1232,12 +1234,12 @@ function openChat(id){
   const c=S.chats.find(y=>y.id===id);if(!c)return '';
   const sl=c.sid&&S.sale.find(y=>y.it.id===c.sid),item=sl?sl.it:c.item,chips=[];
   if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);if(!c.bump&&c.offer<salePrice(c)){const cv=Math.min(rp(c.offer*1.08),salePrice(c));if(cv>c.offer)chips.push(['ctr',`Давайте за ${fm(cv)}`,cv])}chips.push(['dec','Нет, спасибо'])}
-  if(c.st==='meet'&&c.k==='buy'){const mm=(S.meet||[]).find(z=>z.cid===c.id);if(mm){if(mm.day===S.day)chips.push(['mgo',`🚗 Поехать на встречу · ${hhmm(mm.at)}`]);else chips.push(['mcal',`📅 Встреча завтра в ${hhmm(mm.at)}`])}}
+  if(c.st==='meet'&&c.k==='buy'){const mm=(S.meet||[]).find(z=>z.cid===c.id);if(mm){if(mm.day===S.day)chips.push(['mgo',`🚗 Поехать на встречу · ${hhmm(mm.at)}`]);else chips.push(['mcal',`📅 Встреча ${dateOf(mm.day)} в ${hhmm(mm.at)}`])}}
   if(c.st==='open'&&c.k==='ret'&&!c.pend){chips.push(['refund',`Вернуть ${fm(c.price)}`]);chips.push(['deny','Отказать (−15 репутации)'])}
   const head=c.k==='info'?`<div class="chh"><div class="ava" style="width:38px;height:38px;font-size:16px;background:#ff9500">${esc(c.who[0])}</div><div style="flex:1"><b>${esc(c.who)}</b><div class="sub" style="font-size:12px">${c.it?esc(c.it):'системное сообщение'}</div></div></div>`
    :chatHead(item?photo(item,0,200):'',sl?fm(sl.price):c.k==='ret'?'Возврат':'Продано',c.it||'',c.who,c.st==='open'?c.seen||'онлайн':'был(а) недавно',null,0);
   return `${head}<div class="chat">${bubbles(c.ls,c.pend)}</div>
-  ${c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+  ${c.booking?`<div class="cmpw"><p style="color:#36c993">Сделка согласована · ${fm(c.booking.price)}</p>${uiBtn('shift411','Выбрать дату и время',c.id,'w')}</div>`:c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
   ${c.k==='buy'?`<div class="cmp"><input id="cm" type="text" inputmode="numeric" placeholder="Своя цена, ₽" autocomplete="off"><button class="snd" data-act="ctr" data-id="${c.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div>`:''}</div>`}`;
  });
  setTimeout(()=>{const b=$('shB');b.scrollTop=b.scrollHeight},30);
@@ -1352,7 +1354,7 @@ function act(b,a,id,L,I,C){
  if(a==='scrap'){const it=I();if(!it){closeSheet();return}const p=rp(val(it,false)*.6);S.inv=S.inv.filter(y=>y!==it);addMoney(p,'Скупщик: '+it.m,'♻️');finish(it,p,true);toast(`Скупщик забрал за ${fm(p)}`,'inv');save();closeSheet();return}
  if(a==='disasm'){const it=I();S.inv=S.inv.filter(y=>y!==it);const share=(it.paid+it.spent)/it.parts.length;it.parts.forEach(p=>{p.paid=Math.round(share);p.spent=0;p.diag=it.diag;S.inv.unshift(p)});toast('Разобрано на детали','inv');save();closeSheet();return}
  if(a==='reprice'){const s=S.sale.find(y=>y.it.id===id);const p=Math.round(+$('np').value);if(s&&p>=100){s.price=p;toast('Цена обновлена','market')}}
- if(a==='unlist'){const s=S.sale.find(y=>y.it.id===id);if(s){S.sale=S.sale.filter(y=>y!==s);S.inv.unshift(s.it);closeChats(s.it.id,'Объявление снято');toast('Снято с публикации','market')}save();closeSheet();return}
+ if(a==='unlist'){const s=S.sale.find(y=>y.it.id===id);if(s?.res)return toast('Сначала отмени встречу в календаре');if(s){S.sale=S.sale.filter(y=>y!==s);S.inv.unshift(s.it);closeChats(s.it.id,'Объявление снято');toast('Снято с публикации','market')}save();closeSheet();return}
  if(a==='acc'){const c=C();sellTo(c,c.offer)}
  if(a==='ctr'){const c=C();const v=Math.round(+(b.dataset.v||($('cm')?$('cm').value.replace(/\D/g,''):0)));if(!v)return;c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
   if(v<=c.max){sellTo(c,v,true)}
@@ -2407,21 +2409,12 @@ function meetCheck(){for(const m of [...(S.meet||[])]){
   if(m.day<S.day||(m.day===S.day&&S.min>m.at+60))meetMiss(m);
   else if(m.day===S.day&&!m.warn&&S.min>=m.at-30&&S.min<m.at){m.warn=1;toast(`Через ${m.at-S.min} мин встреча с ${m.who} у метро «${m.place}»`,'cal');hap('light')}}}
 let CALD=null;
-function vCal(){const d0=new Date((S.d0||Date.now())+(S.day-1)*864e5),y=d0.getFullYear(),mo=d0.getMonth();const sel=CALD||S.day;
- const first=new Date(y,mo,1),shift=(first.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
- const dayOfDate=dd=>S.day+Math.round((new Date(y,mo,dd)-new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()))/864e5);
- const has=new Set((S.meet||[]).map(m=>m.day));
- let cells='';for(let i=0;i<shift;i++)cells+='<i></i>';
- for(let dd=1;dd<=dim;dd++){const gd=dayOfDate(dd);cells+=`<button class="cd ${gd===S.day?'td':''} ${gd===sel?'sel':''} ${has.has(gd)?'hm':''}" data-a="cald" data-v="${gd}">${dd}</button>`}
- const ms=(S.meet||[]).filter(m=>m.day===sel).sort((a,b)=>a.at-b.at);
- const deals=sel===S.day?S.market.filter(x=>x.deal&&!x.scam):[];
- return `<div class="av"><div class="ah"><h1>Календарь</h1><span class="sub">${hhmm(S.min)}</span></div>
- <div class="card"><div class="row sb2" style="margin-bottom:8px"><b style="font-size:17px">${['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][mo]} ${y}</b></div>
- <div class="calg">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<span>${w}</span>`).join('')}${cells}</div></div>
- <div class="switch411"><button class="btn sm ${sel===S.day?'':'s'}" data-a="cald" data-v="${S.day}">Сегодня</button><button class="btn sm ${sel===S.day+1?'':'s'}" data-a="cald" data-v="${S.day+1}">Завтра</button></div><h2>${sel===S.day?'Сегодня':sel===S.day+1?'Завтра':dateOf(sel)}</h2>
- ${ms.length?ms.map(m=>{const late=m.day===S.day&&S.min>m.at+60,soon=m.day===S.day&&S.min>=m.at-60;return `<div class="card mt"><div class="row sb2"><b>${hhmm(m.at)} · ${esc(m.who)}</b><span class="tag ${soon?'r':''}">${m.day===S.day?(S.min>=m.at?'Ждёт тебя':`через ${Math.max(0,m.at-S.min)} мин`):'запланировано'}</span></div>
-  <div class="sub" style="margin:4px 0 10px">📦 ${esc(m.it)} · 💰 ${fm(m.price)} · 🚇 ${esc(m.place)}</div>
-  ${uiBtn('shift411','Изменить время',m.id,'s w')}${m.day===S.day&&!late?`<button class="btn w sm" data-a="meetgo" data-v="${m.id}">${S.min>=m.at-90?'Поехать на встречу':'Поехать заранее'}</button>`:''}</div>`}).join(''):'<div class="empty">Встреч нет. Когда договоришься с покупателем — встреча появится здесь.</div>'}
+function vCal(){
+ const deals=S.market.filter(x=>x.deal&&!x.scam),list=[...S.chats.filter(c=>c.booking).map(c=>c.booking),...(S.meet||[]).slice().sort((a,b)=>a.day-b.day||a.at-b.at)];
+ return `<div class="av"><div class="ah"><h1>Встречи</h1><span>${dateOf(S.day)}</span></div>
+ ${list.map(m=>`<div class="card"><div class="row sb2"><b>${m.day?dateOf(m.day)+' · '+hhmm(m.at):'Выбери время'}</b><b class="pos">${fm(m.price)}</b></div><p>${esc(m.who)} · ${esc(m.it)}</p><p class="sub">Москва · ${esc(m.place)} · ${m.km} км</p>
+ ${m.day===S.day?`<button class="btn w" data-a="meetgo" data-v="${m.id}">Поехать</button>`:''}
+ ${uiBtn('shift411',m.day?'Перенести':'Выбрать дату и время',m.cid,'s w')}${uiBtn('cancelDate','Отменить сделку',m.cid,'s w')}</div>`).join('')||'<div class="empty">Когда покупатель согласится, здесь появится встреча.</div>'}
  ${deals.length?`<h2>Договорённости с продавцами</h2>${deals.map(x=>`<div class="li" data-l="${x.id}"><div class="ti"><img alt="" src="${photo(x.it,0,200)}"></div><div class="bx"><div class="t1">${esc(x.it.m)}</div><div class="t2">${x.here?'Ты на месте':'Забери до конца дня'} · ${esc(x.area)}</div></div><div class="rt">${fm(x.deal)}</div></div>`).join('')}`:''}
  <div class="sub" style="margin:14px 4px;line-height:1.45">Не пришёл на встречу — покупатель уйдёт, оставит плохой отзыв и −5 репутации.</div></div>`}
 Object.assign(A,{cald(v){CALD=+v;render(1)},meetgo(v){meetGo(v)}});
@@ -2626,18 +2619,10 @@ const _sellTo43=sellTo;
 sellTo=function(c,price,said){
  if(c.k!=='buy'||c._go)return _sellTo43(c,price,said);
  const s=S.sale.find(y=>y.it.id===c.sid);if(!s)return _sellTo43(c,price,said);
- const m=mPlace(),o=trips(m),bus=o.find(t=>t.m==='bus'),taxi=o.find(t=>t.m==='taxi'),lead=bus?bus.t:30;
- let day=S.day,at=Math.ceil((S.min+Math.max(ri(40,120),lead+ri(15,45)))/15)*15;
- if(at>21*60+30){day=S.day+1;at=ri(40,56)*15}
- Object.assign(m,{id:uid(),cid:c.id,sid:c.sid,who:c.who,it:s.it.m,price,day,at});
- S.meet=S.meet||[];S.meet.push(m);
- if(!said)c.ls.push({f:1,t:`Договорились за ${fm(price)}`});
- const when=day===S.day?'сегодня':'завтра';
- c.ls.push({f:0,t:day===S.day?pick([`Давай сегодня в ${hhmm(at)} у метро «${m.place}»?`,`Могу в ${hhmm(at)}, метро ${m.place}. Удобно?`,`Отлично! Встречаемся в ${hhmm(at)} у метро «${m.place}»`]):`Сегодня уже не успею. Давай завтра в ${hhmm(at)} у метро «${m.place}»?`});
- c.ls.push({f:2,t:`📅 Встреча ${when} в ${hhmm(at)} · 📍 ${m.area}, ${m.km} км · 🚌 ~${lead} мин · 🚕 ~${taxi?taxi.t:'?'} мин`});
- if(lead>=60)c.ls.push({f:2,t:`⚠️ Ехать далеко — около ${lead>=90?Math.round(lead/60*10)/10+' ч':lead+' мин'}. Выезжай в ${hhmm(Math.max(0,at-lead-5))}, пришлю SMS, когда пора`});
- else c.ls.push({f:2,t:`Напомню SMS, когда пора выезжать`});
- c.st='meet';s.res=1;hap('ok');toast(`Встреча с ${c.who}: ${when} в ${hhmm(at)}`,'cal');save()};
+ if(c.st!=='open'||s.res)return toast('Товар уже забронирован');
+ c.booking={...mPlace(),id:uid(),cid:c.id,sid:c.sid,who:c.who,it:s.it.m,price};
+ c.st='meet';s.res=1;c.ls.push({f:0,t:'Договорились за '+fm(price)+'. Когда встретимся?'});
+ save();queueMicrotask(()=>changeTime(c.id))};
 meetCheck=function(){for(const m of [...(S.meet||[])]){
   if(m.day<S.day||(m.day===S.day&&S.min>m.at+60)){meetMiss(m);continue}
   if(m.day!==S.day)continue;
@@ -3465,33 +3450,50 @@ document.addEventListener('click',e=>{
  home.addEventListener('click',e=>{if(Date.now()<until){e.preventDefault();e.stopImmediatePropagation()}},true);
  home.addEventListener('contextmenu',e=>{if(e.target.closest('.ai'))e.preventDefault()});
 })();
-function meetByKey(id){return (S.meet||[]).find(m=>m.id===id||m.cid===id)}
-function freeTime(m,day,at){
- return [S.day,S.day+1].includes(day)&&at>=600&&at<=1290&&at%15===0&&
- !(m.day===day&&m.at===at)&&(day>S.day||at>=S.min+Math.max(15,mLead(m)+5))&&
- !S.meet.some(v=>v!==m&&v.day===day&&Math.abs(v.at-at)<30)
+function meetByKey(id){return (S.meet||[]).find(m=>m.id===id||m.cid===id)||S.chats.find(c=>c.id===id)?.booking}
+let pickDate;
+function freeSlot(z,t){
+ return z.day>=S.day&&z.day<S.day+7&&t>=540&&t<=1260&&t%60===0&&
+ (z.day>S.day||t>=S.min+mLead(z.m)+5)&&!(t===540&&mLead(z.m)>55)&&
+ !(S.meet||[]).some(v=>v.id!==z.m.id&&v.day===z.day&&Math.abs(v.at-t)<60)
 }
-function changeTime(id,day=S.day){
- const m=meetByKey(id);if(!m)return toast('Встреча уже завершена');
- openSheet(()=>{
-  if(!meetByKey(id))return '<div class="empty">Встреча завершена</div>';
-  const slots=[];for(let t=600;t<=1290;t+=15)if(freeTime(m,day,t))slots.push(uiBtn('selectTime',hhmm(t),[m.id,day,t].join('|')));
-  return `<h2>Перенести встречу</h2><div class="card"><b>${esc(m.who)} · ${esc(m.it)}</b><div class="sub">Сейчас назначено на ${m.day===S.day?'сегодня':'завтра'}, ${hhmm(m.at)} · ${fm(m.price)}</div></div>
-  <div class="switch411">${uiBtn('today411','Сегодня',id,day===S.day?'':'s')}${uiBtn('tom411','Завтра',id,day===S.day?'s':'')}</div>
-  <p class="sub">Выбери новое время. Между встречами оставляем 30 минут. Учитываем время на дорогу.</p>
-  ${slots.length?'<div class="slots411">'+slots.join('')+'</div>':'<div class="empty">Нет свободного времени</div>'}`
- })
+function changeTime(id){
+ const m=meetByKey(id);if(!m)return toast('Встреча недоступна');
+ pickDate={id,day:m.day||S.day,at:m.at||0,m:{...mFix(m)}};
+ openSheet(bookView);$('shB').scrollTop=0
 }
+function bookView(){
+ const z=pickDate,m=z.m;
+ if(!meetByKey(z.id))return '<p>Встреча завершена</p>';
+ const btn=(a,k,title,on,off)=>`<button data-plus="${a}" data-key="${k}" class="${on?'sel':''}" ${off?'disabled':''}>${title}</button>`;
+ return `<section class="book"><header><button data-plus="backDate">←</button> Назначить встречу</header>
+ <aside>${esc(m.who)} · ${esc(m.it)}<br>В пути около ${mLead(m)} мин. Успей к началу встречи.</aside>
+ <main><div>◷　Сейчас в игре · ${dateOf(S.day)}, ${hhmm(S.min)}</div>
+ <label>Место встречи · Москва<select data-location>${MD.map((d,i)=>`<option value="${i}" ${d.n===m.area?'selected':''}>${esc(METRO[d.n]||d.n)} · ${esc(d.n)}</option>`).join('')}</select></label>
+ <h3>Выберите дату</h3><div class="dates">${Array.from({length:7},(_,i)=>{const day=S.day+i,d=new Date((S.d0||Date.now())+(day-1)*864e5);return btn('dayPick',day,'<small>'+d.toLocaleString('ru',{month:'short'}).toUpperCase()+'</small>'+d.getDate(),day===z.day)}).join('')}</div>
+ <h3>Выберите время</h3><div class="hours">${Array.from({length:13},(_,i)=>{let t=540+60*i;return btn('hourPick',t,hhmm(t),z.at===t&&freeSlot(z,t),!freeSlot(z,t))}).join('')}</div>
+ <p>Зачёркнутые часы заняты или на дорогу не хватит времени.</p></main>
+ <footer>${btn('saveDate',m.id,'Назначить за '+fm(m.price),true,!freeSlot(z,z.at))}</footer></section>`
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-location]')){
+ let d=MD[+e.target.value];setPlace(pickDate.m,d,randIn(d));pickDate.m.place=METRO[d.n]||d.n;pickDate.at=0;drawSheet()
+}})
 Object.assign(plusActions,{
- today411:id=>changeTime(id),tom411:id=>changeTime(id,S.day+1),
- selectTime(key){
-  const [id,d,t]=key.split('|'),m=meetByKey(id),day=+d,at=+t;
-  if(!m||!freeTime(m,day,at))return toast('Выбери другое время');
-  const c=S.chats.find(x=>x.id===m.cid);
-  Object.assign(m,{day,at,sms:0,warn:0});CALD=day;
-  const text=`Встречу перенесли на ${day===S.day?'сегодня':'завтра'}, ${hhmm(at)} · ${m.place}`;
-  if(c)c.ls.push({f:2,t:text,tm:NOWM()});uiDone(text)
+ backDate(){if(cur==='cal')closeSheet();else openChat(pickDate.m.cid)},
+ dayPick(k){pickDate.day=+k;pickDate.at=0;drawSheet()},
+ hourPick(k){if(freeSlot(pickDate,+k)){pickDate.at=+k;drawSheet()}},
+ saveDate(k){
+ const z=pickDate,m=meetByKey(z.id),c=S.chats.find(c=>c.id===m?.cid);
+ if(!m||m.id!==k||!c||!S.sale.some(s=>s.it.id===m.sid)||!freeSlot(z,z.at))return toast('Проверь время встречи');
+ Object.assign(m,z.m,{day:z.day,at:z.at,sms:0,warn:0});
+ if(c.booking){(S.meet||=[]).push(m);delete c.booking}
+ const text='Встреча · '+dateOf(m.day)+', '+hhmm(m.at)+' · '+m.place+' · '+fm(m.price);
+ c.ls.push({f:2,t:text,tm:NOWM()});uiDone(text);if(cur!=='cal')openChat(c.id)
  },
+ cancelDate(k){openSheet(()=>'<h2>Отменить встречу?</h2><p>Товар снова станет доступен другим покупателям.</p>'+uiBtn('releaseDate','Отменить встречу',k,'r w')+uiBtn('cancel411','Назад','','s w'))},
+ releaseDate(k){const m=meetByKey(k);if(!m)return closeSheet();const c=S.chats.find(c=>c.id===k),s=S.sale.find(v=>v.it.id===m.sid);if(s)delete s.res;
+ S.meet=(S.meet||[]).filter(v=>v!==m);if(c){delete c.booking;c.st='gone';c.ls.push({f:2,t:'Встреча отменена'})}uiDone('Бронь снята')},
+
  clean411(){
   const ids=S.chats.filter(c=>['gone','done'].includes(c.st)&&canRemove(c)).map(c=>c.id);
   if(!ids.length)return toast('Нет завершённых диалогов');
