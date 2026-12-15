@@ -2770,7 +2770,7 @@ function vTop(){const d=TOPD;let b;
  return `<div class="av"><div class="ah"><h1>Рейтинг</h1><span class="sub">по прибыли</span></div>${b}</div>`}
 APPS.top={n:'Рейтинг',bg:'#ffcc00',light:1,svg:IB('#ffcc00','<path d="M20 14h20v8a10 10 0 0 1-20 0z" fill="#fff"/><path d="M20 17h-6a6 6 0 0 0 6 7M40 17h6a6 6 0 0 1-6 7" stroke="#fff" stroke-width="3" fill="none"/><rect x="27" y="32" width="6" height="7" fill="#fff"/><rect x="20" y="39" width="20" height="6" rx="2" fill="#fff"/>')};
 
-/* ---------- общая обвязка ---------- */
+topSend=async()=>{};topLoad=async()=>{};vTop=()=>'<div class="av"><div class="ah"><h1>Рейтинг</h1></div><div class="empty">Временно недоступно</div></div>';APPS.top.bg='#8e8e93';APPS.top.svg=APPS.top.svg.replaceAll('#ffcc00','#8e8e93');/* ---------- общая обвязка ---------- */
 const _openApp42=openApp;openApp=function(k,el){const r=_openApp42(k,el);if(k==='top'){TOPD=null;topLoad()}if(k==='work'&&WG&&!WG.raf)WG.raf=requestAnimationFrame(wgLoop);return r};
 const _act42=act;act=function(b,a,id,L,I,C){if(a==='shopput'){A.shopput(id);return}
  if(a==='spadd'||a==='spdel'){const G=spGroups(),g=G[+id];if(!g)return;if(a==='spadd')spAdd(g.k);else spDel(g.k);save();return}
