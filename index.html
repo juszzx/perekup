@@ -2753,10 +2753,10 @@ APPS.work={n:'Подработка',bg:'#ff9f0a',light:1,svg:IB('#ff9f0a','<path
 
 /* ---------- 5. Рейтинг игроков ---------- */
 let TOPD=null,TOPT=0;
-async function topSend(){if(!W||!W.initData)return;if(Date.now()-TOPT<60000)return;TOPT=Date.now();
+async function topSend(){if(!W||!W.initData)return;if(Date.now()-TOPT<120000)return;TOPT=Date.now();
  try{await fetch(BOTAPI+'/score',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,profit:Math.round(S.st.p||0),sold:S.st.s||0,lvl:lvl(S.xp),money:Math.round(S.money)})})}catch(e){}}
-let PINGT=0;async function topPing(){if(!document.hidden)checkNewsService();if(!W||!W.initData||document.hidden)return;if(Date.now()-PINGT<55000)return;PINGT=Date.now();try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});const j=await r.json();if(j&&j.ok&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
-setInterval(topPing,60000);setTimeout(topPing,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)topPing()});
+let PINGT=0;async function topPing(){if(!document.hidden)checkNewsService();if(!W||!W.initData||document.hidden)return;if(Date.now()-PINGT<165000)return;PINGT=Date.now();try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,quiet:cur!=="top"})});const j=await r.json();if(j&&j.ok&&j.online!=null&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
+setInterval(topPing,180000);setTimeout(topPing,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)topPing()});
 async function topLoad(){if(!W||!W.initData){TOPD={err:'tg'};render(1);return}
  await topSend();try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});TOPD=await r.json()}catch(e){TOPD={err:'net'}}render(1)}
 function vTop(){const d=TOPD;let b;
@@ -3035,7 +3035,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.6';
+const BUILD='4.15.7';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
