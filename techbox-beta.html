@@ -4512,7 +4512,7 @@ function box16(){
 <div class="tb16nav"><button data-b16="home" class="${!k?'on':''}">Главная</button>${SLOT.map(c=>'<button data-b16="tab:'+c+'" class="'+(c===k?'on':'')+'">'+CATS[c].n+'</button>').join('')}</div>
 <div class="tb16body">${!k?`<div class="tb16hero"><div><h2>Собери свой<br>следующий ПК</h2><p>Новые комплектующие<br>и сборки на заказ.</p></div><img alt="Видеокарта" src="${picture16('gpu',M.gpu[Math.min(5,M.gpu.length-1)])}"></div><div class="tb16cats">${SLOT.map(c=>'<button class="tb16cat" data-b16="tab:'+c+'"><img alt="" src="'+picture16(c,M[c][Math.min(3,M[c].length-1)])+'">'+CATS[c].n+'</button>').join('')}</div>` : ''}${btn16('orders','Мои заказы ›')} `+
  (!j.sold1&&!ready16(j,1).length?'<div class="card"><b>ПК на заказ · '+fm(j.budget)+'</b><p class="sub">Детали и сборка обойдутся в '+fm(j.cost)+' · до конца дня '+j.until+'</p>'+j.parts.map((p,i)=>'<div style="padding:6px 0;border-bottom:1px solid #8883">'+(kit[i]?'✓ ':'')+esc(p.m)+' '+(kit[i]?'':btn16('buy:'+p.cat+':'+M[p.cat].findIndex(x=>x.n===p.m),fm(price16(M[p.cat].find(x=>x.n===p.m)))))+'</div>').join('')+btn16('build','К сборке · '+kit.filter(Boolean).length+'/7',!kit.every(Boolean))+'</div>':'')+
- `<h2>${k?CATS[k].n:'Популярные комплектующие'}</h2><div class="tb16goods">${(k?M[k].map((m,i)=>({c:k,m,i})):SLOT.flatMap(c=>M[c].slice(0,2).map((m,i)=>({c,m,i})))).map(({c,m,i})=>`<article class="tb16good"><img loading="lazy" alt="${esc(m.n)}" src="${picture16(c,m)}"><h3>${esc(m.n)}</h3><p>${[m.s,m.t,m.w&&m.w+' Вт',m.tdp&&m.tdp+' Вт'].filter(Boolean).join(' · ')||'Новое · 100%'}<br>Сразу на склад</p><button data-b16="buy:${c}:${i}">${fm(price16(m))} · Купить</button></article>`).join('')}</div></div></div>`
+ `<h2>${k?CATS[k].n:'Популярные комплектующие'}</h2><div class="tb16goods">${(k?M[k].map((m,i)=>({c:k,m,i})):SLOT.flatMap(c=>M[c].slice(0,2).map((m,i)=>({c,m,i})))).map(({c,m,i})=>`<article class="tb16good"><img loading="lazy" alt="${esc(m.n)}" src="${picture16(c,m)}"><h3>${esc(m.n)}</h3><p>${[m.s,m.t,m.w&&m.w+' Вт',m.tdp&&m.tdp+' Вт'].filter(Boolean).join(' · ')||'Новое · 100%'}<br>Доставка за 1–2 дня</p><button data-b16="buy:${c}:${i}">${fm(price16(m))} · Купить</button></article>`).join('')}</div></div></div>`
 }
 
 
@@ -4527,7 +4527,7 @@ document.addEventListener('click',e=>{
  if(used()+S.deliv.length>=S.cap)return toast('Расширь склад','inv');
  if(S.money<p)return toast('Не хватает денег','bank');
  const it=Object.assign(genItem(k,m,0),{factory16:true,diag:1,cond:100,paid:p});
- S.inv.unshift(it);addMoney(-p,'ТехноБокс · '+it.m,'📦');toast('На складе · '+it.m)
+ const days=ri(1,2);S.deliv.push({it,day:S.day+days,scam:0,who:'ТехноБокс'});addMoney(-p,'ТехноБокс · '+it.m,'📦');S.st.b++;qp('buy');toast('Заказ оформлен · доставка через '+days+' дн.','inv')
  }
  if(a==='build'){const kit=pack16(j);if(!kit.every(Boolean))return;kit.forEach(p=>B[p.cat]=p.id);return openApp('build')}
  if(a.startsWith('give')){
