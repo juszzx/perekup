@@ -866,7 +866,7 @@ function save(){
   tgTry(()=>{cloudPut('c',s);if(S.day!==bkDay){bkDay=S.day;cloudPut('b',s)}});
  }
 }
-function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
@@ -1129,7 +1129,7 @@ function card(x){const fav=S.fav.includes(x.id),it=x.it;
  return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.urgent?'<span class="tag r">Срочно</span>':''}${x.deal?'<span class="tag g">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}</div></div>
  <div class="pr">${fm(x.deal||x.ask)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>${lvl(S.xp)>=2?`<div style="margin-top:3px">${pe(x)}</div>`:''}<div class="ct">${x.city?esc(x.city)+' · доставка':x.scam?'Другой город · доставка':`${esc(x.area)}, ${x.km} км`}</div><div class="ct">${ago(x)}</div></div>`}
 function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
- const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
+ const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||(x.it.m+' '+(x.lt||'')).toLowerCase().includes(ql)));
  if(sortBy==='cheap')list.sort((a,b)=>(a.deal||a.ask)-(b.deal||b.ask));else if(sortBy==='near')list.sort((a,b)=>(a.scam?99:a.km)-(b.scam?99:b.km));else if(sortBy==='new')list.sort((a,b)=>(b.pt||0)-(a.pt||0));
  return `<div class="srch"><span>🔍</span><input id="q" placeholder="Поиск по объявлениям" value="${esc(q)}" autocomplete="off"></div>
  <div class="loc"><span>${IPIN} ${cityLabel()}</span>${ql?`<button style="color:var(--acc);font-weight:600" data-a="ssave">${(S.ss||[]).includes(q.trim())?'Поиск сохранён':'Сохранить поиск'}</button>`:`<span>${S.market.length} объявл.</span>`}</div>
@@ -1708,7 +1708,7 @@ function card(x){const fav=S.fav.includes(x.id),it=x.it,p=x.deal||x.ask,V=val(it
  <div class="mv">рынок ≈ ${fm(V)} <b class="${pr>=0?'pos':'neg'}">${pr>=0?'+':''}${fm(pr)}</b></div>
  <div class="ct">${x.city?esc(x.city)+' · доставка':x.scam?'Другой город':`${esc(x.area)} · ${x.km} км`}</div><div class="ct">${x.nr>=3?`★ ${x.rt}`:'новый продавец'} · ${cond(it)}% · ${ago(x)}</div></div>`}
 function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
- const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||x.it.m.toLowerCase().includes(ql)));
+ const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||(x.it.m+' '+(x.lt||'')).toLowerCase().includes(ql)));
  const P=x=>x.deal||x.ask,G=x=>x.scam?-1:(val(x.it,true)-P(x))/P(x);
  if(sortBy==='cheap')list.sort((a,b)=>P(a)-P(b));else if(sortBy==='exp')list.sort((a,b)=>P(b)-P(a));else if(sortBy==='profit')list.sort((a,b)=>G(b)-G(a));else if(sortBy==='near')list.sort((a,b)=>(a.scam?99:a.km)-(b.scam?99:b.km));else if(sortBy==='new')list.sort((a,b)=>(b.pt||0)-(a.pt||0));
  return `<div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Поиск по объявлениям" value="${esc(q)}" autocomplete="off"></div>
@@ -2763,7 +2763,7 @@ const CASES=[
  {id:'top',n:'Премиум',price:70000,cats:['phone','gpu','laptop','console','tablet'],c:['#ff6b35','#a8243a'],e:'👑',min:30000},
  {id:'gold',n:'Золотой',stars:15,price:50000,evt:.9,cats:['phone','gpu','laptop','console','tablet'],c:['#ffd60a','#b45309'],e:'🏆',min:20000},
  {id:'dia',n:'Алмазный',stars:39,price:100000,evt:.85,cats:['phone','gpu','laptop'],c:['#64d2ff','#5b3be6'],e:'💎',min:50000},
- {id:'okup',n:'Окупной',stars:20,price:80000,evt:1.6,cats:['phone','gpu','laptop','console','tablet'],c:['#30d158','#0b6b34'],e:'💸',min:110000,until:1797403547962},
+ {id:'okup',n:'Окупной',stars:20,price:80000,evt:1.6,cats:['phone','gpu','laptop','console','tablet'],c:['#30d158','#0b6b34'],e:'💸',min:110000,until:0},
 ];
 const RAR=[[.6,'Обычный','#8e8e93'],[1.2,'Редкий','#2f8cff'],[2.5,'Эпический','#bf5af2'],[1e9,'Легендарный','#ffd60a']];
 const rarOf=r=>RAR.find(x=>r<x[0]);
@@ -2804,7 +2804,7 @@ function vCase(){
  <div class="card sub" style="line-height:1.5">Открываешь кейс — выпадает случайная техника в отличном состоянии. Может выпасть дешевле кейса, а может — в разы дороже. Выпавшее можно забрать на склад и перепродать или сдать сразу.</div>
  ${CASES.filter(c=>!c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.88>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
  <h2>⭐ Донат-кейсы</h2>
- ${CASES.filter(c=>c.stars&&(!c.until||Date.now()<c.until||((S.fcase||{})[c.id]||0))).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">${cs.until?`всегда окупается · техника от 100 000 ₽ до ${esc(best.m.n)}${Date.now()<cs.until?`<div style="margin-top:4px;font-weight:800;color:#fff">⏳ ещё ${okLeft(cs.until)}</div>`:''}`:`только дорогая техника · до ${esc(best.m.n)}`}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
+ ${CASES.filter(c=>c.stars&&(!c.until||Date.now()<c.until||((S.fcase||{})[c.id]||0))).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">${cs.id==='okup'?`всегда окупается · техника от 100 000 ₽ до ${esc(best.m.n)}${cs.until&&Date.now()<cs.until?`<div style="margin-top:4px;font-weight:800;color:#fff">⏳ ещё ${okLeft(cs.until)}</div>`:'<div style="margin-top:4px;font-weight:800;color:#fff">⏳ только 24 часа</div>'}`:`только дорогая техника · до ${esc(best.m.n)}`}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
  <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычно выпадает дешевле кейса, но примерно каждый 4–5-й окупается, а иногда выпадает в 2–3 раза дороже.</div></div>`}
 Object.assign(A,{
  cbuy(v){caseBuy(v)},cfree(v){caseBuy(v,true)},
@@ -2892,7 +2892,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.14.0-beta';
+const BUILD='4.15.0-beta';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4124,7 +4124,7 @@ Object.assign(plusActions,{
 const USBP=700,WRT=20;
 function usbList(){S.usb=S.usb||[];return S.usb}
 function needOS(it){return it.cat==='laptop'&&((it.def||[]).some(d=>d.k==='nos')||isMac(it))}
-function osInstall(it,os){const u=usbList().find(z=>z.os===os);if(!u){toast(`Нужна флешка с ${OSN[os]} — запиши в «Мастерской»`,'lab');return}
+function osInstall(it,os){const u=usbList().find(z=>z.os===os);if(!u){toast(`Нужна флешка с ${OSN[os]} — купи на Барахолке или запиши в «Мастерской»`,'lab');return}
  if(S.min>=TMAX){toast('Не хватает энергии 😴 Поспи','sleep');return}
  it.def=(it.def||[]).filter(d=>d.k!=='nos');it.os=os;S.min=Math.min(S.min+ri(35,55),TMAX);if(isMac(it)&&os==='win')it.bc=1;else delete it.bc;
  toast(`${OSN[os]} установлена на ${it.m}`,'inv');hap('ok');save();drawSheet();render()}
@@ -4138,7 +4138,7 @@ if(!defaultGrid.includes('lab'))defaultGrid.splice(defaultGrid.length-4,0,'lab')
 function vLab(){const U=usbList(),lockd=S.inv.filter(it=>(it.def||[]).some(d=>d.k==='pwd'&&d.kn)),nos=S.inv.filter(it=>needOS(it));
  return `<div class="av"><div class="ah"><h1>Мастерская</h1></div>
  <h2>🔌 Перепрошивка</h2>${lockd.length?lockd.map(it=>`<div class="li" data-plus="rfgo" data-key="${it.id}"><div class="ti"><img alt="" src="${photo(it,0,200)}"></div><div class="bx"><div class="t1">${esc(it.m)}</div><div class="t2">Заблокирован паролем · прошить</div></div><div class="rt">›</div></div>`).join(''):'<div class="card sub">Заблокированных телефонов нет. Ищи на Барахолке «забыли пароль» — они сильно дешевле.</div>'}
- <h2>💾 Флешки</h2><div class="card"><div class="row sb2"><b>Флешек: ${U.length}</b><button class="btn sm" data-plus="usbbuy" ${S.money<USBP?'disabled':''}>Купить · ${fm(USBP)}</button></div>
+ <h2>💾 Флешки</h2><div class="card"><div class="row sb2"><b>Флешек: ${U.length}</b><button class="btn sm" data-plus="labmk">Купить на Барахолке ›</button></div>
  ${U.map((u,i)=>`<div class="row sb2" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span>💾 Флешка ${i+1} · <b>${u.os?OSN[u.os]:'пустая'}</b></span><span class="row" style="gap:6px">${['win','mac'].filter(o=>o!==u.os).map(o=>`<button class="btn sm s" data-plus="usbw" data-key="${u.id}|${o}">${o==='win'?'Записать Windows':'Записать macOS'}</button>`).join('')}</span></div>`).join('')}
  <div class="sub" style="margin-top:8px">Запись образа — ${WRT} мин. Флешка не тратится, ею можно ставить систему сколько угодно раз.</div></div>
  <h2>💻 Установка системы</h2>${nos.length?nos.map(it=>`<div class="card"><div class="row" style="gap:10px;align-items:center"><img alt="" src="${photo(it,0,160)}" style="width:56px;height:42px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(it.m)}</b><div class="sub" style="font-size:12px">${(it.def||[]).some(d=>d.k==='nos')?'Нет системы':'Сейчас: '+(it.os?OSN[it.os]:'macOS')}</div></div></div>
@@ -4156,13 +4156,42 @@ TESTS.phone.unshift({k:'unl',n:'Включить и разблокировать
 TESTS.laptop.unshift({k:'boot',n:'Включить',ic:'💻',d:['nos'],ok:'Система загружается',bad:'«No bootable device» — системы нет'});
 function v414mig(){if(S.v414)return;S.v414=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: заблокированные телефоны и перепрошивка, флешки с системами, Windows на MacBook — всё в «Мастерской»'});S.news=S.newsLog[0].t;S.nun=1}
 
+/* ================== 4.15: «забыл пароль» в заголовке, флешки на Барахолке ================== */
+const LTT=['забыл пароль','заблокирован','забыли пароль, на прошивку','не помню код','отключён, под прошивку','на запчасти, пароль'];
+/* часть продавцов честно пишет в заголовке, что телефон заблокирован */
+function lockTitle(x){if(!x||x.kit||x.scam||x.lt||!x.it||x.it.cat==='pc')return;const p=(x.it.def||[]).find(d=>d.k==='pwd');if(!p||x.lkd)return;x.lkd=1;
+ if(R()>=.5){p.kn=0;if(!x.rare&&!x.urgent)x.ask=rp(x.ask/DK[x.it.cat].pwd.m*rnd(.9,1));return}
+ p.kn=1;x.lt=pick(LTT);x.desc=(x.desc||'').replace(/(Все функции работают|Всё работает[^.]*|Работает, иногда сам перезагружается|Состояние 5\/5, без нюансов)\.\s?/gi,'');
+ if(!/парол|прошить/i.test(x.desc||''))x.desc=(x.desc?x.desc+' ':'')+pick(['Забыл пароль, телефон отключён. Отдаю как есть.','Код не помню, на экране «отключён». Можно прошить.','Заблокирован, пароль не знаю. Без торга почти.'])}
+const _genListing415=genListing;genListing=function(){const x=_genListing415();try{lockTitle(x)}catch(e){}return x};
+function ltTxt(x){return x&&x.lt?' — '+esc(x.lt):''}
+const _card415=card;card=function(x){const h=_card415(x);if(!x||!x.lt)return h;return h.replace(/(<div class="nm">)([^<]*)(<\/div>)/,(m,a,b,c)=>a+b+ltTxt(x)+c)};
+const _deco415=decoListing;decoListing=function(id,h){h=_deco415(id,h);const x=S.market.find(y=>y.id===id);if(!x||!x.lt||typeof h!=='string')return h;
+ const k=`<div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(x.it.m)}`;return h.replace(k,k+ltTxt(x))};
+
+/* ---------- флешки продают на Барахолке ---------- */
+const USBN={null:'Флешка 32 ГБ, пустая',win:'Флешка с Windows 11',mac:'Флешка с macOS'};
+function usbMarket(){if(!S.usbm||S.usbmD!==S.day){S.usbmD=S.day;const n=ri(3,5),o=[];
+  for(let i=0;i<n;i++){const os=pick([null,null,'win','win','mac']);o.push({id:uid(),os,ask:Math.round((os?os==='mac'?rnd(950,1500):rnd(800,1300):rnd(400,650))/10)*10,seller:pick(SELL.concat(['Лёха','Вадим','Стас','Гоша','Эльдар','Миша'])),area:pick(AREAS)})}
+  S.usbm=o}return S.usbm}
+function usbStrip(){const U=usbMarket();if(!U.length)return '';
+ return `<h2 style="margin:4px 0 8px">💾 Флешки</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px">${U.map(u=>`<div class="card" style="flex:0 0 150px;margin:0;padding:10px"><div style="font-size:30px;line-height:1">💾</div><div style="font-weight:700;margin-top:6px">${fm(u.ask)}</div><div style="font-size:13px;margin:2px 0 4px;min-height:34px">${USBN[u.os]}</div><div class="sub" style="font-size:12px">${esc(u.seller)} · ${esc(u.area)}</div><button class="btn sm" style="margin-top:8px;width:100%" data-plus="usbm" data-key="${u.id}" ${S.money<u.ask?'disabled':''}>Купить</button></div>`).join('')}</div>`}
+const _mHome415=mHome;mHome=function(){let h=_mHome415();try{const ql=q.trim().toLowerCase();
+ if((filt==='all'&&!ql)||/флеш|usb|юсб|windows|винд|macos|мак ос|систем/.test(ql)){const k='<div class="feed">';const i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+usbStrip()+h.slice(i)}}catch(e){}return h};
+Object.assign(plusActions,{
+ usbm(id){const U=usbMarket(),u=U.find(z=>z.id===id);if(!u)return;if(S.money<u.ask){toast('Не хватает денег','bank');return}
+  addMoney(-u.ask,USBN[u.os],'💾');usbList().push({id:uid(),os:u.os});S.usbm=U.filter(z=>z!==u);toast(`${USBN[u.os]} — курьер уже привёз`,'market');hap('ok');save();render()},
+ labmk(){TAB.market='home';filt='all';q='';openApp('market')}
+});
+function v415mig(){if(S.v415)return;S.v415=1;for(const x of S.market||[])try{lockTitle(x)}catch(e){}}
+
 const BOOTERR=[];let ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
 window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+' '+((e.error&&e.error.stack)||'').split('\n').slice(0,3).join(' | ')));
 window.addEventListener('unhandledrejection',e=>errRep('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||String(e.reason)).slice(0,600)));
 const safe=(n,f)=>{try{f()}catch(e){BOOTERR.push(n+': '+(e&&e.message)+' '+((e&&e.stack)||'').split('\n').slice(0,2).join(' | '))}};
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
-safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','applyLG'])safe(f,()=>eval(f+'()'));
+safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>eval(f+'()'));
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
