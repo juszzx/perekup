@@ -4531,6 +4531,7 @@ safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v3
 if(!S.demo16){S.demo16=true;S.money=900000;S.st.p=0;S.newsLog=[];S.nun=0;
 const it=genItem('phone',M.phone[0],0);it.def=[{k:'bat',kn:1}];it.bh=74;it.paid=8000;
 S.chats.unshift({id:uid(),k:'ret',it:it.m,who:'Илья',item:it,price:8000,cost:8000,tax:0,ls:[{f:0,t:'Батарея держит пару часов. Давай решим вопрос с возвратом?'}],st:'open',un:1});S.st.s++}
+if(!S.million16){S.money=Math.max(S.money,1000000);S.million16=true}
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
