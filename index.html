@@ -2753,17 +2753,18 @@ APPS.work={n:'Подработка',bg:'#ff9f0a',light:1,svg:IB('#ff9f0a','<path
 
 /* ---------- 5. Рейтинг игроков ---------- */
 let TOPD=null,TOPT=0;
-async function topSend(){if(!W||!W.initData)return;if(Date.now()-TOPT<120000)return;TOPT=Date.now();
- try{await fetch(BOTAPI+'/score',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,profit:Math.round(S.st.p||0),sold:S.st.s||0,lvl:lvl(S.xp),money:Math.round(S.money)})})}catch(e){}}
-let PINGT=0;async function topPing(){if(!document.hidden)checkNewsService();if(!W||!W.initData||document.hidden)return;if(Date.now()-PINGT<165000)return;PINGT=Date.now();try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,quiet:cur!=="top"})});const j=await r.json();if(j&&j.ok&&j.online!=null&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
-setInterval(topPing,180000);setTimeout(topPing,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)topPing()});
+async function topSend(manual=false){if(!W||!W.initData)return;if(Date.now()-TOPT<(manual===true?120000:900000))return;TOPT=Date.now();
+ try{const response=await fetch(BOTAPI+'/score',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,profit:Math.round(S.st.p||0),sold:S.st.s||0,lvl:lvl(S.xp),money:Math.round(S.money)})});if(!response.ok)TOPT=Date.now()-840000}catch(e){TOPT=Date.now()-840000}}
+let PINGT=0;async function topPing(){if(!W||!W.initData||document.hidden)return;if(Date.now()<PINGT)return;PINGT=Date.now()+180000;try{const r=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,quiet:cur!=="top"})});const j=await r.json();if(j?.ok)PINGT=Date.now()+(j.recorded===false?50000:530000);if(j&&j.ok&&j.online!=null&&TOPD&&TOPD.ok){TOPD.online=j.online;if(cur==='top')render()}}catch(e){}}
+function newsTick(){if(!document.hidden)checkNewsService()}
+setInterval(newsTick,180000);setInterval(topPing,60000);setTimeout(()=>{newsTick();topPing()},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){newsTick();topPing()}});
 async function topLoad(){if(!W||!W.initData){TOPD={err:'tg'};render(1);return}
- await topSend();try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});TOPD=await r.json()}catch(e){TOPD={err:'net'}}render(1)}
+ await topSend(true);try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData})});TOPD=await r.json()}catch(e){TOPD={err:'net'}}render(1)}
 function vTop(){const d=TOPD;let b;
  if(!d)b='<div class="empty">Загружаю рейтинг…</div>';
  else if(d.err==='tg')b='<div class="empty">Рейтинг работает, когда игра открыта в Telegram.</div>';
  else if(d.err||!d.ok)b='<div class="empty">Не получилось загрузить рейтинг. Попробуй позже.</div>';
- else b=`<div class="card onl"><span class="dot"></span><div style="flex:1"><b>Сейчас в игре: ${d.online!=null?d.online:'—'}</b><div class="sub" style="font-size:12.5px">всего игроков: ${d.players||d.total||0}</div></div></div>${d.me?`<div class="card topme"><div><div class="sub">Твоё место</div><b style="font-size:24px">#${d.me.rank}</b></div><div style="text-align:right"><div class="sub">Прибыль</div><b class="pos">${fm(d.me.profit)}</b></div></div>`:''}
+ else b=`<div class="card onl"><span class="dot"></span><div style="flex:1"><b>Онлайн за 11 мин: ${d.online!=null?d.online:'—'}</b><div class="sub" style="font-size:12.5px">всего игроков: ${d.players||d.total||0}</div></div></div>${d.me?`<div class="card topme"><div><div class="sub">Твоё место</div><b style="font-size:24px">#${d.me.rank}</b></div><div style="text-align:right"><div class="sub">Прибыль</div><b class="pos">${fm(d.me.profit)}</b></div></div>`:''}
   ${d.top.map((p,i)=>`<div class="li toprow ${p.me?'mine':''}"><div class="tpn">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div class="bx"><div class="t1">${esc(p.name||'Игрок')}</div><div class="t2">ур ${p.lvl} · продано ${p.sold}</div></div><div class="rt pos">${fm(p.profit)}</div></div>`).join('')||'<div class="empty">Пока пусто — стань первым!</div>'}
   <div class="sub" style="text-align:center;margin:10px">В рейтинге: ${d.total||0}</div>`;
  return `<div class="av"><div class="ah"><h1>Рейтинг</h1><span class="sub">по прибыли</span></div>${b}</div>`}
@@ -3035,7 +3036,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.7';
+const BUILD='4.15.8';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
