@@ -791,7 +791,9 @@ function genItem(cat,mdl,pf){
  const m=mdl||pick(M[cat]);
  const it={id:uid(),cat,m:m.n,b:m.b,cond:ri(38,98),def:[],paid:0,spent:0};
  for(const k of ['s','t','tdp','w'])if(m[k]!=null)it[k]=m[k];
- for(const d of DEF[cat])if(R()<d.p*pf)it.def.push({k:d.k,kn:d.v?1:0});
+ for(const d of DEF[cat])if(!isLock(d)&&R()<d.p*pf)it.def.push({k:d.k,kn:d.v?1:0});
+ if(pf>0&&isIPhone(it)&&R()<.02&&(!S?.market||S.market.filter(x=>hasLock(x.it)).length<2)){
+ const pwd=R()<.85;it.def.push({k:pwd?'pwd':'lck',kn:pwd?1:0})}
  it.sd=ri(1,2e9);
  if(cat==='phone'){it.col=pick(m.c||['#1c1c1e']);it.bh=it.def.some(d=>d.k==='bat')?ri(71,79):cl(Math.round(80+it.cond/5+rnd(-3,3)),81,100)}
  return it;
@@ -2420,7 +2422,7 @@ function cnArrive(){for(const o of (S.cnOrd||[])){if(o.st!=='go'||S.day<o.eta)co
  o.st='arr';o.left=o.q;ev(`Партия «${o.n}» × ${o.q} прибыла на склад в Москве`,'imp');toast(`📦 Партия «${o.n}» прибыла! Забери в «Импорте»`,'imp');cnTake(o.id,1)}}
 function cnTake(id,quiet){const o=(S.cnOrd||[]).find(z=>z.id===id);if(!o||!o.left)return;const p=cnCatalog().find(z=>z.id===o.pid)||{c:o.c,n:o.n};const m=(M[o.c]||[]).find(z=>z.n===o.n);
  let n=Math.min(o.left,Math.max(0,S.cap-used()));if(!n){if(!quiet)toast('Склад забит — продай что-нибудь или расширь','inv');return}
- for(let i=0;i<n;i++){const it=genItem(o.c,m,0);it.cond=100;it.def=[];it.nw=1;if(R()<.07){const d=(DEF[o.c]||[]).filter(z=>z.k!=='fak'&&z.k!=='lck');if(d.length)it.def.push({k:pick(d).k,kn:0})}it.paid=o.unit;it.spent=o.extra;S.inv.unshift(it)}
+ for(let i=0;i<n;i++){const it=genItem(o.c,m,0);it.cond=100;it.def=[];it.nw=1;if(R()<.07){const d=(DEF[o.c]||[]).filter(z=>z.k!=='fak'&&!isLock(z));if(d.length)it.def.push({k:pick(d).k,kn:0})}it.paid=o.unit;it.spent=o.extra;S.inv.unshift(it)}
  o.left-=n;if(!quiet){toast(`Забрал ${n} шт на склад`,'inv');hap('ok')}save()}
 Object.assign(A,{cnt(v){CNT.tab=v;render(1)},cnf(v){CNT.f=v;render(1)},cnp(v){cnSheet(v)},cntake(v){cnTake(v);render(1)}});
 APPS.imp={n:'Импорт',bg:'#e4372b',light:1,svg:IB('#e4372b','<path d="M10 37h40l-5 9H16z" fill="#fff"/><rect x="15" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="25.5" y="25" width="9" height="10" rx="1.5" fill="#fff"/><rect x="36" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="20" y="16" width="9" height="8" rx="1.5" fill="#fff"/><rect x="31" y="16" width="9" height="8" rx="1.5" fill="#ffd34d"/>')};
@@ -2907,7 +2909,7 @@ Object.assign(A,{chf(v){CHF=v;render(1)},otalk(v){openTalk(v)}});
 /* продавец называет место встречи, когда договорились */
 const _act45=act;
 act=function(b,a,id,L,I,C){const x=S.market.find(y=>y.id===id);const r=_act45(b,a,id,L,I,C);
- if(x&&S.market.includes(x)){x.lt=Date.now();if(x.deal&&!x.pS&&!x.scam){x.pS=1;const m=METRO[x.area];
+ if(x&&S.market.includes(x)){x.lastTalkAt=Date.now();if(x.deal&&!x.pS&&!x.scam){x.pS=1;const m=METRO[x.area];
   x.talk.push({f:0,t:pick([`Договорились! Я в районе ${x.area}${m?`, у метро «${m}»`:''}. Подъезжай, выйду к метро`,`Отлично. Встречаемся ${m?`у метро «${m}»`:`в районе ${x.area}`}, напиши как будешь подъезжать`,`Жду тебя: ${x.area}${m?`, м. «${m}»`:''}. Как подъедешь — позвони`])});}}
  return r};
 /* вместо надписи «осталось доехать» — кнопки поездки прямо в чате */
@@ -4214,7 +4216,23 @@ Object.assign(plusActions,{
   addMoney(-u.ask,USBN[u.os],'💾');usbList().push({id:uid(),os:u.os});S.usbm=U.filter(z=>z!==u);toast(`${USBN[u.os]} — курьер уже привёз`,'market');hap('ok');save();render()},
  labmk(){TAB.market='home';filt='usb';q='';openApp('market')}
 });
-function v415mig(){if(S.v415)return;S.v415=1;for(const x of S.market||[])try{lockTitle(x)}catch(e){};try{let k=0;for(let j=0;j<4000&&k<8;j++){const x=genListing();if(x.it.def.some(d=>d.k==='pwd')){S.market.unshift(x);k++}}}catch(e){}}
+function isLock(d){return d.k==='pwd'||d.k==='lck'}
+function isIPhone(it){return it?.cat==='phone'&&/iphone/i.test(it.m)}
+function hasLock(it){return it?.def?.some(isLock)}
+function v415mig(){
+ let count=0;
+ for(const x of S.market||[]){
+ if(typeof x.lt==='number')delete x.lt;
+ const it=x.it;if(!hasLock(it))continue;
+ if(isIPhone(it)&&++count<=2){if(!S.v415)lockTitle(x);continue}
+ const before=val(it,true);it.def=it.def.filter(d=>!isLock(d));if(it.imei==='lck')delete it.imei;
+ if(!x.deal&&before>0&&x.ask)x.ask=rp(x.ask*val(it,true)/before);
+ delete x.lt;delete x.lkd;
+ x.desc=(x.desc||'').replace(/Забыл пароль, телефон отключён\. Отдаю как есть\.|Код не помню, на экране «отключён»\. Можно прошить\.|Заблокирован, пароль не знаю\. Без торга почти\.|Честно: привязан к аккаунту\.|Без коробки и чеков, отдам быстро/gi,'').trim()
+ }
+ for(const it of [...(S.inv||[]),...(S.sale||[]).map(x=>x.it)])if(hasLock(it)&&!isIPhone(it)){it.def=it.def.filter(d=>!isLock(d));if(it.imei==='lck')delete it.imei}
+ S.v415=1
+}
 
 let newsLive=false,newsProbe=0;
 async function checkNewsService(){
