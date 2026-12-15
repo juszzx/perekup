@@ -1239,7 +1239,7 @@ function openChat(id){
   const head=c.k==='info'?`<div class="chh"><div class="ava" style="width:38px;height:38px;font-size:16px;background:#ff9500">${esc(c.who[0])}</div><div style="flex:1"><b>${esc(c.who)}</b><div class="sub" style="font-size:12px">${c.it?esc(c.it):'системное сообщение'}</div></div></div>`
    :chatHead(item?photo(item,0,200):'',sl?fm(sl.price):c.k==='ret'?'Возврат':'Продано',c.it||'',c.who,c.st==='open'?c.seen||'онлайн':'был(а) недавно',null,0);
   return `${head}<div class="chat">${bubbles(c.ls,c.pend)}</div>
-  ${c.booking?`<div class="cmpw"><p style="color:#36c993">Сделка согласована · ${fm(c.booking.price)}</p>${uiBtn('shift411','Выбрать дату и время',c.id,'w')}</div>`:c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+  ${c.booking?`<div class="cmpw"><button class="btn w" style="background:#0787f6;color:white;min-height:50px;border-radius:13px;font-size:16px" data-plus="shift411" data-key="${c.id}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18M7 14h2m2 0h2m2 0h2M7 17h2m2 0h2"/></svg>Выбрать дату и время</button><div style="color:#36c993;font-weight:700;margin-top:16px;padding:14px 0 5px;border-top:1px solid #8884">Сделка согласована — переходите к встрече</div></div>`:c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
   ${c.k==='buy'?`<div class="cmp"><input id="cm" type="text" inputmode="numeric" placeholder="Своя цена, ₽" autocomplete="off"><button class="snd" data-act="ctr" data-id="${c.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div>`:''}</div>`}`;
  });
  setTimeout(()=>{const b=$('shB');b.scrollTop=b.scrollHeight},30);
@@ -2622,7 +2622,7 @@ sellTo=function(c,price,said){
  if(c.st!=='open'||s.res)return toast('Товар уже забронирован');
  c.booking={...mPlace(),id:uid(),cid:c.id,sid:c.sid,who:c.who,it:s.it.m,price};
  c.st='meet';s.res=1;c.ls.push({f:0,t:'Договорились за '+fm(price)+'. Когда встретимся?'});
- save();queueMicrotask(()=>changeTime(c.id))};
+ save();openChat(c.id)};
 meetCheck=function(){for(const m of [...(S.meet||[])]){
   if(m.day<S.day||(m.day===S.day&&S.min>m.at+60)){meetMiss(m);continue}
   if(m.day!==S.day)continue;
