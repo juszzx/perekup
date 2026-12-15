@@ -2892,7 +2892,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.0-beta';
+const BUILD='4.15.1-beta';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4169,19 +4169,50 @@ const _card415=card;card=function(x){const h=_card415(x);if(!x||!x.lt)return h;r
 const _deco415=decoListing;decoListing=function(id,h){h=_deco415(id,h);const x=S.market.find(y=>y.id===id);if(!x||!x.lt||typeof h!=='string')return h;
  const k=`<div style="font-size:18px;font-weight:600;margin:0 0 4px">${esc(x.it.m)}`;return h.replace(k,k+ltTxt(x))};
 
-/* ---------- флешки продают на Барахолке ---------- */
+/* ---------- флешки продают на Барахолке: отдельный раздел с фото ---------- */
 const USBN={null:'Флешка 32 ГБ, пустая',win:'Флешка с Windows 11',mac:'Флешка с macOS'};
-function usbMarket(){if(!S.usbm||S.usbmD!==S.day){S.usbmD=S.day;const n=ri(3,5),o=[];
-  for(let i=0;i<n;i++){const os=pick([null,null,'win','win','mac']);o.push({id:uid(),os,ask:Math.round((os?os==='mac'?rnd(950,1500):rnd(800,1300):rnd(400,650))/10)*10,seller:pick(SELL.concat(['Лёха','Вадим','Стас','Гоша','Эльдар','Миша'])),area:pick(AREAS)})}
+const USBC=[['#1c1c1e','#3a3a3c'],['#c62828','#e53935'],['#1565c0','#1e88e5'],['#b0b4ba','#e3e6ea'],['#f2f2f2','#ffffff'],['#2e7d32','#43a047'],['#6a1b9a','#8e24aa']];
+function rr(c,x,y,w,h,q){c.beginPath();c.moveTo(x+q,y);c.arcTo(x+w,y,x+w,y+h,q);c.arcTo(x+w,y+h,x,y+h,q);c.arcTo(x,y+h,x,y,q);c.arcTo(x,y,x+w,y,q);c.closePath()}
+function drawUsb(c,cx,cy,L,ang,u){const sd=hs(u.id),col=USBC[sd%USBC.length],W=L*.34,cl=L*.3,cw=W*.72;
+ c.save();c.translate(cx,cy);c.rotate(ang);
+ c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=L*.08;c.shadowOffsetY=L*.04;c.fillStyle='#000';rr(c,-L/2,-W/2,L,W,W*.28);c.fill();c.restore();
+ /* разъём */
+ const mg=c.createLinearGradient(0,-cw/2,0,cw/2);mg.addColorStop(0,'#f4f5f7');mg.addColorStop(.45,'#aeb3ba');mg.addColorStop(1,'#d8dbe0');
+ c.fillStyle=mg;rr(c,L/2-W*.1,-cw/2,cl,cw,2);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.stroke();
+ c.fillStyle='#4a4f57';for(const y of [-cw*.22,cw*.22]){c.fillRect(L/2+cl*.35,y-cw*.09,cl*.2,cw*.18)}
+ /* корпус */
+ const bg=c.createLinearGradient(0,-W/2,0,W/2);bg.addColorStop(0,col[1]);bg.addColorStop(.5,col[0]);bg.addColorStop(1,col[0]);
+ c.fillStyle=bg;rr(c,-L/2,-W/2,L,W,W*.28);c.fill();
+ c.fillStyle='rgba(255,255,255,.18)';rr(c,-L/2+W*.12,-W/2+W*.08,L-W*.3,W*.16,W*.08);c.fill();
+ /* ушко для брелка */
+ c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.ellipse(-L/2+W*.3,0,W*.11,W*.11,0,0,7);c.fill();
+ /* надпись и наклейка */
+ const dark=sd%USBC.length===3||sd%USBC.length===4;c.textAlign='center';c.textBaseline='middle';
+ if(u.os){const sx=-L*.12,sw=L*.42,sh=W*.56;c.fillStyle=u.os==='win'?'#0a64c2':'#e9e9ee';rr(c,sx-sw/2,-sh/2,sw,sh,W*.08);c.fill();
+  c.fillStyle=u.os==='win'?'#fff':'#1c1c1e';c.font=`700 ${Math.round(W*.2)}px Arial`;c.fillText(u.os==='win'?'WIN 11':'macOS',sx,-sh*.12);
+  c.font=`600 ${Math.round(W*.12)}px Arial`;c.fillText(u.os==='win'?'установочная':'загрузочная',sx,sh*.24)}
+ c.fillStyle=dark?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';c.font=`700 ${Math.round(W*.17)}px Arial`;c.fillText('32GB',L*.3,0);
+ c.restore()}
+function usbPhoto(u,w){w=w||360;const k='usb|'+u.id+'|'+(u.os||'')+'|'+w;if(PHC.has(k))return PHC.get(k);
+ const H=Math.round(w*.75),cv=document.createElement('canvas');cv.width=w;cv.height=H;const c=cv.getContext('2d'),sd=hs(u.id),r=mb32(sd);
+ const bg=document.createElement('canvas');bg.width=w;bg.height=H;scene(bg.getContext('2d'),w,H,SCN[sd%SCN.length],r);c.filter='blur(1.2px)';c.drawImage(bg,0,0);c.filter='none';
+ drawUsb(c,w*.46+(r()-.5)*w*.06,H*.52+(r()-.5)*H*.08,w*.5,(r()-.5)*.8,u);fx(c,w,H,r,.25+r()*.4);
+ let d='';try{d=cv.toDataURL('image/jpeg',.82)}catch(e){}PHC.set(k,d);return d}
+let USBCAT='';function usbCatImg(){if(!USBCAT){const cv=document.createElement('canvas');cv.width=240;cv.height=180;drawUsb(cv.getContext('2d'),112,100,128,-.35,{id:'cat_usb',os:'win'});try{USBCAT=cv.toDataURL('image/png')}catch(e){}}return USBCAT}
+function usbMarket(){if(!S.usbm||S.usbmD!==S.day){S.usbmD=S.day;const n=ri(4,7),o=[];
+  for(let i=0;i<n;i++){const os=pick([null,null,'win','win','mac']);o.push({id:uid(),os,ask:Math.round((os?os==='mac'?rnd(950,1500):rnd(800,1300):rnd(400,650))/10)*10,seller:pick(SELL.concat(['Лёха','Вадим','Стас','Гоша','Эльдар','Миша'])),area:pick(AREAS),km:+rnd(.5,18).toFixed(1)})}
   S.usbm=o}return S.usbm}
-function usbStrip(){const U=usbMarket();if(!U.length)return '';
- return `<h2 style="margin:4px 0 8px">💾 Флешки</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px">${U.map(u=>`<div class="card" style="flex:0 0 150px;margin:0;padding:10px"><div style="font-size:30px;line-height:1">💾</div><div style="font-weight:700;margin-top:6px">${fm(u.ask)}</div><div style="font-size:13px;margin:2px 0 4px;min-height:34px">${USBN[u.os]}</div><div class="sub" style="font-size:12px">${esc(u.seller)} · ${esc(u.area)}</div><button class="btn sm" style="margin-top:8px;width:100%" data-plus="usbm" data-key="${u.id}" ${S.money<u.ask?'disabled':''}>Купить</button></div>`).join('')}</div>`}
-const _mHome415=mHome;mHome=function(){let h=_mHome415();try{const ql=q.trim().toLowerCase();
- if((filt==='all'&&!ql)||/флеш|usb|юсб|windows|винд|macos|мак ос|систем/.test(ql)){const k='<div class="feed">';const i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+usbStrip()+h.slice(i)}}catch(e){}return h};
+function usbCard(u){return `<div class="lc"><div class="ph"><img alt="" src="${usbPhoto(u,360)}"><div class="bd">${u.os?`<span class="tag ${u.os==='win'?'b':''}">${u.os==='win'?'Windows 11':'macOS'}</span>`:''}</div></div><div class="pr">${fm(u.ask)}</div><div class="nm">${USBN[u.os]}</div><div class="ct">${esc(u.area)}${u.km?`, ${u.km} км`:''}</div><div class="ct">${esc(u.seller)} · курьер сегодня</div><button class="btn sm" style="margin-top:6px;width:100%" data-plus="usbm" data-key="${u.id}" ${S.money<u.ask?'disabled':''}>Купить</button></div>`}
+function usbFeed(){const U=usbMarket();return U.length?`<div class="feed">${U.map(usbCard).join('')}</div><div class="sub" style="text-align:center;margin:12px 0 4px">Новые флешки появляются каждый день</div>`:`<div class="empty">Флешки разобрали. Загляни завтра — продавцы выложат новые.</div>`}
+const _mHome415=mHome;mHome=function(){const fu=filt==='usb';if(fu)filt='all';let h;try{h=_mHome415()}finally{if(fu)filt='usb'}
+ try{const tile=`<button class="cat ${fu?'on':''}" data-f="usb"><span>Флешки</span><img alt="" src="${usbCatImg()}"></button>`;
+  const ci=h.indexOf('<div class="cats">');if(ci>=0){const e=h.indexOf('</button>',ci)+9;h=h.slice(0,e)+tile+h.slice(e)}
+  if(fu){h=h.replace('class="cat on" data-f="all"','class="cat " data-f="all"');const i=h.indexOf('<div class="feed">'),j=h.indexOf('<div class="empty">'),k=i>=0?i:j;if(k>=0)h=h.slice(0,k)+usbFeed()}
+  else{const ql=q.trim().toLowerCase();if(/флеш|usb|юсб|windows|винд|macos|мак ос|систем/.test(ql)){const i=h.indexOf('<div class="feed">'),j=h.indexOf('<div class="empty">'),k=i>=0?i:j;if(k>=0)h=h.slice(0,k)+usbFeed()}}}catch(e){}return h};
 Object.assign(plusActions,{
  usbm(id){const U=usbMarket(),u=U.find(z=>z.id===id);if(!u)return;if(S.money<u.ask){toast('Не хватает денег','bank');return}
   addMoney(-u.ask,USBN[u.os],'💾');usbList().push({id:uid(),os:u.os});S.usbm=U.filter(z=>z!==u);toast(`${USBN[u.os]} — курьер уже привёз`,'market');hap('ok');save();render()},
- labmk(){TAB.market='home';filt='all';q='';openApp('market')}
+ labmk(){TAB.market='home';filt='usb';q='';openApp('market')}
 });
 function v415mig(){if(S.v415)return;S.v415=1;for(const x of S.market||[])try{lockTitle(x)}catch(e){}}
 
