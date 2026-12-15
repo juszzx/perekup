@@ -908,20 +908,52 @@ function cloudQueue(s){
  clearTimeout(cloudTimer);
  cloudTimer=setTimeout(cloudFlush,Math.max(0,cloudT+15000-Date.now()))
 }
+const cloudDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function cloudWriteKey(key,value){
+ for(let attempt=0;attempt<3;attempt++){
+  if(attempt)await cloudDelay(attempt===1?950:3200);
+  try{await cloudCall('setItem',key,value);return}
+  catch(err){
+   try{if(await cloudCall('getItem',key)===value)return}catch{}
+   if(attempt===2)throw err
+  }
+ }
+}
 async function cloudFlush(){
  if(!cloudOK||cloudBusy||!cloudPending)return;
  const s=cloudPending;cloudPending='';cloudBusy=true;cloudT=Date.now();
+ let stage='сжатие';
  try{
   const packed=await cloudPack(s),slot=cloudHead==='vA'?'vB':'vA';
   const parts=packed.match(/[\s\S]{1,3700}/gu);
   if(parts.length>400)throw Error('размер');
-  for(let i=0;i<parts.length;i+=3)await Promise.all(parts.slice(i,i+3).map((part,j)=>cloudCall('setItem',slot+(i+j),part)));
-  if(await readParts(slot,parts.length)!==packed)throw Error('проверка');
-  await cloudCall('setItem',slot+'meta',JSON.stringify({n:parts.length,hash:hs(packed),ts:JSON.parse(s).ts}));
-  cloudHead=slot
- }catch{
+  for(let i=0;i<parts.length;i++){
+   stage='запись '+(i+1)+'/'+parts.length;
+   await cloudWriteKey(slot+i,parts[i]);
+   await cloudDelay(180)
+  }
+  for(let i=0;i<parts.length;i+=6){
+   stage='сверка '+(i+1)+'/'+parts.length;
+   const keys=parts.slice(i,i+6).map((_,j)=>slot+(i+j));
+   const vals=await cloudRead('getItems',keys);
+   for(const [j,key] of keys.entries()){
+    if(vals?.[key]===parts[i+j])continue;
+    await cloudDelay(600);
+    if(await cloudRead('getItem',key)!==parts[i+j]){
+     await cloudWriteKey(key,parts[i+j]);
+     if(await cloudRead('getItem',key)!==parts[i+j])throw Error('несовпадение')
+    }
+   }
+  }
+  stage='подтверждение';
+  const meta=JSON.stringify({n:parts.length,hash:hs(packed),ts:JSON.parse(s).ts});
+  await cloudWriteKey(slot+'meta',meta);
+  if(await cloudRead('getItem',slot+'meta')!==meta)throw Error('несовпадение');
+  cloudHead=slot;cloudT=Date.now()
+ }catch(err){
   cloudPending=cloudPending||s;cloudT=Date.now()+45000;
-  cloudNotice('запись не подтверждена, повтор через минуту')
+  const why=['размер','тайм-аут','несовпадение','setItem','getItem','getItems'].includes(err.message)?err.message:'ошибка';
+  cloudNotice(stage+' · '+why+' · повтор через минуту')
  }finally{cloudBusy=false;if(cloudPending)cloudQueue(cloudPending)}
 }
 async function readCloudSave(){
@@ -1279,7 +1311,7 @@ function openListing(id){
   ${x.deal?'<div class="df" style="background:rgba(0,160,70,.12)"><span class="n">🤝 Цена согласована: '+fm(x.deal)+'</span></div>':''}
   ${x.talk.length?(()=>{const lm=[...x.talk].reverse().find(m=>m.f!==2)||x.talk[x.talk.length-1];return `<div class="lastm" data-act="write" data-id="${x.id}"><div class="ava" style="width:34px;height:34px;font-size:14px;background:${avaBg(x.seller)}">${esc(x.seller[0])}</div><div style="flex:1;min-width:0"><b style="font-size:13px">Чат с продавцом</b><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${lm.f===1?'Вы: ':''}${esc(lm.t)}</div></div>${x.pend?'<span class="sub">печатает…</span>':''}</div>`})():''}
   ${x.here?`<div class="df" style="margin-top:12px"><span class="n">📍 Ты на месте · ${esc(x.area)}</span>${x.tc?`<span class="sub">дорога ${fm(x.tc)}</span>`:''}</div>
-  ${x.insp?'':x.nc?'<div class="df"><span class="n">Продавец не даёт проверять — только осмотр</span></div>':`<button class="btn s w" style="margin-top:4px" data-act="insp" data-id="${x.id}" ${S.money<diagCost(it)/2?'disabled':''}>${inspName(it)} · ${fm(diagCost(it)/2)}${inspP(it)>.9?' · точно':''}</button>`}
+  ${x.insp?'':x.nc?'<div class="df"><span class="n">Продавец не даёт проверять — только осмотр</span></div>':`<button class="btn s w" style="margin-top:4px" data-act="insp" data-id="${x.id}" ${S.money<diagCost(it)/2?'disabled':''}>${inspName(it)} · ${fm(diagCost(it)/2)}${activeTool(it)?' · 97% с прибором':''}</button>`}
   ${x.insp&&x.dnew&&!x.dbar?`<div class="df" style="margin-top:8px"><span class="n">⚠️ Нашёл: ${esc(x.dnew.join(', '))}</span></div><button class="btn s w" style="margin-top:6px" data-act="dbar" data-id="${x.id}">🤝 Сторговаться за дефекты</button>`:''}<button class="btn g w" style="margin-top:8px" data-act="buy" data-id="${x.id}" ${S.money<price?'disabled':''}>Купить за ${fm(price)}</button><button class="btn s w" style="margin-top:8px" data-act="leave" data-id="${x.id}">🚶 Уйти, не покупать</button>`
   :(x.scam||x.city)?`<div class="df" style="margin-top:12px"><span class="n">${x.city&&!x.scam?`📦 Продавец в г. ${x.city}: встретиться нельзя, только доставка ~${x.dd||3} дн.`:'Продавец в другом городе — встретиться нельзя'}</span></div>
   <button class="btn s w" style="margin-top:8px" data-act="dlv" data-id="${x.id}" ${S.money<price+fee?'disabled':''}>Купить с доставкой · +${fm(fee)}</button>`
@@ -1672,7 +1704,8 @@ const EQ=[{k:'bench',n:'Тестовый стенд для ПК',d:'Точнее
  {k:'tester',n:'Тестер батарей и диагностика',d:'Точнее проверка телефонов, планшетов, ноутбуков',p:3500,c:['phone','tablet','laptop','other']},
  {k:'kit',n:'Набор для периферии и звука',d:'Точнее проверка клавиатур, мышей, наушников, мониторов, консолей',p:3000,c:['kbd','mouse','hp','mic','monitor','console','case']},
  {k:'light',n:'Лайтбокс для фото',d:'Все новые объявления сразу с красивыми фото',p:4000,c:[]}];
-const inspP=it=>EQ.some(e=>(S.eq||{})[e.k]&&e.c.includes(it.cat))?.97:.8;
+const activeTool=it=>EQ.find(e=>S.eq?.[e.k]&&e.c.includes(it.cat));
+const inspP=it=>activeTool(it)?.97:.8;
 
 /* ---------- рисунки новых категорий ---------- */
 function scrn(c,x,y,w,h,r,hu){const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,`hsl(${hu},60%,55%)`);g.addColorStop(1,`hsl(${hu+60},55%,22%)`);c.fillStyle=g;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.55,y);c.lineTo(x,y+h*.7);c.fill()}
@@ -2983,7 +3016,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.3';
+const BUILD='4.15.4';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3258,7 +3291,7 @@ const _act491=act;
 act=function(b,a,id,L,I,C){
  if(a==='scrap'){const it=I();if(it){const s=S.sale.find(y=>y.it&&y.it.id===it.id);if(s){S.sale=S.sale.filter(y=>y!==s);closeChats(it.id,'Товар продан скупщику')}S.meet=(S.meet||[]).filter(m=>m.sid!==it.id)}}
  if(a==='list'){const it=I();if(it&&S.sale.some(y=>y.it&&y.it.id===it.id)){S.inv=S.inv.filter(y=>y!==it);closeSheet();render();return}}
- if(a==='insp'){const x=L();const k0=x?defs(x.it).filter(z=>z.d.kn).length:0;_act491(b,a,id,L,I,C);if(x&&x.insp){const k1=defs(x.it).filter(z=>z.d.kn).length;if(k1>k0)x.dnew=defs(x.it).filter(z=>z.d.kn).slice(k0).map(dname)}return}
+ if(a==='insp'){const x=L();const hidden=x?defs(x.it).filter(z=>!z.d.kn):[];_act491(b,a,id,L,I,C);if(x&&x.insp){const found=hidden.filter(z=>z.d.kn).map(dname);if(found.length){x.dnew=(x.dnew||[]).concat(found);x.dbar=0}}return}
  if(a==='dbar'){const x=L();if(!x||!x.here||x.dbar||!x.dnew)return;x.dbar=1;const p=x.deal||x.ask;
   const c0=JSON.parse(JSON.stringify(x.it));for(const z of defs(c0))z.d.kn=0;const loss=Math.max(0,val(c0,true)-val(x.it,true));
   const want=rp(cl(loss*.8,p*.08,p*.5));x.talk.push({f:1,t:`Тут ${x.dnew.join(', ')}. Скинь ${fm(want)} — и забираю`});
@@ -4015,7 +4048,7 @@ const TESTS={
 };
 let TST=null;
 const testsFor=it=>TESTS[it.cat]||[];
-function revealDef(x,it,keys,p){const got=[];for(const d of it.def||[])if(keys.includes(d.k)&&!d.kn&&R()<p){d.kn=1;got.push(DK[it.cat][d.k].n.toLowerCase().replace(/[!.]+$/,''))}
+function revealDef(x,it,keys,p){if(activeTool(it))p=1;const got=[];for(const d of it.def||[])if(keys.includes(d.k)&&!d.kn&&R()<p){d.kn=1;got.push(DK[it.cat][d.k].n.toLowerCase().replace(/[!.]+$/,''))}
  if(got.length){x.dnew=(x.dnew||[]).concat(got);if(x.dbar)x.dbar=0;x.talk.push({f:2,t:'Нашёл: '+got.join(', ')})}return got}
 function keyDead(it){const r=mb32(sdOf(it)*3+7);return [Math.floor(r()*24),Math.floor(r()*24)]}
 let TSTI=0;
@@ -4053,6 +4086,7 @@ Object.assign(plusActions,{
 });
 function vSelf(id){const x=S.market.find(y=>y.id===id);if(!x)return '';const its=kitAll(x).filter(i=>testsFor(i).length);
  return `<div style="font-size:21px;font-weight:800">🧪 Проверить самому</div><div class="sub" style="margin:4px 0 12px">Бесплатно, но занимает время. Каждый тест ищет свою поломку — платная проверка ищет всё сразу.</div>
+ ${its.filter(activeTool).map(it=>`<div class="card"><b class="pos">✓ ${activeTool(it).n}</b><div class="sub">${esc(it.m)} · Автотесты не пропустят проверяемый дефект.</div></div>`).join('')}
  ${its.length?its.map(it=>`${x.kit?`<div class="sub" style="margin:10px 4px 6px;font-weight:700">${esc(it.m)}</div>`:''}${testsFor(it).map(t=>{const done=x.st413&&x.st413[t.k+(it===x.it?'':it.id)];return `<button class="li" data-plus="${it===x.it?'topen':'topenk'}" data-key="${x.id}|${t.k}|${it.id}" style="width:100%;text-align:left;${done?'opacity:.55':''}" ${done?'disabled':''}><div class="ti" style="display:grid;place-items:center;font-size:24px;background:var(--chip)">${t.ic}</div><div class="bx"><div class="t1">${esc(t.n)}</div><div class="t2">${done?'Уже проверено':t.grid?'Нажми на все клавиши':t.pix?'Найди битую точку':'Пара минут'}</div></div></button>`}).join('')}`).join(''):'<div class="empty">Для этой вещи самому не проверить — только платная проверка</div>'}
  <button class="btn s w" style="margin-top:12px" data-plus="tback" data-key="${x.id}">‹ Назад к объявлению</button>`}
 /* тесты вещей комплекта: подменяем главный предмет на время теста */
