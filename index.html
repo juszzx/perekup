@@ -858,6 +858,8 @@ function genListing(){
 /* ================== сохранение ================== */
 let cloudT=0,cloudOK=false;
 const hasCloud=()=>!!(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'));
+let recoveryMode=false,localOK=false,cloudState=hasCloud()?'Проверяем облако':'Только на устройстве';
+const progressed=c=>!!c&&(c.day>1||c.xp>0||c.money!==25000||c.inv?.length||c.sale?.length||c.st?.b||c.st?.s);
 let cloudBusy=false,cloudPending='',cloudTimer=0,cloudHead='',cloudReported=false;
 function cloudNotice(msg){
  if(!cloudReported){cloudReported=true;errRep('Облако: '+msg)}
@@ -920,11 +922,12 @@ async function cloudWriteKey(key,value){
  }
 }
 async function cloudFlush(){
- if(!cloudOK||cloudBusy||!cloudPending)return;
+ if(document.hidden||!cloudOK||cloudBusy||!cloudPending)return;
+ cloudState='Синхронизация';
  const s=cloudPending;cloudPending='';cloudBusy=true;cloudT=Date.now();
  let stage='сжатие';
  try{
-  const packed=await cloudPack(s),slot=cloudHead==='vA'?'vB':'vA';
+  const packed=await cloudPack(s),slot=recoveryMode?(cloudHead==='rA'?'rB':'rA'):(cloudHead==='vA'?'vB':'vA');
   const parts=packed.match(/[\s\S]{1,3700}/gu);
   if(parts.length>400)throw Error('размер');
   for(let i=0;i<parts.length;i++){
@@ -949,27 +952,31 @@ async function cloudFlush(){
   const meta=JSON.stringify({n:parts.length,hash:hs(packed),ts:JSON.parse(s).ts});
   await cloudWriteKey(slot+'meta',meta);
   if(await cloudRead('getItem',slot+'meta')!==meta)throw Error('несовпадение');
-  cloudHead=slot;cloudT=Date.now()
+  cloudHead=slot;cloudT=Date.now();cloudState=recoveryMode?'Отдельная копия проверена':'Копия проверена'
  }catch(err){
   cloudPending=cloudPending||s;cloudT=Date.now()+45000;
   const why=['размер','тайм-аут','несовпадение','setItem','getItem','getItems'].includes(err.message)?err.message:'ошибка';
-  cloudNotice(stage+' · '+why+' · повтор через минуту')
+  cloudState='Ожидает повтора';
+  if(!document.hidden)cloudNotice(stage+' · '+why+' · повтор через минуту')
  }finally{cloudBusy=false;if(cloudPending)cloudQueue(cloudPending)}
 }
 async function readCloudSave(){
- const meta=await cloudRead('getItems',['vAmeta','vBmeta']);
+ const meta=await cloudRead('getItems',['vAmeta','vBmeta','rAmeta','rBmeta']);
  if(!meta)throw Error('метаданные');
  let broken=false;
  const slots=[];
- for(const slot of ['vA','vB']){
+ for(const slot of ['vA','vB','rA','rB']){
   if(!meta[slot+'meta'])continue;
   try{const m=JSON.parse(meta[slot+'meta']);slots.push({...m,slot})}catch{broken=true}
  }
  for(const m of slots.sort((a,b)=>b.ts-a.ts)){
   const packed=await readParts(m.slot,m.n);
   if(packed&&hs(packed)===m.hash){
-   const c=parseCloud(await cloudUnpack(packed));
-   if(c){cloudHead=m.slot;return {c,broken}}
+   let c;try{c=parseCloud(await cloudUnpack(packed))}catch{broken=true;continue}
+   if(c){
+    
+    cloudHead=m.slot;recoveryMode=m.slot.startsWith('r');return {c,broken}
+   }
   }
   broken=true
  }
@@ -987,16 +994,17 @@ async function readCloudSave(){
 function save(){
  if(!hasCloud()||cloudOK||!S.ts)S.ts=Date.now();
  const s=JSON.stringify(S);
- try{localStorage.setItem(KEY,s)}catch(e){}
+ try{localStorage.setItem(KEY,s);localOK=true}catch(e){localOK=false}
  try{if(!S.fresh)localStorage.setItem(KEY+'_bk',s)}catch(e){}
  // в облако пишем только после того, как прочитали, что там лежит, — иначе новая игра затрёт прогресс
- if(hasCloud()&&cloudOK)cloudQueue(s)
+ if(hasCloud()&&cloudOK&&(!recoveryMode||progressed(S)))cloudQueue(s)
 }
 function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!parseCloud(JSON.stringify(S)))S=null;
- if(!S||S.fresh){try{const backup=parseCloud(localStorage.getItem(KEY+'_bk'));if(backup&&(!S||backup.day>S.day||backup.ts>S.ts))S=backup}catch{}}
+ if(!S||S.fresh){try{const backup=parseCloud(localStorage.getItem(KEY+'_bk'));if(backup&&(!S||(!progressed(S)&&progressed(backup))||backup.day>S.day||backup.ts>S.ts))S=backup}catch{}}
+ if(S?.fresh&&progressed(S))delete S.fresh;
  const localStamp=S?.ts||0;
  if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());fixData();S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
  if(hasCloud()){
@@ -1007,12 +1015,14 @@ function load(){
     setTimeout(restore,60000);return
    }
    const {c,broken}=result;
-   if(!c&&broken&&S.fresh){
-    cloudNotice('обе копии неполные, локальной копии нет');
-    toast('Не удалось восстановить облако. Открой игру на прежнем устройстве.');
-    setTimeout(restore,60000);return
+   if(!c&&broken){
+    recoveryMode=true;
+    if(!progressed(S)){
+     cloudState='Старое облако неполное. Сохраняем отдельно';
+     setTimeout(()=>toast('Старая копия неполная. Проверь прежнее устройство. Новый прогресс сохранится отдельно.'),1200)
+    }
    }
-   if(c&&(S.fresh||(c.ts>localStamp&&c.ts>(S.ts||0)&&c.day>=S.day)||(!S.fresh&&c.ts>localStamp&&c.day>S.day))){
+   if(c&&(S.fresh&&!progressed(S)||(!(recoveryMode&&!progressed(c)&&progressed(S))&&c.ts>localStamp&&c.day>=S.day))){
     const was=S.fresh,prev=S;
     try{S=c;delete S.fresh;fullMig();applyTheme();setWall();render()}
     catch{S=prev;cloudNotice('не удалось применить сохранение');return}
@@ -1906,6 +1916,7 @@ function vSet(){const sw=(k,on,n,d)=>`<div class="card row sb2"><div><div>${n}</
  ${sw('vib',S.vib!==0,'Вибрация','Отклик при нажатиях в Telegram')}${sw('sndt',S.snd!==0,'Звуки','Уведомления и продажи')}
  <div class="sub" style="margin:14px 4px 8px;font-weight:600">ИГРА</div>
  <div class="card"><div class="row sb2"><span>Версия</span><span class="sub">4.9</span></div><div class="row sb2" style="margin-top:8px"><span>Сохранение</span><span class="sub">Telegram + устройство</span></div></div>
+ <div class="card">Устройство · ${localOK?'Сохранено':'Ошибка записи'}<br>Облако · ${cloudState}${recoveryMode?'<br>Старая копия неполная. Новый прогресс хранится отдельно.':''}</div>
  <button class="btn s w" data-a="savenow">Сохранить прогресс сейчас</button>
  <button class="btn s w" style="color:var(--red);margin-top:8px" data-a="resetask">Сбросить прогресс</button></div>`}
 
@@ -1918,7 +1929,7 @@ Object.assign(A,{
  buyeq(k){const e=EQ.find(z=>z.k===k);if(!e||S.money<e.p||(S.eq||{})[k])return;addMoney(-e.p,'Оборудование: '+e.n,'🧰');S.eq=S.eq||{};S.eq[k]=1;toast(`Куплено: ${e.n}`,'inv');hap('ok');save();render()},
  thd(){S.theme='dark';applyTheme();save();render()},thl(){S.theme='light';applyTheme();save();render()},
  anim(){S.anim=S.anim===0?1:0;applyTheme();save();render()},sndt(){S.snd=S.snd===0?1:0;save();render();snd('note')},
- savenow(){S.ts=0;save();toast('Прогресс сохранён','set');hap('ok')},
+ savenow(){cloudT=0;save();toast(localOK?'Сохранено на устройстве':'Не удалось сохранить на устройстве','set');render()},
  resetask(){openSheet(()=>`<div style="text-align:center;padding:14px 6px"><div style="font-size:20px;font-weight:700">Сбросить прогресс?</div><div class="sub" style="margin:8px 0 16px">Деньги, склад, уровень и достижения удалятся. Отменить нельзя.</div></div><button class="btn r w" data-act="reset2">Да, начать заново</button><button class="btn s w" style="margin-top:8px" data-act="close">Отмена</button>`)}});
 APPS.set.n='Настройки';
 
@@ -3016,7 +3027,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.4';
+const BUILD='4.15.5';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4375,14 +4386,14 @@ function v415mig(){
 
 let newsLive=false,newsProbe=0;
 async function checkNewsService(){
- if(newsLive||!tg?.initData||Date.now()-newsProbe<60000)return;
+ if(document.hidden||newsLive||!tg?.initData||Date.now()-newsProbe<60000)return;
  newsProbe=Date.now();
  try{
   // Empty, unauthenticated request checks route availability without claiming a reward.
   const r=await fetch(BOTAPI+'/news-reward',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
   if(r.status===401&&(await r.json()).error==='auth'){
    newsLive=true;
-   if(cur==='tasks'||!cur)render();
+   if(!document.hidden&&(cur==='tasks'||!cur))render();
   }
  }catch{}
 }
@@ -4430,6 +4441,7 @@ const maskedSeen=new Set();
 window.addEventListener('error',e=>{
  const page=typeof cur==='string'?cur:'home',ctx=page+(sheetFn?' / окно':'')+' · '+document.visibilityState;
  if(/^Script error[.]?$/i.test(e.message||'')&&!e.lineno&&!e.error){
+  if(document.hidden){try{sessionStorage.setItem('maskedBackground',ctx)}catch{}return}
   if(maskedSeen.has(ctx))return;
   maskedSeen.add(ctx);
   if(maskedSeen.size===1)errRep('Внешний скрипт: браузер скрыл детали · '+ctx+' · '+Math.floor(performance.now()/1000)+' с после запуска');
@@ -4447,7 +4459,13 @@ setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){c
  d.innerHTML='<div style="font-size:48px">😵</div><b style="font-size:20px">Игра не загрузилась</b><div style="opacity:.7;font-size:14px">Отчёт уже ушёл разработчику. Попробуй перезапустить.</div><button id="rbt" style="background:#2f8cff;color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:700">Перезапустить</button><button id="rst" style="background:none;color:#ff6b6b;border:0;font-size:14px;margin-top:10px">Начать заново (прогресс удалится)</button>';
  document.body.appendChild(d);$('rbt').onclick=()=>location.reload();let k=0;$('rst').onclick=()=>{if(++k<2){$('rst').textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_bk')}catch(e){}location.reload()};errRep('Пустой экран после запуска. '+BOOTERR.join(' ;; '))}},6000);
 setInterval(tick,6000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){save();clearTimeout(cloudTimer);return}
+ if(cloudPending)cloudQueue(cloudPending);
+ if(cur==='tasks')render();
+ let last;try{last=sessionStorage.getItem('maskedBackground');sessionStorage.removeItem('maskedBackground')}catch{}
+ if(last&&(!$('home')?.childElementCount||!window.Telegram?.WebApp))errRep('После возврата недоступна игра или Telegram · '+last)
+});
 }
 </script>
 </body>
