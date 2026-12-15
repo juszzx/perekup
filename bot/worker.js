@@ -87,14 +87,16 @@ const PACKS = {
 async function onUpdate(env, u) {
   if (u.pre_checkout_query) {
     const q = u.pre_checkout_query, pk = String(q.invoice_payload || '').split('|')[0];
-    const ok = !!PACKS[pk] && q.currency === 'XTR' && q.total_amount === PACKS[pk].st;
+    let ok = !!PACKS[pk] && q.currency === 'XTR' && q.total_amount === PACKS[pk].st;
+    if(ok)try{await dbInit(env);await env.DB.prepare('SELECT charge FROM pays LIMIT 1').first()}catch{return tg(env,'answerPreCheckoutQuery',{pre_checkout_query_id:q.id,ok:false,error_message:'Оплата временно недоступна. Попробуй позже.'})}
     return tg(env, 'answerPreCheckoutQuery', ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: 'Этот товар больше недоступен, обнови игру' });
   }
   if (u.message && u.message.successful_payment) {
     const m = u.message, sp = m.successful_payment, [pk, uid] = String(sp.invoice_payload || '').split('|');
-    if (env.DB) {
+    if(!env.DB)throw Error('Missing DB'); {
       await dbInit(env);
-      await env.DB.prepare('INSERT OR IGNORE INTO pays (charge, uid, pack, stars, ts, claimed) VALUES (?1,?2,?3,?4,?5,0)').bind(sp.telegram_payment_charge_id, Number(uid) || m.from.id, pk, sp.total_amount, Date.now()).run();
+      const inserted=await env.DB.prepare('INSERT OR IGNORE INTO pays (charge, uid, pack, stars, ts, claimed) VALUES (?1,?2,?3,?4,?5,0)').bind(sp.telegram_payment_charge_id, Number(uid) || m.from.id, pk, sp.total_amount, Date.now()).run();
+      if(inserted.meta?.changes===0)return;
     }
     await tg(env, 'sendMessage', { chat_id: m.chat.id, text: `Спасибо за поддержку! ⭐ «${PACKS[pk] ? PACKS[pk].t : pk}» уже в игре — открой её 👇`, reply_markup: kb() });
     if (env.ADMIN_ID) await tg(env, 'sendMessage', { chat_id: env.ADMIN_ID, parse_mode: 'HTML', text: `⭐ <b>Донат ${sp.total_amount} звёзд</b>\nОт: ${who(m.from)}\nПакет: ${esc(PACKS[pk] ? PACKS[pk].t : pk)}` });
@@ -123,7 +125,7 @@ async function onUpdate(env, u) {
   if (t.startsWith('/myid')) return tg(env, 'sendMessage', { chat_id: chat, text: `Твой ID: ${m.from.id}` });
   if (t.startsWith('/stats')) {
     if (String(m.from.id) !== String(env.ADMIN_ID)) return tg(env, 'sendMessage', { chat_id: chat, text: 'Эта команда только для разработчика 🙂', reply_markup: kb() });
-    return tg(env, 'sendMessage', { chat_id: chat, text: await statsText(env), parse_mode: 'HTML' });
+    return tg(env, 'sendMessage', { chat_id: chat, text: await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.'), parse_mode: 'HTML' });
   }
   if (t.startsWith('/')) return tg(env, 'sendMessage', { chat_id: chat, text: 'Не знаю такую команду 🤔\n\n/start — меню и играть\n/bug — сообщить о баге\n/help — как играть', reply_markup: kb() });
   if (String(m.from.id) === String(env.ADMIN_ID) && m.reply_to_message && m.reply_to_message.forward_origin) return; // админ отвечает в своём чате — игнор
@@ -140,19 +142,36 @@ async function dbInit(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS scores (id INTEGER PRIMARY KEY, name TEXT, profit INTEGER, sold INTEGER, lvl INTEGER, money INTEGER, ts INTEGER)').run();
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, name TEXT, first INTEGER, ts INTEGER)').run();
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS pays (charge TEXT PRIMARY KEY, uid INTEGER, pack TEXT, stars INTEGER, ts INTEGER, claimed INTEGER)').run();
+  for(const sql of [
+    'CREATE INDEX IF NOT EXISTS seen_ts ON seen(ts)',
+    'CREATE INDEX IF NOT EXISTS seen_first ON seen(first)',
+    'CREATE INDEX IF NOT EXISTS scores_profit ON scores(profit DESC)',
+    'CREATE INDEX IF NOT EXISTS pays_pending ON pays(uid,claimed)'
+  ]) await env.DB.prepare(sql).run();
   dbReady = true;
 }
 const ONLINE_MS = 5 * 60 * 1000, DAY_MS = 24 * 3600 * 1000;
 async function cnt(env, sql, ...a) { const r = await env.DB.prepare(sql).bind(...a).first(); return r ? r.c : 0; }
-async function counts(env) {
+const answers=new Map();
+async function cached(key,ms,read){
+ const hit=answers.get(key);
+ if(hit && hit.until>Date.now())return hit.value;
+ const value=await read();
+ answers.set(key,{value,until:Date.now()+ms});
+ return value;
+}
+function onlineCount(env){
+ return cached('online',45000,()=>cnt(env,'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1',Date.now()-ONLINE_MS));
+}
+function counts(env){return cached('stats',60000,async()=>{
   const now = Date.now();
   return {
-    online: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - ONLINE_MS),
+    online: await onlineCount(env),
     day: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - DAY_MS),
     fresh: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE first > ?1', now - DAY_MS),
     total: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE id > ?1', 0),
   };
-}
+})}
 async function statsText(env) {
   if (!env.DB) return 'База не подключена';
   await dbInit(env);
@@ -198,7 +217,11 @@ export default {
     // Telegram webhook
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== secret) return new Response('no', { status: 403 });
-      try { await onUpdate(env, await req.json()); } catch (e) { console.log('err', e && e.stack); }
+      const update=await req.json();
+      try{await onUpdate(env,update)}catch(e){
+        if(update.message?.successful_payment)return new Response('Retry',{status:503});
+        console.log('update failed',e.name);
+      }
       return new Response('ok');
     }
     // баг-репорт прямо из игры
@@ -228,7 +251,7 @@ export default {
       await dbInit(env);
       const now = Date.now();
       await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts').bind(user.id, nm(user), now).run();
-      return J({ ok: true, online: await cnt(env, 'SELECT COUNT(*) AS c FROM seen WHERE ts > ?1', now - ONLINE_MS) });
+      return J({ok:true,online:b.quiet===true?null:await onlineCount(env)});
     }
     // донат: счёт на оплату звёздами
     if (url.pathname === '/invoice' && req.method === 'POST') {
@@ -244,8 +267,8 @@ export default {
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
       if (!env.DB) return J({ ok: false, error: 'db' }, 500);
       await dbInit(env);
-      const rows = (await env.DB.prepare('SELECT charge, pack FROM pays WHERE uid=?1 AND claimed=0').bind(user.id).all()).results || [];
-      for (const x of rows) await env.DB.prepare('UPDATE pays SET claimed=1 WHERE charge=?1').bind(x.charge).run();
+      const rows=(await env.DB.prepare('UPDATE pays SET claimed=1 WHERE uid=?1 AND claimed=0 RETURNING charge,pack').bind(user.id).all()).results||[];
+
       return J({ ok: true, items: rows });
     }
     if (url.pathname === '/top' && req.method === 'POST') {
@@ -253,12 +276,12 @@ export default {
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
       if (!env.DB) return J({ ok: false, error: 'db' }, 500);
       await dbInit(env);
-      const top = (await env.DB.prepare('SELECT id,name,profit,sold,lvl FROM scores ORDER BY profit DESC LIMIT 50').all()).results || [];
+      const top=await cached('leaders',60000,async()=>(await env.DB.prepare('SELECT id,name,profit,sold,lvl FROM scores ORDER BY profit DESC LIMIT 50').all()).results || []);
       const meRow = await env.DB.prepare('SELECT profit FROM scores WHERE id=?1').bind(user.id).first();
       let me = null;
       if (meRow) { const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE profit > ?1').bind(meRow.profit).first(); me = { rank: (r ? r.c : 0) + 1, profit: meRow.profit }; }
-      const tot = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores').first();
-      const c = await counts(env);
+      const tot=await cached('total',60000,()=>env.DB.prepare('SELECT COUNT(*) AS c FROM scores').first());
+      const c={online:await onlineCount(env),total:await cached('players',180000,()=>cnt(env,'SELECT COUNT(*) AS c FROM seen'))};
       return J({ ok: true, me, total: tot ? tot.c : 0, online: c.online, players: c.total, top: top.map(p => ({ name: p.name, profit: p.profit, sold: p.sold, lvl: p.lvl, me: p.id === user.id })) });
     }
     if (url.pathname === '/setup') {
