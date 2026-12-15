@@ -2763,6 +2763,7 @@ const CASES=[
  {id:'top',n:'Премиум',price:70000,cats:['phone','gpu','laptop','console','tablet'],c:['#ff6b35','#a8243a'],e:'👑',min:30000},
  {id:'gold',n:'Золотой',stars:15,price:50000,evt:.9,cats:['phone','gpu','laptop','console','tablet'],c:['#ffd60a','#b45309'],e:'🏆',min:20000},
  {id:'dia',n:'Алмазный',stars:39,price:100000,evt:.85,cats:['phone','gpu','laptop'],c:['#64d2ff','#5b3be6'],e:'💎',min:50000},
+ {id:'okup',n:'Окупной',stars:20,price:80000,evt:1.6,cats:['phone','gpu','laptop','console','tablet'],c:['#30d158','#0b6b34'],e:'💸',min:110000,until:1797403547962},
 ];
 const RAR=[[.6,'Обычный','#8e8e93'],[1.2,'Редкий','#2f8cff'],[2.5,'Эпический','#bf5af2'],[1e9,'Легендарный','#ffd60a']];
 const rarOf=r=>RAR.find(x=>r<x[0]);
@@ -2779,6 +2780,7 @@ casePool=function(cs){if(cs.stars)return _casePool46(cs);if(cs.pool46)return cs.
  const sl=lo.reduce((a,x)=>a+x.w,0)||1,sh=hi.reduce((a,x)=>a+x.w,0)||1,ph=hi.length?.22:0;
  for(const x of lo)x.w=x.w/sl*(1-ph);for(const x of hi)x.w=x.w/sh*ph;
  cs.pool=lo.concat(hi);cs.pool46=1;cs.ev=cs.pool.reduce((a,x)=>a+x.w*x.m.b*vf,0);return cs.pool};
+function okLeft(t){const m=Math.max(0,Math.floor((t-Date.now())/6e4));return `${Math.floor(m/60)} ч ${String(m%60).padStart(2,'0')} мин`}
 function caseRoll(cs){const p=casePool(cs),tw=p.reduce((a,x)=>a+x.w,0);let r=R()*tw;for(const x of p){r-=x.w;if(r<=0)return x}return p[p.length-1]}
 let CS=null;
 function caseBuy(id,free){const cs=CASES.find(z=>z.id===id);if(!cs||CS&&CS.ph==='spin')return;
@@ -2802,7 +2804,7 @@ function vCase(){
  <div class="card sub" style="line-height:1.5">Открываешь кейс — выпадает случайная техника в отличном состоянии. Может выпасть дешевле кейса, а может — в разы дороже. Выпавшее можно забрать на склад и перепродать или сдать сразу.</div>
  ${CASES.filter(c=>!c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.88>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
  <h2>⭐ Донат-кейсы</h2>
- ${CASES.filter(c=>c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">только дорогая техника · до ${esc(best.m.n)}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
+ ${CASES.filter(c=>c.stars&&(!c.until||Date.now()<c.until||((S.fcase||{})[c.id]||0))).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">${cs.until?`всегда окупается · техника от 100 000 ₽ до ${esc(best.m.n)}${Date.now()<cs.until?`<div style="margin-top:4px;font-weight:800;color:#fff">⏳ ещё ${okLeft(cs.until)}</div>`:''}`:`только дорогая техника · до ${esc(best.m.n)}`}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
  <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычно выпадает дешевле кейса, но примерно каждый 4–5-й окупается, а иногда выпадает в 2–3 раза дороже.</div></div>`}
 Object.assign(A,{
  cbuy(v){caseBuy(v)},cfree(v){caseBuy(v,true)},
@@ -2819,6 +2821,7 @@ const PACKS=[
  {id:'cap10',n:'Склад +10 мест',e:'📦',st:49,g:{cap:10}},
  {id:'c_gold',n:'Золотой кейс',e:'🏆',st:15,g:{cs:'gold'},hide:1},
  {id:'c_dia',n:'Алмазный кейс',e:'💎',st:39,g:{cs:'dia'},hide:1},
+ {id:'c_okup',n:'Окупной кейс',e:'💸',st:20,g:{cs:'okup'},hide:1},
 ];
 let DONB=0;
 function grantPack(pid,charge){S.paidC=S.paidC||[];if(charge&&S.paidC.includes(charge))return;
