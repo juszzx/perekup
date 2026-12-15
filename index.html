@@ -769,16 +769,17 @@ const PHC=new Map();
 function photo(it,i,w){
  w=w||480;const s=sdOf(it),k=[it.id,i,w,it.pq?1:0,it.cond,it.bh||0,(it.def||[]).map(d=>d.k).join(''),it.cat==='pc'?it.parts.map(p=>(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|');
  if(PHC.has(k))return PHC.get(k);
- const H=Math.round(w*.75),cv=document.createElement('canvas');cv.width=w;cv.height=H;const c=cv.getContext('2d');
+ const H=Math.round(w*.75),cv=document.createElement('canvas');cv.width=w;cv.height=H;let bg;try{const c=cv.getContext('2d');if(!c)return PHB;
  const r=mb32(s*7+i*131+(it.pq?99:0)),q=it.pq?.95:.22+(s%1000)/1000*.5;
  if(it.cat==='phone'&&i===2)shotBat(c,w,H,it);
  else{const sc=it.pq?'studio':(it.cat==='case'||it.cat==='pc'||it.cat==='monitor')?'room':SCN[s%SCN.length];
   c.save();const tl=it.pq?0:(r()-.5)*.06;c.translate(w/2,H/2);c.rotate(tl);c.scale(1.06,1.06);c.translate(-w/2,-H/2);
-  {const bg=document.createElement('canvas');bg.width=w;bg.height=H;const bc=bg.getContext('2d');scene(bc,w,H,sc,r);c.filter=`blur(${it.pq?2.4:1.2}px)`;c.drawImage(bg,0,0);c.filter='none'}
-  drawItem(c,it,i,w,H,r);c.restore();fx(c,w,H,r,q);
+  {bg=document.createElement('canvas');bg.width=w;bg.height=H;const bc=bg.getContext('2d');if(!bc)return PHB;scene(bc,w,H,sc,r);c.filter=`blur(${it.pq?2.4:1.2}px)`;c.drawImage(bg,0,0);bg.width=0;c.filter='none'}
+  drawItem(c,it,i,w,H,r);c.restore();try{fx(c,w,H,r,q)}catch(err){if(err.name!=='InvalidStateError')throw err}
   if(it.pq){c.fillStyle='rgba(255,255,255,.5)';c.font='600 11px Arial';c.textAlign='right';c.textBaseline='alphabetic';c.fillText('фото: перекуп-техника',w-8,H-8)}}
  let u='';try{u=cv.toDataURL('image/jpeg',.8)}catch(e){}
- PHC.set(k,u);if(PHC.size>900)PHC.delete(PHC.keys().next().value);return u;
+ if(!u||u==="data:,")return PHB;PHC.set(k,u);if(PHC.size>280)PHC.delete(PHC.keys().next().value);return u;
+ }catch(err){if(err.name!=="InvalidStateError")throw err;return PHB}finally{cv.width=0;if(bg)bg.width=0}
 }
 const galOld=(it,n)=>`<div class="gal">${Array.from({length:n||nPh(it)},(_,i)=>`<img alt="" src="${photo(it,i,560)}">`).join('')}</div><div class="sub" style="margin:-6px 4px 10px">📷 ${n||nPh(it)} фото · листай вбок</div>`;
 
@@ -866,7 +867,8 @@ function cloudNotice(msg){
 }
 function cloudCall(method,...args){
  return new Promise((ok,no)=>{
-  const timer=setTimeout(()=>no(Error('тайм-аут')),6500);
+  if(document.hidden&&cloudBusy)return no(Error('пауза'));
+  const timer=setTimeout(()=>no(Error('тайм-аут')),18000);
   try{tg.CloudStorage[method](...args,(err,v)=>{
    clearTimeout(timer);
    if(err||method==='setItem'&&v!==true)no(Error(method));else ok(v)
@@ -916,23 +918,26 @@ async function cloudWriteKey(key,value){
   if(attempt)await cloudDelay(attempt===1?950:3200);
   try{await cloudCall('setItem',key,value);return}
   catch(err){
+   if(err.message==='пауза')throw err;
    try{if(await cloudCall('getItem',key)===value)return}catch{}
    if(attempt===2)throw err
   }
  }
 }
+let cloudJob=null,cloudFailures=0;
 async function cloudFlush(){
  if(document.hidden||!cloudOK||cloudBusy||!cloudPending)return;
  cloudState='Синхронизация';
- const s=cloudPending;cloudPending='';cloudBusy=true;cloudT=Date.now();
+ if(!cloudJob){cloudJob={s:cloudPending,next:0};cloudPending=''}
+ const {s}=cloudJob;cloudBusy=true;cloudT=Date.now();
  let stage='сжатие';
  try{
-  const packed=await cloudPack(s),slot=recoveryMode?(cloudHead==='rA'?'rB':'rA'):(cloudHead==='vA'?'vB':'vA');
+  const packed=cloudJob.data||(cloudJob.data=await cloudPack(s)),slot=recoveryMode?(cloudHead==='rA'?'rB':'rA'):(cloudHead==='vA'?'vB':'vA');
   const parts=packed.match(/[\s\S]{1,3700}/gu);
   if(parts.length>400)throw Error('размер');
-  for(let i=0;i<parts.length;i++){
+  for(let i=cloudJob.next;i<parts.length;i++){
    stage='запись '+(i+1)+'/'+parts.length;
-   await cloudWriteKey(slot+i,parts[i]);
+   await cloudWriteKey(slot+i,parts[i]);cloudJob.next=i+1;
    await cloudDelay(180)
   }
   for(let i=0;i<parts.length;i+=6){
@@ -952,12 +957,15 @@ async function cloudFlush(){
   const meta=JSON.stringify({n:parts.length,hash:hs(packed),ts:JSON.parse(s).ts});
   await cloudWriteKey(slot+'meta',meta);
   if(await cloudRead('getItem',slot+'meta')!==meta)throw Error('несовпадение');
-  cloudHead=slot;cloudT=Date.now();cloudState=recoveryMode?'Отдельная копия проверена':'Копия проверена'
+  if(cloudPending===s)cloudPending='';cloudJob=null;cloudFailures=0;cloudHead=slot;cloudT=Date.now()+30000;cloudState=recoveryMode?'Отдельная копия проверена':'Копия проверена'
  }catch(err){
-  cloudPending=cloudPending||s;cloudT=Date.now()+45000;
+  cloudPending=cloudPending||s;
+  if(document.hidden||err.message==='пауза'){cloudT=0;cloudState='Пауза до возврата';return}
+  cloudFailures++;
+  cloudT=Date.now()+45000;
   const why=['размер','тайм-аут','несовпадение','setItem','getItem','getItems'].includes(err.message)?err.message:'ошибка';
   cloudState='Ожидает повтора';
-  if(!document.hidden)cloudNotice(stage+' · '+why+' · повтор через минуту')
+  if(cloudFailures>=2)cloudNotice(stage+' · '+why+' · повтор через минуту')
  }finally{cloudBusy=false;if(cloudPending)cloudQueue(cloudPending)}
 }
 async function readCloudSave(){
@@ -3027,7 +3035,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.5';
+const BUILD='4.15.6';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4347,7 +4355,7 @@ function drawUsb(c,cx,cy,L,ang,u){const sd=hs(u.id),col=USBC[sd%USBC.length],W=L
  c.restore()}
 function usbPhoto(u,w){w=w||360;const k='usb|'+u.id+'|'+(u.os||'')+'|'+w;if(PHC.has(k))return PHC.get(k);
  const H=Math.round(w*.75),cv=document.createElement('canvas');cv.width=w;cv.height=H;const c=cv.getContext('2d'),sd=hs(u.id),r=mb32(sd);
- const bg=document.createElement('canvas');bg.width=w;bg.height=H;scene(bg.getContext('2d'),w,H,SCN[sd%SCN.length],r);c.filter='blur(1.2px)';c.drawImage(bg,0,0);c.filter='none';
+ const bg=document.createElement('canvas');bg.width=w;bg.height=H;scene(bg.getContext('2d'),w,H,SCN[sd%SCN.length],r);c.filter='blur(1.2px)';c.drawImage(bg,0,0);bg.width=0;c.filter='none';
  drawUsb(c,w*.46+(r()-.5)*w*.06,H*.52+(r()-.5)*H*.08,w*.5,(r()-.5)*.8,u);fx(c,w,H,r,.25+r()*.4);
  let d='';try{d=cv.toDataURL('image/jpeg',.82)}catch(e){}PHC.set(k,d);return d}
 let USBCAT='';function usbCatImg(){if(!USBCAT){const cv=document.createElement('canvas');cv.width=240;cv.height=180;drawUsb(cv.getContext('2d'),112,100,128,-.35,{id:'cat_usb',os:'win'});try{USBCAT=cv.toDataURL('image/png')}catch(e){}}return USBCAT}
