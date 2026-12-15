@@ -871,7 +871,30 @@ function save(){
  }
 }
 function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
-function cloudGet(pre,cb){tg.CloudStorage.getItem(pre+'n',(e,n)=>{n=+n;if(e||!n)return cb(null);const ks=[...Array(n)].map((_,i)=>pre+i);tg.CloudStorage.getItems(ks,(e2,vals)=>{if(e2||!vals)return cb(null);try{const c=JSON.parse(ks.map(k=>vals[k]||'').join(''));cb(c&&c.v===1&&c.market?c:null)}catch(x){cb(null)}})})}
+function cloudGet(pre,cb){
+ let settled=false;
+ function finish(value,failed=false){
+  if(settled)return;settled=true;
+  try{cb(value,failed)}catch(err){errRep('Облако: применение '+pre+' · '+String(err?.name||'Error'))}
+ }
+ function fail(stage){if(settled)return;errRep('Облако: '+pre+' · '+stage);finish(null,true)}
+ try{tg.CloudStorage.getItem(pre+'n',(e,raw)=>{
+  if(e)return fail('чтение размера');
+  if(raw==null||raw===''||raw==='0'||raw===0)return finish(null);
+  const n=Number(raw);
+  if(!Number.isSafeInteger(n)||n<1||n>1024)return fail('неверный размер');
+  const keys=Array.from({length:n},(_,i)=>pre+i);
+  try{tg.CloudStorage.getItems(keys,(err,vals)=>{
+   if(err||!vals)return fail('чтение частей');
+   try{
+    if(keys.some(k=>typeof vals[k]!=='string'||!vals[k]))return fail('неполное сохранение');
+    const c=JSON.parse(keys.map(k=>vals[k]).join(''));
+    if(!c||c.v!==1||!Array.isArray(c.market))return fail('формат сохранения');
+    finish(c)
+   }catch{fail('разбор сохранения')}
+  })}catch{fail('запрос частей')}
+ })}catch{fail('запрос размера')}
+}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!S||S.v!==1){try{const s=localStorage.getItem(KEY+'_bk');if(s){const c=JSON.parse(s);if(c&&c.v===1)S=c}}catch(e){}}
@@ -879,12 +902,15 @@ function load(){
  if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());fixData();S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
  if(hasCloud()){
   let done=false;
-  const fin=c=>{if(done)return;done=true;
+  const fin=(c,failed=false)=>{if(done)return;done=true;
    // берём облако, если тут новая игра, или если облако свежее и это та же (не сброшенная) игра
    if(c&&(S.fresh||(c.ts>(S.ts||0)&&(c.day||0)>=(S.day||0)))){const was=S.fresh;S=c;delete S.fresh;fullMig();try{applyTheme();setWall()}catch(e){}render();if(was)setTimeout(()=>toast('Прогресс восстановлен из облака ☁️'),900)}
-   delete S.fresh;cloudOK=true;cloudT=0;save()};
-  tgTry(()=>cloudGet('c',c=>{if(c&&!(S.fresh&&(c.day||0)<=1&&(c.xp||0)<20))return fin(c);cloudGet('b',b=>{if(b&&(!c||(b.day||0)>(c.day||0)))fin(b);else fin(c)})}));
-  setTimeout(()=>{if(!done&&!S.fresh){cloudOK=true}},15000);
+   if(!failed)delete S.fresh;cloudOK=!failed;cloudT=0;save()};
+  cloudGet('c',(c,failed)=>{
+   if(c&&!(S.fresh&&(c.day||0)<=1&&(c.xp||0)<20))return fin(c);
+   cloudGet('b',(b,backupFailed)=>fin(b&&(!c||(b.day||0)>(c.day||0))?b:c,failed||backupFailed))
+  });
+  setTimeout(()=>{if(!done)errRep('Облако: нет ответа за 15 секунд')},15000);
  }else delete S.fresh;
 }
 
@@ -2879,7 +2905,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.1';
+const BUILD='4.15.2';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4288,7 +4314,17 @@ A.newsCheck=async function(){
 
 const BOOTERR=[];let ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
-window.addEventListener('error',e=>errRep('Ошибка: '+(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+' '+((e.error&&e.error.stack)||'').split('\n').slice(0,3).join(' | ')));
+const maskedSeen=new Set();
+window.addEventListener('error',e=>{
+ const page=typeof cur==='string'?cur:'home',ctx=page+(sheetFn?' / окно':'')+' · '+document.visibilityState;
+ if(/^Script error[.]?$/i.test(e.message||'')&&!e.lineno&&!e.error){
+  if(maskedSeen.has(ctx))return;
+  maskedSeen.add(ctx);
+  if(maskedSeen.size===1)errRep('Внешний скрипт: браузер скрыл детали · '+ctx+' · '+Math.floor(performance.now()/1000)+' с после запуска');
+  return
+ }
+ errRep('Ошибка: '+(e.message||'')+' @'+(e.lineno||0)+':'+(e.colno||0)+' · '+ctx+' '+((e.error&&e.error.stack)||'').split('\n').slice(0,3).join(' | '))
+});
 window.addEventListener('unhandledrejection',e=>errRep('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||String(e.reason)).slice(0,600)));
 const safe=(n,f)=>{try{f()}catch(e){BOOTERR.push(n+': '+(e&&e.message)+' '+((e&&e.stack)||'').split('\n').slice(0,2).join(' | '))}};
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
