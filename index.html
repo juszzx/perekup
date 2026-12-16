@@ -857,7 +857,10 @@ function genListing(){
 }
 
 /* ================== сохранение ================== */
-let cloudT=0,cloudOK=false;
+let cloudT=0,cloudOK=false,restoreFinished=false,localAtBoot=false,localChanged=false;
+const saveDB=()=>new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('IndexedDB'));const q=indexedDB.open('perekup_backup_v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('saves');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);q.onblocked=()=>reject(Error('blocked'))});
+async function idbSave(value){const db=await saveDB();try{await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),st=tx.objectStore('saves'),q=st.get(KEY);q.onsuccess=()=>{const old=parseCloud(q.result),next=parseCloud(value);if(next&&(!old||(next.ts||0)>=(old.ts||0)))st.put(value,KEY)};tx.oncomplete=ok;tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error)})}finally{db.close()}}
+async function idbLoad(){const db=await saveDB();try{return await new Promise((ok,no)=>{const q=db.transaction('saves').objectStore('saves').get(KEY);q.onsuccess=()=>ok(parseCloud(q.result));q.onerror=()=>no(q.error)})}finally{db.close()}}
 const hasCloud=()=>!!(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'));
 let recoveryMode=false,localOK=false,cloudState=hasCloud()?'Проверяем облако':'Только на устройстве';
 const progressed=c=>!!c&&(c.day>1||c.xp>35000||c.money!==25000||c.inv?.length||c.sale?.length||c.st?.b||c.st?.s);
@@ -1000,10 +1003,12 @@ async function readCloudSave(){
  return {c,broken}
 }
 function save(){
+ if(!restoreFinished&&!localAtBoot&&!localChanged)return;
  if(!S.fresh)S.ts=Math.max(Date.now(),(S.ts||0)+1);
  const s=JSON.stringify(S);
  try{localStorage.setItem(KEY,s);localOK=true}catch(e){localOK=false}
  try{if(!S.fresh)localStorage.setItem(KEY+'_bk',s)}catch(e){}
+ if(!S.fresh)idbSave(s).catch(()=>{if(!localOK)cloudNotice('локальное сохранение недоступно')});
  // в облако пишем только после того, как прочитали, что там лежит, — иначе новая игра затрёт прогресс
  if(hasCloud()&&cloudOK&&(!recoveryMode||progressed(S)))cloudQueue(s)
 }
@@ -1013,10 +1018,16 @@ function load(){
  if(!parseCloud(JSON.stringify(S)))S=null;
  try{const backup=parseCloud(localStorage.getItem(KEY+'_bk'));if(backup&&(!S||(S.fresh&&progressed(backup))||((backup.ts||0)>(S.ts||0)&&backup.day>=S.day)))S=backup}catch{}
  if(S?.fresh&&progressed(S))delete S.fresh;
+ localAtBoot=!!S&&!S.fresh;
  const localStamp=S?.ts||0;
  if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());fixData();S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
- if(hasCloud()){
+ {
   const restore=async()=>{
+   if(!restoreFinished&&!localChanged){
+    const backup=await Promise.race([idbLoad().catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),2000))]);
+    if(backup&&(!localAtBoot||(backup.ts||0)>localStamp)&&!localChanged){const prev=S;try{S=backup;delete S.fresh;fullMig();applyTheme();setWall();render();localAtBoot=true}catch{S=prev}}
+   }
+   if(!hasCloud()){restoreFinished=true;delete S.fresh;save();return;}
    let result;
    try{result=await readCloudSave()}catch{
     cloudNotice('чтение недоступно, повтор через минуту');
@@ -1030,16 +1041,16 @@ function load(){
      setTimeout(()=>toast('Старая копия неполная. Проверь прежнее устройство. Новый прогресс сохранится отдельно.'),1200)
     }
    }
-   if(c&&(S.fresh&&!progressed(S)||(!(recoveryMode&&!progressed(c)&&progressed(S))&&c.ts>Math.max(localStamp,S.ts||0)&&c.day>=S.day))){
+   if(c&&!localChanged&&(!localAtBoot||(c.ts||0)>Math.max(localStamp,S.ts||0)&&c.day>=S.day)){
     const was=S.fresh,prev=S;
     try{S=c;delete S.fresh;fullMig();applyTheme();setWall();render()}
     catch{S=prev;cloudNotice('не удалось применить сохранение');return}
     if(was)setTimeout(()=>toast('Прогресс восстановлен из облака ☁️'),900)
    }
-   delete S.fresh;cloudOK=true;cloudT=0;save()
+   restoreFinished=true;delete S.fresh;cloudOK=true;cloudT=0;save()
   };
   restore();
- }else delete S.fresh;
+ }
 }
 
 /* ================== обои ================== */
@@ -1652,6 +1663,7 @@ function newBuyer(s){
  hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${S.chats[0].who} предлагает ${fm(offer)} за «${s.it.m}»`,'chat',S.chats[0].id);
 }
 function tick(){
+ if(!restoreFinished&&!localAtBoot&&!localChanged)return;
  S.tk++;studioTick17();
  const m0=S.min;if(!travelling)S.min=Math.min(S.min+5,TMAX);
  if(m0<NIGHT&&S.min>=NIGHT)toast('Ночь. Продавцы спят — пора в «Сон»','sleep');
@@ -3035,7 +3047,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.7';
+const BUILD='5.0.8';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4609,6 +4621,7 @@ newBuyer=function(s){
 };
 const partial16=c=>Math.ceil(c.price*(c.checked16?.15:.25));
 
+document.addEventListener('click',e=>{if(!restoreFinished&&!localAtBoot&&e.target.closest('[data-a],[data-act],[data-b16],[data-studio]')){localChanged=true;delete S.fresh}},true);
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>eval(f+'()'));
 
@@ -4618,6 +4631,7 @@ setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){c
  d.innerHTML='<div style="font-size:48px">😵</div><b style="font-size:20px">Игра не загрузилась</b><div style="opacity:.7;font-size:14px">Отчёт уже ушёл разработчику. Попробуй перезапустить.</div><button id="rbt" style="background:#2f8cff;color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:700">Перезапустить</button><button id="rst" style="background:none;color:#ff6b6b;border:0;font-size:14px;margin-top:10px">Начать заново (прогресс удалится)</button>';
  document.body.appendChild(d);$('rbt').onclick=()=>location.reload();let k=0;$('rst').onclick=()=>{if(++k<2){$('rst').textContent='Точно? Нажми ещё раз';return}try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_bk')}catch(e){}location.reload()};errRep('Пустой экран после запуска. '+BOOTERR.join(' ;; '))}},6000);
 setInterval(tick,6000);
+window.addEventListener('pagehide',()=>{if(S)save()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){save();clearTimeout(cloudTimer);return}
  if(cloudPending)cloudQueue(cloudPending);
