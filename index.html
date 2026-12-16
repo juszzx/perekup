@@ -6,7 +6,7 @@
 <title>Перекуп: Техника</title>
 <meta name="theme-color" content="#0b1020">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.4,.5,1);--f:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 --bg:#fff;--card:#f4f5f7;--ink:#000;--mut:#8b8f97;--line:rgba(0,0,0,.08);--acc:#0099f7;--grn:#00b956;--red:#ff3b30;--yel:#ffcc00;--org:#ff9500;--chip:#eef0f3}
@@ -1235,7 +1235,7 @@ function patch(a,b){
  while(a.childNodes.length>i)a.removeChild(a.lastChild);
 }
 const LASTH=new WeakMap();
-function morph(el,html){if(LASTH.get(el)===html)return;LASTH.set(el,html);const t=document.createElement('div');t.innerHTML=html;patch(el,t)}
+function morph(el,html){if(LASTH.get(el)===html)return;LASTH.set(el,html);const t=document.createElement('template');t.innerHTML=html;patch(el,t.content)}
 function drawSheet(){if(!sheetFn)return;stampAll();const b=$('shB'),bot=b.scrollHeight-b.scrollTop-b.clientHeight<60;morph(b,sheetFn());if(bot&&b.querySelector('.chat'))b.scrollTop=b.scrollHeight}
 function closeSheet(){sheetFn=null;$('ov').classList.remove('on');$('sh').classList.remove('on');if(tg&&!cur)tgTry(()=>tg.BackButton.hide());render()}
 $('ov').onclick=closeSheet;$('shX').onclick=closeSheet;$('hhit').onclick=()=>{if(cur||sheetFn)goHome()};
@@ -1284,7 +1284,7 @@ function vMarket(){const t=TAB.market,un=unread();
  const body=t==='home'?mHome():t==='fav'?mFav():t==='my'?mMy():t==='chats'?mChats():mProf();
  return `<div class="av tabbed">${body}</div><nav class="tb">${tb.map(([k,n,b])=>`<button class="tbi ${t===k?'on':''}" data-mt="${k}">${TBI[k]}${n}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>`}
 function card(x){const fav=S.fav.includes(x.id),it=x.it;
- return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" src="${photo(it,0,360)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.urgent?'<span class="tag r">Срочно</span>':''}${x.deal?'<span class="tag g">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}</div></div>
+ return `<div class="lc" data-l="${x.id}"><div class="ph"><img alt="" loading="lazy" decoding="async" src="${photo(it,0,240)}"><button class="fav" data-fav="${x.id}">${HEART(fav)}</button><div class="bd">${x.urgent?'<span class="tag r">Срочно</span>':''}${x.deal?'<span class="tag g">Договорились</span>':''}${x.here?'<span class="tag b">Вы на месте</span>':''}</div></div>
  <div class="pr">${fm(x.deal||x.ask)}</div><div class="nm">${esc(it.m)}${it.cat==='phone'?', '+colName(pcol(it)).toLowerCase():''}</div>${lvl(S.xp)>=2?`<div style="margin-top:3px">${pe(x)}</div>`:''}<div class="ct">${x.city?esc(x.city)+' · доставка':x.scam?'Другой город · доставка':`${esc(x.area)}, ${x.km} км`}</div><div class="ct">${ago(x)}</div></div>`}
 function mHome(){const L=lvl(S.xp),ql=q.trim().toLowerCase();
  const list=S.market.filter(x=>cityOk(x)&&(filt==='all'||x.it.cat===filt)&&(!ql||(x.it.m+' '+(x.lt||'')).toLowerCase().includes(ql)));
@@ -2539,8 +2539,8 @@ const _render41=render;render=function(f){const r=_render41(f);syncTg();return r
 const _setWall41=setWall;setWall=function(){_setWall41();tgCol='';syncTg()};
 
 /* больше объявлений + подгрузка ленты порциями */
-let MLIM=40;
-function moreFeed(){MLIM+=40;render(1)}
+let MLIM=16;
+function moreFeed(){MLIM+=16;render()}
 A.more=moreFeed;
 document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.classList||cur!=='market')return;if(t.scrollTop+t.clientHeight>t.scrollHeight-900&&document.querySelector('[data-a="more"]'))moreFeed()},true);
 
@@ -3035,9 +3035,9 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.5';
+const BUILD='5.0.6';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
- fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
+ setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
 let CHF='sell';
 const buyTalks=()=>S.market.filter(x=>x.talk&&x.talk.length).sort((a,b)=>(b.deal?1:0)-(a.deal?1:0)||(b.lt||0)-(a.lt||0));
