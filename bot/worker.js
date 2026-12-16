@@ -155,6 +155,11 @@ async function onUpdate(env, u) {
       return tg(env,'sendMessage',{chat_id:chat,text:'Рассылки отключены. /subscribe — включить снова.'});
     }
     if(q.data.startsWith('bc:'))return broadcastStep(env,q);
+    if(q.data==='admin:stats'){
+      if(!env.ADMIN_ID||String(q.from.id)!==String(env.ADMIN_ID)||q.message.chat.type!=='private')return;
+      const commands='\n\n<b>⚙️ Команды администратора</b>\n/stats — статистика\n/admin — админ-меню\n/broadcast текст — рассылка (или ответ на медиа)\n/givecase ID gold|dia|okup количество — выдать кейс\n/myid — свой ID\n\nОтвет на репорт — через «Ответить».';
+      return tg(env,'editMessageText',{chat_id:chat,message_id:q.message.message_id,text:await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна.')+commands,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'🔄 Обновить статистику',callback_data:'admin:stats'}]]}});
+    }
     if (q.data === 'bug') await askBug(env, chat);
     if (q.data === 'help') await tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: kb() });
     return;
@@ -213,9 +218,10 @@ async function onUpdate(env, u) {
       return tg(env,'sendMessage',{chat_id:chat,text:'Поставлено в очередь: '+added+' / '+qty+' · '+pack+' · ID '+id+'. Игроку нужно открыть игру.'});
     } catch(e) {return tg(env,'sendMessage',{chat_id:chat,text:'Ошибка базы. Начисление не подтверждено.'});}
   }
-  if (t.startsWith('/stats')) {
+  if (/^\/(stats|admin)(?:@\w+)?(?:\s|$)/.test(t)) {
     if (String(m.from.id) !== String(env.ADMIN_ID)) return tg(env, 'sendMessage', { chat_id: chat, text: 'Эта команда только для разработчика 🙂', reply_markup: kb() });
-    return tg(env, 'sendMessage', { chat_id: chat, text: await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.'), parse_mode: 'HTML' });
+    const commands='\n\n<b>⚙️ Команды администратора</b>\n/stats — статистика\n/admin — админ-меню\n/broadcast текст — рассылка (или ответ на медиа)\n/givecase ID gold|dia|okup количество — выдать кейс\n/myid — свой ID\n\nОтвет на репорт — через «Ответить».';
+    return tg(env,'sendMessage',{chat_id:chat,text:await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.')+commands,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'🔄 Обновить статистику',callback_data:'admin:stats'}]]}});
   }
   if (t.startsWith('/')) return tg(env, 'sendMessage', { chat_id: chat, text: 'Не знаю такую команду 🤔\n\n/start — меню и играть\n/bug — сообщить о баге\n/help — как играть', reply_markup: kb() });
   if (String(m.from.id) === String(env.ADMIN_ID) && !(m.reply_to_message?.text || '').startsWith('🐞 Опиши баг')) {
@@ -281,9 +287,8 @@ async function statsText(env) {
   if (!env.DB) return 'База не подключена';
   await dbInit(env);
   const c = await counts(env);
-  const top = (await env.DB.prepare('SELECT name,profit FROM scores ORDER BY profit DESC LIMIT 3').all()).results || [];
-  const don = await env.DB.prepare('SELECT COUNT(*) AS c, COALESCE(SUM(stars),0) AS s FROM pays').first();
-  return `📊 <b>Статистика</b>\n\n🟢 Онлайн за 11 мин: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>\n⭐ Донатов: <b>${don ? don.c : 0}</b> на <b>${don ? don.s : 0}</b> звёзд` + (top.length ? `\n\n🏆 Топ:\n` + top.map((p, i) => `${i + 1}. ${esc(p.name)} — ${Math.round(p.profit).toLocaleString('ru-RU')} ₽`).join('\n') : '');
+  const don = await env.DB.prepare('SELECT COUNT(*) AS c, COALESCE(SUM(stars),0) AS s FROM pays WHERE stars > 0').first();
+  return `📊 <b>Статистика</b>\n\n🟢 Онлайн за 11 мин: <b>${c.online}</b>\n📅 За 24 часа: <b>${c.day}</b>\n🆕 Новых за 24 часа: <b>${c.fresh}</b>\n👥 Всего игроков: <b>${c.total}</b>\n⭐ Донатов: <b>${don ? don.c : 0}</b> на <b>${don ? don.s : 0}</b> звёзд`;
 }
 const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...CORS, 'content-type': 'application/json' } });
 const nm = u => ((u.first_name || 'Игрок') + (u.last_name ? ' ' + u.last_name[0] + '.' : '')).slice(0, 24);
@@ -339,16 +344,7 @@ export default {
       return new Response(JSON.stringify({ ok: true }), { headers: { ...CORS, 'content-type': 'application/json' } });
     }
     // однократная настройка: вебхук + команды
-    if (url.pathname === '/score' && req.method === 'POST') {
-      let b = {}; try { b = await req.json(); } catch (e) {}
-      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
-      if (!env.DB) return J({ ok: false, error: 'db' }, 500);
-      await dbInit(env);
-      const n = (v, mx) => Math.max(-mx, Math.min(mx, Math.round(+v || 0)));
-      await env.DB.prepare('INSERT INTO scores (id,name,profit,sold,lvl,money,ts) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(id) DO UPDATE SET name=excluded.name, profit=excluded.profit, sold=excluded.sold, lvl=excluded.lvl, money=excluded.money, ts=excluded.ts WHERE scores.profit IS NOT excluded.profit OR scores.sold IS NOT excluded.sold OR scores.lvl IS NOT excluded.lvl OR scores.name IS NOT excluded.name')
-        .bind(user.id, nm(user), n(b.profit, 1e10), n(b.sold, 1e6), n(b.lvl, 100), n(b.money, 1e10), Date.now()).run();
-      return J({ ok: true });
-    }
+    if (url.pathname === '/score' && req.method === 'POST') return J({ok:true,disabled:true});
     if (url.pathname === '/ping' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
@@ -356,7 +352,7 @@ export default {
       await dbInit(env);
       const now = Date.now();
       const beat=await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts WHERE seen.ts <= excluded.ts-480000').bind(user.id, nm(user), now).run();
-      return J({ok:true,recorded:beat.meta?.changes!==0,online:b.quiet===true?null:await onlineCount(env)});
+      return J({ok:true,recorded:beat.meta?.changes!==0});
     }
     // донат: счёт на оплату звёздами
     if (url.pathname === '/invoice' && req.method === 'POST') {
@@ -376,19 +372,7 @@ export default {
 
       return J({ ok: true, items: rows });
     }
-    if (url.pathname === '/top' && req.method === 'POST') {
-      let b = {}; try { b = await req.json(); } catch (e) {}
-      const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
-      if (!env.DB) return J({ ok: false, error: 'db' }, 500);
-      await dbInit(env);
-      const top=await cached('leaders',60000,async()=>(await env.DB.prepare('SELECT id,name,profit,sold,lvl FROM scores ORDER BY profit DESC LIMIT 50').all()).results || []);
-      const meRow = await env.DB.prepare('SELECT profit FROM scores WHERE id=?1').bind(user.id).first();
-      let me = null;
-      if (meRow) { const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE profit > ?1').bind(meRow.profit).first(); me = { rank: (r ? r.c : 0) + 1, profit: meRow.profit }; }
-      const tot=await cached('total',60000,()=>env.DB.prepare('SELECT COUNT(*) AS c FROM scores').first());
-      const c={online:await onlineCount(env),total:await cached('players',180000,()=>cnt(env,'SELECT COUNT(*) AS c FROM seen'))};
-      return J({ ok: true, me, total: tot ? tot.c : 0, online: c.online, players: c.total, top: top.map(p => ({ name: p.name, profit: p.profit, sold: p.sold, lvl: p.lvl, me: p.id === user.id })) });
-    }
+    if (url.pathname === '/top' && req.method === 'POST') return J({ok:true,disabled:true,me:null,total:0,top:[]});
     if (url.pathname === '/setup') {
       const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
       const cmd = await tg(env, 'setMyCommands', { commands: [
