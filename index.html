@@ -503,7 +503,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
 <script>
 {
 /* ================== Telegram ================== */
-const W=null;
+const W=window.Telegram&&window.Telegram.WebApp;
 const tg=W&&W.initData?W:null;
 const tgTry=f=>{try{f()}catch(e){}};
 if(W){tgTry(()=>W.ready());tgTry(()=>W.expand());tgTry(()=>W.setHeaderColor('#0c0e13'));tgTry(()=>W.setBackgroundColor('#0c0e13'));tgTry(()=>W.disableVerticalSwipes&&W.disableVerticalSwipes())}
@@ -2915,7 +2915,7 @@ const CASES=[
  {id:'top',n:'Премиум',price:70000,cats:['phone','gpu','laptop','console','tablet'],c:['#ff6b35','#a8243a'],e:'👑',min:30000},
  {id:'gold',n:'Золотой',stars:15,price:50000,evt:.9,cats:['phone','gpu','laptop','console','tablet'],c:['#ffd60a','#b45309'],e:'🏆',min:20000},
  {id:'dia',n:'Алмазный',stars:39,price:100000,evt:.85,cats:['phone','gpu','laptop'],c:['#64d2ff','#5b3be6'],e:'💎',min:50000},
- {id:'okup',n:'Окупной',stars:20,price:80000,evt:1.6,cats:['phone','gpu','laptop','console','tablet'],c:['#30d158','#0b6b34'],e:'💸',min:110000,until:1797406216937},
+ {id:'okup',n:'Окупной',stars:20,price:80000,evt:1.6,cats:['phone','gpu','laptop','console','tablet'],c:['#30d158','#0b6b34'],e:'💸',min:110000,until:1797492616937},
 ];
 const RAR=[[.6,'Обычный','#8e8e93'],[1.2,'Редкий','#2f8cff'],[2.5,'Эпический','#bf5af2'],[1e9,'Легендарный','#ffd60a']];
 const rarOf=r=>RAR.find(x=>r<x[0]);
@@ -3044,7 +3044,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.1';
+const BUILD='5.0.2';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
