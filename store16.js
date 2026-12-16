@@ -78,9 +78,9 @@ export function shop({M,SLOT,drawItem,mb32,hs,esc,fm,price16,jobs16,pack16,ready
 <main>${home?`<button class="promo" data-b16="orders"><span><b>Мои заказы ›</b>${active?'Собери ПК за '+fm(j.budget)+' до конца дня '+j.until+'. Детали в пути занимают место на складе.':'Открой список заказов и проверь готовые сборки.'}</span></button>
 <button class="promo" ${active?'data-tb="kit"':'data-b16="tab:gpu"'}><span><b>Неделя железа</b>Новые комплектующие для сборок. Доставим на склад за 1–2 дня ›</span>${img('gpu',gpu)}</button>
 <div class="tbgrid">${cats.map(c=>`<button data-b16="tab:${c}">${img(c,c==='gpu'?gpu:Math.min(2,M[c].length-1))}${names[c]}</button>`).join('')}</div>` : ''}
-${home&&active?`<section id="tbkit"><b>ПК на заказ · ${fm(j.budget)}</b><p><small>Сборка с деталями обойдётся в ${fm(j.cost)} · срок до конца дня ${j.until}</small></p>${j.parts.map((p,i)=>{
+${home&&active?`<section id="tbkit"><b>ПК на заказ · ${fm(j.budget)}</b><p><small>Найди детали через поиск или категории магазина. Сборка с деталями обойдётся в ${fm(j.cost)} · срок до конца дня ${j.until}</small></p>${j.parts.map((p,i)=>{
  const n=M[p.cat].findIndex(x=>x.n===p.m),way=S.deliv.find(d=>d.it?.m===p.m);
- return `<div class="tbline"><button data-tb="${p.cat}:${n}">${esc(p.m)}</button>${kit[i]?'✓':way?'В пути · день '+way.day:`<button data-b16="buy:${p.cat}:${n}">${fm(price16(M[p.cat][n]))}</button>`}</div>`
+ return `<div class="tbline"><span>${esc(p.m)}</span><small>${kit[i]?'На складе':way?'В пути · день '+way.day:'Нужно заказать'}</small></div>`
  }).join('')}${btn16('build','К сборке · '+kit.filter(Boolean).length+'/7',!kit.every(Boolean))}</section>` : ''}
 <div class="tbline"><b>${q?'Найдено · '+list.length:names[k]||'Все товары'}</b><button class="sort" data-tb="sort">${['По цене ↕','Сначала дешевле ↑','Сначала дороже ↓'][sort]}</button></div>
 <div class="tbgrid two">${list.map(({m,c,i})=>`<button data-tb="${c}:${i}">${img(c,i)}<strong>${fm(price16(m))}</strong>${esc(m.n)}<small>${spec(m)||names[c]}<br>Доставка за 1–2 дня</small><em>Подробнее</em></button>`).join('')}</div>${!list.length?'<button class="sort" data-tb="clear">Сбросить поиск</button>':''}</main></div>`
