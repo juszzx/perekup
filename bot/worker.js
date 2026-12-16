@@ -142,7 +142,16 @@ async function onUpdate(env, u) {
     return tg(env, 'sendMessage', { chat_id: chat, text: await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.'), parse_mode: 'HTML' });
   }
   if (t.startsWith('/')) return tg(env, 'sendMessage', { chat_id: chat, text: 'Не знаю такую команду 🤔\n\n/start — меню и играть\n/bug — сообщить о баге\n/help — как играть', reply_markup: kb() });
-  if (String(m.from.id) === String(env.ADMIN_ID) && m.reply_to_message && m.reply_to_message.forward_origin) return; // админ отвечает в своём чате — игнор
+  if (String(m.from.id) === String(env.ADMIN_ID)) {
+    const reply = m.reply_to_message;
+    if (!reply) return;
+    const origin = reply.forward_origin;
+    const header = (reply.text || '').match(/^(?:🐞 Баг-репорт|🐞 Баг из игры|💬 Сообщение боту)\nОт: [^\n]*\(id (\d+)\)(?:\n|$)/);
+    const id = origin && origin.type === 'user' ? origin.sender_user.id : header && reply.from?.is_bot ? Number(header[1]) : 0;
+    if (!Number.isSafeInteger(id) || id <= 0 || String(id) === String(env.ADMIN_ID)) return tg(env,'sendMessage',{chat_id:chat,text:'Ответь на заголовок репорта с ID игрока.'});
+    const result = await tg(env,'copyMessage',{chat_id:id,from_chat_id:chat,message_id:m.message_id});
+    return tg(env,'sendMessage',{chat_id:chat,text:result.ok?'✅ Ответ отправлен игроку.':'❌ Не удалось отправить ответ. Возможно, игрок заблокировал бота.'});
+  }
   const isBug = m.reply_to_message && (m.reply_to_message.text || '').startsWith('🐞 Опиши баг');
   await toAdmin(env, isBug ? '🐞 <b>Баг-репорт</b>' : '💬 <b>Сообщение боту</b>', m.from, m);
   return tg(env, 'sendMessage', { chat_id: chat, text: isBug ? 'Спасибо! Баг передал разработчику, скоро починим 🛠' : 'Спасибо, передал разработчику 👌 А играть — тут 👇', reply_markup: kb() });
