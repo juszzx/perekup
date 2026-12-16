@@ -2774,7 +2774,20 @@ APPS.work={n:'Подработка',bg:'#ff9f0a',light:1,svg:IB('#ff9f0a','<path
 /* ---------- 5. Рейтинг игроков ---------- */
 let TOPD=null,TOPT=0;
 async function topSend(){}
-async function topPing(){}
+let activityLast=0,activityAttempt=0,activityBusy=false;
+async function topPing(){
+ if(!tg||!tg.initData||document.hidden||activityBusy)return;
+ const now=Date.now();
+ if(now-activityLast<9*60000||now-activityAttempt<60000)return;
+ activityAttempt=now;activityBusy=true;
+ try{
+  const res=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({initData:tg.initData,quiet:true})});
+  if(res.ok&&(await res.json()).ok)activityLast=now;
+ }catch{}finally{activityBusy=false}
+}
+setTimeout(topPing,2500);
+setInterval(topPing,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)topPing()});
 function newsTick(){if(!document.hidden)checkNewsService()}
 setInterval(newsTick,180000);setTimeout(newsTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newsTick()});
 async function topLoad(){}
@@ -3047,7 +3060,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.8';
+const BUILD='5.0.9';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
