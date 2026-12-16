@@ -860,7 +860,7 @@ function genListing(){
 let cloudT=0,cloudOK=false;
 const hasCloud=()=>!!(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'));
 let recoveryMode=false,localOK=false,cloudState=hasCloud()?'Проверяем облако':'Только на устройстве';
-const progressed=c=>!!c&&(c.day>1||c.xp>0||c.money!==25000||c.inv?.length||c.sale?.length||c.st?.b||c.st?.s);
+const progressed=c=>!!c&&(c.day>1||c.xp>35000||c.money!==25000||c.inv?.length||c.sale?.length||c.st?.b||c.st?.s);
 let cloudBusy=false,cloudPending='',cloudTimer=0,cloudHead='',cloudReported=false;
 function cloudNotice(msg){
  if(!cloudReported){cloudReported=true;errRep('Облако: '+msg)}
@@ -1000,7 +1000,7 @@ async function readCloudSave(){
  return {c,broken}
 }
 function save(){
- if(!hasCloud()||cloudOK||!S.ts)S.ts=Date.now();
+ if(!S.fresh)S.ts=Math.max(Date.now(),(S.ts||0)+1);
  const s=JSON.stringify(S);
  try{localStorage.setItem(KEY,s);localOK=true}catch(e){localOK=false}
  try{if(!S.fresh)localStorage.setItem(KEY+'_bk',s)}catch(e){}
@@ -1011,7 +1011,7 @@ function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!parseCloud(JSON.stringify(S)))S=null;
- if(!S||S.fresh){try{const backup=parseCloud(localStorage.getItem(KEY+'_bk'));if(backup&&(!S||(!progressed(S)&&progressed(backup))||backup.day>S.day||backup.ts>S.ts))S=backup}catch{}}
+ try{const backup=parseCloud(localStorage.getItem(KEY+'_bk'));if(backup&&(!S||(S.fresh&&progressed(backup))||((backup.ts||0)>(S.ts||0)&&backup.day>=S.day)))S=backup}catch{}
  if(S?.fresh&&progressed(S))delete S.fresh;
  const localStamp=S?.ts||0;
  if(!S||S.v!==1){S=NEW();S.fresh=1;for(let i=0;i<10;i++)S.market.push(genListing());fixData();S.chats.push({id:uid(),k:'info',who:'Дядя Вова, перекуп со стажем',ls:[{f:0,t:'Здорово, племяш! Объясняю схему: ищешь на рынке, что продают дешевле, чем оно стоит. Торгуйся — продавцы почти всегда уступают.'},{f:0,t:'Перед покупкой проверяй! Бывают утопленники, «кирпичи» с блоком и реплики. Продашь такое — покупатель вернётся с претензией.'},{f:0,t:'Мелочь вроде разбитого экрана можно починить на «Складе» — и продать дороже. Поднимешь уровень — откроются комплектующие, а потом и сборка компов. Удачи!'}],st:'done',un:1});}
@@ -1030,7 +1030,7 @@ function load(){
      setTimeout(()=>toast('Старая копия неполная. Проверь прежнее устройство. Новый прогресс сохранится отдельно.'),1200)
     }
    }
-   if(c&&(S.fresh&&!progressed(S)||(!(recoveryMode&&!progressed(c)&&progressed(S))&&c.ts>localStamp&&c.day>=S.day))){
+   if(c&&(S.fresh&&!progressed(S)||(!(recoveryMode&&!progressed(c)&&progressed(S))&&c.ts>Math.max(localStamp,S.ts||0)&&c.day>=S.day))){
     const was=S.fresh,prev=S;
     try{S=c;delete S.fresh;fullMig();applyTheme();setWall();render()}
     catch{S=prev;cloudNotice('не удалось применить сохранение');return}
@@ -1235,7 +1235,7 @@ function patch(a,b){
  while(a.childNodes.length>i)a.removeChild(a.lastChild);
 }
 const LASTH=new WeakMap();
-function morph(el,html){if(LASTH.get(el)===html)return;LASTH.set(el,html);const t=document.createElement('template');t.innerHTML=html;patch(el,t.content)}
+function morph(el,html){if(LASTH.get(el)===html)return;LASTH.set(el,html);const t=document.createElement('div');t.innerHTML=html;patch(el,t)}
 function drawSheet(){if(!sheetFn)return;stampAll();const b=$('shB'),bot=b.scrollHeight-b.scrollTop-b.clientHeight<60;morph(b,sheetFn());if(bot&&b.querySelector('.chat'))b.scrollTop=b.scrollHeight}
 function closeSheet(){sheetFn=null;$('ov').classList.remove('on');$('sh').classList.remove('on');if(tg&&!cur)tgTry(()=>tg.BackButton.hide());render()}
 $('ov').onclick=closeSheet;$('shX').onclick=closeSheet;$('hhit').onclick=()=>{if(cur||sheetFn)goHome()};
@@ -1347,7 +1347,7 @@ function openListing(id){
  });
 }
 function offer(x,v,txt){
- if(!v||v<=0)return;v=Math.round(v);x.chat=1;
+ if(!x||!v||v<=0)return;v=Math.round(v);if(S.money<Math.min(v,x.ask))return toast('Не хватает денег на сделку','bank');x.chat=1;
  if(v>=x.ask){x.deal=x.ask;x.talk.push({f:1,t:txt||`Беру за ${fm(x.ask)}`},{f:0,t:x.scam?'Хорошо, переводите предоплату и оформляйте доставку':'Договорились 👍 Приезжайте'});return}
  x.tries++;x.talk.push({f:1,t:txt||`Отдадите за ${fm(v)}?`});
  const min=x.ask*x.mood;
@@ -1556,11 +1556,11 @@ function act(b,a,id,L,I,C){
   else x.talk.push({f:0,t:pick(['Да, всё работает, приезжайте смотреть','Актуально. Торг при встрече','Состояние как на фото, ничего не скрываю','Да-да, ещё не продал'])})}
  if(a==='go'){const x=L();if(!x)return;const o=trips(x).find(z=>z.m===b.dataset.m);if(!o)return;
   if(S.min+o.t>NIGHT||S.min>=LATE){toast('Не успеешь до ночи — продавцы спят','map');hap('err');return}
-  if(S.money<o.p){toast('Не хватает денег','bank');hap('err');return}
+  if(S.money<(x.deal||x.ask)+o.p){toast('Не хватает денег на товар и дорогу','bank');hap('err');return}
   addMoney(-o.p,o.n==='Такси'?'Такси':'Проезд на автобусе',o.e);x.tc=(x.tc||0)+o.p;save();travel(x,o);return}
  if(a==='dlv'){const x=L();if(!x)return;const p=x.deal||x.ask,fee=rp(p*.04+300);
   if(used()+S.deliv.length>=S.cap){toast('Склад забит — продай что-нибудь или расширь','inv');hap('err');return}
-  if(S.money<p+fee)return;addMoney(-p,'Покупка: '+x.it.m,'🛒');addMoney(-fee,'Доставка','📦');if(!x.scam)qp('buy');x.it.paid=p;x.it.spent=fee;S.deliv.push({it:x.it,day:S.day+1,scam:x.scam?1:0,who:x.seller});S.market=S.market.filter(y=>y!==x);S.st.b++;hap('ok');toast('Оплачено! Привезут завтра утром','inv');save();closeSheet();return}
+  if(S.money<p+fee)return toast('Не хватает денег с учётом доставки','bank');addMoney(-p,'Покупка: '+x.it.m,'🛒');addMoney(-fee,'Доставка','📦');if(!x.scam)qp('buy');x.it.paid=p;x.it.spent=fee;S.deliv.push({it:x.it,day:S.day+1,scam:x.scam?1:0,who:x.seller});S.market=S.market.filter(y=>y!==x);S.st.b++;hap('ok');toast('Оплачено! Привезут завтра утром','inv');save();closeSheet();return}
  if(a==='pq'){const it=I();if(!it||S.money<300)return;addMoney(-300,'Фотосессия товара','📸');it.spent+=300;it.pq=1;toast('📸 Новые фото готовы','inv');hap('ok')}
  if(a==='promo'){const s=S.sale.find(y=>y.it.id===id);if(!s||S.money<300)return;addMoney(-300,'Продвижение объявления','🚀');s.it.spent+=300;s.pr=S.day;qp('promo');toast('🚀 Объявление продвигается','market');hap('ok')}
  if(a==='insp'){const x=L();if(!x.here){toast('Сначала доберись до продавца','map');return}if(x.nc){toast('Продавец не даёт проверять','market');return}const c=diagCost(x.it)/2;if(S.money<c){toast('Не хватает денег','bank');return}
@@ -1568,11 +1568,11 @@ function act(b,a,id,L,I,C){
   x.talk.push({f:2,t:f?`🔍 Проверка: нашёл ${f} проблем${f===1?'у':'ы'}`:'🔍 Проверка: на вид всё нормально'});hap(f?'warn':'ok')}
  if(a==='offer'){const x=L();offer(x,+$('ofr').value)}
  if(a==='qoffer'){const x=L();offer(x,rp(x.ask*+b.dataset.p))}
- if(a==='takectr'){const x=L();x.deal=x.ctr;x.talk.push({f:1,t:'Ладно, давай'},{f:0,t:'Договорились 🤝'})}
- if(a==='buy'){const x=L();const p=x.deal||x.ask;
+ if(a==='takectr'){const x=L();if(!x||!x.ctr)return;if(S.money<x.ctr)return toast('Не хватает денег на сделку','bank');x.deal=x.ctr;x.talk.push({f:1,t:'Ладно, давай'},{f:0,t:'Договорились 🤝'})}
+ if(a==='buy'){const x=L();if(!x)return toast('Объявление уже недоступно','market');const p=x.deal||x.ask;
   if(!x.here){toast('Сначала доберись до продавца','map');return}
   if(used()+S.deliv.length>=S.cap){toast('Склад забит — продай что-нибудь или расширь','inv');hap('err');return}
-  if(S.money<p)return;
+  if(S.money<p)return toast('Не хватает денег на покупку','bank');
   addMoney(-p,'Покупка: '+x.it.m,'🛒');qp('buy');x.it.paid=p;x.it.spent=(x.inspCost||0)+(x.tc||0);S.inv.unshift(x.it);S.market=S.market.filter(y=>y!==x);S.st.b++;hap('ok');toast('Куплено! Товар на складе','inv');save();closeSheet();return}
  if(a==='fix'){const it=I();const o=it.cat==='pc'?it.parts.find(p=>p.id===b.dataset.o):it;const c=fixCost(o,b.dataset.k);if(S.money<c)return;
   addMoney(-c,'Ремонт: '+DK[o.cat][b.dataset.k].n.toLowerCase(),'🔧');it.spent+=c;o.def=o.def.filter(d=>d.k!==b.dataset.k);if(b.dataset.k==='bat')o.bh=100;const tm=ri(40,90);S.min=Math.min(S.min+tm,TMAX);qp('fix');toast(`Починено за ${tm} мин`,'inv');hap('ok')}
@@ -2464,7 +2464,7 @@ act=function(b,a,id,L,I,C){
 /* ================== v4.0: честный торг + управление жестами/кнопками ================== */
 /* торг продавца: встречная цена всегда ниже цены в объявлении и выше твоего предложения */
 const _offer40=offer;
-offer=function(x,v,txt){_offer40(x,v,txt);
+offer=function(x,v,txt){if(!x||!v||v<=0)return;if(S.money<Math.min(Math.round(v),x.ask))return toast('Не хватает денег на сделку','bank');_offer40(x,v,txt);
  if(x.ctr){const lim=x.ask-(x.ask>=20000?500:100);
   if(x.ctr>lim){x.ctr=0;const m=x.talk[x.talk.length-1];if(m&&m.f===0)m.t=pick([`Ниже ${fm(x.ask)} не отдам, цена и так нормальная`,`Нет, ${fm(x.ask)} — окончательная цена`,`Цена в объявлении — ${fm(x.ask)}, дешевле не будет`])}
   else if(x.ctr<=v){x.deal=v;x.ctr=0;const m=x.talk[x.talk.length-1];if(m&&m.f===0)m.t=pick(PH.agree)}}};
@@ -3035,7 +3035,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.6';
+const BUILD='5.0.7';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4498,7 +4498,7 @@ function studio17(){
  const job=s.job;
  return css+`<section class="st17"><small>● Открыто · игровой сайт</small><h2 style="overflow-wrap:anywhere">${esc(s.brand)}</h2>Сборка ПК под заказ · ${s.visits} переходов
  <p><b>Входящие · ${s.inbox.length}/4</b></p>
- ${job?'<p>Собираешь для '+esc(job.who)+' · до конца дня '+job.until+'</p>':''}
+ ${job?'<p>Собираешь для '+esc(job.who)+' · до конца дня '+job.until+'</p>'+button('canceljob','Отменить заказ'):''}
  ${s.inbox.map(l=>`<article><b>${esc(l.who)}</b> · ${l.source}<p>Привет! Соберёшь ПК с ${esc(l.parts.find(p=>p.cat==='gpu').m)}? Бюджет ${fm(l.budget)}.</p><small>${l.parts.map(p=>esc(p.m)).join(' · ')}<br>Расходы ${fm(l.cost)} · 3 дня с принятия</small><br>${job?'':button('accept:'+l.id,'Принять')}${button('no:'+l.id,'Отказать')}</article>`).join('')||'<p>Новых сообщений пока нет.</p>'}
  <article><b>Видео · бесплатно</b><br><small>Один ролик на площадку в день. Статистика меняется каждые 30 игровых минут.</small><select id="topic17">${topics17.map(t=>'<option>'+t+'</option>').join('')}</select>
  ${['TikTok','YouTube'].map(p=>s.last[p]===S.day?p+' ✓ ':button(p,'Выложить в '+p)).join('')}</article>
@@ -4516,8 +4516,10 @@ document.addEventListener('click',e=>{
  }else if(a==='read'){
   const v=s.posts.find(x=>x.id===id);if(!v)return;
   return openSheet(()=>'<h2>'+esc(v.title)+'</h2>'+(v.comments.map(x=>'<div class="card"><b>'+esc(x.who)+'</b><p>'+esc(x.t)+'</p></div>').join('')||'Пока никто не прокомментировал.'))
+ }else if(a==='canceljob'){if(!s.job)return;if(!confirm('Отменить заказ? Купленные детали останутся на складе.'))return;delete s.job;toast('Заказ отменён','orders');
  }else if(a==='accept'||a==='no'){
   const i=s.inbox.findIndex(x=>x.id===id);if(i<0||a==='accept'&&s.job)return;
+  if(a==='accept'&&(!Number.isFinite(s.inbox[i].cost)||S.money<s.inbox[i].cost))return toast('Не хватает денег на комплектующие · нужно '+fm(s.inbox[i].cost),'bank');
   const l=s.inbox.splice(i,1)[0];if(a==='accept'){s.job={...l,until:S.day+2};tab16='';save();return openApp('box16')}
  }else{
   const ad=a==='ad',p=plans17[id];
