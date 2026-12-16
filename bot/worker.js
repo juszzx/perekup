@@ -90,6 +90,44 @@ const PACKS = {
   c_dia: { t: 'Алмазный кейс', st: 39 },
 };
 
+
+async function broadcastInit(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS broadcast_users (id INTEGER PRIMARY KEY, opted_out INTEGER NOT NULL DEFAULT 0)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY, mid INTEGER NOT NULL, cursor INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, failed INTEGER DEFAULT 0, state TEXT DEFAULT \'draft\')').run();
+}
+const broadcastAdmin = (env,m) => !!env.ADMIN_ID && m.chat.type==='private' && String(m.from.id)===String(env.ADMIN_ID);
+const broadcastButtons = (id, label) => ({inline_keyboard:[[{text:label,callback_data:'bc:go:'+id},{text:'Отмена',callback_data:'bc:stop:'+id}]]});
+async function broadcastStep(env,q) {
+  const m=q.message, chat=m.chat.id;
+  if (!env.ADMIN_ID || m.chat.type!=='private' || String(q.from.id)!==String(env.ADMIN_ID)) return;
+  await broadcastInit(env);
+  const [,action,raw]=q.data.split(':'), id=Number(raw);
+  if (!Number.isSafeInteger(id)||id<=0) return;
+  if(action==='stop') {
+    await env.DB.prepare("UPDATE broadcasts SET state='cancelled' WHERE id=? AND state IN ('draft','ready')").bind(id).run();
+    return tg(env,'sendMessage',{chat_id:chat,text:'Рассылка остановлена, уже отправленные сообщения не удалены.'});
+  }
+  if(action!=='go')return;
+  const job=await env.DB.prepare("UPDATE broadcasts SET state='running' WHERE id=? AND state IN ('draft','ready') RETURNING *").bind(id).first();
+  if(!job)return;
+  let cursor=job.cursor,sent=job.sent,failed=job.failed,more=true;
+  try {
+    await dbInit(env);
+    const rows=(await env.DB.prepare('SELECT id FROM (SELECT id FROM seen UNION SELECT id FROM broadcast_users WHERE opted_out=0) WHERE id>? AND id NOT IN (SELECT id FROM broadcast_users WHERE opted_out=1) ORDER BY id LIMIT 21').bind(cursor).all()).results||[];
+    more=rows.length>20;
+    for(const row of rows.slice(0,20)){
+      const result=await tg(env,'copyMessage',{chat_id:row.id,from_chat_id:chat,message_id:job.mid,reply_markup:{inline_keyboard:[[{text:'🎮 Играть',web_app:{url:GAME_URL}}],[{text:'Не получать рассылки',callback_data:'bc:unsubscribe'}]]}});
+      if(result.error_code===429){more=true;break;}
+      cursor=row.id;
+      if(result.ok)sent++;else failed++;
+      await env.DB.prepare('UPDATE broadcasts SET cursor=?,sent=?,failed=? WHERE id=?').bind(cursor,sent,failed,id).run();
+      await new Promise(resolve=>setTimeout(resolve,80));
+    }
+  } catch(e){more=true;}
+  await env.DB.prepare('UPDATE broadcasts SET state=? WHERE id=?').bind(more?'ready':'done',id).run();
+  return tg(env,'sendMessage',{chat_id:chat,text:'Отправлено: '+sent+' · Ошибок: '+failed+(more?'\nНажми «Продолжить» для следующей партии.':'\nРассылка завершена.'),...(more?{reply_markup:broadcastButtons(id,'Продолжить')}:{})});
+}
+
 async function onUpdate(env, u) {
   if (u.pre_checkout_query) {
     const q = u.pre_checkout_query, pk = String(q.invoice_payload || '').split('|')[0];
@@ -111,12 +149,44 @@ async function onUpdate(env, u) {
   if (u.callback_query) {
     const q = u.callback_query, chat = q.message.chat.id;
     await tg(env, 'answerCallbackQuery', { callback_query_id: q.id });
+    if(q.data==='bc:unsubscribe' && q.message.chat.type==='private'){
+      await broadcastInit(env);
+      await env.DB.prepare('INSERT INTO broadcast_users(id,opted_out) VALUES (?,1) ON CONFLICT(id) DO UPDATE SET opted_out=1').bind(q.from.id).run();
+      return tg(env,'sendMessage',{chat_id:chat,text:'Рассылки отключены. /subscribe — включить снова.'});
+    }
+    if(q.data.startsWith('bc:'))return broadcastStep(env,q);
     if (q.data === 'bug') await askBug(env, chat);
     if (q.data === 'help') await tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: kb() });
     return;
   }
   const m = u.message; if (!m || m.chat.type !== 'private') return;
   const chat = m.chat.id, t = (m.text || m.caption || '').trim();
+  if(/^\/(start|subscribe)(?:@\w+)?(?:\s|$)/.test(t)){
+    try{
+      await broadcastInit(env);
+      await env.DB.prepare('INSERT OR IGNORE INTO broadcast_users(id,opted_out) VALUES (?,0)').bind(m.from.id).run();
+      if(t.startsWith('/subscribe')){
+        await env.DB.prepare('UPDATE broadcast_users SET opted_out=0 WHERE id=?').bind(m.from.id).run();
+        return tg(env,'sendMessage',{chat_id:chat,text:'Рассылки включены.'});
+      }
+    }catch{}
+  }
+  if(/^\/broadcast(?:@\w+)?(?:\s|$)/.test(t)){
+    if(!broadcastAdmin(env,m))return;
+    await broadcastInit(env);await dbInit(env);
+    const body=t.replace(/^\/broadcast(?:@\w+)?/,'').trim();
+    let mid=m.reply_to_message?.message_id;
+    if(body){
+      const preview=await tg(env,'sendMessage',{chat_id:chat,text:body});
+      if(!preview.ok)return;
+      mid=preview.result.message_id;
+    }
+    if(!mid)return tg(env,'sendMessage',{chat_id:chat,text:'Напиши /broadcast текст или ответь командой /broadcast на сообщение с фото или видео.'});
+    const id=m.message_id;
+    await env.DB.prepare('INSERT OR IGNORE INTO broadcasts(id,mid) VALUES (?,?)').bind(id,mid).run();
+    const count=await env.DB.prepare('SELECT COUNT(*) AS c FROM (SELECT id FROM seen UNION SELECT id FROM broadcast_users WHERE opted_out=0) WHERE id NOT IN (SELECT id FROM broadcast_users WHERE opted_out=1)').first();
+    return tg(env,'sendMessage',{chat_id:chat,text:'Подтверди рассылку. Получателей в базе: '+count.c+' (доставка не гарантирована).',reply_markup:broadcastButtons(id,'Отправить')});
+  }
   if (t.startsWith('/start')) {
     if (t.includes('bug')) return askBug(env, chat);
     return sendWelcome(env, chat);
