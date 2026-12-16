@@ -3044,7 +3044,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='4.15.8';
+const BUILD='4.16.0';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4615,6 +4615,27 @@ newBuyer=function(s){
  c.ls[0].t=msg+' '+(ok?'По описанию подходит.':'Это мой предел по цене.')+' '+c.ls[0].t
 };
 const partial16=c=>Math.ceil(c.price*(c.checked16?.15:.25));
+
+
+/* 4.16.0 beta: services, computer club, lock and sleep */
+const service416=[{name:'Установка Windows',cost:500,pay:3500,time:60},{name:'Чистка ПК и замена термопасты',cost:900,pay:5500,time:90}];
+function servicePanel416(){return '<div class="card"><h2>Подработки мастера</h2>'+service416.map((j,i)=>'<div class="li"><div class="bx"><b>'+j.name+'</b><div class="sub">'+j.time+' мин · расходники '+fm(j.cost)+' · оплата '+fm(j.pay)+'</div></div>'+uiBtn('service416',S.services416?.[i]===S.day?'Выполнено':'Выполнить',i)+'</div>').join('')+'</div>'}
+function club416(){return S.club416||(S.club416={level:0,total:0})}
+function clubNet416(l){return [0,4500,11000,23500][l]||0}
+function clubPanel416(){const c=club416(),cost=[150000,220000,400000][c.level];return '<div class="card" style="background:linear-gradient(135deg,#203457,#39276a);color:white"><h2>🎮 Компьютерный клуб</h2><p>'+ (c.level?'Уровень '+c.level+' · '+[0,5,10,20][c.level]+' ПК':'Открой свой компьютерный клуб')+'</p><p>Чистый доход в день: '+fm(clubNet416(c.level))+'<br>Всего заработано: '+fm(c.total)+'</p>'+(cost?uiBtn('club416',(c.level?'Улучшить':'Открыть')+' · '+fm(cost)):'Максимальный уровень')+'</div>'}
+Object.assign(plusActions,{service416(key){const i=Number(key),j=service416[i];if(!j||S.services416?.[i]===S.day)return;if(S.min<540||S.min+j.time>1200)return toast('Подработки доступны с 9:00 до 20:00');if(S.money<j.cost)return toast('Не хватает денег');(S.services416||(S.services416={}))[i]=S.day;addMoney(-j.cost,'Расходники · '+j.name,'🔧');S.min+=j.time;addMoney(j.pay,j.name,'💼');uiDone('Заказ выполнен')},club416(){const c=club416(),cost=[150000,220000,400000][c.level];if(!cost)return;if(S.money<cost)return toast('Не хватает денег');addMoney(-cost,'Компьютерный клуб','🎮');c.level++;uiDone('Клуб улучшен')}});
+const work416=vWork;vWork=function(){return work416().replace(/<\/div>\s*$/ ,servicePanel416()+'</div>')};
+const biz416=vBiz;vBiz=function(){return biz416().replace(/<\/div>\s*$/,clubPanel416()+'</div>')};
+const day416=newDay;newDay=function(){day416();const c=club416(),income=clubNet416(c.level);if(income){c.total+=income;addMoney(income,'Доход компьютерного клуба','🎮');save()}};
+const ask416=askSleep, sleep416=doSleep;let sleeping416=false;
+askSleep=function(){if(S.min<1200)return toast('Спать можно после 20:00','sleep');if(!sleeping416)ask416()};
+doSleep=function(){if(S.min<1200||sleeping416)return;sleeping416=true;sleep416();setTimeout(()=>{S.min=540;save();render();sleeping416=false},2700)};
+const lock416=vLock;vLock=function(){return lock416().replace('Нажми, чтобы открыть','Свайп вверх, чтобы открыть')};
+let lockY416=null;const el416=$('lock');el416.style.touchAction='none';el416.onclick=null;
+el416.addEventListener('pointerdown',e=>{lockY416=e.clientY;try{el416.setPointerCapture(e.pointerId)}catch{}});
+el416.addEventListener('pointerup',e=>{if(locked&&lockY416!==null&&lockY416-e.clientY>45){locked=0;el416.classList.add('off');hap('light')}lockY416=null});
+el416.addEventListener('pointercancel',()=>{lockY416=null});
+const style416=document.createElement('style');style416.textContent='.hgrid .ai{border-radius:16px;padding:6px 2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10)} .av .card{border-radius:18px}';document.head.appendChild(style416);
 
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>eval(f+'()'));
