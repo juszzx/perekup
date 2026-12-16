@@ -3044,7 +3044,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.2';
+const BUILD='5.0.3';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -4618,10 +4618,7 @@ const partial16=c=>Math.ceil(c.price*(c.checked16?.15:.25));
 
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>eval(f+'()'));
-if(!S.demo16){S.demo16=true;S.money=900000;S.st.p=0;S.newsLog=[];S.nun=0;
-const it=genItem('phone',M.phone[0],0);it.def=[{k:'bat',kn:1}];it.bh=74;it.paid=8000;
-S.chats.unshift({id:uid(),k:'ret',it:it.m,who:'Илья',item:it,price:8000,cost:8000,tax:0,ls:[{f:0,t:'Батарея держит пару часов. Давай решим вопрос с возвратом?'}],st:'open',un:1});S.st.s++}
-if(!S.million16){S.money=Math.max(S.money,1000000);S.million16=true}
+
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home');if(h&&h.innerHTML.trim().length<50&&!locked){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d1018;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-family:Inter,system-ui,sans-serif';
