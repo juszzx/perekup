@@ -3044,7 +3044,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.3';
+const BUILD='5.0.4';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{})}catch(e){}})();
 
@@ -3631,7 +3631,7 @@ const plusActions={resetIcons(){delete S.layout;uiDone('Значки расст�
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-plus]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
- if(!travelling&&!locked&&Object.hasOwn(plusActions,b.dataset.plus))plusActions[b.dataset.plus](b.dataset.key,b);
+ if(!travelling&&!locked&&Object.prototype.hasOwnProperty.call(plusActions,b.dataset.plus))plusActions[b.dataset.plus](b.dataset.key,b);
 },true);
 (function initMove(){
  const home=$('home');let drag=null,until=0;
