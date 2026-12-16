@@ -105,5 +105,22 @@ function auto(){
  const bids=cars.map(z=>`<button class="btn s w" style="margin-top:8px;white-space:normal;height:auto" data-a="quote18" data-v="${z.k}">${esc(z.n)} · ${fm(bid18(z).p)} (−${bid18(z).cut}%)</button>`).join('');
  return html.replace('свои колёса</span></div>', 'свои колёса</span></div><div class="card"><b>Продать машину салону</b>'+bids+'</div>')
 }
+
+// Add cancellation beside the existing meeting choices.
+const sheet=document.getElementById('shB');
+const insertCancel=()=>{
+ if(!sheet)return;
+ const choice=sheet.querySelector('[data-plus="shift411"]');
+ if(!choice||sheet.querySelector('[data-plus="cancelDate"]'))return;
+ const chat=state().chats.find(c=>c.id===choice.dataset.key);
+ if(!chat||chat.k!=='buy'||chat.st!=='meet')return;
+ const button=document.createElement('button');
+ button.className='btn s w';button.style.marginTop='10px';
+ button.dataset.plus='cancelDate';button.dataset.key=chat.id;
+ button.textContent='Отменить сделку';
+ choice.closest('.cmpw')?.appendChild(button)
+};
+if(sheet)new MutationObserver(insertCancel).observe(sheet,{childList:true,subtree:true});
+insertCancel();
 return {vAuto:auto,vTest:view}
 }
