@@ -72,7 +72,13 @@ async function askBug(env, chat) {
 async function toAdmin(env, title, from, msg) {
   if (!env.ADMIN_ID) return;
   await tg(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: `${title}\nОт: ${who(from)}`, parse_mode: 'HTML' });
-  if (msg) await tg(env, 'forwardMessage', { chat_id: env.ADMIN_ID, from_chat_id: msg.chat.id, message_id: msg.message_id });
+  if (msg) {
+    const f = await tg(env, 'forwardMessage', { chat_id: env.ADMIN_ID, from_chat_id: msg.chat.id, message_id: msg.message_id });
+    if (f.ok && env.DB) {
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS report_replies (mid INTEGER PRIMARY KEY, uid INTEGER NOT NULL)').run();
+      await env.DB.prepare('INSERT OR REPLACE INTO report_replies (mid,uid) VALUES (?,?)').bind(f.result.message_id, from.id).run();
+    }
+  }
 }
 
 const PACKS = {
@@ -142,13 +148,19 @@ async function onUpdate(env, u) {
     return tg(env, 'sendMessage', { chat_id: chat, text: await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.'), parse_mode: 'HTML' });
   }
   if (t.startsWith('/')) return tg(env, 'sendMessage', { chat_id: chat, text: 'Не знаю такую команду 🤔\n\n/start — меню и играть\n/bug — сообщить о баге\n/help — как играть', reply_markup: kb() });
-  if (String(m.from.id) === String(env.ADMIN_ID)) {
+  if (String(m.from.id) === String(env.ADMIN_ID) && !(m.reply_to_message?.text || '').startsWith('🐞 Опиши баг')) {
     const reply = m.reply_to_message;
     if (!reply) return;
     const origin = reply.forward_origin;
     const header = (reply.text || '').match(/^(?:🐞 Баг-репорт|🐞 Баг из игры|💬 Сообщение боту)\nОт: [^\n]*\(id (\d+)\)(?:\n|$)/);
-    const id = origin && origin.type === 'user' ? origin.sender_user.id : header && reply.from?.is_bot ? Number(header[1]) : 0;
-    if (!Number.isSafeInteger(id) || id <= 0 || String(id) === String(env.ADMIN_ID)) return tg(env,'sendMessage',{chat_id:chat,text:'Ответь на заголовок репорта с ID игрока.'});
+    let id = origin && origin.type === 'user' ? origin.sender_user.id : header && reply.from?.is_bot ? Number(header[1]) : 0;
+    if (!id && env.DB) {
+      try {
+        const row = await env.DB.prepare('SELECT uid FROM report_replies WHERE mid=?').bind(reply.message_id).first();
+        if (row) id = Number(row.uid);
+      } catch {}
+    }
+    if (!Number.isSafeInteger(id) || id <= 0) return tg(env,'sendMessage',{chat_id:chat,text:'Ответь на заголовок репорта с ID игрока.'});
     const result = await tg(env,'copyMessage',{chat_id:id,from_chat_id:chat,message_id:m.message_id});
     return tg(env,'sendMessage',{chat_id:chat,text:result.ok?'✅ Ответ отправлен игроку.':'❌ Не удалось отправить ответ. Возможно, игрок заблокировал бота.'});
   }
