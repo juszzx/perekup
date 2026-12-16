@@ -123,6 +123,20 @@ async function onUpdate(env, u) {
   }
   if (t.startsWith('/help')) return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: kb() });
   if (t.startsWith('/myid')) return tg(env, 'sendMessage', { chat_id: chat, text: `Твой ID: ${m.from.id}` });
+  if (/^\/givecase(?:@\w+)?(?:\s|$)/.test(t)) {
+    if (!env.ADMIN_ID || String(m.from.id) !== String(env.ADMIN_ID)) return tg(env,'sendMessage',{chat_id:chat,text:'Нет доступа.'});
+    const args=t.split(/\s+/), id=Number(args[1]), qty=Number(args[3]||1);
+    const types={gold:'c_gold',dia:'c_dia',okup:'c_okup'};
+    const pack=Object.hasOwn(types,args[2])?types[args[2]]:null;
+    if (!/^\d+$/.test(args[1]||'') || !Number.isSafeInteger(id)||id<=0||!pack||!Number.isInteger(qty)||qty<1||qty>20||args.length>4) return tg(env,'sendMessage',{chat_id:chat,text:'Формат: /givecase ID gold|dia|okup количество (1–20)'});
+    try {
+      await dbInit(env);
+      const stmts=Array.from({length:qty},(_,i)=>env.DB.prepare('INSERT OR IGNORE INTO pays (charge,uid,pack,stars,ts,claimed) VALUES (?1,?2,?3,0,?4,0)').bind('admin:'+chat+':'+m.message_id+':'+i,id,pack,Date.now()));
+      const result=await env.DB.batch(stmts);
+      const added=result.reduce((n,x)=>n+(x.meta?.changes||0),0);
+      return tg(env,'sendMessage',{chat_id:chat,text:'Поставлено в очередь: '+added+' / '+qty+' · '+pack+' · ID '+id+'. Игроку нужно открыть игру.'});
+    } catch(e) {return tg(env,'sendMessage',{chat_id:chat,text:'Ошибка базы. Начисление не подтверждено.'});}
+  }
   if (t.startsWith('/stats')) {
     if (String(m.from.id) !== String(env.ADMIN_ID)) return tg(env, 'sendMessage', { chat_id: chat, text: 'Эта команда только для разработчика 🙂', reply_markup: kb() });
     return tg(env, 'sendMessage', { chat_id: chat, text: await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.'), parse_mode: 'HTML' });
