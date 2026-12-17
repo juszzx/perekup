@@ -88,12 +88,12 @@ const PACKS = {
   cap10: { t: 'Склад +10 мест', st: 49 },
   c_gold: { t: 'Золотой кейс', st: 15 },
   c_dia: { t: 'Алмазный кейс', st: 39 },
-  bundle_start: {"t":"Начинающий перекуп","st":25},
+  bundle_start: {"t":"Начинающий перекуп","st":29},
   bundle_master: {"t":"Мастерская","st":49},
-  bundle_builder: {"t":"Сборщик ПК","st":69},
+  bundle_builder: {"t":"Сборщик ПК","st":79},
   bundle_apple: {"t":"Apple Pack","st":99},
-  bundle_club: {"t":"Владелец клуба","st":149},
-  bundle_magnate: {"t":"Магнат","st":299},
+  bundle_club: {"t":"Владелец клуба","st":169},
+  bundle_magnate: {"t":"Магнат","st":449},
 };
 
 
@@ -367,7 +367,7 @@ export default {
     }
 
     if (url.pathname === '/bundle-catalog' && req.method === 'GET') {
-      return J({ok:bundlesEnabled(env),version:1,prices:Object.fromEntries(BUNDLE_IDS.map(id=>[id,PACKS[id].st]))});
+      return J({ok:bundlesEnabled(env),version:2,prices:Object.fromEntries(BUNDLE_IDS.map(id=>[id,PACKS[id].st]))});
     }
     if (url.pathname === '/bundle-claim' && req.method === 'POST') {
       const b=await req.json().catch(()=>({})),user=await checkInit(env,b.initData||'');
@@ -392,6 +392,7 @@ export default {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
       const p = Object.hasOwn(PACKS,b.pack)?PACKS[b.pack]:null; if (!p || (isBundle(b.pack)&&!bundlesEnabled(env))) return J({ ok: false, error: 'pack' }, 400);
+      if(isBundle(b.pack)&&b.expectedPrice!==p.st)return J({ok:false,error:'price_changed',price:p.st},409);
       const r = await tg(env, 'createInvoiceLink', { title: 'Перекуп: Техника', description: p.t, payload: `${b.pack}|${user.id}|${Date.now()}`, currency: 'XTR', prices: [{ label: p.t, amount: p.st }] });
       return r.ok ? J({ ok: true, link: r.result }) : J({ ok: false, error: r.description || 'tg' }, 500);
     }
