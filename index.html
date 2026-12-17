@@ -2598,7 +2598,7 @@ document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.classList||cur
 const CN_CATS={phone:'Смартфоны',hp:'Наушники',mouse:'Мышки',kbd:'Клавиатуры',mic:'Микрофоны',tablet:'Планшеты',ssd:'Накопители',ram:'Оперативка',other:'Гаджеты',monitor:'Мониторы'};
 const CN_BR=/Xiaomi|Redmi|POCO|realme|Tecno|Honor|OnePlus|Huawei|Logitech|HyperX|Razer|Fifine|Ardor|Redragon|Kingston|ADATA|Samsung|Netac|Patriot|Crucial|AOC|Xiaomi|Amazfit|Anker|Baseus|JBL|Marshall|Sony|Apple|Lenovo|DJI|Keychron|Dark Project|HUAWEI|Galaxy Buds|Mi /i;
 const SHIP={air:{n:'✈️ Авиа',d:[6,8],k:.06,f:900,risk:0},car:{n:'🚚 Карго',d:[11,15],k:.03,f:500,risk:.06},sea:{n:'🚢 Море',d:[20,28],k:.015,f:300,risk:.03}};
-const CNST=['Оплачен, ждёт отправки','Отправлен со склада в Гуанчжоу','В пути к границе','На таможне','Едет в Москву','Прибыл на склад в Москве'];
+const CNST=['Оплачен, ждёт отправки','Отправлен со склада в Гуанчжоу','В пути к границе','На таможне','Едет в Москву','Прибыл в Москву'];
 function cnRate(){return S.cny||12.6}
 function cnCatalog(){if(S.cnCat&&S.cnCat.d===S.day)return S.cnCat.l;
  const l=[];for(const c of Object.keys(CN_CATS)){if(!M[c])continue;for(const m of M[c]){if(c==='phone'&&!/Xiaomi|Redmi|POCO|realme|Tecno|Honor|OnePlus|Pixel/i.test(m.n))continue;
@@ -2608,18 +2608,28 @@ const cnUnit=p=>rp(p.b*p.k*(S.mkt||1));
 const cnYuan=p=>Math.round(cnUnit(p)/cnRate());
 const PHI={};function cnPhoto(p){if(!PHI[p.id]){const m=(M[p.c]||[]).find(z=>z.n===p.n);const it=genItem(p.c,m,0);it.cond=100;it.def=[];it.sd=hsh(p.id)%2e9;it.pq=1;PHI[p.id]=it}return photo(PHI[p.id],0,240)}
 let CNT={tab:'cat',f:'all',q:''};
+const cnFree=()=>Math.max(0,S.cap-used()-S.deliv.length);
+const cnWaiting=o=>o.st==='arr'&&o.left>0;
+const cnActive=o=>o.st==='go'||cnWaiting(o);
+const cnModel=o=>(M[o.c]||[]).find(z=>z.n===o.n);
+function cnTrimOrders(){
+ const keep=Math.max(0,30-S.cnOrd.filter(cnActive).length);
+ let history=0;S.cnOrd=S.cnOrd.filter(o=>cnActive(o)||history++<keep)
+}
 function vImp(){const cat=cnCatalog(),ords=S.cnOrd||[];let b='';
  if(CNT.tab==='cat'){const ql=CNT.q.trim().toLowerCase();const list=cat.filter(p=>(CNT.f==='all'||p.c===CNT.f)&&(!ql||p.n.toLowerCase().includes(ql)));
   b=`<div class="cnhero"><div><b>ПоднебесОпт</b><div class="sub" style="color:#ffe3dc">Оптом от производителя · доставка в Москву</div></div><div class="cnrate">¥1 = ${cnRate().toFixed(2)} ₽</div></div>
   <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cnq" placeholder="Поиск товаров" value="${esc(CNT.q)}" autocomplete="off"></div>
   <div class="chips" style="margin:10px 0"><button class="${CNT.f==='all'?'on':''}" data-a="cnf" data-v="all">Все</button>${Object.entries(CN_CATS).filter(([c])=>M[c]).map(([c,n])=>`<button class="${CNT.f===c?'on':''}" data-a="cnf" data-v="${c}">${n}</button>`).join('')}</div>
   <div class="feed">${list.slice(0,60).map(p=>`<div class="lc" data-a="cnp" data-v="${esc(p.id)}"><div class="ph"><img alt="" src="${cnPhoto(p)}"><div class="bd"><span class="tag r">Опт</span></div></div><div class="pr" style="color:#ff5b3a">¥${cnYuan(p)} <span class="sub" style="font-size:13px;font-weight:600">≈${fm(cnUnit(p))}</span></div><div class="nm">${esc(p.n)}</div><div class="ct">★ ${p.rt} · продано ${p.sold>999?(p.sold/1000).toFixed(1)+'k':p.sold}${p.moq>1?' · от '+p.moq+' шт':''}</div></div>`).join('')}</div>`}
- else{b=ords.length?ords.map(o=>{const tot=o.eta-o.d0,done=cl((S.day-o.d0)/Math.max(1,tot),0,1),st=o.st==='arr'?5:Math.min(4,Math.floor(done*5));
-  return `<div class="card cnord"><div class="row sb2"><b>${esc(o.n)} × ${o.q}</b><span class="tag ${o.st==='arr'?'g':o.st==='lost'?'r':''}">${o.st==='arr'?'Прибыл':o.st==='lost'?'Утерян':SHIP[o.s].n}</span></div>
-  <div class="sub" style="margin:4px 0 8px">${o.st==='arr'?(o.left?`Ждёт на складе: ${o.left} шт`:'Всё забрано на склад'):o.st==='lost'?'Груз потерян, вернули часть денег':`${CNST[st]} · прибудет на ${o.eta} день`}</div>
+ else{b=ords.length?ords.map(o=>{const tot=o.eta-o.d0,done=cl((S.day-o.d0)/Math.max(1,tot),0,1),st=Math.min(4,Math.floor(done*5)),waiting=cnWaiting(o),free=cnFree(),ready=waiting&&!!cnModel(o),take=ready?Math.min(o.left,free):0;
+  let detail=o.st==='lost'?'Груз потерян, вернули часть денег':`${CNST[st]} · прибудет на ${o.eta} день`;
+  if(o.st==='arr')detail=waiting?`Зачислено: ${Math.max(0,o.q-o.left)} из ${o.q} шт · ждёт получения: ${o.left} шт<br>Свободно на твоём складе: ${free}`:'Вся партия зачислена на твой склад';
+  return `<div class="card cnord"><div class="row sb2"><b>${esc(o.n)} × ${o.q}</b><span class="tag ${o.st==='arr'?(waiting?'y':'g'):o.st==='lost'?'r':''}">${o.st==='arr'?(waiting?'Ждёт получения':'Получен'):o.st==='lost'?'Утерян':SHIP[o.s].n}</span></div>
+  <div class="sub" style="margin:4px 0 8px">${detail}</div>
   <div class="cnbar"><i style="width:${o.st==='arr'?100:Math.round(done*100)}%"></i></div>
-  ${o.st==='arr'&&o.left?`<button class="btn w sm" style="margin-top:10px" data-a="cntake" data-v="${o.id}">Забрать на склад (${Math.min(o.left,Math.max(0,S.cap-used()))} шт)</button>`:''}</div>`}).join(''):'<div class="empty">Заказов пока нет. Закажи партию в каталоге — в Китае дешевле, но ждать придётся.</div>'}
- const act=ords.filter(o=>o.st==='go').length;
+  ${waiting?(take?`<button class="btn w sm" style="margin-top:10px" data-a="cntake" data-v="${esc(o.id)}">Забрать на склад (${take} шт)</button>`:`<div class="sub" style="margin-top:8px">${ready?'Освободи место на складе, чтобы получить остаток.':'Не удалось найти модель заказа. Товар не списан.'}</div>`):''}</div>`}).join(''):'<div class="empty">Заказов пока нет. Закажи партию в каталоге — в Китае дешевле, но ждать придётся.</div>'}
+ const act=ords.filter(cnActive).length;
  return `<div class="av imp"><div class="ah"><h1>Импорт</h1><span class="sub">🇨🇳 Китай → Москва</span></div>
  <div class="seg w" style="margin-bottom:12px"><button class="${CNT.tab==='cat'?'on':''}" data-a="cnt" data-v="cat">Каталог</button><button class="${CNT.tab==='ord'?'on':''}" data-a="cnt" data-v="ord">Мои заказы${act?` (${act})`:''}</button></div>${b}</div>`}
 function cnSheet(pid,q,s){const p=cnCatalog().find(z=>z.id===pid);if(!p)return;q=Math.max(p.moq,q||p.moq);s=s||'car';
@@ -2632,14 +2642,22 @@ function cnSheet(pid,q,s){const p=cnCatalog().find(z=>z.id===pid);if(!p)return;q
   <div class="card" style="margin-top:10px"><div class="wpr"><span>Товар</span><b>${fm(goods)}</b></div><div class="wpr"><span>Доставка</span><b>${fm(ship)}</b></div>${duty?`<div class="wpr"><span>Пошлина 15% (свыше 200 000 ₽)</span><b>${fm(duty)}</b></div>`:''}<div class="wpr"><span>Итого</span><b style="font-size:18px">${fm(tot)}</b></div></div>
   <div class="sub" style="margin:8px 4px;line-height:1.45">⚠️ Примерно 1 из 15 штук приходит с браком. Новый товар на рынке стоит дороже б/у — смотри цены в «Интернете».</div>
   <button class="btn w" data-act="cnbuy" data-id="${p.id}" data-v="${q}" data-s="${s}" ${S.money<tot?'disabled':''}>${S.money<tot?'Не хватает денег':'Оплатить '+fm(tot)}</button></div>`})}
-function cnArrive(){for(const o of (S.cnOrd||[])){if(o.st!=='go'||S.day<o.eta)continue;
+function cnArrive(){let changed=false;for(const o of (S.cnOrd||[])){if(o.st!=='go'||S.day<o.eta)continue;
+ changed=true;
  if(o.s==='sea'&&R()<.02){o.st='lost';const back=rp(o.cost*.5);addMoney(back,'Страховка за утерянный груз','📦');ev(`Груз «${o.n}» утерян в море. Страховка вернула ${fm(back)}`,'imp');toast(`Груз «${o.n}» утерян 😱 Страховка: ${fm(back)}`,'imp');continue}
  if(SHIP[o.s].risk&&!o.del&&R()<SHIP[o.s].risk){o.del=1;o.eta+=ri(2,5);ev(`«${o.n}» задержали на таможне, новая дата — ${o.eta} день`,'imp');toast(`Таможня задержала «${o.n}» до ${o.eta} дня`,'imp');continue}
- o.st='arr';o.left=o.q;ev(`Партия «${o.n}» × ${o.q} прибыла на склад в Москве`,'imp');toast(`📦 Партия «${o.n}» прибыла! Забери в «Импорте»`,'imp');cnTake(o.id,1)}}
-function cnTake(id,quiet){const o=(S.cnOrd||[]).find(z=>z.id===id);if(!o||!o.left)return;const p=cnCatalog().find(z=>z.id===o.pid)||{c:o.c,n:o.n};const m=(M[o.c]||[]).find(z=>z.n===o.n);
- let n=Math.min(o.left,Math.max(0,S.cap-used()));if(!n){if(!quiet)toast('Склад забит — продай что-нибудь или расширь','inv');return}
- for(let i=0;i<n;i++){const it=genItem(o.c,m,0);it.cond=100;it.def=[];it.nw=1;if(R()<.07){const d=(DEF[o.c]||[]).filter(z=>z.k!=='fak'&&!isLock(z));if(d.length)it.def.push({k:pick(d).k,kn:0})}it.paid=o.unit;it.spent=o.extra;S.inv.unshift(it)}
- o.left-=n;if(!quiet){toast(`Забрал ${n} шт на склад`,'inv');hap('ok')}save()}
+ o.st='arr';o.left=o.q;
+ const received=cnTake(o.id,true);
+ const status=received===o.q?`На твой склад зачислено: «${o.n}» × ${received}.`:received?`«${o.n}»: на складе ${received} из ${o.q} шт. Остаток ждёт в «Импорте».`:`«${o.n}» × ${o.q} прибыли в Москву и ждут получения в «Импорте».`;
+ ev(status,'imp');toast(`📦 ${status}`,'imp')
+ }if(changed){cnTrimOrders();save()}}
+function cnTake(id,quiet){const o=(S.cnOrd||[]).find(z=>z.id===id);if(!o||!cnWaiting(o))return 0;
+ const m=cnModel(o);if(!m){if(!quiet)toast('Не удалось найти модель заказа. Товар не списан.','imp');return 0}
+ const n=Math.min(o.left,cnFree());if(!n){if(!quiet)toast('Нет свободных мест. Партия ждёт в «Импорте».','imp');return 0}
+ const batch=[];for(let i=0;i<n;i++){const it=genItem(o.c,m,0);it.cond=100;it.def=[];it.nw=1;if(R()<.07){const d=(DEF[o.c]||[]).filter(z=>z.k!=='fak'&&!isLock(z));if(d.length)it.def.push({k:pick(d).k,kn:0})}it.paid=o.unit;it.spent=o.extra;batch.push(it)}
+ S.inv.unshift(...batch);o.left-=n;
+ if(!quiet){toast(`На твой склад зачислено ${n} шт${o.left?`. Остаток: ${o.left} шт.`:'.'}`,'imp');hap('ok');cnTrimOrders();save()}
+ return n}
 Object.assign(A,{cnt(v){CNT.tab=v;render(1)},cnf(v){CNT.f=v;render(1)},cnp(v){cnSheet(v)},cntake(v){cnTake(v);render(1)}});
 APPS.imp={n:'Импорт',bg:'#e4372b',light:1,svg:IB('#e4372b','<path d="M10 37h40l-5 9H16z" fill="#fff"/><rect x="15" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="25.5" y="25" width="9" height="10" rx="1.5" fill="#fff"/><rect x="36" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="20" y="16" width="9" height="8" rx="1.5" fill="#fff"/><rect x="31" y="16" width="9" height="8" rx="1.5" fill="#ffd34d"/>')};
 const _act41=act;
@@ -2649,7 +2667,7 @@ act=function(b,a,id,L,I,C){
   if(S.money<tot){toast('Не хватает денег','bank');return}
   addMoney(-tot,`Импорт: ${p.n} × ${q}`,'🇨🇳');S.cnOrd=S.cnOrd||[];
   S.cnOrd.unshift({id:uid(),pid:p.id,c:p.c,n:p.n,q,s,d0:S.day,eta:S.day+ri(sh.d[0],sh.d[1]),st:'go',cost:tot,unit:Math.round(goods/q),extra:Math.round((ship+duty)/q)});
-  if(S.cnOrd.length>30)S.cnOrd.length=30;
+  cnTrimOrders();
   closeSheet();CNT.tab='ord';toast(`Заказ оформлен! Прибудет примерно через ${sh.d[0]}–${sh.d[1]} дней`,'imp');hap('ok');save();render(1);return}
  return _act41(b,a,id,L,I,C)};
 const _oi41=$('apps').oninput;$('apps').oninput=e=>{if(e.target.id==='cnq'){CNT.q=e.target.value;render();return}_oi41(e)};
@@ -3098,7 +3116,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.15';
+const BUILD='5.0.16';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
