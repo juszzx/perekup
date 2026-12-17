@@ -110,7 +110,8 @@ const broadcastButtons = (id, label) => ({inline_keyboard:[[{text:label,callback
 async function broadcastStep(env,q) {
   const m=q.message, chat=m.chat.id;
   if (!env.ADMIN_ID || m.chat.type!=='private' || String(q.from.id)!==String(env.ADMIN_ID)) return;
-  await broadcastInit(env);
+  // The broadcast command initializes both tables before producing these buttons.
+  const batchSize=env.BROADCAST_BATCH==='50'?50:47;
   const [,action,raw]=q.data.split(':'), id=Number(raw);
   if (!Number.isSafeInteger(id)||id<=0) return;
   if(action==='stop') {
@@ -122,12 +123,11 @@ async function broadcastStep(env,q) {
   if(!job)return;
   let cursor=job.cursor,sent=job.sent,failed=job.failed,more=true;
   try {
-    await dbInit(env);
-    const rows=(await env.DB.prepare('SELECT id FROM (SELECT id FROM seen UNION SELECT id FROM broadcast_users WHERE opted_out=0) WHERE id>? AND id NOT IN (SELECT id FROM broadcast_users WHERE opted_out=1) ORDER BY id LIMIT 21').bind(cursor).all()).results||[];
-    more=rows.length>20;
-    for(const row of rows.slice(0,20)){
+    const rows=(await env.DB.prepare('SELECT id FROM (SELECT id FROM seen UNION SELECT id FROM broadcast_users WHERE opted_out=0) WHERE id>? AND id NOT IN (SELECT id FROM broadcast_users WHERE opted_out=1) ORDER BY id LIMIT ?').bind(cursor,batchSize+1).all()).results||[];
+    more=rows.length>batchSize;
+    for(const row of rows.slice(0,batchSize)){
       const result=await tg(env,'copyMessage',{chat_id:row.id,from_chat_id:chat,message_id:job.mid,reply_markup:{inline_keyboard:[[{text:'🎮 Играть',web_app:{url:GAME_URL}}],[{text:'Не получать рассылки',callback_data:'bc:unsubscribe'}]]}});
-      if(result.error_code===429){more=true;break;}
+      if(result.error_code===429||result.error_code>=500){more=true;break;}
       cursor=row.id;
       if(result.ok)sent++;else failed++;
       await env.DB.prepare('UPDATE broadcasts SET cursor=?,sent=?,failed=? WHERE id=?').bind(cursor,sent,failed,id).run();
