@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.13: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.14: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.13 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.14 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3022,8 +3022,8 @@ APPS.case={n:'Кейсы',bg:'#ff375f',light:1,svg:IB('#ff375f','<rect x="14" y=
 /* ---------- 5. Донат за звёзды Telegram ---------- */
 const PACKS=[
  {id:'m100',n:'100 000 ₽ в игре',e:'💰',st:25,g:{money:100000}},
- {id:'m500',n:'500 000 ₽ в игре',e:'💰',st:99,g:{money:500000},hot:1},
- {id:'m2m',n:'2 000 000 ₽ в игре',e:'💎',st:299,g:{money:2000000}},
+ {id:'m500',n:'500 000 ₽ в игре',e:'💰',st:99,g:{money:500000}},
+ {id:'m2m',n:'2 000 000 ₽ в игре',e:'💎',st:299,g:{money:2000000},hot:1},
  {id:'cap10',n:'Склад +10 мест',e:'📦',st:49,g:{cap:10}},
  {id:'c_gold',n:'Золотой кейс',e:'🏆',st:15,g:{cs:'gold'},hide:1},
  {id:'c_dia',n:'Алмазный кейс',e:'💎',st:39,g:{cs:'dia'},hide:1},
@@ -3098,7 +3098,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.13';
+const BUILD='5.0.14';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4722,6 +4722,67 @@ const style416=document.createElement('style');style416.textContent='.hgrid .ai{
 const icons418={"box16":["#853de8","<rect x=\"14\" y=\"21\" width=\"32\" height=\"27\" rx=\"6\" fill=\"white\"/><path d=\"M22 22v-6a8 8 0 0 1 16 0v6\" stroke=\"white\" fill=\"none\" stroke-width=\"4\"/><path d=\"m31 24-8 12h8l-2 8 10-13h-8z\" fill=\"#853de8\"/>"],"imp":["#ef5541","<path d=\"M12 32h36l-6 10H18z\" fill=\"white\"/><rect x=\"16\" y=\"22\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#ffdb79\"/><rect x=\"26\" y=\"16\" width=\"8\" height=\"14\" rx=\"2\" fill=\"#ffdb79\"/><rect x=\"36\" y=\"22\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#ffdb79\"/>"],"shop":["#8860ef","<rect x=\"14\" y=\"23\" width=\"32\" height=\"23\" rx=\"5\" fill=\"white\"/><path d=\"M12 23l5-9h26l5 9z\" fill=\"#ffe2a0\"/><rect x=\"24\" y=\"32\" width=\"12\" height=\"14\" rx=\"2\" fill=\"#8860ef\"/>"],"work":["#f5a21a","<path d=\"M37 14a10 10 0 0 0-12 13L13 39a5 5 0 0 0 7 7l13-13a10 10 0 0 0 13-12l-7 7-7-7z\" fill=\"white\"/>"],"cal":["#f5f5f7","<rect x=\"12\" y=\"12\" width=\"36\" height=\"36\" rx=\"8\" fill=\"white\"/><path d=\"M12 22h36\" stroke=\"#ef454c\" stroke-width=\"9\"/><rect x=\"19\" y=\"10\" width=\"4\" height=\"9\" rx=\"2\" fill=\"#c82d36\"/><rect x=\"37\" y=\"10\" width=\"4\" height=\"9\" rx=\"2\" fill=\"#c82d36\"/><path d=\"M21 31h5m8 0h5m-18 8h5m8 0h5\" stroke=\"#34363d\" stroke-width=\"3\" stroke-linecap=\"round\"/>"],"wth":["#429af7","<circle cx=\"23\" cy=\"23\" r=\"9\" fill=\"#ffda59\"/><path d=\"M20 43h21a8 8 0 0 0 0-16 11 11 0 0 0-20 1 8 8 0 0 0-1 15z\" fill=\"white\"/>"],"case":["#ee487e","<rect x=\"15\" y=\"23\" width=\"30\" height=\"23\" rx=\"4\" fill=\"white\"/><path d=\"M12 22h36v7H12z\" fill=\"white\"/><path d=\"M30 22v24M30 22c-19 0-14-15-5-7l5 7m0 0c19 0 14-15 5-7z\" stroke=\"#ffd76a\" stroke-width=\"3\" fill=\"none\"/>"],"web":["#f6f8fc","<circle cx=\"30\" cy=\"30\" r=\"16\" fill=\"none\" stroke=\"#3286ed\" stroke-width=\"3\"/><ellipse cx=\"30\" cy=\"30\" rx=\"7\" ry=\"16\" fill=\"none\" stroke=\"#3286ed\" stroke-width=\"3\"/><path d=\"M15 24h30M15 36h30\" stroke=\"#3286ed\" stroke-width=\"3\"/>"],"top":["#eab91b","<path d=\"M21 14h18v13a9 9 0 0 1-18 0zM30 36v9m-9 0h18M21 17h-7v5a9 9 0 0 0 9 9m16-14h7v5a9 9 0 0 1-9 9\" stroke=\"white\" fill=\"none\" stroke-width=\"3.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"],"biz":["#22242b","<rect x=\"13\" y=\"21\" width=\"34\" height=\"25\" rx=\"5\" fill=\"#ffd34c\"/><path d=\"M23 21v-5h14v5M13 31h34\" fill=\"none\" stroke=\"#ffd34c\" stroke-width=\"3\"/><rect x=\"27\" y=\"29\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#22242b\"/>"],"stk":["#102d20","<path d=\"M15 41 25 29l8 6 13-17m-10 0h10v10\" fill=\"none\" stroke=\"#43df83\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],"map":["#4cbb91","<path d=\"M30 47S16 34 16 24a14 14 0 1 1 28 0c0 10-14 23-14 23z\" fill=\"white\"/><circle cx=\"30\" cy=\"24\" r=\"5\" fill=\"#4cbb91\"/>"]};
 for(const key of Object.keys(icons418)){try{const app=APPS[key],pair=icons418[key];if(!app)continue;const d=Object.getOwnPropertyDescriptor(app,'svg');if(!d||(!d.get&&d.writable!==false)){app.bg=pair[0];app.svg=IB(pair[0],pair[1])}}catch(e){BOOTERR.push('icon '+key+': '+e.message)}}
 const style418=document.createElement('style');style418.textContent="#home .hgrid .ai{border-radius:18px;padding:8px 2px 9px;background:none!important;border:1px solid transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-width:0} #home .hgrid .ic{border-radius:17px;box-shadow:0 6px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.18)} #home .hgrid .ai{font-weight:600;letter-spacing:-.15px} .serviceGame418 .btn{display:flex;width:100%;margin:7px 0;white-space:normal;text-align:left;justify-content:flex-start;min-height:44px} @media(max-height:700px){#home .hgrid .ai{padding:4px 1px 5px}}";document.head.appendChild(style418);
+
+
+/* 5.0.14: guaranteed donation bundles. Separate receipts prevent old clients from consuming these purchases. */
+const BUNDLE_PACKS=[{"id":"bundle_start","n":"Начинающий перекуп","e":"📱","st":25,"money":50000,"cap":5,"items":[["phone","iPhone 13 128 ГБ"],["phone","iPhone 14 Pro 256 ГБ"]],"desc":"50 000 ₽ · iPhone 13 · iPhone 14 Pro · +5 мест на складе"},{"id":"bundle_master","n":"Мастерская","e":"🔧","st":49,"money":100000,"cap":10,"items":[["phone","iPhone 11 64 ГБ","bat"],["phone","iPhone 12 128 ГБ","scr"],["phone","iPhone 13 128 ГБ","bat"],["phone","iPhone 14 Pro 256 ГБ","scr"]],"parts":true,"desc":"100 000 ₽ · 4 iPhone с известными дефектами · 4 подходящие запчасти · +10 мест"},{"id":"bundle_builder","n":"Сборщик ПК","e":"🖥️","st":69,"money":150000,"cap":0,"items":[["cpu","Ryzen 5 5600"],["mb","B550 (AM4, DDR4)"],["ram","DDR4 16 ГБ 3200"],["gpu","RTX 4060"],["ssd","NVMe 1 ТБ"],["psu","БП 650 Вт Gold"],["case","Корпус Zalman"],["cpu","Ryzen 5 7600"],["mb","B650 (AM5, DDR5)"],["ram","DDR5 32 ГБ 6000"],["gpu","RTX 5070"],["ssd","NVMe 1 ТБ"],["psu","БП 750 Вт Gold"],["case","Корпус DeepCool"]],"desc":"150 000 ₽ · 2 полных комплекта: Ryzen 5 5600 + RTX 4060 и Ryzen 5 7600 + RTX 5070"},{"id":"bundle_apple","n":"Apple Pack","e":"🍏","st":99,"money":150000,"cap":0,"items":[["phone","iPhone 16 Pro 256 ГБ"],["phone","iPhone 15 Pro 256 ГБ"],["laptop","MacBook Air M1"],["hp","AirPods Pro 2"]],"desc":"150 000 ₽ · iPhone 16 Pro · iPhone 15 Pro · MacBook Air M1 · AirPods Pro 2"},{"id":"bundle_club","n":"Владелец клуба","e":"🎮","st":149,"money":350000,"cap":0,"items":[],"club":5,"desc":"350 000 ₽ · помещение клуба · 5 игровых ПК (RTX 4060)"},{"id":"bundle_magnate","n":"Магнат","e":"💼","st":299,"money":1500000,"cap":30,"items":[],"club":10,"car":"c1","desc":"1 500 000 ₽ · Lada Granta · помещение клуба · 10 игровых ПК (RTX 4060) · +30 мест"}];
+let bundleReady=false,bundleBusy=false,bundleCatalogAt=0,bundleClaimBusy=false;
+const bundleFind=id=>BUNDLE_PACKS.find(p=>p.id===id);
+const bundlePost=(path,data)=>fetch(BOTAPI+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({initData:W&&W.initData||''},data||{}))}).then(r=>r.json());
+function bundleItem(spec){const cat=spec[0],name=spec[1],def=spec[2],m=(M[cat]||[]).find(x=>x.n===name);if(!m)throw Error('Missing model: '+name);const it=genItem(cat,m,0);it.def=def?[{k:def,kn:1}]:[];it.cond=def?65:95;it.diag=1;it.factory16=!def&&SLOT.includes(cat);if(cat==='phone')it.bh=def==='bat'?75:95;it.paid=val(it,true);it.spent=0;return it}
+function grantBundle(p,charge){
+ if(!charge||!p||!S||!restoreFinished)throw Error('Restore pending');
+ S.paidC=S.paidC||[];if(S.paidC.includes(charge))return;
+ const items=p.items.map(bundleItem);
+ if(p.parts){const sp=items.map(it=>{const part=disParts(Object.assign({},it,{def:[],cond:95})).find(x=>x.pk===it.def[0].k);if(!part)throw Error('Missing spare');part.cond=95;part.paid=val(part,true);return part});items.push(...sp)}
+ const c=p.club?club416():null,car=p.car&&CARS.find(x=>x.k===p.car);
+ if(p.car&&!car)throw Error('Missing car');
+ let credit=p.money||0;
+ if(p.cap)S.cap+=p.cap;
+ if(c){if(!c.level){c.level=1;c.capacity=5}else credit+=150000;
+ const room=Math.min(p.club,20-c.pcs.length);c.capacity=Math.min(20,Math.max(c.capacity||5,c.pcs.length+room));for(let i=0;i<room;i++)c.pcs.push({model:1});credit+=(p.club-room)*CLUB_MODELS417[1].price;}
+ if(car){S.cars=S.cars||[];if(S.cars.includes(car.k))credit+=car.p;else{S.cars.push(car.k);if(!S.car)S.car=car.k}}
+ if(items.length)S.inv.unshift(...items);
+ if(credit)addMoney(credit,'Донат: '+p.n,'⭐');
+ S.paidC.push(charge);
+ save();hap('ok');toast('Набор получен: '+p.n,'don');render();
+}
+async function bundleClaim(tries){
+ if(bundleClaimBusy||!bundleReady||!W||!W.initData)return;
+ if(!restoreFinished){if(tries>0)setTimeout(()=>bundleClaim(tries-1),2500);return}
+ bundleClaimBusy=true;
+ try{const j=await bundlePost('/bundle-claim');if(!j||!j.ok||!Array.isArray(j.items))throw Error('claim');const ack=[];
+ for(const x of j.items){const p=bundleFind(x.pack);if(!p||!x.charge)continue;grantBundle(p,x.charge);}
+ if(j.items.length){save();let durable=localOK;try{await idbSave(JSON.stringify(S));durable=true}catch(e){}
+ if(durable){for(const x of j.items)if(bundleFind(x.pack)&&S.paidC.includes(x.charge))ack.push(x.charge);if(ack.length)await bundlePost('/bundle-ack',{charges:ack});}
+ if(!durable)toast('Не удалось сохранить набор. Не удаляй данные игры. Повтори вход.','don');}
+ }catch(e){if(tries>0)setTimeout(()=>bundleClaim(tries-1),3000)}
+ finally{bundleClaimBusy=false;}
+}
+async function bundleCatalog(){
+ if(Date.now()-bundleCatalogAt<15000)return;bundleCatalogAt=Date.now();
+ try{const r=await fetch(BOTAPI+'/bundle-catalog',{cache:'no-store'});const j=await r.json();bundleReady=!!(j&&j.ok&&j.version===1&&BUNDLE_PACKS.every(p=>j.prices&&j.prices[p.id]===p.st));}catch(e){bundleReady=false}
+ if(cur==='don')render();if(bundleReady)bundleClaim(8);
+}
+async function bundleBuy(id){
+ const p=bundleFind(id);if(!p||!bundleReady||bundleBusy||DONB)return;
+ if(!W||!W.initData||!W.openInvoice)return toast('Открой игру через Telegram','don');
+ if(!restoreFinished)return toast('Дождись восстановления сохранения','don');
+ bundleBusy=true;render();
+ try{const j=await bundlePost('/invoice',{pack:id});if(!j||!j.ok||!j.link)throw Error('invoice');W.openInvoice(j.link,st=>{bundleBusy=false;render();if(st==='paid'){toast('Оплата подтверждена. Получаем набор…','don');bundleClaim(12)}else if(st==='failed')toast('Оплата не прошла','don')});}
+ catch(e){bundleBusy=false;render();toast('Не удалось создать счёт','don')}
+}
+Object.assign(A,{bundlebuy(id){const p=bundleFind(id);if(!p||!bundleReady)return;openSheet(()=>'<h2>'+esc(p.n)+'</h2><p>'+esc(p.desc)+'</p><div class="sub">Состав фиксированный. Оплата: '+p.st+' ⭐ Telegram.</div><button class="btn w dnb" style="margin-top:16px" data-plus="bundleconfirm" data-key="'+p.id+'">Подтвердить покупку · ⭐ '+p.st+'</button>') }});
+plusActions.bundleconfirm=id=>{closeSheet();bundleBuy(id)};
+const vDon514=vDon;vDon=function(){
+ const base=vDon514();const section='<h2>🎁 Наборы</h2><div class="sub" style="margin:0 4px 12px;line-height:1.5">Точное содержимое без случайных призов. Техника поступает даже при заполненном складе; новые покупки доступны после освобождения мест.</div>'+
+ BUNDLE_PACKS.map(p=>'<div class="card dnp" style="align-items:flex-start"><span style="font-size:30px">'+p.e+'</span><div style="flex:1;min-width:0"><b>'+esc(p.n)+'</b><div class="sub" style="margin-top:6px;line-height:1.45">'+esc(p.desc)+'</div></div><button class="btn sm dnb" data-a="bundlebuy" data-v="'+p.id+'" '+(!bundleReady||bundleBusy||DONB?'disabled':'')+'>⭐ '+p.st+'</button></div>').join('')+
+ '<div class="sub" style="margin:8px 4px 16px;line-height:1.5">При уже открытом клубе вместо помещения начисляется 150 000 ₽. За ПК сверх лимита 20 — 68 000 ₽ за каждый. Если Granta уже есть — 900 000 ₽. '+(!bundleReady?'Новые покупки временно недоступны.':'')+'</div>';
+ const marker='<div class="card dnp" data-a="gocase"';return base.includes(marker)?base.replace(marker,section+marker):base;
+};
+const openDon514=openApp;openApp=function(k,el){const v=openDon514(k,el);if(k==='don')bundleCatalog();return v};
+setTimeout(bundleCatalog,5000);
+const grid514=gridKeys;gridKeys=function(){const keys=grid514(),d=keys.indexOf('don'),c=keys.indexOf('cal');if(d>=12&&c>=0&&c<12){[keys[d],keys[c]]=[keys[c],keys[d]]}else{if(d>=12){keys.splice(d,1);keys.splice(4,0,'don')}const n=keys.indexOf('cal');if(n>=0&&n<12){keys.splice(n,1);keys.splice(12,0,'cal')}}return keys};
 
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>eval(f+'()'));
