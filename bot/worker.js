@@ -88,8 +88,18 @@ const PACKS = {
   cap10: { t: 'Склад +10 мест', st: 49 },
   c_gold: { t: 'Золотой кейс', st: 15 },
   c_dia: { t: 'Алмазный кейс', st: 39 },
+  bundle_start: {"t":"Начинающий перекуп","st":25},
+  bundle_master: {"t":"Мастерская","st":49},
+  bundle_builder: {"t":"Сборщик ПК","st":69},
+  bundle_apple: {"t":"Apple Pack","st":99},
+  bundle_club: {"t":"Владелец клуба","st":149},
+  bundle_magnate: {"t":"Магнат","st":299},
 };
 
+
+const BUNDLE_IDS=["bundle_start","bundle_master","bundle_builder","bundle_apple","bundle_club","bundle_magnate"];
+const isBundle=id=>BUNDLE_IDS.includes(id);
+const bundlesEnabled=env=>!!env.DB && env.ENABLE_BUNDLES==='1';
 
 async function broadcastInit(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS broadcast_users (id INTEGER PRIMARY KEY, opted_out INTEGER NOT NULL DEFAULT 0)').run();
@@ -131,7 +141,8 @@ async function broadcastStep(env,q) {
 async function onUpdate(env, u) {
   if (u.pre_checkout_query) {
     const q = u.pre_checkout_query, pk = String(q.invoice_payload || '').split('|')[0];
-    let ok = !!PACKS[pk] && q.currency === 'XTR' && q.total_amount === PACKS[pk].st;
+    let ok = Object.hasOwn(PACKS,pk) && q.currency === 'XTR' && q.total_amount === PACKS[pk].st;
+    if(isBundle(pk))ok=ok&&bundlesEnabled(env)&&String(q.from.id)===String(q.invoice_payload).split('|')[1];
     if(ok)try{await dbInit(env);await env.DB.prepare('SELECT charge FROM pays LIMIT 1').first()}catch{return tg(env,'answerPreCheckoutQuery',{pre_checkout_query_id:q.id,ok:false,error_message:'Оплата временно недоступна. Попробуй позже.'})}
     return tg(env, 'answerPreCheckoutQuery', ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: 'Этот товар больше недоступен, обнови игру' });
   }
@@ -354,11 +365,33 @@ export default {
       const beat=await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts WHERE seen.ts <= excluded.ts-480000').bind(user.id, nm(user), now).run();
       return J({ok:true,recorded:beat.meta?.changes!==0});
     }
+
+    if (url.pathname === '/bundle-catalog' && req.method === 'GET') {
+      return J({ok:bundlesEnabled(env),version:1,prices:Object.fromEntries(BUNDLE_IDS.map(id=>[id,PACKS[id].st]))});
+    }
+    if (url.pathname === '/bundle-claim' && req.method === 'POST') {
+      const b=await req.json().catch(()=>({})),user=await checkInit(env,b.initData||'');
+      if(!user||!user.id)return J({ok:false,error:'auth'},401);
+      if(!env.DB)return J({ok:false,error:'db'},503);
+      await dbInit(env);
+      const rows=(await env.DB.prepare("SELECT charge,pack FROM pays WHERE uid=?1 AND claimed=0 AND substr(pack,1,7)='bundle_' ORDER BY ts LIMIT 25").bind(user.id).all()).results||[];
+      return J({ok:true,items:rows.filter(row=>isBundle(row.pack))});
+    }
+    if (url.pathname === '/bundle-ack' && req.method === 'POST') {
+      const b=await req.json().catch(()=>({})),user=await checkInit(env,b.initData||'');
+      if(!user||!user.id)return J({ok:false,error:'auth'},401);
+      if(!env.DB)return J({ok:false,error:'db'},503);
+      if(!Array.isArray(b.charges)||b.charges.length>25||b.charges.some(c=>typeof c!=='string'||!c.length||c.length>256))return J({ok:false,error:'charges'},400);
+      await dbInit(env);
+      for(const charge of new Set(b.charges))await env.DB.prepare("UPDATE pays SET claimed=1 WHERE uid=?1 AND charge=?2 AND substr(pack,1,7)='bundle_'").bind(user.id,charge).run();
+      return J({ok:true});
+    }
+
     // донат: счёт на оплату звёздами
     if (url.pathname === '/invoice' && req.method === 'POST') {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
-      const p = PACKS[b.pack]; if (!p) return J({ ok: false, error: 'pack' }, 400);
+      const p = Object.hasOwn(PACKS,b.pack)?PACKS[b.pack]:null; if (!p || (isBundle(b.pack)&&!bundlesEnabled(env))) return J({ ok: false, error: 'pack' }, 400);
       const r = await tg(env, 'createInvoiceLink', { title: 'Перекуп: Техника', description: p.t, payload: `${b.pack}|${user.id}|${Date.now()}`, currency: 'XTR', prices: [{ label: p.t, amount: p.st }] });
       return r.ok ? J({ ok: true, link: r.result }) : J({ ok: false, error: r.description || 'tg' }, 500);
     }
@@ -368,7 +401,7 @@ export default {
       const user = await checkInit(env, b.initData || ''); if (!user || !user.id) return J({ ok: false, error: 'auth' }, 401);
       if (!env.DB) return J({ ok: false, error: 'db' }, 500);
       await dbInit(env);
-      const rows=(await env.DB.prepare('UPDATE pays SET claimed=1 WHERE uid=?1 AND claimed=0 RETURNING charge,pack').bind(user.id).all()).results||[];
+      const rows=(await env.DB.prepare("UPDATE pays SET claimed=1 WHERE uid=?1 AND claimed=0 AND substr(pack,1,7)!='bundle_' RETURNING charge,pack").bind(user.id).all()).results||[];
 
       return J({ ok: true, items: rows });
     }
