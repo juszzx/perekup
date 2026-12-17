@@ -34,9 +34,9 @@ const kb = () => ({
   ],
 });
 
-async function tg(env, method, body) {
+async function tg(env, method, body, signal) {
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ...(signal?{signal}:{}),
   });
   return r.json();
 }
@@ -107,35 +107,73 @@ async function broadcastInit(env) {
 }
 const broadcastAdmin = (env,m) => !!env.ADMIN_ID && m.chat.type==='private' && String(m.from.id)===String(env.ADMIN_ID);
 const broadcastButtons = (id, label) => ({inline_keyboard:[[{text:label,callback_data:'bc:go:'+id},{text:'Отмена',callback_data:'bc:stop:'+id}]]});
+// Scheduled delivery: a single admin confirmation queues the entire broadcast.
+const BC_BATCH=12;
+async function broadcastAutoInit(env){
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS broadcast_auto (id INTEGER PRIMARY KEY, next_at INTEGER NOT NULL DEFAULT 0, lease_until INTEGER NOT NULL DEFAULT 0)').run();
+}
 async function broadcastStep(env,q) {
-  const m=q.message, chat=m.chat.id;
-  if (!env.ADMIN_ID || m.chat.type!=='private' || String(q.from.id)!==String(env.ADMIN_ID)) return;
-  await broadcastInit(env);
-  const [,action,raw]=q.data.split(':'), id=Number(raw);
-  if (!Number.isSafeInteger(id)||id<=0) return;
-  if(action==='stop') {
-    await env.DB.prepare("UPDATE broadcasts SET state='cancelled' WHERE id=? AND state IN ('draft','ready')").bind(id).run();
-    return tg(env,'sendMessage',{chat_id:chat,text:'Рассылка остановлена, уже отправленные сообщения не удалены.'});
-  }
-  if(action!=='go')return;
-  const job=await env.DB.prepare("UPDATE broadcasts SET state='running' WHERE id=? AND state IN ('draft','ready') RETURNING *").bind(id).first();
-  if(!job)return;
-  let cursor=job.cursor,sent=job.sent,failed=job.failed,more=true;
-  try {
-    await dbInit(env);
-    const rows=(await env.DB.prepare('SELECT id FROM (SELECT id FROM seen UNION SELECT id FROM broadcast_users WHERE opted_out=0) WHERE id>? AND id NOT IN (SELECT id FROM broadcast_users WHERE opted_out=1) ORDER BY id LIMIT 21').bind(cursor).all()).results||[];
-    more=rows.length>20;
-    for(const row of rows.slice(0,20)){
-      const result=await tg(env,'copyMessage',{chat_id:row.id,from_chat_id:chat,message_id:job.mid,reply_markup:{inline_keyboard:[[{text:'🎮 Играть',web_app:{url:GAME_URL}}],[{text:'Не получать рассылки',callback_data:'bc:unsubscribe'}]]}});
-      if(result.error_code===429){more=true;break;}
-      cursor=row.id;
-      if(result.ok)sent++;else failed++;
-      await env.DB.prepare('UPDATE broadcasts SET cursor=?,sent=?,failed=? WHERE id=?').bind(cursor,sent,failed,id).run();
-      await new Promise(resolve=>setTimeout(resolve,80));
-    }
-  } catch(e){more=true;}
-  await env.DB.prepare('UPDATE broadcasts SET state=? WHERE id=?').bind(more?'ready':'done',id).run();
-  return tg(env,'sendMessage',{chat_id:chat,text:'Отправлено: '+sent+' · Ошибок: '+failed+(more?'\nНажми «Продолжить» для следующей партии.':'\nРассылка завершена.'),...(more?{reply_markup:broadcastButtons(id,'Продолжить')}:{})});
+ const m=q.message,chat=m.chat.id;
+ if(!env.ADMIN_ID||m.chat.type!=='private'||String(q.from.id)!==String(env.ADMIN_ID))return;
+ await broadcastInit(env);await broadcastAutoInit(env);
+ const [,action,raw]=q.data.split(':'),id=Number(raw);
+ if(!Number.isSafeInteger(id)||id<=0)return;
+ if(action==='stop'){
+   const stopped=await env.DB.prepare("UPDATE broadcasts SET state='cancelled' WHERE id=? AND state IN ('draft','ready','running') RETURNING sent,failed").bind(id).first();
+   if(stopped)return tg(env,'sendMessage',{chat_id:chat,text:'Рассылка остановлена. Отправлено: '+stopped.sent+' · Ошибок: '+stopped.failed+'. Уже отправленные сообщения не удалены.'});
+   return;
+ }
+ if(action!=='go')return;
+ const job=await env.DB.prepare("SELECT id,state FROM broadcasts WHERE id=?").bind(id).first();
+ if(!job||!['draft','ready','running'].includes(job.state))return;
+ await env.DB.batch([
+   env.DB.prepare("INSERT OR IGNORE INTO broadcast_auto(id,next_at,lease_until) SELECT id,0,0 FROM broadcasts WHERE id=? AND state IN ('draft','ready')").bind(id),
+   env.DB.prepare("UPDATE broadcasts SET state='ready' WHERE id=? AND state='draft' AND EXISTS(SELECT 1 FROM broadcast_auto WHERE id=?)").bind(id,id)
+ ]);
+ return tg(env,'sendMessage',{chat_id:chat,text:'Рассылка поставлена в очередь. Следующие партии отправятся автоматически. По завершении пришлю итог.',reply_markup:{inline_keyboard:[[{text:'Остановить рассылку',callback_data:'bc:stop:'+id}]]}});
+}
+async function broadcastTick(env){
+ if(!env.DB||!env.ADMIN_ID)return;
+ const now=Date.now(),lease=now+120000;
+ let acquired;
+ try{
+   acquired=await env.DB.prepare("UPDATE broadcast_auto SET lease_until=?1 WHERE id=(SELECT a.id FROM broadcast_auto a JOIN broadcasts b ON b.id=a.id WHERE a.next_at<=?2 AND a.lease_until<=?2 AND b.state IN ('ready','running') ORDER BY a.id LIMIT 1) AND lease_until<=?2 RETURNING id").bind(lease,now).first();
+ }catch(e){if(String(e.message||e).includes('no such table'))return;throw e}
+ if(!acquired)return;
+ const id=acquired.id,chat=Number(env.ADMIN_ID);
+ let job,delay=60000,more=true,problem=false;
+ try{
+   job=await env.DB.prepare("UPDATE broadcasts SET state='running' WHERE id=? AND state IN ('ready','running') RETURNING *").bind(id).first();
+   if(!job)return;
+   let cursor=job.cursor,sent=job.sent,failed=job.failed;
+   const rows=(await env.DB.prepare("SELECT id FROM (SELECT id FROM seen UNION SELECT id FROM broadcast_users WHERE opted_out=0) WHERE id>? AND id NOT IN (SELECT id FROM broadcast_users WHERE opted_out=1) ORDER BY id LIMIT "+(BC_BATCH+1)).bind(cursor).all()).results||[];
+   more=rows.length>BC_BATCH;
+   for(const row of rows.slice(0,BC_BATCH)){
+     if(Date.now()>now+45000){more=true;break}
+     const gate=await env.DB.prepare("SELECT b.state,COALESCE((SELECT opted_out FROM broadcast_users WHERE id=?1),0) AS opted_out FROM broadcasts b JOIN broadcast_auto a ON a.id=b.id WHERE b.id=?2 AND a.lease_until=?3").bind(row.id,id,lease).first();
+     if(!gate||gate.state!=='running')return;
+     if(!gate.opted_out){
+       const result=await tg(env,'copyMessage',{chat_id:row.id,from_chat_id:chat,message_id:job.mid,reply_markup:{inline_keyboard:[[{text:'🎮 Играть',web_app:{url:GAME_URL}}],[{text:'Не получать рассылки',callback_data:'bc:unsubscribe'}]]}},AbortSignal.timeout(10000));
+       if(result.error_code===429){more=true;delay=Math.max(60000,(Number(result.parameters?.retry_after)||1)*1000+1000);break}
+       if(result.error_code>=500){more=true;delay=120000;break}
+       if(result.ok)sent++;else failed++;
+     }
+     cursor=row.id;
+     await env.DB.prepare('UPDATE broadcasts SET cursor=?,sent=?,failed=? WHERE id=?').bind(cursor,sent,failed,id).run();
+   }
+   if(!more){
+     const done=await env.DB.prepare("UPDATE broadcasts SET state='done' WHERE id=? AND state='running' RETURNING sent,failed").bind(id).first();
+     if(done)await tg(env,'sendMessage',{chat_id:chat,text:'✅ Рассылка завершена.\nОтправлено: '+done.sent+' · Ошибок: '+done.failed});
+   }else{
+     await env.DB.prepare("UPDATE broadcasts SET state='ready' WHERE id=? AND state='running'").bind(id).run();
+   }
+ }catch(e){
+   problem=true;delay=120000;
+   await env.DB.prepare("UPDATE broadcasts SET state='ready' WHERE id=? AND state='running'").bind(id).run();
+   console.log('broadcast retry',e.name);
+ }finally{
+   await env.DB.prepare('UPDATE broadcast_auto SET next_at=?,lease_until=0 WHERE id=? AND lease_until=?').bind(Date.now()+delay,id,lease).run();
+ }
 }
 
 async function onUpdate(env, u) {
@@ -168,7 +206,7 @@ async function onUpdate(env, u) {
     if(q.data.startsWith('bc:'))return broadcastStep(env,q);
     if(q.data==='admin:stats'){
       if(!env.ADMIN_ID||String(q.from.id)!==String(env.ADMIN_ID)||q.message.chat.type!=='private')return;
-      const commands='\n\n<b>⚙️ Команды администратора</b>\n/stats — статистика\n/admin — админ-меню\n/broadcast текст — рассылка (или ответ на медиа)\n/givecase ID gold|dia|okup количество — выдать кейс\n/myid — свой ID\n\nОтвет на репорт — через «Ответить».';
+      const commands='\n\n<b>⚙️ Команды администратора</b>\n/stats — статистика\n/admin — админ-меню\n/broadcast текст — авторассылка (или ответ на медиа)\n/givecase ID gold|dia|okup количество — выдать кейс\n/myid — свой ID\n\nОтвет на репорт — через «Ответить».';
       return tg(env,'editMessageText',{chat_id:chat,message_id:q.message.message_id,text:await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна.')+commands,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'🔄 Обновить статистику',callback_data:'admin:stats'}]]}});
     }
     if (q.data === 'bug') await askBug(env, chat);
@@ -231,7 +269,7 @@ async function onUpdate(env, u) {
   }
   if (/^\/(stats|admin)(?:@\w+)?(?:\s|$)/.test(t)) {
     if (String(m.from.id) !== String(env.ADMIN_ID)) return tg(env, 'sendMessage', { chat_id: chat, text: 'Эта команда только для разработчика 🙂', reply_markup: kb() });
-    const commands='\n\n<b>⚙️ Команды администратора</b>\n/stats — статистика\n/admin — админ-меню\n/broadcast текст — рассылка (или ответ на медиа)\n/givecase ID gold|dia|okup количество — выдать кейс\n/myid — свой ID\n\nОтвет на репорт — через «Ответить».';
+    const commands='\n\n<b>⚙️ Команды администратора</b>\n/stats — статистика\n/admin — админ-меню\n/broadcast текст — авторассылка (или ответ на медиа)\n/givecase ID gold|dia|okup количество — выдать кейс\n/myid — свой ID\n\nОтвет на репорт — через «Ответить».';
     return tg(env,'sendMessage',{chat_id:chat,text:await cached('admin',30000,()=>statsText(env)).catch(()=> 'Статистика временно недоступна. Проверь лимит D1.')+commands,parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'🔄 Обновить статистику',callback_data:'admin:stats'}]]}});
   }
   if (t.startsWith('/')) return tg(env, 'sendMessage', { chat_id: chat, text: 'Не знаю такую команду 🤔\n\n/start — меню и играть\n/bug — сообщить о баге\n/help — как играть', reply_markup: kb() });
@@ -305,6 +343,7 @@ const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, header
 const nm = u => ((u.first_name || 'Игрок') + (u.last_name ? ' ' + u.last_name[0] + '.' : '')).slice(0, 24);
 
 export default {
+  async scheduled(controller,env,ctx){if(controller.cron==='* * * * *')await broadcastTick(env)},
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
