@@ -272,6 +272,15 @@ async function dbInit(env) {
   ]) await env.DB.prepare(sql).run();
   dbReady = true;
 }
+async function syncRank(env,u,b){
+      const now=Date.now(),profit=Number(b.profit),sold=Number(b.sold);
+      if(Number.isSafeInteger(profit)&&Number.isSafeInteger(sold)&&sold>0&&sold<=1000000&&Math.abs(profit)<=Math.min(1e12,sold*500000)){
+        const name=nm(u);
+        const result=await env.DB.prepare("INSERT INTO scores(id,name,profit,sold,lvl,money,ts) VALUES(?,?,?,?,0,0,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,profit=excluded.profit,sold=excluded.sold,ts=excluded.ts WHERE scores.ts<=excluded.ts-1800000 AND (scores.profit!=excluded.profit OR scores.sold!=excluded.sold OR scores.name!=excluded.name)").bind(u.id,name,profit,sold,now).run();
+        return result.meta?.changes>0?'saved':'unchanged_or_throttled';
+      }
+return 'invalid';
+}
 const ONLINE_MS = 11 * 60 * 1000, DAY_MS = 24 * 3600 * 1000;
 async function cnt(env, sql, ...a) { const r = await env.DB.prepare(sql).bind(...a).first(); return r ? r.c : 0; }
 const answers=new Map();
@@ -363,7 +372,8 @@ export default {
       await dbInit(env);
       const now = Date.now();
       const beat=await env.DB.prepare('INSERT INTO seen (id,name,first,ts) VALUES (?1,?2,?3,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name, ts=excluded.ts WHERE seen.ts <= excluded.ts-480000').bind(user.id, nm(user), now).run();
-      return J({ok:true,recorded:beat.meta?.changes!==0});
+      const rank=b.rank?await syncRank(env,user,b.rank):null;
+      return J({ok:true,recorded:beat.meta?.changes!==0,rank});
     }
 
     if (url.pathname === '/bundle-catalog' && req.method === 'GET') {
@@ -411,13 +421,9 @@ export default {
       if(!u||!u.id)return J({ok:false,error:'auth'},401);
       if(!env.DB)return J({ok:false,error:'db'},503);
       await dbInit(env);
-      const now=Date.now(),profit=Number(b.profit),sold=Number(b.sold);
-      if(Number.isSafeInteger(profit)&&Number.isSafeInteger(sold)&&sold>0&&sold<=1000000&&Math.abs(profit)<=Math.min(1e12,sold*500000)){
-        const name=String([u.first_name,u.last_name].filter(Boolean).join(' ')||'Игрок').slice(0,60);
-        await env.DB.prepare("INSERT INTO scores(id,name,profit,sold,lvl,money,ts) VALUES(?,?,?,?,0,0,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,profit=excluded.profit,sold=excluded.sold,ts=excluded.ts WHERE scores.ts<=excluded.ts-1800000 AND (scores.profit!=excluded.profit OR scores.sold!=excluded.sold OR scores.name!=excluded.name)").bind(u.id,name,profit,sold,now).run();
-      }
+      const status=await syncRank(env,u,b);
       const top=await cached('top-profit-v2',300000,async()=> (await env.DB.prepare('SELECT id,name,profit,sold FROM scores ORDER BY profit DESC LIMIT 20').all()).results||[]);
-      return J({ok:true,top:top.map((x,i)=>({rank:i+1,name:x.name,profit:x.profit,sold:x.sold,me:String(x.id)===String(u.id)}))});
+      return J({ok:true,status,top:top.map((x,i)=>({rank:i+1,name:x.name,profit:x.profit,sold:x.sold,me:String(x.id)===String(u.id)}))});
     }
     if (url.pathname === '/setup') {
       const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
