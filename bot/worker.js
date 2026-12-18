@@ -406,7 +406,19 @@ export default {
 
       return J({ ok: true, items: rows });
     }
-    if (url.pathname === '/top' && req.method === 'POST') return J({ok:true,disabled:true,me:null,total:0,top:[]});
+    if (url.pathname === '/top' && req.method === 'POST') {
+      const b=await req.json().catch(()=>({})),u=await checkInit(env,b.initData||'');
+      if(!u||!u.id)return J({ok:false,error:'auth'},401);
+      if(!env.DB)return J({ok:false,error:'db'},503);
+      await dbInit(env);
+      const now=Date.now(),profit=Number(b.profit),sold=Number(b.sold);
+      if(Number.isSafeInteger(profit)&&Number.isSafeInteger(sold)&&sold>0&&sold<=1000000&&Math.abs(profit)<=Math.min(1e12,sold*500000)){
+        const name=String([u.first_name,u.last_name].filter(Boolean).join(' ')||'Игрок').slice(0,60);
+        await env.DB.prepare("INSERT INTO scores(id,name,profit,sold,lvl,money,ts) VALUES(?,?,?,?,0,0,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,profit=excluded.profit,sold=excluded.sold,ts=excluded.ts WHERE scores.ts<=excluded.ts-1800000 AND (scores.profit!=excluded.profit OR scores.sold!=excluded.sold OR scores.name!=excluded.name)").bind(u.id,name,profit,sold,now).run();
+      }
+      const top=await cached('top-profit-v2',300000,async()=> (await env.DB.prepare('SELECT id,name,profit,sold FROM scores ORDER BY profit DESC LIMIT 20').all()).results||[]);
+      return J({ok:true,top:top.map((x,i)=>({rank:i+1,name:x.name,profit:x.profit,sold:x.sold,me:String(x.id)===String(u.id)}))});
+    }
     if (url.pathname === '/setup') {
       const wh = await tg(env, 'setWebhook', { url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true });
       const cmd = await tg(env, 'setMyCommands', { commands: [
