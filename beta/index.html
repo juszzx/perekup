@@ -790,6 +790,19 @@ body.beta-design .sleep #sleepS{color:#c3b9eb}
 @media(max-width:350px){.tx-front{min-height:167px}.tbx.tx-market .tbx-header{padding-inline:10px}.tbx.tx-market .tbx-main,.tx-basket,.tbx.tx-market .tbx-orders{padding-inline:9px}}
 .tx-front-art img{width:93%;height:88%;transform:translateX(10%) rotate(-17deg);mask-image:linear-gradient(90deg,transparent 0%,#000 29%)}.tx-front-copy{margin-left:12px}
 </style>
+<style id="beta-case35">
+.c35{margin:0 0 15px;border-radius:16px;overflow:hidden;border:1px solid var(--line,#6982d0);color:var(--ink,#edf3ff);background:var(--card,#212942)}
+.c35-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(72px,26vw,124px);align-items:center;gap:3px;padding:14px 12px 12px 15px;color:#fff;background:radial-gradient(ellipse at 94% 28%,#4a68d088,transparent 65%),linear-gradient(133deg,#151b38,#293d75 68%,#233463);isolation:isolate}
+.c35-hero .c35-tag{display:inline-block;background:#98f5d6;color:#10273d;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:850;white-space:nowrap}
+.c35 .c35-head h2{color:#fff;font-size:clamp(17px,5.4vw,27px);line-height:1.04;font-weight:900;margin:9px 0 4px;letter-spacing:-.03em;overflow-wrap:normal}
+.c35 .c35-head p{margin:0;color:#dce7ff;font-size:12px;line-height:1.36;max-width:23ch}
+.c35-art{display:block;width:100%;height:auto;transform-origin:center 85%;filter:drop-shadow(0 7px 12px #070d21a6)}
+.c35-body{padding:10px 12px 12px}.c35-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;font-size:12px;margin:0 0 8px}.c35-meta b{font-weight:850}
+.c35 button{font:inherit;cursor:pointer}.c35 .c35-buy{display:block;width:100%;min-height:44px;background:#a0f4d7;color:#10273d;border:0;border-radius:10px;font-size:14px;font-weight:850;padding:8px}.c35 .c35-buy:disabled{background:transparent;color:inherit;border:1px solid var(--line,#8294ba);cursor:default}
+.c35-hint,.c35-result p,.c35-chances p{margin:6px 0;font-size:12px;line-height:1.45}.c35 .c35-odds{min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;color:inherit;border:0;border-top:1px solid var(--line,#8294ba);padding:7px 0 0;margin-top:8px;font-size:12px;font-weight:800}.c35 button:focus-visible,.c35-result:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.c35-result{margin-top:10px;border-top:1px solid var(--line,#8294ba);padding-top:10px;font-size:13px}.c35-result ol{display:grid;gap:4px;margin:6px 0;padding:0;list-style:none}.c35-result li{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line,#8294ba);border-radius:8px;padding:5px 7px}.c35-result small,.c35-result strong{display:block;overflow-wrap:anywhere}.c35-result small{font-size:11px}.c35-glyph{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:6px;background:#2c417d;color:#dcffef;font-size:17px;font-weight:900}
+@media (prefers-reduced-motion:no-preference){.c35-reveal li{animation:c35-reveal .38s cubic-bezier(.15,.82,.22,1) calc(140ms + var(--i)*115ms) both}.c35-hero.c35-opening .c35-art{animation:c35-burst .48s cubic-bezier(.15,.82,.22,1) both}@keyframes c35-reveal{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@keyframes c35-burst{0%{transform:translateY(2px) rotate(-3deg) scale(.91)}48%{transform:translateY(-10px) rotate(4deg) scale(1.05)}100%{transform:none}}}
+</style>
 </head>
 <body class="beta-design">
 <div id="scr">
@@ -3425,7 +3438,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.17-beta-apps';
+const BUILD='5.0.17-beta-case35';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -5355,6 +5368,33 @@ function depotFrame(k,html){
  return '<header class="depot-chrome"><button type="button" class="depot-back" data-depot-back aria-label="На рабочий стол">'+depotLeftArrow+'</button><h1>'+esc(show)+'</h1><span class="depot-route">'+esc(depotGroups[k]||'Перекуп')+'</span></header>'+t.innerHTML;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-depot-back]');if(!b)return;e.preventDefault();e.stopPropagation();goHome()});
+const case35Names={ram:'Оперативная память',ssd:'SSD',mouse:'Мышь',cpu:'Процессор',gpu:'Видеокарта'};
+const case35Pools={ram:['DDR4 8 ГБ 2666','DDR4 16 ГБ 3200','DDR5 16 ГБ 5600'],ssd:['SSD 256 ГБ SATA','NVMe 512 ГБ','NVMe 1 ТБ'],mouse:['Logitech G102','SteelSeries Rival 3','Razer DeathAdder V2'],cpu:['Intel i3-10100F','Intel i5-10400F','Intel i5-12400F'],gpu:['GTX 1660 Super','RTX 2060','RX 6600']};
+const case35Types=[['mouse',70],['cpu',25],['gpu',5]],case35Glyph={ram:'◫',ssd:'▤',mouse:'◉',cpu:'▦',gpu:'✦'};
+let case35Odds=false,case35Reveal=0;
+const case35IsUsed=()=>Number(S.case35?.day)>=S.day;
+const case35Art=`<svg class="c35-art" aria-hidden="true" viewBox="0 0 124 102" fill="none"><ellipse cx="62" cy="90" rx="44" ry="8" fill="#09142a" opacity=".55"/><path d="M16 42 61 24l47 18-46 18z" fill="#829fff" stroke="#afc4ff" stroke-width="2"/><path d="M16 42v34l46 17V60z" fill="#3e59b2" stroke="#819cff" stroke-width="2"/><path d="M108 42v34L62 93V60z" fill="#243b8d" stroke="#819cff" stroke-width="2"/><path d="m35 35 46 18v32M85 34 39 51v34" stroke="#0b1c56" opacity=".62" stroke-width="7"/><path d="m16 45 46 17 46-17" stroke="#c2d0ff" stroke-width="2"/><path d="m67 66 8-3v10l-8 3z" fill="#8ff8d8"/><path d="M60 11v9m-4-4.5h8M104 21v10m-5-5h10M22 22v8m-4-4h8" stroke="#8ff8d8" stroke-linecap="round" stroke-width="2"/></svg>`;
+function case35Card(){
+ const prev=S.case35,today=case35IsUsed(),free=cnFree(),reveal=Date.now()<case35Reveal;
+ const result=Array.isArray(prev?.rewards)&&prev.rewards.length===3?`<section class="c35-result${reveal?' c35-reveal':''}" id="case35Result" aria-live="polite" tabindex="-1"><b>${today?'Вы получили':'Последнее открытие'} · день ${esc(String(prev.day))}</b><ol>${prev.rewards.map((r,i)=>`<li style="--i:${i}"><span class="c35-glyph" aria-hidden="true">${case35Glyph[r.cat]||'◇'}</span><div><small>${case35Names[r.cat]||'Техника'}</small><strong>${esc(r.name)}</strong></div></li>`).join('')}</ol>${today?'<p>Все три предмета уже добавлены на склад.</p>':''}</section>`:'';
+ return `<section class="c35" aria-labelledby="case35Title"><div class="c35-hero${reveal?' c35-opening':''}"><div class="c35-head"><span class="c35-tag">БЕТА · БЕЗ ОПЛАТЫ</span><h2 id="case35Title">Запечатанный ТехноБокс</h2><p>Три предмета. Модели скрыты до открытия.</p></div>${case35Art}</div><div class="c35-body"><div class="c35-meta"><b>Тестовая цена: 35 ⭐</b><span>1 раз за игровой день</span></div><button id="case35Open" class="c35-buy" type="button" data-a="case35open" ${today||free<3?'disabled':''}>${today?'Открыто сегодня':'Открыть бесплатно'}</button><p class="c35-hint">${today?'Следующий кейс доступен завтра в игре.':free<3?`Нужно 3 места на складе. Свободно: ${free} (с учётом доставок).`:'Звёзды и игровые деньги не списываются.'}</p>${result}<button id="case35Odds" class="c35-odds" type="button" data-a="case35odds" aria-expanded="${case35Odds}" aria-controls="case35OddsPanel">Что может выпасть и какие шансы <span aria-hidden="true">${case35Odds?'−':'+'}</span></button><div class="c35-chances" id="case35OddsPanel" ${case35Odds?'':'hidden'}><p><b>Всегда:</b> 1 планка памяти и 1 SSD.</p><p><b>Третий предмет:</b> ${case35Types.map(([k,n])=>`${case35Names[k]} ${n}%`).join(' · ')}.</p><p>Модель выбирается случайно из трёх вариантов своей категории с равными шансами.</p></div></div></section>`;
+}
+const case35Original=vCase;
+vCase=function(){const html=case35Original();if(CS)return html;return html.replace(/(<div class="av"><div class="ah">.*?<\/div>)/,'$1'+case35Card())};
+Object.assign(A,{
+ case35odds(){if(cur!=='case'||CS)return;case35Odds=!case35Odds;render()},
+ case35open(){if(cur!=='case'||CS||case35IsUsed())return;
+  try{const prior=JSON.parse(localStorage.getItem(KEY)||'null');if(Number(prior?.case35?.day)>=S.day)return toast('Кейс уже открыт. Перезапусти бету, чтобы увидеть результат.','case')}catch{}
+  if(cnFree()<3){render();return toast('Освободи три места на складе','inv')}
+  const roll=R()*100,third=roll<70?'mouse':roll<95?'cpu':'gpu';
+  const items=['ram','ssd',third].map(cat=>{const pool=case35Pools[cat].map(n=>M[cat].find(m=>m.n===n)).filter(Boolean);if(!pool.length)return null;return Object.assign(genItem(cat,pick(pool),0),{factory16:true,diag:1,cond:100,box:1})});
+  if(items.some(it=>!it)||new Set(items.map(it=>it.id)).size!==3||items.some(it=>S.inv.some(x=>x.id===it.id)||S.sale.some(x=>x.it?.id===it.id)))return toast('Не удалось открыть. Попробуй ещё раз.','case');
+  localChanged=true;delete S.fresh;
+  S.inv.unshift(...items);S.case35={day:S.day,rewards:items.map(it=>({id:it.id,cat:it.cat,name:it.m}))};save();
+  case35Reveal=Date.now()+850;hap('ok');render();$('case35Result')?.focus({preventScroll:true});
+ }
+});
+
 const betaUnthemed=fn=>function(...args){betaPlainOpen++;try{return fn.apply(this,args)}finally{betaPlainOpen--}};
 openListing=betaUnthemed(openListing);openChat=betaUnthemed(openChat);
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
