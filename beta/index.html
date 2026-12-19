@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.3-beta';
+const BUILD='5.9.4-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -8264,6 +8264,31 @@ function casePic65(cs){casePool(cs);const ps=cs.pool.slice().sort((a,b)=>b.m.b-a
 picPC=function(c,i){const m=M[c][i];return cut65(it65(c,m),260)};
 /* Импорт: вырезанные фото на светлом фоне, как на маркетплейсе */
 cnPhoto=function(p){const m=(M[p.c]||[]).find(z=>z.n===p.n);if(!m)return PHB;const it=it65(p.c,m);if(p.col)it.col=p.col;return cut65(it,240)};
+/* ---------- 5.9.4: быстрые экраны — картинки дорисовываются в фоне ---------- */
+{const _cut=cut65,Q66=[],PH66=new Map();let n66=0,run66=0;
+ const ph=k=>{if(!PH66.has(k))PH66.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-n='${++n66}'/%3E`);return PH66.get(k)};
+ const pump=()=>{const t0=performance.now();
+  while(Q66.length&&performance.now()-t0<10){const [it,w,k]=Q66.shift();if(CUT65.has(k))continue;const u=_cut(it,w),p=PH66.get(k);
+   if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}
+  if(Q66.length)setTimeout(pump,16);else run66=0};
+ cut65=function(it,w){w=w||300;const k=[it.cat,it.m,it.col||'',w].join('|');if(CUT65.has(k))return CUT65.get(k);
+  if(!Q66.some(q=>q[2]===k))Q66.push([it,w,k]);if(!run66){run66=1;setTimeout(pump,30)}return ph(k)};
+ /* заранее, пока игрок на рабочем столе, рисуем первые карточки ТехноБокса, Импорта и кейсов */
+ const warm=()=>{try{for(const cs of CASES)casePool(cs);for(const c of ['gpu','cpu'])pcOffers(c).slice(0,6);cnCatalog().slice(0,12).forEach(cnPhoto);for(const cs of CASES)if(!cs.until||Date.now()<cs.until)casePic65(cs)}catch(e){}};
+ (window.requestIdleCallback||(f=>setTimeout(f,2500)))(warm,{timeout:4000})}
+/* рабочий стол: главные приложения на первом экране, без разделов */
+PAGES55.splice(0,PAGES55.length,
+ ['tasks','box16','imp','case','lab','orders','map','cal','stk','biz','auto','news','shop','work','top','don','me','calc','dealer','cars54','club417','build','bench','set'],
+ ['brand','home52','rail','cards','taxes','web','wth','notes','wall52','sleep','beta']);
+defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55);
+{const _vh=vHome;vHome=function(){return _vh().replace(/<div class="ttl55">[^<]*<\/div>/g,'')}}
+(()=>{const st=document.createElement('style');st.textContent=`
+#home .hpg.p55{--size53:clamp(44px,min(14.6cqw,7.4cqh),66px)}
+#home .hpg.p55 .hgrid{row-gap:clamp(8px,2.2cqh,20px)}
+#home .dock{padding:clamp(8px,1.3cqh,12px) 6px;border-radius:clamp(22px,4cqh,34px);background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#home .dock .ai>span:last-child{display:none}
+.clk{gap:min(3vw,12px)}.clk button{aspect-ratio:auto;height:min(19vw,8.6vh);border-radius:999px;font-size:min(7.5vw,3.6vh);display:flex;align-items:center;justify-content:center;padding:0}
+.clk button.z{justify-content:flex-start;padding-left:min(7vw,28px)}.cld{font-size:min(15vw,7.5vh);padding-top:6px}`;document.head.appendChild(st)})();
 try{render()}catch(e){}
 
 })();
