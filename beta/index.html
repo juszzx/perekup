@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.7-beta';
+const BUILD='5.8-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -8032,6 +8032,67 @@ R57.other=(c,it,i,U,r,e)=>{const m=it.m,s=sdOf(it),hu=s%360;c.rotate(e.rot+(r()-
   if(bl){c.fillStyle=dots57(c,'#3a3d43','#111');c.fillRect(-w*.35,-h*.35,w*.7,h*.08);t57(c,'SER8',0,h*.2,h*.06,'rgba(255,255,255,.55)',{w:800,ls:3});for(let k=0;k<3;k++){c.fillStyle='#0b0b0c';c.fillRect(-w*.2+k*w*.15,h*.42,w*.1,h*.04)}}
   else{c.fillStyle='#08090b';rr57(c,-w*.3,-h*.32,w*.6,h*.22,U*.01);c.fill();t57(c,(30+s%70)+'%',0,-h*.21,h*.08,'#7cf2ff',{w:600});for(let k=0;k<3;k++){c.fillStyle='#0b0b0c';rr57(c,-w*.28+k*w*.2,h*.38,w*.14,h*.05,3);c.fill()}}return}
  const w=U*.4,h=U*.3;c.fillStyle='#202125';rr57(c,-w/2,-h/2,w,h,U*.03);c.fill()};
+/* ================== 5.8: больше объявлений в городах и карта города как у Москвы ================== */
+const CITYN58={spb:70,nn:45,kzn:45,rnd:40,krd:40,ekb:45,nsk:45};
+cityFill=function(){for(const ct of CITIES){let n=S.market.filter(x=>x.city===ct.n).length;const need=CITYN58[ct.k]||CITYPER;while(n<need){S.market.push(genCity(ct));n++}}};
+const CMAP58={
+ spb:{R:14,st:[1.6,.4],rv:[['M16 3 Q9 1 5 -1 Q2 -2.5 -1 -1.5 Q-4 -.8 -7 -3 L-16 -4',.9],['M-1 -1.5 Q-4 1 -9 1.5 L-16 2',.5],['M-3 -2 Q-6 -5 -12 -6',.35]],
+  d:[['Центральный',1,0],['Адмиралтейский',-3,1.5],['Василеостровский',-8,-1],['Петроградский',-3,-4.5],['Выборгский',0,-10],['Калининский',4,-8],['Красногвардейский',8,-3],['Невский',8,4],['Фрунзенский',4,8],['Московский',-1,9],['Кировский',-7,7],['Приморский',-8,-10]],
+  m:[['#d6083b',['Калининский','Центральный','Адмиралтейский','Кировский']],['#0078c9',['Выборгский','Петроградский','Адмиралтейский','Московский']],['#009a49',['Приморский','Василеостровский','Центральный','Невский']],['#ea7125',['Красногвардейский','Центральный','Фрунзенский']],['#702785',['Приморский','Петроградский','Адмиралтейский','Фрунзенский']]]},
+ nn:{R:12,st:[-2,-1.5],rv:[['M-14 -3 Q-6 -2 -1 -3 Q5 -5 14 -3',1],['M-12 10 Q-6 4 -2 2 Q0 0 -1 -3',.7]],
+  d:[['Нижегородский',3,-.5],['Советский',5,4],['Приокский',4,9],['Ленинский',-3,6],['Автозаводский',-7,10],['Канавинский',-3,-1],['Московский',-6,-5],['Сормовский',-9,-8]],
+  m:[['#e42313',['Сормовский','Московский','Канавинский','Ленинский','Автозаводский']],['#0078c9',['Канавинский','Нижегородский']]]},
+ kzn:{R:12,st:[-1,1],rv:[['M-14 5 Q-9 2 -7 -3 Q-6 -8 -9 -14',1.2],['M13 -3 Q6 -1 2 -3 Q-2 -4 -7 -3',.5]],
+  d:[['Вахитовский',0,0],['Приволжский',3,7],['Советский',8,2],['Ново-Савиновский',3,-5],['Московский',-4,-5],['Кировский',-9,-1],['Авиастроительный',-2,-10]],
+  m:[['#e42313',['Авиастроительный','Московский','Вахитовский','Приволжский']]]},
+ rnd:{R:11,st:[-3,.5],rv:[['M-14 4 Q-6 2.5 0 3.5 Q6 4.5 14 3',1]],
+  d:[['Ленинский',-1,.5],['Кировский',1,-2.5],['Октябрьский',-4,-4],['Ворошиловский',-1,-8],['Пролетарский',5,-2],['Первомайский',4,-6],['Советский',-8,-3],['Железнодорожный',-6,1]],m:[]},
+ krd:{R:11,st:[-1,-2],rv:[['M-14 4 Q-6 5 -1 3 Q4 1 6 5 Q8 9 14 9',1]],
+  d:[['Центральный',0,0],['Западный',-4,-1],['Карасунский',5,2],['Прикубанский',-2,-8],['Фестивальный',2,-4],['Юбилейный',-8,-4],['Гидрострой',7,5]],m:[]},
+ ekb:{R:12,st:[0,-3],rv:[['M-10 -12 Q-4 -6 -1 -2 Q1 2 0 6 Q-1 10 3 14',.6]],
+  d:[['Ленинский',0,1],['Кировский',3,-3],['Октябрьский',4,4],['Верх-Исетский',-5,-1],['Железнодорожный',-3,-5],['Орджоникидзевский',2,-9],['Чкаловский',1,8],['Академический',-8,6]],
+  m:[['#e42313',['Орджоникидзевский','Железнодорожный','Ленинский','Чкаловский']]]},
+ nsk:{R:13,st:[-1,-1.5],rv:[['M9 16 Q3 8 -2 2 Q-4 -3 -5 -8 Q-6 -12 -4 -16',1.3]],
+  d:[['Центральный',1,0],['Железнодорожный',-.5,-3],['Заельцовский',0,-8],['Дзержинский',6,-4],['Калининский',4,-10],['Октябрьский',5,3],['Ленинский',-6,4],['Кировский',-3,9],['Советский',7,10]],
+  m:[['#e42313',['Заельцовский','Железнодорожный','Центральный','Ленинский','Кировский']],['#009a49',['Центральный','Дзержинский']]]}};
+function clipH58(poly,ax,ay,bx,by){const nx=bx-ax,ny=by-ay,mx=(ax+bx)/2,my=(ay+by)/2,f=p=>(p[0]-mx)*nx+(p[1]-my)*ny,out=[];
+ for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],fp=f(p),fq=f(q);if(fp<=0)out.push(p);if((fp<=0)!==(fq<=0)){const t=fp/(fp-fq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return out}
+const CG58={};
+function cgeo58(k){if(CG58[k])return CG58[k];const C=CMAP58[k],r=mb32(hsh(k)+58),border=[];
+ for(let i=0;i<36;i++){const a=i/36*Math.PI*2,rad=C.R*(.88+r()*.24);border.push([Math.cos(a)*rad*1.08,Math.sin(a)*rad])}
+ const ds=C.d.map(([n,x,y])=>{let poly=border.slice();for(const [n2,x2,y2] of C.d)if(n2!==n)poly=clipH58(poly,x,y,x2,y2);let ax=0,ay=0;poly.forEach(p=>{ax+=p[0];ay+=p[1]});return {n,x,y,poly,cx:ax/poly.length,cy:ay/poly.length}});
+ const parks=[];for(let i=0;i<7;i++){const a=r()*7,rr=C.R*(.2+r()*.6);parks.push([Math.cos(a)*rr,Math.sin(a)*rr,.6+r()*1.2])}
+ return CG58[k]={ds,border,parks}}
+function inPoly58(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function place58(x,k){const g=cgeo58(k),C=CMAP58[k];if(x.p58&&x.d58&&x.k58===k)return;const r=mb32(hsh(x.id)+7);
+ const d=g.ds[Math.floor(Math.pow(r(),1.3)*g.ds.length)%g.ds.length];let p=[d.x,d.y];for(let t=0;t<30;t++){const q=[d.x+(r()-.5)*5,d.y+(r()-.5)*5];if(inPoly58(q,d.poly)){p=q;break}}
+ x.p58=[+p[0].toFixed(2),+p[1].toFixed(2)];x.d58=d.n;x.k58=k;x.km58=+Math.max(.3,Math.hypot(p[0]-C.st[0],p[1]-C.st[1])*1.25).toFixed(1)}
+const P58=pts=>'M'+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z';
+const vMap57=vMap;
+vMap=function(){const town=S.visit;if(!town||!CMAP58[town])return vMap57();const ct=CITYK[town],C=CMAP58[town],g=cgeo58(town);
+ if(lastTown54!==town+'58'){MV={x:C.st[0],y:C.st[1],w:14};lastTown54=town+'58'}
+ const offers=S.market.filter(x=>x.city===ct.n);offers.forEach(x=>place58(x,town));const k=mk(),[sx,sy]=C.st,dc=n=>{const d=g.ds.find(d=>d.n===n);return d?[d.x,d.y]:[0,0]};
+ const pins=offers.map(x=>{const [a,b]=x.p58,p=x.deal||x.ask;return `<g class="mp ${x.here?'h':x.urgent?'u':x.deal?'d':''}" data-l="${x.id}" data-x="${a}" data-y="${b}" transform="translate(${a} ${b}) scale(${k})"><rect x="-18" y="-25" width="36" height="18" rx="9"/><path d="M-4.5 -7.6L0 -2 4.5 -7.6z"/><text y="-12.2">${p>=1000?Math.round(p/1000)+'к':p}</text></g>`}).join('');
+ const near=offers.slice().sort((a,b)=>a.km58-b.km58),meet=x=>inTown(x)&&!x.scam?'встреча':x.scam?'доставка':'нужна аренда для встречи';
+ return `<div class="av"><div class="ah"><h1 style="font-size:23px">${ct.n}</h1><span class="sub">${offers.length} объявл.</span></div>
+ <div class="mapw"><svg id="msvg" class="msk ${MV.w<16?'zl':''} ${MV.w<6?'zx':''}" viewBox="${mvb().join(' ')}" preserveAspectRatio="xMidYMid slice">
+  <rect x="-60" y="-60" width="120" height="120" class="land"/><path d="${P58(g.border)}" class="city"/>
+  <g class="dists">${g.ds.map(d=>`<path d="${P58(d.poly)}" class="dp ${inPoly58(C.st,d.poly)?'hm':''}"/>`).join('')}</g>
+  ${g.parks.map(([a,b,rr])=>`<ellipse cx="${a.toFixed(2)}" cy="${b.toFixed(2)}" rx="${rr.toFixed(2)}" ry="${(rr*.7).toFixed(2)}" class="prk"/>`).join('')}
+  ${C.rv.map(([d,w])=>`<path d="${d}" class="rv" stroke-width="${w}"/>`).join('')}
+  ${C.m.map(([col,line])=>{const pts=line.map(dc);return `<path d="M${pts.map(p=>p.join(' ')).join('L')}" class="mt" style="stroke:${col}" stroke-width="3"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".11" fill="#fff" stroke="${col}" stroke-width=".05"/>`).join('')}).join('')}
+  <circle cx="${sx}" cy="${sy}" r="3.5" class="walk"/>
+  <g class="lbls" style="font-size:${10.5*k}px">${g.ds.map(d=>`<text x="${d.x}" y="${d.y+1.3}" class="nr">${d.n}</text>`).join('')}</g>
+  ${pins}
+  <g class="mme" data-x="${sx}" data-y="${sy}" transform="translate(${sx} ${sy}) scale(${k})"><circle r="15" class="mepulse"/><circle r="8" class="me"/><circle r="3.2" fill="#fff"/></g>
+ </svg>
+ <div class="mctl"><button data-a="mzin">+</button><button data-a="mzout">−</button><button data-a="mme" title="Вокзал">◎</button></div><div class="mattr">${ct.n} · схема районов</div></div>
+ <div class="sub" style="margin:8px 4px 14px">Двигай карту пальцем, приближай двумя пальцами или кнопками. 🔵 Ты — у вокзала. Зелёный круг — пешком (до 3,5 км).${C.m.length?' Линии — метро.':''}</div>
+ ${onTrip52()?.target?betaButton('rentCity','Снять квартиру для других встреч',town,'s'):''}
+ <h2>Ближе всего</h2>${near.slice(0,6).map(x=>`<div class="li" data-l="${x.id}"><div class="ti"><img alt="" src="${photo(x.it,0,200)}"></div><div class="bx"><div class="t1">${esc(x.it.m)}</div><div class="t2">📍 ${esc(x.d58)} · ${x.km58} км от вокзала · ${meet(x)}</div></div><div class="pr">${fm(x.deal||x.ask)}</div></div>`).join('')}
+ <h2>Все объявления · ${offers.length}</h2>${near.slice(6).map(x=>`<button class="row54" data-l="${x.id}"><span>${esc(x.it.m)}<small>${esc(x.d58)} · ${x.km58} км · ${meet(x)}</small></span><b>${fm(x.deal||x.ask)}</b></button>`).join('')}</div>`};
+A.mme=()=>{if(!S.visit||!CMAP58[S.visit])return center54();const C=CMAP58[S.visit];MV={x:C.st[0],y:C.st[1],w:Math.min(MV.w,8)};mapApply()};
+try{cityFill();save()}catch(e){}
 try{render()}catch(e){}
 
 })();
