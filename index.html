@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.15: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.17: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.15 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.17 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -537,7 +537,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
 })();
 </script>
 <script>
-{
+(function(){
 /* ================== Telegram ================== */
 const W=window.Telegram&&window.Telegram.WebApp;
 const tg=W&&W.initData?W:null;
@@ -1050,7 +1050,7 @@ function save(){
  // в облако пишем только после того, как прочитали, что там лежит, — иначе новая игра затрёт прогресс
  if(hasCloud()&&cloudOK&&(!recoveryMode||progressed(S)))cloudQueue(s)
 }
-function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])try{if(typeof window[f]==='function')window[f]();else eval('typeof '+f+'==="function"&&'+f+'()')}catch(e){}}
+function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])try{const g=MIGF()[f];if(g)g()}catch(e){}}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!parseCloud(JSON.stringify(S)))S=null;
@@ -3129,7 +3129,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.16';
+const BUILD='5.0.17';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4535,7 +4535,8 @@ A.newsCheck=async function(){
  finally{clearTimeout(timer);newsBusy=false;render()}
 };
 
-const BOOTERR=[];let ERRN=0;
+function MIGF(){return {fixData:typeof fixData==='function'?fixData:null,v32mig:typeof v32mig==='function'?v32mig:null,v33mig:typeof v33mig==='function'?v33mig:null,v34mig:typeof v34mig==='function'?v34mig:null,v35mig:typeof v35mig==='function'?v35mig:null,v36mig:typeof v36mig==='function'?v36mig:null,v41mig:typeof v41mig==='function'?v41mig:null,v43mig:typeof v43mig==='function'?v43mig:null,v431mig:typeof v431mig==='function'?v431mig:null,v432mig:typeof v432mig==='function'?v432mig:null,v46mig:typeof v46mig==='function'?v46mig:null,v47mig:typeof v47mig==='function'?v47mig:null,v48mig:typeof v48mig==='function'?v48mig:null,v49mig:typeof v49mig==='function'?v49mig:null,v491mig:typeof v491mig==='function'?v491mig:null,priceMean26:typeof priceMean26==='function'?priceMean26:null,v412mig:typeof v412mig==='function'?v412mig:null,v413mig:typeof v413mig==='function'?v413mig:null,v414mig:typeof v414mig==='function'?v414mig:null,v415mig:typeof v415mig==='function'?v415mig:null,applyLG:typeof applyLG==='function'?applyLG:null}}
+var BOOTERR=[];var ERRN=0;
 function errRep(t){if(ERRN++>2)return;try{if(W&&W.initData)fetch(BOTAPI+'/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:W.initData,text:'⚠️ АВТО-ОТЧЁТ: '+t.slice(0,1200),info:'v'+BUILD+' · '+navigator.userAgent.slice(0,200)+' · tg '+((W&&W.version)||'?')})}).catch(()=>{})}catch(e){}}
 const maskedSeen=new Set();
 window.addEventListener('error',e=>{
@@ -4817,7 +4818,7 @@ setTimeout(bundleCatalog,5000);
 const grid514=gridKeys;gridKeys=function(){const keys=grid514(),d=keys.indexOf('don'),c=keys.indexOf('cal');if(d>=12&&c>=0&&c<12){[keys[d],keys[c]]=[keys[c],keys[d]]}else{if(d>=12){keys.splice(d,1);keys.splice(4,0,'don')}const n=keys.indexOf('cal');if(n>=0&&n<12){keys.splice(n,1);keys.splice(12,0,'cal')}}return keys};
 
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
-safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>eval(f+'()'));
+safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
 
 safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
@@ -4831,7 +4832,7 @@ document.addEventListener('visibilitychange',()=>{
  let last;try{last=sessionStorage.getItem('maskedBackground');sessionStorage.removeItem('maskedBackground')}catch{}
  if(last&&(!iosGet($('home'),'childElementCount')||!iosGet(window.Telegram,'WebApp')))errRep('После возврата недоступна игра или Telegram · '+last)
 });
-}
+})();
 </script>
 </body>
 </html>
