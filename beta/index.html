@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.5-beta';
+const BUILD='5.9.6-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -8288,6 +8288,112 @@ defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55);
 #home .dock .ai>span:last-child{display:none}
 .clk{gap:min(3vw,12px)}.clk button{aspect-ratio:auto;height:min(19vw,8.6vh);border-radius:999px;font-size:min(7.5vw,3.6vh);display:flex;align-items:center;justify-content:center;padding:0}
 .clk button.z{justify-content:flex-start;padding-left:min(7vw,28px)}.cld{font-size:min(15vw,7.5vh);padding-top:6px}`;document.head.appendChild(st)})();
+/* ---------- 5.9.6: верстак внутри Мастерской + реалистичный разбор телефона ---------- */
+{const _bs=benchSvg;
+benchSvg=function(t){if(t.cat==='pc')return _bs(t);
+ const it=find51(t.id)||t.result||{m:t.name,cat:t.cat},pm=PL[it.m]||{k:'s3',f:'punch'},wide=t.cat==='tablet',k=bTarget(t);
+ const x=wide?55:96,y=22,w=340-2*x,h=241,X2=x+w,Y2=y+h;
+ const zones={body:[170,139],brd:[175,73],bat:[170,164],cam:[x+39,61],scr:[170,131]};
+ const done=a=>t.mode!=='build'||t.steps.indexOf(a)<t.index;
+ const R=(x,y,w,h,f,r=4,s='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`;
+ const C=(x,y,r,f,s='none',sw=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`;
+ const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ let fc=pcol(it);if(!/^#[0-9a-f]{6}$/i.test(fc))fc='#8a8d93';
+ const lt=a=>shd(fc,a);
+ const nl=/^(i3|s3|sq3|ultra|s21|pix|poco)$/.test(pm.k)?3:pm.k==='r4'?4:/^(i2d|i2v|hon)$/.test(pm.k)?2:pm.k==='x1'?1:(it.b||0)>30000?3:2;
+ let a=`<defs>
+ <pattern id="bm67" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#164a4f"/><path d="M0 13V0H13" stroke="#24626a" stroke-width=".8" fill="none"/></pattern>
+ <radialGradient id="ml67" cx=".45" cy=".35" r=".8"><stop stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+ <linearGradient id="fr67" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="${lt(.45)}"/><stop offset=".18" stop-color="${fc}"/><stop offset=".55" stop-color="${lt(-.3)}"/><stop offset=".82" stop-color="${fc}"/><stop offset="1" stop-color="${lt(.3)}"/></linearGradient>
+ <linearGradient id="hs67" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2e3238"/><stop offset="1" stop-color="#1d2025"/></linearGradient>
+ <linearGradient id="pcb67" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14503f"/><stop offset="1" stop-color="#0c3329"/></linearGradient>
+ <linearGradient id="sh67" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9edf1"/><stop offset=".45" stop-color="#b4bcc5"/><stop offset=".55" stop-color="#c9d0d7"/><stop offset="1" stop-color="#8f99a4"/></linearGradient>
+ <linearGradient id="bt67" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#33373e"/><stop offset=".5" stop-color="#25282e"/><stop offset="1" stop-color="#1a1c20"/></linearGradient>
+ <linearGradient id="fx67" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#c77a1e"/><stop offset=".5" stop-color="#f0ab4a"/><stop offset="1" stop-color="#b86b14"/></linearGradient>
+ <linearGradient id="gl67" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1a1d24"/><stop offset=".42" stop-color="#0b0d11"/><stop offset=".43" stop-color="#20242c"/><stop offset=".6" stop-color="#0b0d11"/><stop offset="1" stop-color="#050608"/></linearGradient>
+ <radialGradient id="ln67" cx=".38" cy=".35" r=".7"><stop stop-color="#5a6fae"/><stop offset=".35" stop-color="#1d2552"/><stop offset="1" stop-color="#05060c"/></radialGradient>
+ <filter id="ds67" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/></filter>
+ </defs>
+ ${R(0,0,340,288,'url(#bm67)',13)}${R(0,0,340,288,'url(#ml67)',13)}
+ ${many(65,i=>R(7+i*5,4,.9,i%5?3:7,'#8fbab8',0))}`;
+ /* инструменты: отвёртка, пинцет, присоска, винтики, кисть */
+ a+=`<g filter="url(#ds67)"><g transform="translate(14 70) rotate(-5)">${R(5,0,3,70,'#d5dee6',1)+R(1.5,62,10,10,'#9aa6b2',2)+R(0,70,13,66,'#1a2a3c',6)+R(0,74,13,7,'#ffb340',2)+R(4,86,5,42,'#2f4560',2.5)}</g>
+ <g transform="translate(36 188) rotate(18)"><path d="M0 0L4 62L6 62L3 0zM8 0L7 62L9 62L12 0z" fill="#c7ced6" stroke="#7d8894" stroke-width=".6"/></g>
+ ${wide?'':`<g transform="translate(297 238)">${C(0,0,19,'#2a3442','#55667a',1.5)+C(0,0,12,'#3b4a5c')+R(-3,-34,6,18,'#55667a',3)}</g>`}
+ <g transform="translate(290 34) rotate(12)">${R(0,0,12,120,'#8cc4f2',5)+R(-2,112,16,22,'#c3d0da',3)+many(9,i=>R(-2+i*1.9,134,1.6,28+i%3,'#e4c69c',0))}</g></g>
+ ${R(14,236,46,30,'#0f2f33',8,'#2b6a70')}${[[24,247],[34,254],[46,246],[29,258]].map(([p,q])=>C(p,q,2.3,'#cfd6de','#6b7682',.8)).join('')}`;
+ const shell=done('body');
+ if(!shell)a+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" stroke="#78e6d4" stroke-width="2" fill="#12273866" stroke-dasharray="6 4"/>`;
+ else{
+  /* корпус: металлическая рамка, кнопки, внутренняя крышка */
+  a+=`<g filter="url(#ds67)">${R(x,y,w,h,'url(#fr67)',wide?18:24,lt(-.45),1)}</g>`;
+  a+=R(x-2.4,y+46,3,15,lt(-.15),1.5)+R(x-2.4,y+68,3,24,lt(-.15),1.5)+R(x-2.4,y+98,3,24,lt(-.15),1.5)+R(X2-.6,y+78,3,34,lt(-.15),1.5);
+  a+=R(x+4,y+4,w-8,h-8,'url(#hs67)',wide?14:20,'#0f1114',1);
+  a+=many(6,i=>C(x+w/2-26+i*10.4,Y2-2.2,1.1,'#0b0c0e'))+R(x+w/2-9,Y2-4.2,18,4.5,'#0b0c0e',2.2);
+  if(done('brd')){
+   /* плата сверху */
+   a+=`<path d="M${x+12} ${y+12}h${w-24}v${62}h-${(w-24)*.42}v8h-${(w-24)*.58}z" fill="url(#pcb67)" stroke="#2c7a62" stroke-width="1"/>`;
+   const sx=x+(wide?80:66),sw=X2-16-sx;
+   a+=R(sx,y+18,sw,32,'url(#sh67)',3,'#7d8792',.8)+R(sx+4,y+22,sw*.52,24,'none',2,'rgba(255,255,255,.35)',.6)+`<text x="${sx+sw*.3}" y="${y+37}" font-family="Inter,Arial" font-size="6.5" font-weight="700" fill="#6c7682" text-anchor="middle">APL</text>`;
+   a+=R(sx,y+54,sw*.55,16,'url(#sh67)',2,'#7d8792',.8)+R(sx+sw*.6,y+54,sw*.4,16,'#121417',2,'#3a414a',.8);
+   a+=many(10,i=>R(sx+2+i*(sw-4)/10,y+73,2.4,1.6,i%3?'#b98a3a':'#2a2d31',.3));
+   a+=many(4,i=>{const cx=x+18+i*(w-44)/4;return R(cx,y+66,16,10,'#16181c',1.5,'#9aa4ae',.8)+many(5,j=>R(cx+2+j*2.6,y+68,1.2,6,'#c9a24f',0))});
+   a+=[[x+15,y+15],[X2-15,y+15],[sx-4,y+62]].map(([p,q])=>C(p,q,2.6,'#c5ccd4','#59636e',.8)+`<path d="M${p-1.5} ${q}h3" stroke="#59636e" stroke-width=".8"/>`).join('');
+   /* низ: вибромотор, динамик, порт */
+   a+=R(x+12,Y2-40,w-24,26,'url(#pcb67)',6,'#2c7a62',1);
+   a+=R(x+16,Y2-37,(w-32)*.38,20,'url(#sh67)',4,'#7d8792',.8)+R(x+20,Y2-33,(w-32)*.38-8,12,'none',3,'rgba(255,255,255,.4)',.6);
+   const spx=x+16+(w-32)*.62;a+=R(spx,Y2-37,(w-32)*.38,20,'#2a2e34',4,'#4a525c',.8)+many(12,i=>C(spx+5+(i%6)*((w-32)*.38-10)/5,Y2-32+Math.floor(i/6)*9,1,'#0d0f12'));
+   a+=R(x+w/2-10,Y2-20,20,8,'#c9ced4',2,'#6b7480',.8);
+  }
+  if(done('cam')&&!wide){
+   const bx=x+15,by=y+17;a+=R(bx,by,48,48,'#121418',10,'#454c56',1.2);
+   const L=(p,q,r)=>C(p,q,r+2,'#b8c0c9','#5c6570',1)+C(p,q,r,'url(#ln67)')+C(p,q,r*.45,'#0a0c18')+C(p-r*.35,q-r*.38,r*.2,'rgba(255,255,255,.75)',0,0);
+   const F=(p,q)=>C(p,q,3.6,'#f4ecd0','#a8a18a',1);
+   a+=nl===1?L(bx+20,by+24,11)+F(bx+40,by+9):nl===2?L(bx+15,by+14,8.5)+L(bx+15,by+34,8.5)+F(bx+36,by+14):nl===4?L(bx+14,by+14,7.5)+L(bx+34,by+14,7.5)+L(bx+14,by+34,7.5)+L(bx+34,by+34,7.5):L(bx+14,by+13,8)+L(bx+14,by+35,8)+L(bx+34,by+24,8)+F(bx+36,by+7);
+  }
+  if(done('bat')){
+   const bx=x+13,by=y+81,bw=w-26-14,bh=y+197-by;
+   a+=`<g filter="url(#ds67)">${R(bx,by,bw,bh,'url(#bt67)',6,'#4c535d',1)}</g>`+R(bx+4,by+4,bw-8,bh-8,'none',4,'rgba(255,255,255,.07)',1);
+   const tx=bx+bw/2;
+   a+=`<g font-family="Inter,Arial" text-anchor="middle" fill="#cfd6de"><text x="${tx}" y="${by+bh*.36}" font-size="${wide?11:8.5}" font-weight="800">Li-ion Polymer</text><text x="${tx}" y="${by+bh*.36+12}" font-size="${wide?8:6.5}" fill="#9aa5b1">3.82 V · ${wide?'7600':Math.round(2600+((it.b||20000)%1700))} mAh</text><text x="${tx}" y="${by+bh*.36+22}" font-size="${wide?7:5.5}" fill="#79838f">Made in China · ${pm.k==='x1'||/iPhone/.test(it.m)?'APN 616-00':'BAT-'+(100+(it.b||0)%900)}</text></g>`;
+   a+=`<path d="M${tx-14} ${by+bh*.68}l-5 9h5l-2 7 8-10h-5l2-6z" fill="#7d8894"/>`;
+   a+=R(bx+10,by+bh-2,12,12,'#f1f1ee',2,'#b9b9b2',.6)+R(bx+bw-22,by+bh-2,12,12,'#f1f1ee',2,'#b9b9b2',.6);
+   a+=`<path d="M${bx+bw-12} ${by}v-6" stroke="url(#fx67)" stroke-width="6"/>`+R(bx+bw-17,by-9,10,5,'#16181c',1.2,'#9aa4ae',.6);
+  }
+  /* шлейф дисплея справа */
+  if(done('brd'))a+=`<path d="M${X2-17} ${y+70}V${Y2-44}" stroke="url(#fx67)" stroke-width="5" stroke-linecap="round"/>`+R(X2-22,y+68,10,7,'#16181c',1.5,'#9aa4ae',.6)+R(X2-22,Y2-46,10,7,'#16181c',1.5,'#9aa4ae',.6);
+  const glass=()=>{let g=R(x+3,y+3,w-6,h-6,'url(#gl67)',wide?15:21,'#000',1)+`<path d="M${x+10} ${y+h*.62}L${X2-10} ${y+h*.2}V${y+h*.32}L${x+10} ${y+h*.76}z" fill="rgba(255,255,255,.04)"/>`;
+   if(!wide){const cx=x+w/2;g+=pm.f==='notch'?`<path d="M${cx-30} ${y+3}h60v3q0 9-9 9h-42q-9 0-9-9z" fill="#000"/>`+R(cx-9,y+6,18,2.4,'#24272c',1.2):pm.f==='island'?R(cx-17,y+10,34,10,'#000',5)+C(cx+10,y+15,2.4,'#111827'):C(cx,y+13,4,'#000')+C(cx,y+13,1.8,'#141b2b')}
+   return g};
+  if(t.defect==='scr'&&k==='remove')a+=glass()+`<path stroke="#d7ecfb" stroke-opacity=".85" fill="none" stroke-width="1.1" d="M170 131l-12-47 8-7-28-30m32 84 39-48-6-10 10-19m-43 77-46-17 1-7-19-9m64 33 12 38-17 5 23 62m-18-105-29 28-2 17-28 15m59-60 29 1 11-11 20 9"/>`+C(170,131,5,'rgba(255,255,255,.25)');
+  if((t.mode==='build'&&done('scr'))||(t.defect==='scr'&&t.index>=2))a+=glass();
+ }
+ let spot;
+ if(k==='dust'){
+  a+=dust51.map(([dx,dy],i)=>t.cleaned.includes(i)?'':`<g>${C(dx,dy,15,'rgba(140,110,70,.55)')+many(14,j=>C(dx+Math.cos(j*2.7)*j*.9,dy+Math.sin(j*2.7)*j*.9,1.2+j%3*.7,['#d8bd93','#a88d68','#8e7655'][j%3]))}</g>`).join('')
+ }else if(k==='screw'||k==='test'){
+  const pts=[[x+14,38],[x+w-14,38],[x+w-14,247]];
+  a+=pts.slice(0,t.screws).map(([p,q])=>C(p,q,5,'#c9d0d8','#5a6674',1.2)+`<path d="M${p-3} ${q}h6m-3-3v6" stroke="#4a5666" stroke-width="1.6"/>`).join('');
+  if(k!=='test')spot=pts[t.screws]
+ }else if(t.mode==='repair'){spot=zones[FIXBY[t.defect]]||[170,142];if(k==='replace')a+=R(spot[0]-19,spot[1]-19,38,38,'#0f1822',5,'#adbac5')}
+ else spot=zones[k];
+ if(spot){const [p,q]=spot,s=k==='remove'?'#ff814f':'#65ffcb';
+  a+=`<g data-plus="b_spot" data-key="${k}" role="button" aria-label="Точка монтажа" style="cursor:pointer"><circle cx="${p}" cy="${q}" r="23" fill="${s}" opacity=".18"><animate attributeName="r" values="18;27;18" dur="1.6s" repeatCount="indefinite"/></circle>${C(p,q,19,'#0a1a2ce6',s,2)+C(p,q,11,s)}<path d="M${p-5} ${q}h10${k==='remove'?'':'m-5 -5v10'}" stroke="#112433" stroke-width="3" stroke-linecap="round"/></g>`}
+ return `<svg id="benchMat" class="${k==='dust'?'wipe51':''}" viewBox="0 0 340 288" style="display:block;width:100%;border-radius:16px">${a}</svg>`}}
+/* «Верстак» больше не отдельное приложение — он внутри Мастерской */
+APPS.bench.n='Мастерская';
+for(const p of PAGES55){const i=p.indexOf('bench');if(i>=0)p.splice(i,1)}
+defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55);
+{const tl=betaTiles.find(z=>z[0]==='bench');if(tl){tl[1]='Верстак';tl[2]='Ремонт, чистка и сборка руками'}}
+{const _s=screen52;screen52=function(k){const h=_s(k);return k==='bench'?h.replace('data-plus="b_nav" data-key="home" aria-label="На главный экран">'+bicon('home'),'data-plus="b_nav" data-key="lab" aria-label="Назад в Мастерскую">'+bicon('back')):h}}
+if(!betaGlyph.back)betaGlyph.back='M15 5l-7 7 7 7';
+vLab=(f=>function(){const h=f.apply(this,arguments),b=S.bench51;
+ const card=`<button class="card lab67" data-plus="b_nav" data-key="bench"><span class="lab67i">🛠</span><span style="flex:1;text-align:left"><b>${b?'Продолжить: '+esc(b.name):'Верстак'}</b><small>${b?'Работа не закончена — вернись к ней':'Ремонт, чистка и сборка руками'}</small></span><span class="lab67a">›</span></button>`;
+ return h.replace(/<button class="brow" data-plus="b_nav" data-key="bench">[\s\S]*?<\/button>/,'').replace(/(<div class="ah">[\s\S]*?<\/div>)/,m=>m+card)})(vLab);
+(()=>{const st=document.createElement('style');st.textContent=`
+.av .card.lab67{display:flex;align-items:center;gap:12px;width:100%;padding:16px 14px;border:0!important;background:linear-gradient(135deg,#13715a,#0d2f3d)!important;color:#fff;margin-bottom:6px;font:inherit;cursor:pointer}
+.lab67 b{display:block;font-size:17px}.lab67 small{display:block;color:#bfe9dc;font-size:13px;margin-top:2px}.lab67i{font-size:30px}.lab67a{font-size:26px;opacity:.7}
+#home .hpg.p55 .hgrid{margin-top:clamp(6px,2cqh,18px);row-gap:clamp(16px,4.2cqh,34px)}`;document.head.appendChild(st)})();
 try{render()}catch(e){}
 
 })();
