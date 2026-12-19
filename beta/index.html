@@ -8093,6 +8093,19 @@ vMap=function(){const town=S.visit;if(!town||!CMAP58[town])return vMap57();const
  <h2>Все объявления · ${offers.length}</h2>${near.slice(6).map(x=>`<button class="row54" data-l="${x.id}"><span>${esc(x.it.m)}<small>${esc(x.d58)} · ${x.km58} км · ${meet(x)}</small></span><b>${fm(x.deal||x.ask)}</b></button>`).join('')}</div>`};
 A.mme=()=>{if(!S.visit||!CMAP58[S.visit])return center54();const C=CMAP58[S.visit];MV={x:C.st[0],y:C.st[1],w:Math.min(MV.w,8)};mapApply()};
 try{cityFill();save()}catch(e){}
+/* ================== промокоды: подарки техникой ================== */
+if(!M.phone.some(m=>m.n==='iPhone 16 Pro Max 256 ГБ')){const pm={n:'iPhone 16 Pro Max 256 ГБ',b:88000,k:'i3',f:'island',c:['#c9c3b8','#2b2b2d','#e9e6e1','#b8aa96']};M.phone.push(pm);try{PL[pm.n]=pm}catch(e){}}
+const _grantGift60=grantPack;grantPack=function(pid,charge){S.paidC=S.paidC||[];const pr=typeof charge==='string'&&charge.startsWith('promo:'),code=pr?charge.split(':')[1]:'';
+ if(typeof pid==='string'&&pid.startsWith('gift:i:')){if(charge&&S.paidC.includes(charge))return;const p=pid.split(':'),cat=p[2],model=p.slice(3).join(':'),md=(M[cat]||[]).find(m=>m.n===model);if(!md)return;
+  if(charge)S.paidC.push(charge);const it=genItem(cat,md,0);it.cond=100;it.def=[];it.paid=0;it.spent=0;if(cat==='phone')it.bh=100;S.inv.unshift(it);
+  hap('ok');toast(`🎁 ${pr?'Промокод '+code:'Подарок'}: ${model} уже на складе`,'inv');ev(`${pr?'Промокод '+code:'Подарок'}: ${model} — новый, на складе`,'inv');save();render();return}
+ if(pr&&/^comp_\d+$/.test(pid)){if(S.paidC.includes(charge))return;const v=+pid.slice(5);S.paidC.push(charge);addMoney(v,'Промокод '+code,'🎟');toast(`🎟 Промокод ${code}: +${fm(v)}`,'bank');ev(`Промокод ${code}: +${fm(v)}`,'bank');save();render();return}
+ return _grantGift60(pid,charge)};
+/* надёжное получение наград: после загрузки сохранения, при возврате в игру и раз в минуту */
+const _donClaim61=donClaim;let claimT61=0;
+donClaim=function(tries,wait){wait=wait||0;if(!restoreFinished){if(wait<45)setTimeout(()=>donClaim(tries,wait+1),2000);return}claimT61=Date.now();return _donClaim61(tries)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-claimT61>15000)donClaim(0)});
+setInterval(()=>{if(!document.hidden&&Date.now()-claimT61>55000)donClaim(0)},60000);
 try{render()}catch(e){}
 
 })();

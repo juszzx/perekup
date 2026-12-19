@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.18: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.19: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.18 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.19 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3130,7 +3130,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.18';
+const BUILD='5.0.19';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4833,6 +4833,19 @@ document.addEventListener('visibilitychange',()=>{
  let last;try{last=sessionStorage.getItem('maskedBackground');sessionStorage.removeItem('maskedBackground')}catch{}
  if(last&&(!iosGet($('home'),'childElementCount')||!iosGet(window.Telegram,'WebApp')))errRep('После возврата недоступна игра или Telegram · '+last)
 });
+/* ================== промокоды: подарки техникой ================== */
+if(!M.phone.some(m=>m.n==='iPhone 16 Pro Max 256 ГБ')){const pm={n:'iPhone 16 Pro Max 256 ГБ',b:88000,k:'i3',f:'island',c:['#c9c3b8','#2b2b2d','#e9e6e1','#b8aa96']};M.phone.push(pm);try{PL[pm.n]=pm}catch(e){}}
+const _grantGift60=grantPack;grantPack=function(pid,charge){S.paidC=S.paidC||[];const pr=typeof charge==='string'&&charge.startsWith('promo:'),code=pr?charge.split(':')[1]:'';
+ if(typeof pid==='string'&&pid.startsWith('gift:i:')){if(charge&&S.paidC.includes(charge))return;const p=pid.split(':'),cat=p[2],model=p.slice(3).join(':'),md=(M[cat]||[]).find(m=>m.n===model);if(!md)return;
+  if(charge)S.paidC.push(charge);const it=genItem(cat,md,0);it.cond=100;it.def=[];it.paid=0;it.spent=0;if(cat==='phone')it.bh=100;S.inv.unshift(it);
+  hap('ok');toast(`🎁 ${pr?'Промокод '+code:'Подарок'}: ${model} уже на складе`,'inv');ev(`${pr?'Промокод '+code:'Подарок'}: ${model} — новый, на складе`,'inv');save();render();return}
+ if(pr&&/^comp_\d+$/.test(pid)){if(S.paidC.includes(charge))return;const v=+pid.slice(5);S.paidC.push(charge);addMoney(v,'Промокод '+code,'🎟');toast(`🎟 Промокод ${code}: +${fm(v)}`,'bank');ev(`Промокод ${code}: +${fm(v)}`,'bank');save();render();return}
+ return _grantGift60(pid,charge)};
+/* надёжное получение наград: после загрузки сохранения, при возврате в игру и раз в минуту */
+const _donClaim61=donClaim;let claimT61=0;
+donClaim=function(tries,wait){wait=wait||0;if(!restoreFinished){if(wait<45)setTimeout(()=>donClaim(tries,wait+1),2000);return}claimT61=Date.now();return _donClaim61(tries)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-claimT61>15000)donClaim(0)});
+setInterval(()=>{if(!document.hidden&&Date.now()-claimT61>55000)donClaim(0)},60000);
 })();
 </script>
 </body>
