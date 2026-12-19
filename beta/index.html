@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.2-beta';
+const BUILD='5.9.3-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -7475,7 +7475,7 @@ drawPhone=function(c,it,side,cx,cy,h,ang,r,on){
   c.fillStyle='#000';if(pm.f==='drop'){c.beginPath();c.roundRect(-w*.05,sy-3,w*.1,h*.026,[0,0,w*.05,w*.05]);c.fill();c.fillStyle='#1b2036';c.beginPath();c.arc(0,sy+h*.011,h*.005,0,7);c.fill()}else if(pm.f==='notch'){c.beginPath();c.roundRect(-w*.22,sy-2,w*.44,h*.036,h*.016);c.fill()}else if(pm.f==='island'){c.beginPath();c.roundRect(-w*.14,sy+h*.014,w*.28,h*.027,h*.0135);c.fill();c.fillStyle='#1b2036';c.beginPath();c.arc(w*.09,sy+h*.0275,h*.006,0,7);c.fill()}else{c.beginPath();c.arc(0,sy+h*.028,h*.011,0,7);c.fill();c.fillStyle='#1b2036';c.beginPath();c.arc(0,sy+h*.028,h*.005,0,7);c.fill()}
  }
  c.restore();
- /* сколы рамки на потёртых */if((it.cond||80)<58){c.fillStyle=lt56(frame,.45);for(let i=0;i<4;i++){const a=r()*Math.PI*2;c.beginPath();c.arc(Math.sign(Math.cos(a))*w*.48,Math.sign(Math.sin(a))*h*.47,h*.006+r()*h*.005,0,7);c.fill()}}
+ /* сколы рамки на потёртых */if((it.cond||80)<58){c.fillStyle=lt56(frame,.45);for(let i=0;i<4;i++){const a=r()*Math.PI*2;c.beginPath();const sd=r()<.75,sg=r()<.5?-1:1;c.arc(sd?sg*w*.497:(r()-.5)*w*.6,sd?(r()-.5)*h*.7:sg*h*.498,h*.004+r()*h*.003,0,7);c.fill()}}
  c.restore()};
 
 /* студийные фото телефонов: 1 — перед и зад, 2 — зад крупно, 3 — скрин батареи */
@@ -8230,6 +8230,40 @@ const IC64={
  sleep:['#4b3fb0','#15123f',MI64('M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z')+'<path d="M42 14l.9 2.2 2.2.9-2.2.9L42 20.2l-.9-2.2-2.2-.9 2.2-.9z" fill="#ffd60a"/>'],
  beta:['#59c9ff','#2a4fe0',MI64('M19.8 18.4 14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z')]};
 for(const k in IC64){if(!APPS[k])continue;APPS[k].svg=icon55(k+'64',IC64[k])}
+/* ---------- 5.9.3: вырезанные студийные фото для кейсов, ТехноБокса и Импорта ---------- */
+const CUT65=new Map(),IT65=new Map();
+function it65(cat,m){const k=cat+'|'+m.n;if(IT65.has(k))return IT65.get(k);const it=genItem(cat,m,0);it.cond=100;it.def=[];it.sd=hs(k)>>>0;it.id='c65'+(hs(k)>>>0);it.pq=1;IT65.set(k,it);return it}
+function cut65(it,w){w=w||300;const k=[it.cat,it.m,it.col||'',w].join('|');if(CUT65.has(k))return CUT65.get(k);
+ const W=Math.round(w*1.2),H=Math.round(W*.75),L=cv57(W,H),cv=cv57(W,H);let u='';
+ try{if(!R57[it.cat])throw 0;const e=Object.assign(env57(it),{bg:'studio',pq:true,room:false,la:-Math.PI*.62,persp:0,flash:false,rot:0});
+  const lc=L.getContext('2d');lc.translate(W/2,H/2);lc.scale(.94,.94);NOSH57=1;R57[it.cat](lc,it,0,H,mb32((hs(k)>>>0)%1e6+57),e);NOSH57=0;
+  const lc0=L.getContext('2d'),A=lc0.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(A[(y*W+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1>x0&&y1>y0){const bw=x1-x0+2,bh=y1-y0+2,p=Math.round(Math.max(bw,bh)*.07);cv.width=bw+p*2;cv.height=bh+p*2+Math.round(p*.6);const c=cv.getContext('2d');
+   c.save();c.shadowColor='rgba(0,0,0,.36)';c.shadowBlur=p*.7;c.shadowOffsetY=p*.45;c.drawImage(L,x0,y0,bw,bh,p,p,bw,bh);c.restore();
+   c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=p*.12;c.shadowOffsetY=p*.08;c.drawImage(L,x0,y0,bw,bh,p,p,bw,bh);c.restore();u=cv.toDataURL('image/png')}
+  else{const c=cv.getContext('2d');c.save();c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=H*.06;c.shadowOffsetY=H*.035;c.drawImage(L,0,0);c.restore();
+  c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=H*.01;c.shadowOffsetY=H*.006;c.drawImage(L,0,0);c.restore();
+  u=cv.toDataURL('image/png')}}catch(err){NOSH57=0;u=photo(it,0,w)}finally{L.width=0;cv.width=0}
+ if(u&&u!=='data:,'){CUT65.set(k,u);while(CUT65.size>140)CUT65.delete(CUT65.keys().next().value)}return u||PHB}
+/* картинка кейса: топ-приз и ещё два предмета веером */
+function casePic65(cs){casePool(cs);const ps=cs.pool.slice().sort((a,b)=>b.m.b-a.m.b),top=ps[0],mid=ps[Math.floor(ps.length*.35)]||top,low=ps[ps.length-1]||top;
+ const im=(x,st)=>`<img alt="" src="${cut65(it65(x.cat,x.m),200)}" style="${st}">`;
+ return `<div class="cpic65">${low!==top?im(low,'left:-8%;top:30%;width:58%;height:62%;transform:rotate(-14deg)'):''}${mid!==top?im(mid,'right:-10%;top:28%;width:58%;height:62%;transform:rotate(12deg)'):''}${im(top,'left:6%;top:0;width:88%;height:96%;z-index:2')}</div>`}
+(()=>{const st=document.createElement('style');st.textContent=`
+.cse{flex:none}.cpic65{position:relative;width:96px;height:78px}.cpic65 img{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.citm img{border-radius:0!important;aspect-ratio:4/3;object-fit:contain}
+.cwin65{border-radius:18px;margin:10px auto;width:78%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}.cwin65 img{width:100%}
+.imp .lc .ph{background:linear-gradient(160deg,#fbfbfd,#e9eaef)}.imp .lc .ph img{object-fit:contain;padding:8%}`;document.head.appendChild(st)})();
+/* иконки кейсов вместо эмодзи */
+{const _v=vCase;vCase=function(){let h=_v.apply(this,arguments);if(!CS||CS.ph!=='spin'&&!CS.it){
+  for(const cs of CASES){const tag=`<div class="cse">${cs.e}</div>`;const i=h.indexOf(tag);if(i<0)continue;try{h=h.slice(0,i)+`<div class="cse">${casePic65(cs)}</div>`+h.slice(i+tag.length)}catch(e){}}}
+ else if(CS&&CS.ph==='spin'){h=h.replace(/<img alt="" src="[^"]*"><span>/g,(()=>{let n=0;return ()=>{const s=CS.strip[n++];return s?`<img alt="" src="${cut65(it65(s.x.cat,s.x.m),150)}"><span>`:'<img alt=""><span>'}})())}
+ else if(CS&&CS.it){const it=CS.it,r=rarOf(val(it,true)/CS.cs.price);h=h.replace(/<img alt="" src="[^"]*" style="width:62%;border-radius:16px;margin:10px auto;display:block">/,`<div class="cwin65" style="background:radial-gradient(circle at 50% 45%,${r[2]}55,transparent 70%)"><img alt="" src="${cut65(it,320)}"></div>`)}
+ return h}}
+/* ТехноБокс: железо — студийные фото без фона */
+picPC=function(c,i){const m=M[c][i];return cut65(it65(c,m),260)};
+/* Импорт: вырезанные фото на светлом фоне, как на маркетплейсе */
+cnPhoto=function(p){const m=(M[p.c]||[]).find(z=>z.n===p.n);if(!m)return PHB;const it=it65(p.c,m);if(p.col)it.col=p.col;return cut65(it,240)};
 try{render()}catch(e){}
 
 })();
