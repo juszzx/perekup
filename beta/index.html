@@ -7,6 +7,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Перекуп · Бета 5.4</title>
 <meta name="theme-color" content="#0b1020">
+<script>
+// Redeem a beta playtest invitation before the Telegram SDK handles the fragment.
+const marketInvite54=(async()=>{
+ const match=/^#cars=([a-f0-9]{32})$/.exec(location.hash);
+ if(!match)return false;
+ try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(match[1]));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')==='c8b3dfb63f45ced287603c25aafd32d201706298d511fd75bae196bd8b234ec4'
+})().catch(()=>false);
+</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -752,7 +762,7 @@ body.nb #home{--safe53:0px}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.4.0-beta · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.4.1-beta · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3350,7 +3360,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.4.0-beta';
+const BUILD='5.4.1-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -6400,7 +6410,16 @@ function showOverview53(idx=0,refresh=false){
 
 /* 5.4 Used cars. Only net realized profit counts toward the unlock. */
 let carTab54='lots',carPick54='';
-const openMarket54=()=>!!S.autoUnlocked54||(S.st.p||0)>=1000000;
+const passKey54=KEY+'_cars_playtest';
+let playtest54=false;
+try{playtest54=localStorage.getItem(passKey54)==='yes'}catch{}
+marketInvite54.then(valid=>{
+ if(!valid)return;
+ playtest54=true;
+ try{localStorage.setItem(passKey54,'yes')}catch{}
+ if(cur==='cars54'||cur==='auto')render()
+});
+const openMarket54=()=>playtest54||!!S.autoUnlocked54||(S.st.p||0)>=1000000;
 const used54=[{k:'old9',n:'ВАЗ 2109',y:2003,p:235000,c:'#477d76',t:'hatch'},{k:'old10',n:'ВАЗ 2110',y:2006,p:290000,c:'#b7bac2',t:'classic'},...CARS];
 const vehicle54=x=>used54.find(z=>z.k===x.k);
 const faults54=[['Коррозия порогов',.081],['Стук в подвеске',.054],['Течь масла',.045],['Пробуксовка коробки',.18],['Трещина стекла',.038],['Пропуски зажигания',.04],['Шум цепи ГРМ',.095],['Износ тормозов',.03]];
@@ -6438,7 +6457,7 @@ function day54(){
 }
 const carArt54=x=>carSvg({...vehicle54(x),k:x.id},120);
 function market54(){
- const earned=S.st.p||0,hero=`<div class="banner54"><small>АВТО С ПРОБЕГОМ</small><b>${openMarket54()?'День '+S.day:'Доступ от 1 млн ₽'}</b></div>`;
+ const earned=S.st.p||0,hero=`<div class="banner54"><small>${playtest54?'ТЕСТОВЫЙ ДОСТУП':'АВТО С ПРОБЕГОМ'}</small><b>${openMarket54()?'День '+S.day:'Доступ от 1 млн ₽'}</b></div>`;
  if(!openMarket54())return hero+`<div class="card"><h2>Прибыль от сделок</h2><strong>${fm(earned)} из 1 000 000 ₽</strong><div class="track54"><i style="width:${cl(earned/10000,0,100)}%"></i></div>${bNote('Осталось заработать '+fm(1000000-earned)+'. Учитывается чистая прибыль в профиле. Кредиты, зарплата и тестовый баланс порог не повышают.') }${betaButton('nav','Открыть Барахолку','market')}</div>`;
  const g=garage54(),own=carTab54==='garage',list=own?g.stock:g.lots;
  const tabs=bOpts('carTab54',[['lots','Объявления'],['garage','Гараж '+g.stock.length+'/3'],['history','Сделки']],carTab54);
