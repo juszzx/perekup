@@ -8178,7 +8178,8 @@ const _nb64=newBuyer;newBuyer=function(s){const old=S.chats[0];_nb64(s);const c=
  else{c.max=c.offer;c.ls[0].t=c.offer>=s.price*.97?`${m[1]} Возьму за ${fm(c.offer)}, если всё как в описании.`:`${m[1]} У вас не совсем то, поэтому могу только ${fm(c.offer)}.`}};
 const _act64=act;act=function(b,a,id,L,I,C){
  if(a==='ctr'){const c=C();if(c&&c.k==='buy'&&c.st==='open'){const v=Math.round(+(b.dataset.v||($('cm')?$('cm').value.replace(/\D/g,''):0)));
-  if(v&&v>(c.max||0)){const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity;c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
+  const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity,cap=s?rp(val(s.it,true)*1.3):Infinity;if(c.max==null)c.max=Math.min(p,cap);c.max=Math.min(c.max,cap);if(c.offer>c.max)c.offer=c.max;
+  if(v&&v>c.max){c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
    if(c.bump||R()<.3){c.ls.push({f:0,t:pick(v>p?['Это дороже, чем у вас в объявлении 🤨 Поищу другой','Странная цена, мимо']:['Дорого, поищу другой','Не, спасибо','Тогда мимо'])});c.st='gone';hap('err')}
    else{c.offer=c.max;c.bump=1;c.ls.push({f:0,t:pick(v>p?[`Так в объявлении же ${fm(p)} 😄 Могу ${fm(c.max)}, не больше`,`Это дороже, чем в объявлении. Максимум ${fm(c.max)}`]:[`За ${fm(v)} дорого. Могу ${fm(c.max)}, это последнее слово`,`Нет, ${fm(v)} много. Максимум ${fm(c.max)}`])})}
    if($('cm'))$('cm').value='';save();render();if(sheetFn)drawSheet();return}}}

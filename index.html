@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.20: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.21: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.20 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.21 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3042,7 +3042,7 @@ function vCase(){
  <div class="card sub" style="line-height:1.5">Открываешь кейс — выпадает случайная техника в отличном состоянии. Может выпасть дешевле кейса, а может — в разы дороже. Выпавшее можно забрать на склад и перепродать или сдать сразу.</div>
  ${CASES.filter(c=>!c.stars).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),tw=cs.pool.reduce((a,x)=>a+x.w,0),win=Math.round(cs.pool.filter(x=>x.m.b*.88>=cs.price).reduce((a,x)=>a+x.w,0)/tw*100);return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">до ${esc(best.m.n)} · окупается в ${win}% случаев</div></div><button class="btn sm" style="background:#fff;color:#111" data-a="cbuy" data-v="${cs.id}" ${S.money<cs.price?'disabled':''}>${fm(cs.price)}</button></div>`}).join('')}
  <h2>⭐ Донат-кейсы</h2>
- ${CASES.filter(c=>c.stars&&(!c.until||Date.now()<c.until||((S.fcase||{})[c.id]||0))).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">${cs.id==='okup'?`всегда окупается · техника от 100 000 ₽ до ${esc(best.m.n)}${cs.until&&Date.now()<cs.until?`<div style="margin-top:4px;font-weight:800;color:#fff">⏳ ещё ${okLeft(cs.until)}</div>`:'<div style="margin-top:4px;font-weight:800;color:#fff">⏳ только 24 часа</div>'}`:`только дорогая техника · до ${esc(best.m.n)}`}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>`}).join('')}
+ ${CASES.filter(c=>c.stars&&(!c.until||Date.now()<c.until||((S.fcase||{})[c.id]||0))).map(cs=>{casePool(cs);const best=cs.pool.reduce((a,x)=>x.m.b>a.m.b?x:a),n=(S.fcase||{})[cs.id]||0;return `<div class="card csc" style="background:linear-gradient(135deg,${cs.c[0]},${cs.c[1]})"><div class="cse">${cs.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${cs.n}</b><div style="color:#ffffffcc;font-size:13px">${cs.id==='mega'?`всегда окупается · техника от 100 000 ₽ до ${esc(best.m.n)} + 25 000 ₽ на баланс${cs.until&&Date.now()<cs.until?`<div style="margin-top:4px;font-weight:800;color:#fff">⏳ ещё ${okLeft(cs.until)}</div>`:'<div style="margin-top:4px;font-weight:800;color:#fff">⏳ только 48 часов</div>'}`:cs.id==='okup'?`всегда окупается · техника от 100 000 ₽ до ${esc(best.m.n)}${cs.until&&Date.now()<cs.until?`<div style="margin-top:4px;font-weight:800;color:#fff">⏳ ещё ${okLeft(cs.until)}</div>`:'<div style="margin-top:4px;font-weight:800;color:#fff">⏳ только 24 часа</div>'}`:`только дорогая техника · до ${esc(best.m.n)}`}</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="${cs.id}">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_${cs.id}" ${DONB?'disabled':''}>⭐ ${cs.stars}</button>`}</div>${cs.id==='mega'?drops64(cs):''}`}).join('')}
  <div class="sub" style="text-align:center;margin:8px;line-height:1.5">Чем дороже предмет, тем реже он выпадает. Обычно выпадает дешевле кейса, но примерно каждый 4–5-й окупается, а иногда выпадает в 2–3 раза дороже.</div></div>`}
 Object.assign(A,{
  cbuy(v){caseBuy(v)},cfree(v){caseBuy(v,true)},
@@ -3130,7 +3130,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.20';
+const BUILD='5.0.21';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4853,11 +4853,19 @@ const _nb64=newBuyer;newBuyer=function(s){const old=S.chats[0];_nb64(s);const c=
  else{c.max=c.offer;c.ls[0].t=c.offer>=s.price*.97?`${m[1]} Возьму за ${fm(c.offer)}, если всё как в описании.`:`${m[1]} У вас не совсем то, поэтому могу только ${fm(c.offer)}.`}};
 const _act64=act;act=function(b,a,id,L,I,C){
  if(a==='ctr'){const c=C();if(c&&c.k==='buy'&&c.st==='open'){const v=Math.round(+(b.dataset.v||($('cm')?$('cm').value.replace(/\D/g,''):0)));
-  if(v&&v>(c.max||0)){const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity;c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
+  const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity,cap=s?rp(val(s.it,true)*1.3):Infinity;if(c.max==null)c.max=Math.min(p,cap);c.max=Math.min(c.max,cap);if(c.offer>c.max)c.offer=c.max;
+  if(v&&v>c.max){c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
    if(c.bump||R()<.3){c.ls.push({f:0,t:pick(v>p?['Это дороже, чем у вас в объявлении 🤨 Поищу другой','Странная цена, мимо']:['Дорого, поищу другой','Не, спасибо','Тогда мимо'])});c.st='gone';hap('err')}
    else{c.offer=c.max;c.bump=1;c.ls.push({f:0,t:pick(v>p?[`Так в объявлении же ${fm(p)} 😄 Могу ${fm(c.max)}, не больше`,`Это дороже, чем в объявлении. Максимум ${fm(c.max)}`]:[`За ${fm(v)} дорого. Могу ${fm(c.max)}, это последнее слово`,`Нет, ${fm(v)} много. Максимум ${fm(c.max)}`])})}
    if($('cm'))$('cm').value='';save();render();if(sheetFn)drawSheet();return}}}
  return _act64(b,a,id,L,I,C)};
+/* кейс «Обнова»: 29 ⭐, 48 часов */
+function drops64(cs){casePool(cs);const tw=cs.pool.reduce((a,x)=>a+x.w,0)||1,ic={phone:'📱',gpu:'🎮',laptop:'💻'};
+ const rows=cs.pool.slice().sort((a,b)=>b.m.b-a.m.b).map(x=>{const p=x.w/tw*100;return `<div class="row" style="justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid rgba(127,127,127,.15)"><span style="min-width:0">${ic[x.cat]||'•'} ${esc(x.m.n)}</span><b style="white-space:nowrap">${p<1?p.toFixed(1):Math.round(p)}%</b></div>`}).join('');
+ return `<details class="card" style="margin-top:-2px"><summary style="font-weight:800;cursor:pointer">📦 Что выпадает · ${cs.pool.length} вариантов</summary><div class="sub" style="margin:8px 0;line-height:1.45">Одна техника в отличном состоянии дороже 100 000 ₽ (телефоны, видеокарты, ноутбуки) + 25 000 ₽ на баланс. Чем дороже вещь, тем реже она выпадает.</div>${rows}</details>`}
+CASES.push({id:'mega',n:'Обнова',stars:29,price:76000,evt:1.7,cats:['phone','gpu','laptop'],c:['#ff2d55','#7a1bd6'],e:'🚀',min:100000,until:1797887959720,bonus:25000});
+PACKS.push({id:'c_mega',n:'Кейс «Обнова»',e:'🚀',st:29,g:{cs:'mega',money:25000},hide:1});
+
 })();
 </script>
 </body>
