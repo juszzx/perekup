@@ -1293,7 +1293,7 @@ function save(){
  // в облако пишем только после того, как прочитали, что там лежит, — иначе новая игра затрёт прогресс
  if(hasCloud()&&cloudOK&&(!recoveryMode||progressed(S)))cloudQueue(s)
 }
-function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','applyLG'])try{const g=MIGF()[f];if(g)g()}catch(e){}}
+function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])try{const g=MIGF()[f];if(g)g()}catch(e){}}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!parseCloud(JSON.stringify(S)))S=null;
@@ -3360,7 +3360,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.4.1-beta';
+const BUILD='5.5.0-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4766,7 +4766,7 @@ A.newsCheck=async function(){
  finally{clearTimeout(timer);newsBusy=false;render()}
 };
 
-function MIGF(){return {fixData:typeof fixData==='function'?fixData:null,v32mig:typeof v32mig==='function'?v32mig:null,v33mig:typeof v33mig==='function'?v33mig:null,v34mig:typeof v34mig==='function'?v34mig:null,v35mig:typeof v35mig==='function'?v35mig:null,v36mig:typeof v36mig==='function'?v36mig:null,v41mig:typeof v41mig==='function'?v41mig:null,v43mig:typeof v43mig==='function'?v43mig:null,v431mig:typeof v431mig==='function'?v431mig:null,v432mig:typeof v432mig==='function'?v432mig:null,v46mig:typeof v46mig==='function'?v46mig:null,v47mig:typeof v47mig==='function'?v47mig:null,v48mig:typeof v48mig==='function'?v48mig:null,v49mig:typeof v49mig==='function'?v49mig:null,v491mig:typeof v491mig==='function'?v491mig:null,priceMean26:typeof priceMean26==='function'?priceMean26:null,v412mig:typeof v412mig==='function'?v412mig:null,v413mig:typeof v413mig==='function'?v413mig:null,v414mig:typeof v414mig==='function'?v414mig:null,v415mig:typeof v415mig==='function'?v415mig:null,v419mig:typeof v419mig==='function'?v419mig:null,applyLG:typeof applyLG==='function'?applyLG:null}}
+function MIGF(){return {fixData:typeof fixData==='function'?fixData:null,v32mig:typeof v32mig==='function'?v32mig:null,v33mig:typeof v33mig==='function'?v33mig:null,v34mig:typeof v34mig==='function'?v34mig:null,v35mig:typeof v35mig==='function'?v35mig:null,v36mig:typeof v36mig==='function'?v36mig:null,v41mig:typeof v41mig==='function'?v41mig:null,v43mig:typeof v43mig==='function'?v43mig:null,v431mig:typeof v431mig==='function'?v431mig:null,v432mig:typeof v432mig==='function'?v432mig:null,v46mig:typeof v46mig==='function'?v46mig:null,v47mig:typeof v47mig==='function'?v47mig:null,v48mig:typeof v48mig==='function'?v48mig:null,v49mig:typeof v49mig==='function'?v49mig:null,v491mig:typeof v491mig==='function'?v491mig:null,priceMean26:typeof priceMean26==='function'?priceMean26:null,v412mig:typeof v412mig==='function'?v412mig:null,v413mig:typeof v413mig==='function'?v413mig:null,v414mig:typeof v414mig==='function'?v414mig:null,v415mig:typeof v415mig==='function'?v415mig:null,v419mig:typeof v419mig==='function'?v419mig:null,v55mig:typeof v55mig==='function'?v55mig:null,applyLG:typeof applyLG==='function'?applyLG:null}}
 var BOOTERR=[];var ERRN=0;
 function errRep(t){if(ERRN++<3)console.warn('Бета: '+t)}
 const maskedSeen=new Set();
@@ -6444,7 +6444,7 @@ function garage54(){
  if(g.day!==S.day){g.lots=batch54();g.day=S.day}
  return g
 }
-const retail54=x=>Math.max(5000,rp(x.ref-x.faults.reduce((p,d)=>p+d.cost*1.35,0)));
+const retail54=x=>Math.max(5000,rp((x.ref-x.faults.reduce((p,d)=>p+d.cost*1.35,0))*risk55(x)));
 function day54(){
  delete S.job54;carPick54='';
  if(!S.cars54)return;
@@ -6763,7 +6763,7 @@ for(const evt of ['pointerup','pointercancel'])document.addEventListener(evt,e=>
 
 
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
-safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
+safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
 
 if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}
 migrate52();safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
@@ -7135,6 +7135,240 @@ CASES.push({id:'mega',n:'Мега-окуп',stars:19,price:76000,evt:1.7,cats:['
 PACKS.push({id:'c_mega',n:'Кейс «Мега-окуп»',e:'🚀',st:19,g:{cs:'mega',money:25000},hide:1});
 function v419mig(){if(S.v419)return;S.v419=1;rpStock();S.cart19=S.cart19||[];
  /* старые «Почистить» остаются; бренд не трогаем */}
+
+
+/* ================== 5.5: новые иконки, рабочий стол на 3 экрана, авторынок 2.0 ================== */
+/* ---------- иконки ---------- */
+const G55=(p,w)=>`<path d="${p}" fill="#fff"${w?` stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`:''}/>`;
+const L55=(p,w=4)=>`<path d="${p}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const IC55={
+ market:['#2aa8ff','#0057d9',G55('M12 31V15a3 3 0 0 1 3-3h16l17 17a3 3 0 0 1 0 4.2L33.2 48a3 3 0 0 1-4.2 0z')+'<circle cx="21" cy="21" r="3.6" fill="#0a6be6"/><path d="M29 26h6.5a3.5 3.5 0 0 1 0 7H29v-9m0 13h7M27 33h8" stroke="#0a6be6" stroke-width="2.6" fill="none" stroke-linecap="round"/>'],
+ msg:['#5ef07a','#12b63c',G55('M30 13c10 0 18 6.6 18 14.8S40 42.6 30 42.6c-1.9 0-3.7-.2-5.4-.6L15 46.5l2.6-7.2C14.1 36.6 12 32.4 12 27.8 12 19.6 20 13 30 13z')],
+ bank:['#3d4b66','#141b2b','<path d="M30 11l19 9v4H11v-4z" fill="#ffd25e"/><path d="M15 27h5v14h-5zm8.5 0h5v14h-5zm8.5 0h5v14h-5zm8.5 0h5v14h-5z" fill="#fff"/><path d="M11 44h38v5H11z" fill="#ffd25e"/>'],
+ inv:['#ffb347','#e06a00','<path d="M30 10l19 9.5v21L30 50l-19-9.5v-21z" fill="#fff"/><path d="M11 19.5L30 29l19-9.5M30 29v21" stroke="#e98a1e" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M20 15l19 9.6v7" stroke="#e98a1e" stroke-width="3" fill="none"/>'],
+ build:['#7b61ff','#3b1fb8','<rect x="18" y="10" width="24" height="40" rx="4" fill="#fff"/><circle cx="30" cy="20" r="4" fill="#5b3fe0"/><path d="M23 30h14M23 35h14M23 40h9" stroke="#5b3fe0" stroke-width="2.6" stroke-linecap="round"/><circle cx="36" cy="44" r="2" fill="#32d74b"/>'],
+ map:['#5fe08a','#0f9b8e','<path d="M10 17l13-5 14 5 13-5v31l-13 5-14-5-13 5z" fill="#ffffff" opacity=".35"/><path d="M30 12c-7 0-12 5.2-12 11.6C18 32 30 46 30 46s12-14 12-22.4C42 17.2 37 12 30 12z" fill="#ff3b30" stroke="#fff" stroke-width="2.4"/><circle cx="30" cy="23.5" r="4.4" fill="#fff"/>'],
+ news:['#ff6a5c','#d7193f','<rect x="12" y="13" width="30" height="34" rx="4" fill="#fff"/><path d="M42 21h4a3 3 0 0 1 3 3v19a4 4 0 0 1-4 4h-3" fill="#ffd9d4"/><rect x="17" y="18" width="20" height="9" rx="2" fill="#e0334a"/><path d="M17 32h20M17 37h20M17 42h13" stroke="#e0334a" stroke-width="2.6" stroke-linecap="round"/>'],
+ tasks:['#ffd23f','#ff9500','<rect x="13" y="11" width="34" height="40" rx="6" fill="#fff"/><path d="M19 22l3 3 5-6M19 33l3 3 5-6" stroke="#ff9500" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 22h10M31 33h10M19 44h22" stroke="#ffbf3f" stroke-width="3" stroke-linecap="round"/>'],
+ me:['#9aa7c7','#4c5a7d','<circle cx="30" cy="23" r="9" fill="#fff"/><path d="M13 49c1.5-9 8.6-14 17-14s15.5 5 17 14z" fill="#fff"/>'],
+ sys:['#9aa7c7','#4c5a7d','<circle cx="30" cy="23" r="9" fill="#fff"/><path d="M13 49c1.5-9 8.6-14 17-14s15.5 5 17 14z" fill="#fff"/>'],
+ set:['#a7aab3','#5d6069','<path d="M30 12l3.6 1 1 4.6 3.6 2 4.4-1.6 2.6 2.6-1.6 4.4 2 3.6 4.6 1v5.2l-4.6 1-2 3.6 1.6 4.4-2.6 2.6-4.4-1.6-3.6 2-1 4.6h-5.2l-1-4.6-3.6-2-4.4 1.6-2.6-2.6 1.6-4.4-2-3.6-4.6-1v-5.2l4.6-1 2-3.6-1.6-4.4 2.6-2.6 4.4 1.6 3.6-2 1-4.6z" fill="#fff" transform="translate(30 30) scale(.98) translate(-30 -30)"/><circle cx="30" cy="30" r="7" fill="#7b7e88"/>'],
+ sleep:['#5b4bd6','#1d1650',G55('M37 12a19 19 0 1 0 13 30A16 16 0 0 1 37 12z')+'<path d="M17 15l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4zM44 21l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#ffe680"/>'],
+ web:['#4fc3ff','#1060e0','<circle cx="30" cy="30" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 30h36M15 21h30M15 39h30" stroke="#fff" stroke-width="3"/>'],
+ imp:['#29d3c7','#0b6f8f','<path d="M9 36h42l-5 11H15z" fill="#fff"/><rect x="15" y="22" width="9" height="12" rx="1.5" fill="#ff8a3d"/><rect x="25" y="22" width="9" height="12" rx="1.5" fill="#ffd23f"/><rect x="35" y="22" width="9" height="12" rx="1.5" fill="#ff5a5a"/><rect x="20" y="13" width="9" height="8" rx="1.5" fill="#7fe7ff"/><path d="M8 51c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2 3 2 6 2" stroke="#bff7ff" stroke-width="2.4" fill="none"/>'],
+ cal:null,
+ shop:['#ff7eb6','#e0216c','<path d="M12 22l4-9h28l4 9z" fill="#fff"/><path d="M12 22h36v3a5 5 0 0 1-9 3 5 5 0 0 1-9 0 5 5 0 0 1-9 0 5 5 0 0 1-9-3z" fill="#ffd6e7"/><rect x="15" y="30" width="30" height="18" rx="2" fill="#fff"/><rect x="26" y="36" width="8" height="12" fill="#e0216c"/>'],
+ work:['#ffa53d','#f05a00','<path d="M14 44l14-14 4 4-14 14a2.8 2.8 0 0 1-4-4z" fill="#fff"/><path d="M33 13a9 9 0 0 0-8 12l-2 2 6 6 2-2a9 9 0 0 0 12-8l-5 5-6-1-1-6z" fill="#fff"/>'],
+ top:['#ffd84a','#e89500','<path d="M20 12h20v12a10 10 0 0 1-20 0z" fill="#fff"/><path d="M20 15h-6v4a7 7 0 0 0 7 7M40 15h6v4a7 7 0 0 1-7 7" stroke="#fff" stroke-width="3" fill="none"/><path d="M27 33h6v7h-6zM20 41h20v6H20z" fill="#fff"/>'],
+ wth:['#63c7ff','#1a7ae6','<circle cx="24" cy="24" r="9" fill="#ffd23f"/><path d="M22 47h20a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0 1 13z" fill="#fff"/>'],
+ case:['#ff5fd2','#9b17d8','<rect x="12" y="25" width="36" height="23" rx="3" fill="#fff"/><rect x="10" y="18" width="40" height="9" rx="2.5" fill="#fff"/><path d="M27 18h6v30h-6z" fill="#ff4fa3"/><path d="M30 18c-4-7-12-7-12-2s8 2 12 2c4 0 12 3 12-2s-8-5-12 2z" fill="#ffd23f"/>'],
+ don:['#ffcf3f','#ff7a00',G55('M30 11l5.6 11.6 12.8 1.8-9.3 9 2.2 12.7L30 40.1l-11.3 6 2.2-12.7-9.3-9 12.8-1.8z')],
+ biz:['#8a6a4a','#3a2614','<rect x="10" y="20" width="40" height="27" rx="4" fill="#fff"/><path d="M23 20v-5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5" stroke="#fff" stroke-width="3.4" fill="none"/><path d="M10 31h40" stroke="#c9a37b" stroke-width="3"/><rect x="26" y="28" width="8" height="7" rx="1.5" fill="#c9a37b"/>'],
+ stk:['#1f3d2b','#0a1a12','<path d="M10 47h40" stroke="#3a6a4f" stroke-width="2.4"/><path d="M12 40l9-9 7 5 10-12 9-6" stroke="#32f07a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 16h8v8" stroke="#32f07a" stroke-width="4" fill="none" stroke-linecap="round"/>'],
+ auto:['#ff5a5a','#c4121f','<path d="M12 35l4-10c1-3 3-5 6-5h16c3 0 5 2 6 5l4 10v9H12z" fill="#fff"/><path d="M19 28l2.5-5h17l2.5 5z" fill="#ff8f8f"/><circle cx="19" cy="38" r="3" fill="#c4121f"/><circle cx="41" cy="38" r="3" fill="#c4121f"/><rect x="13" y="44" width="7" height="5" rx="1.5" fill="#fff"/><rect x="40" y="44" width="7" height="5" rx="1.5" fill="#fff"/>'],
+ orders:['#ffc145','#f07b00','<rect x="14" y="12" width="32" height="38" rx="5" fill="#fff"/><rect x="23" y="9" width="14" height="7" rx="2.5" fill="#ffe2a8"/><path d="M21 25h18M21 32h18M21 39h11" stroke="#f08a00" stroke-width="3" stroke-linecap="round"/>'],
+ taxes:['#e9ecf2','#9aa3b5','<path d="M15 10h30v40l-5-3-5 3-5-3-5 3-5-3-5 3z" fill="#fff"/><circle cx="24" cy="23" r="3" fill="#e0334a"/><circle cx="36" cy="35" r="3" fill="#e0334a"/><path d="M37 21L23 37" stroke="#e0334a" stroke-width="3.2" stroke-linecap="round"/>'],
+ calc:['#4a4d55','#1b1c20','<rect x="15" y="10" width="30" height="40" rx="5" fill="#fff"/><rect x="19" y="14" width="22" height="8" rx="2" fill="#2b2e35"/>'+[0,1,2].map(r=>[0,1,2].map(c=>`<circle cx="${22.5+c*7.5}" cy="${29+r*7}" r="2.6" fill="${c===2&&r===2?'#ff9500':'#5b5f68'}"/>`).join('')).join('')],
+ notes:['#ffe066','#f2b705','<rect x="13" y="11" width="34" height="39" rx="5" fill="#fff"/><path d="M13 19h34" stroke="#f2b705" stroke-width="4"/><path d="M19 28h22M19 34h22M19 40h14" stroke="#d1d4dc" stroke-width="2.6" stroke-linecap="round"/>'],
+ lab:['#2fd3b3','#0b7a6b','<path d="M21 13l6 6-3 3 3 3-7 7-3-3-3 3-6-6 13-13z" fill="#fff" transform="translate(4 2)"/><path d="M32 28l14 14a3 3 0 0 1-4 4L28 32" fill="#fff"/><circle cx="40" cy="18" r="6" fill="none" stroke="#fff" stroke-width="3.4"/>'],
+ box16:['#d63af0','#6b12c9','<path d="M15 22h30l-2.5 26h-25z" fill="#fff"/><path d="M23 25v-6a7 7 0 0 1 14 0v6" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M24 36l4 4 8-8" stroke="#a23ae6" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+ club417:['#ff3cac','#2b86c5','<path d="M16 26c-4 0-6 4-6 11 0 5 2 8 5 8 3 0 5-5 8-5h14c3 0 5 5 8 5 3 0 5-3 5-8 0-7-2-11-6-11z" fill="#fff"/><path d="M19 31v7M15.5 34.5h7" stroke="#c43aa6" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="32" r="2.2" fill="#c43aa6"/><circle cx="44" cy="36" r="2.2" fill="#c43aa6"/><path d="M30 26v-8" stroke="#fff" stroke-width="3"/>'],
+ beta:['#59e1ff','#2c5bff','<path d="M25 11h10M27 11v12L16 44a4 4 0 0 0 3.5 6h21a4 4 0 0 0 3.5-6L33 23V11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/><path d="M20 38h20l4 8H16z" fill="#fff"/><circle cx="27" cy="42" r="1.8" fill="#2c7bff"/><circle cx="33" cy="44" r="1.4" fill="#2c7bff"/>'],
+ rail:['#47a3ff','#1747b8','<rect x="16" y="10" width="28" height="32" rx="8" fill="#fff"/><rect x="20" y="15" width="20" height="10" rx="2.5" fill="#2f6be0"/><circle cx="23" cy="34" r="2.6" fill="#2f6be0"/><circle cx="37" cy="34" r="2.6" fill="#2f6be0"/><path d="M20 42l-5 8M40 42l5 8M18 47h24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'],
+ home52:['#ffb14a','#ef5b25','<path d="M30 11l20 17h-5v20H15V28h-5z" fill="#fff"/><rect x="25" y="34" width="10" height="14" rx="1.5" fill="#f2782f"/><rect x="18" y="29" width="6" height="6" rx="1" fill="#ffc98f"/><rect x="36" y="29" width="6" height="6" rx="1" fill="#ffc98f"/>'],
+ bench:['#c58b4b','#6e4318','<path d="M9 31h42v6H9z" fill="#fff"/><path d="M13 37v12M47 37v12M17 37v9M43 37v9" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M20 30l4-14 4 1-3 13zM34 30V18h8v12z" fill="#ffe2bf"/>'],
+ brand:['#b45cff','#5a17c9','<rect x="19" y="9" width="22" height="42" rx="6" fill="#fff"/><path d="M30 20l2.6 5.4 5.9.8-4.3 4.1 1 5.9L30 33.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#ffc83d"/><rect x="26" y="45" width="8" height="2.4" rx="1.2" fill="#c8b3ff"/>'],
+ dealer:['#2b3a67','#0b1230','<path d="M10 37l4-9c1-2.5 3-4 5.5-4h21c2.5 0 4.5 1.5 5.5 4l4 9v8H10z" fill="#fff"/><path d="M18 31l2-4.5h20l2 4.5z" fill="#7aa0ff"/><circle cx="18" cy="40" r="2.6" fill="#0b1230"/><circle cx="42" cy="40" r="2.6" fill="#0b1230"/><path d="M22 10h16l-2 9H24z" fill="#ffd25e"/>'],
+ shift:['#ffd23f','#d99400','<rect x="9" y="38" width="42" height="7" rx="3.5" fill="#2a2a2a"/><circle cx="15" cy="41.5" r="2" fill="#ffd23f"/><circle cx="30" cy="41.5" r="2" fill="#ffd23f"/><circle cx="45" cy="41.5" r="2" fill="#ffd23f"/><rect x="12" y="24" width="14" height="13" rx="2" fill="#fff"/><rect x="31" y="19" width="16" height="18" rx="2" fill="#fff"/><path d="M19 24v6M39 19v7" stroke="#e0a400" stroke-width="2.6"/>'],
+ cards:['#1c1c22','#000000','<rect x="13" y="14" width="22" height="31" rx="4" fill="#fff" transform="rotate(-12 24 30)"/><rect x="25" y="15" width="22" height="31" rx="4" fill="#fff" transform="rotate(10 36 30)"/><path d="M36 25c-2-3-6-1-5 2 .6 2 5 5 5 5s4.4-3 5-5c1-3-3-5-5-2z" fill="#ff2d55" transform="rotate(10 36 30)"/>'],
+ wall52:['#ff9a5a','#6a3df0','<path d="M10 46l13-16 8 9 6-6 13 13z" fill="#fff"/><circle cx="40" cy="20" r="6" fill="#ffe680"/>'],
+ cars54:['#1fb6a8','#0b4a6e','<path d="M8 38l5-10c1.4-2.6 3.4-4 6-4h18c2.6 0 4.6 1.4 6 4l5 10v7H8z" fill="#fff"/><path d="M16 31l2.4-5h22l2.4 5z" fill="#7fe7da"/><circle cx="17" cy="41" r="4" fill="#0b4a6e"/><circle cx="41" cy="41" r="4" fill="#0b4a6e"/><path d="M36 9h11l4 4v6l-9 9-10-10z" fill="#ffd25e"/><circle cx="45" cy="14" r="1.8" fill="#0b4a6e"/>']
+};
+function icon55(k,b){const [c1,c2,g]=b;return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="g55${k}" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="h55${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="60" height="60" fill="url(#g55${k})"/><rect width="60" height="60" fill="url(#h55${k})"/>${g}</svg>`}
+function calIcon55(){const d=new Date(2026,0,S?S.day:1),dn=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'][d.getDay()];return `<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#fff"/><text x="30" y="17" font-family="Inter,Arial" font-weight="800" font-size="10" fill="#ff3b30" text-anchor="middle">${dn}</text><text x="30" y="46" font-family="Inter,Arial" font-weight="400" font-size="30" fill="#111" text-anchor="middle">${d.getDate()}</text></svg>`}
+for(const k in IC55){if(!APPS[k])continue;if(k==='cal'){try{Object.defineProperty(APPS.cal,'svg',{get:calIcon55,configurable:true})}catch(e){}continue}APPS[k].svg=icon55(k,IC55[k])}
+
+/* ---------- рабочий стол: 3 экрана по смыслу ---------- */
+const DOCK55=['market','msg','inv','bank'];
+const PAGES55=[['tasks','box16','lab','orders','case','map','cal','news','imp','shop','work','don'],
+ ['biz','stk','cars54','auto','dealer','brand','club417','build','bench','home52','rail','shift','cards','taxes','top','me'],
+ ['set','web','wth','calc','notes','wall52','sleep','beta']];
+const ALL55=[...PAGES55.flat(),...DOCK55];
+defaultGrid.splice(0,defaultGrid.length,...ALL55);
+vHome=function(){const has=k=>APPS[k];const pages=PAGES55.map(p=>p.filter(has));
+ homePg=cl(homePg,0,pages.length-1);
+ return `<div class="pages" id="pages">${pages.map((list,i)=>`<div class="pg hpg p55">${i===0?wxWidget():`<div class="ttl55">${['','Бизнес и деньги','Утилиты'][i]}</div>`}<div class="hgrid">${list.map(icon).join('')}</div></div>`).join('')}</div>
+ <div class="pdots">${pages.map((_,i)=>`<button aria-label="Страница ${i+1}" data-plus="b_page" data-key="${i}"><i class="${homePg===i?'on':''}"></i></button>`).join('')}</div>
+ <div class="dock glass">${DOCK55.filter(has).map(icon).join('')}</div>`};
+(function(){const st=document.createElement('style');st.textContent=`
+#home .hpg.p55{--size53:clamp(46px,min(15.2cqw,8.4cqh),70px)}
+#home .hpg.p55 .hgrid{grid-template-rows:none!important;align-content:start;row-gap:clamp(12px,3.1cqh,26px);column-gap:6px}
+#home .ttl55{font:700 13px/1 Inter,system-ui;letter-spacing:.4px;text-transform:uppercase;color:rgba(255,255,255,.62);margin:4px 8px 14px}
+`;document.head.appendChild(st)})();
+
+/* ---------- авторынок 2.0 ---------- */
+const BODY55={classic:'Седан',sedan:'Седан',hatch:'Хэтчбек',suv:'Внедорожник',sport:'Седан',coupe:'Купе'};
+const COL55=['#e8e8ea','#1c1d21','#9aa0a8','#2b2f36','#b9262c','#1f4e9a','#2e6a4a','#d8c9a6','#6a2c3a','#f2f2f4','#3e5a7a','#7a4a1e','#c76a1a','#4a4f58'];
+const COLN55={'#e8e8ea':'белый','#1c1d21':'чёрный','#9aa0a8':'серебристый','#2b2f36':'мокрый асфальт','#b9262c':'красный','#1f4e9a':'синий','#2e6a4a':'зелёный','#d8c9a6':'бежевый','#6a2c3a':'вишнёвый','#f2f2f4':'белый перламутр','#3e5a7a':'серо-синий','#7a4a1e':'коричневый','#c76a1a':'оранжевый','#4a4f58':'графит'};
+const DIST55=['Бутово','Марьино','Люблино','Митино','Химки','Балашиха','Мытищи','Подольск','Выхино','Строгино','Отрадное','Королёв','Тушино','Солнцево','Реутов','Капотня'];
+const SELL55=['Андрей','Сергей','Дмитрий','Алексей','Ильдар','Виктор','Павел','Ашот','Максим','Олег','Наталья','Евгений','Рустам','Тимур','Автосалон «Регион»','Частник'];
+function spec55(z,r){const p=z.p,t=z.t,eng=t==='sport'?(4+~~(r()*3)*.4).toFixed(1):t==='suv'?(1.8+~~(r()*8)*.25).toFixed(1):p<400000?(1.5+~~(r()*2)*.1).toFixed(1):(1.4+~~(r()*7)*.2).toFixed(1);
+ const hp=Math.round(eng*(t==='sport'?140:p>3e6?95:p<400000?47:70)+r()*12);const kpp=p<500000?'МКПП':r()<.15?'МКПП':pick(['АКПП','АКПП','Робот','Вариатор']);
+ return {eng,hp,kpp,drv:t==='suv'?'Полный':t==='sport'&&r()<.6?'Полный':p<300000&&z.t==='classic'?'Задний':'Передний',fuel:'Бензин'}}
+function lot55(z,i,r){
+ const year=Math.max(1996,(z.y||2020)-~~(r()*7)),age=Math.max(1,2026-year);
+ const realKm=Math.min(420000,Math.round(age*(Math.max(6,16-age*.3)+r()*9))*1000);const roll=realKm>90000&&r()<.28;const km=roll?Math.round(realKm*(.45+r()*.25)/1000)*1000:realKm;
+ const ref=rp(z.p*Math.max(.35,1-(z.y-year||0)*.05-realKm/1000000));
+ const faults=[],count=~~(r()*3)+(realKm>150000?1:0);
+ for(let n=0;n<count;n++){let id=~~(r()*faults54.length);while(faults.some(f=>f.id===id))id=(id+1)%faults54.length;
+  faults.push({id,cost:rp(Math.min(500000,ref*faults54[id][1])*(.74+r()*.44)),known:n===0&&r()<.6})}
+ const dtp=r()<.3?1+~~(r()*2):0,lien=r()<.06,dup=r()<.15,urgent=r()<.12,owner=1+~~(r()*(age>10?5:3));
+ const knownCost=faults.filter(f=>f.known).reduce((a,f)=>a+f.cost,0);
+ /* продавец ставит цену как за честную машину — со скрытыми рисками это ловушка */
+ const price=rp(ref*(urgent?.74+r()*.1:.84+r()*.22)-knownCost);
+ const col=COLN55[z.c]&&r()<.5?z.c:COL55[~~(r()*COL55.length)];
+ return {id:'lot'+S.day+'_'+i,k:z.k,year,km,realKm,roll,ref,faults,price:Math.max(20000,price),discount:~~(r()*(urgent?14:10)),owner,check:0,col,dtp,lien,dup,urgent,
+  spec:spec55(z,r),dist:pick(DIST55),seller:pick(SELL55),seed:~~(r()*1e9),hrs:~~(r()*20)+1}}
+batch54=function(){const r=mb32(hsh('cars55'+S.day)),lots=[];const cheap=used54.filter(z=>z.p<1.2e6),mid=used54.filter(z=>z.p>=1.2e6&&z.p<5e6),top=used54.filter(z=>z.p>=5e6);
+ for(let i=0;i<30;i++){const u=r(),pool=u<.5?cheap:u<.85?mid:top;lots.push(lot55(pool[~~(r()*pool.length)],i,r))}
+ return lots.sort((a,b)=>a.price-b.price)};
+function risk55(x){let m=1;if(x.roll)m*=.86;if(x.dtp)m*=1-.08*x.dtp;if(x.lien)m*=.78;if(x.dup)m*=.95;return m}
+
+/* ---------- фото машин ---------- */
+const CPH55=new Map();
+function sceneCar55(c,W,H,kind,r){
+ const sky=c.createLinearGradient(0,0,0,H*.6);
+ if(kind==='garage'){c.fillStyle='#3a3430';c.fillRect(0,0,W,H);for(let y=0;y<H*.62;y+=14)for(let x=(y/14%2)*18;x<W;x+=36){c.fillStyle=`rgb(${120+r()*30|0},${62+r()*14|0},${48+r()*10|0})`;c.fillRect(x+1,y+1,34,12)}
+  const gl=c.createRadialGradient(W*.5,0,10,W*.5,0,W*.7);gl.addColorStop(0,'rgba(255,240,200,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gl;c.fillRect(0,0,W,H);
+  c.fillStyle='#6d6a66';c.fillRect(0,H*.62,W,H*.38);for(let i=0;i<60;i++){c.fillStyle=`rgba(0,0,0,${r()*.12})`;c.beginPath();c.ellipse(r()*W,H*.62+r()*H*.38,10+r()*30,3+r()*8,0,0,7);c.fill()}return}
+ const snow=kind==='snow';
+ sky.addColorStop(0,snow?'#c9d1da':kind==='mall'?'#8fbbe6':'#a9c3dc');sky.addColorStop(1,snow?'#e8ecf0':'#dfe8f0');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ if(kind==='yard'||snow){for(let b=0;b<4;b++){const bx=-40+b*W*.32+r()*30,bw=W*.3,bh=H*(.3+r()*.25),by=H*.6-bh;c.fillStyle=['#c7c2b8','#b9bcc2','#d6cfc0','#aeb4bb'][b];c.fillRect(bx,by,bw,bh);
+   for(let yy=by+8;yy<H*.58;yy+=13)for(let xx=bx+6;xx<bx+bw-8;xx+=14){c.fillStyle=r()<.2?'#f6e2a2':'#5c6f82';c.fillRect(xx,yy,8,8)}}
+  for(let t=0;t<5;t++){const tx=r()*W,ty=H*.6;c.strokeStyle='#4a3d33';c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.lineTo(tx,ty-50);c.stroke();for(let k=0;k<7;k++){c.lineWidth=1.2;c.beginPath();c.moveTo(tx,ty-20-k*5);c.lineTo(tx+(r()-.5)*44,ty-40-k*6);c.stroke()}}}
+ if(kind==='mall'){c.fillStyle='#d9dde3';c.fillRect(0,H*.25,W,H*.35);c.fillStyle='#7aa3c9';for(let x=10;x<W;x+=40)c.fillRect(x,H*.3,30,H*.22);c.fillStyle='#e23b3b';c.fillRect(W*.06,H*.27,W*.2,H*.045);c.fillStyle='#fff';c.font=`800 ${H*.03}px Arial`;c.textAlign='center';c.fillText('ТЦ МЕГА',W*.16,H*.302)}
+ if(kind==='road'){c.fillStyle='#7d9a62';c.fillRect(0,H*.48,W,H*.14);c.fillStyle='#4e6b3a';for(let i=0;i<40;i++){c.beginPath();c.arc(r()*W,H*.5+r()*H*.06,6+r()*12,0,7);c.fill()}}
+ const g=c.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,snow?'#e9edf1':'#55595f');g.addColorStop(1,snow?'#c9d0d8':'#3a3d42');c.fillStyle=g;c.fillRect(0,H*.6,W,H*.4);
+ if(kind==='mall'){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=3;for(let x=-W;x<W*2;x+=W*.28){c.beginPath();c.moveTo(x,H);c.lineTo(x+W*.18,H*.6);c.stroke()}}
+ for(let i=0;i<120;i++){c.fillStyle=snow?`rgba(160,170,180,${r()*.25})`:`rgba(0,0,0,${r()*.15})`;c.fillRect(r()*W,H*.6+r()*H*.4,1+r()*3,1+r()*2)}
+ if(!snow&&r()<.6){c.fillStyle='rgba(120,140,160,.35)';c.beginPath();c.ellipse(W*(.2+r()*.6),H*.9,W*.12,H*.025,0,0,7);c.fill()}
+ if(snow){c.fillStyle='#f4f6f8';c.beginPath();c.moveTo(0,H*.66);for(let x=0;x<=W;x+=20)c.lineTo(x,H*.63+Math.sin(x*.05)*6);c.lineTo(W,H*.7);c.lineTo(0,H*.7);c.fill()}
+}
+function body55(t){/* профиль кузова: точки [x,y] в долях бокса */
+ return ({classic:[[0,.72],[.01,.5],[.22,.43],[.31,.14],[.66,.12],[.78,.42],[.99,.47],[1,.72]],
+  sedan:[[0,.72],[.01,.5],[.2,.41],[.34,.12],[.64,.1],[.79,.38],[.98,.45],[1,.72]],
+  hatch:[[0,.72],[.01,.48],[.12,.4],[.3,.12],[.82,.1],[.93,.32],[.99,.45],[1,.72]],
+  suv:[[0,.74],[0,.4],[.13,.32],[.26,.04],[.86,.02],[.95,.28],[1,.4],[1,.74]],
+  sport:[[0,.72],[.01,.52],[.18,.45],[.36,.17],[.62,.15],[.8,.4],[.99,.48],[1,.72]],
+  coupe:[[0,.72],[.01,.52],[.16,.47],[.38,.16],[.58,.15],[.86,.44],[1,.5],[1,.72]]})[t]||body55('sedan')}
+function glass55(t){return ({classic:[[.24,.43],[.32,.17],[.64,.16],[.75,.42]],sedan:[[.22,.41],[.35,.15],[.63,.13],[.76,.39]],hatch:[[.14,.4],[.31,.15],[.8,.13],[.9,.33]],
+  suv:[[.15,.31],[.27,.07],[.85,.06],[.93,.29]],sport:[[.2,.45],[.37,.2],[.61,.18],[.77,.41]],coupe:[[.18,.47],[.39,.19],[.57,.18],[.82,.44]]})[t]||glass55('sedan')}
+function drawCar55(c,x0,y0,w,h,z,x,r,flip){
+ const t=z.t||'sedan',col=x.col||z.c,P=body55(t),Gl=glass55(t),wy=y0+h*.72,wr=h*(t==='suv'?.2:.17),wx=t==='hatch'?[.2,.8]:t==='suv'?[.2,.8]:[.19,.81];
+ c.save();if(flip){c.translate(x0*2+w,0);c.scale(-1,1)}
+ /* тень */const sh=c.createRadialGradient(x0+w/2,wy+wr*.9,4,x0+w/2,wy+wr*.9,w*.55);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sh;c.beginPath();c.ellipse(x0+w/2,wy+wr*.85,w*.56,wr*.55,0,0,7);c.fill();
+ const pt=([a,b])=>[x0+a*w,y0+b*h];
+ /* кузов */c.beginPath();P.forEach((p,i)=>{const [X,Y]=pt(p);if(!i)c.moveTo(X,Y);else{const [px,py]=pt(P[i-1]);c.quadraticCurveTo(px+(X-px)*.15,py+(Y-py)*.85,X,Y)}});c.closePath();
+ const bg=c.createLinearGradient(0,y0,0,y0+h*.75);bg.addColorStop(0,'#ffffff');bg.addColorStop(.08,col);bg.addColorStop(.55,col);bg.addColorStop(.56,shade55(col,-.18));bg.addColorStop(1,shade55(col,-.45));c.fillStyle=bg;c.fill();
+ c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.2;c.stroke();
+ /* стёкла */c.beginPath();Gl.forEach((p,i)=>{const [X,Y]=pt(p);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();const gg=c.createLinearGradient(0,y0,0,y0+h*.45);gg.addColorStop(0,'#cfe0ef');gg.addColorStop(.5,'#3c4a58');gg.addColorStop(1,'#1d242c');c.fillStyle=gg;c.fill();
+ c.fillStyle='rgba(255,255,255,.22)';c.beginPath();const [ga,gb]=[pt(Gl[1]),pt(Gl[2])];c.moveTo(ga[0]+w*.04,ga[1]+2);c.lineTo(ga[0]+w*.13,ga[1]+2);c.lineTo(ga[0]+w*.04,ga[1]+h*.2);c.fill();
+ const mx=(Gl[1][0]+Gl[2][0])/2;c.fillStyle=shade55(col,-.3);c.fillRect(x0+mx*w-w*.012,y0+Gl[2][1]*h,w*.024,(Gl[3][1]-Gl[2][1])*h+h*.02);
+ /* двери, ручки, линия */c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=1.4;c.beginPath();c.moveTo(x0+mx*w,y0+Gl[3][1]*h);c.lineTo(x0+mx*w+w*.01,wy-wr*.15);c.moveTo(x0+Gl[0][0]*w+w*.02,y0+Gl[0][1]*h);c.lineTo(x0+Gl[0][0]*w+w*.035,wy-wr*.2);c.stroke();
+ c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.6;c.beginPath();c.moveTo(x0+w*.03,y0+h*.53);c.lineTo(x0+w*.97,y0+h*.52);c.stroke();
+ c.fillStyle=shade55(col,-.4);[mx-.08,mx+.13].forEach(a=>{c.fillRect(x0+a*w,y0+h*.5,w*.04,h*.025)});
+ /* зеркало */c.fillStyle=shade55(col,-.15);c.beginPath();c.ellipse(x0+Gl[3][0]*w-w*.01,y0+Gl[3][1]*h+h*.02,w*.025,h*.03,0,0,7);c.fill();
+ /* фары */c.fillStyle='#fff8d8';c.beginPath();c.ellipse(x0+w*.975,y0+h*.53,w*.018,h*.035,0,0,7);c.fill();c.fillStyle='#c8141e';c.fillRect(x0+w*.005,y0+h*.5,w*.02,h*.06);
+ /* бампер-низ */c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x0+w*.01,y0+h*.66,w*.98,h*.05);if(t==='classic'){c.fillStyle='#d8d8d8';c.fillRect(x0,y0+h*.62,w*.06,h*.04);c.fillRect(x0+w*.94,y0+h*.62,w*.06,h*.04)}
+ /* ржавчина на порогах */if(x.faults&&x.faults.some(f=>f.id===0&&(f.known||x.checked))){for(let i=0;i<28;i++){c.fillStyle=`rgba(${120+r()*50|0},${50+r()*20|0},20,${.4+r()*.4})`;c.beginPath();c.arc(x0+w*(.28+r()*.44),y0+h*(.64+r()*.06),1+r()*3,0,7);c.fill()}}
+ /* колёса */for(const a of wx){const cx=x0+a*w;c.fillStyle='#0d0d0f';c.beginPath();c.arc(cx,wy,wr*1.18,Math.PI,0);c.fill();c.fillStyle='#151517';c.beginPath();c.arc(cx,wy,wr,0,7);c.fill();
+  const rim=c.createRadialGradient(cx-wr*.2,wy-wr*.2,1,cx,wy,wr*.68);rim.addColorStop(0,'#f2f3f5');rim.addColorStop(1,t==='classic'||z.p<250000?'#7c7f85':'#9da2aa');c.fillStyle=rim;c.beginPath();c.arc(cx,wy,wr*.66,0,7);c.fill();
+  c.fillStyle='#2b2d31';if(z.p<250000){c.beginPath();c.arc(cx,wy,wr*.22,0,7);c.fill()}else for(let k=0;k<5;k++){c.save();c.translate(cx,wy);c.rotate(k*1.2566+r()*.3);c.beginPath();c.moveTo(-wr*.07,wr*.16);c.lineTo(wr*.07,wr*.16);c.lineTo(wr*.12,wr*.6);c.lineTo(-wr*.12,wr*.6);c.fill();c.restore()}
+  c.fillStyle='#55585e';c.beginPath();c.arc(cx,wy,wr*.1,0,7);c.fill()}
+ c.restore()}
+function shade55(hex,k){const n=parseInt(hex.slice(1),16);let R=n>>16,G=(n>>8)&255,B=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return `rgb(${f(R)},${f(G)},${f(B)})`}
+function carPhoto55(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+(x.checked?1:0)+'|'+(x.col||'')+W;if(CPH55.has(key))return CPH55.get(key);
+ const z=vehicle54(x)||{t:'sedan',p:500000,c:'#999'},cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=mb32((x.seed||hsh(x.id))+i*7919);
+ const kinds=['yard','mall','snow','garage','road'],kind=kinds[((x.seed||hsh(x.id))+i)%kinds.length];
+ if(i===2){/* салон */c.fillStyle='#1a1b1e';c.fillRect(0,0,W,H);const g=c.createLinearGradient(0,0,0,H*.4);g.addColorStop(0,'#9fb4c8');g.addColorStop(1,'#4b5866');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,H*.34);c.quadraticCurveTo(W/2,H*.44,0,H*.34);c.fill();
+  c.fillStyle='#232428';c.beginPath();c.moveTo(0,H*.36);c.quadraticCurveTo(W/2,H*.46,W,H*.36);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  c.fillStyle='#0c0c0e';c.beginPath();c.ellipse(W*.32,H*.58,W*.13,H*.12,0,0,7);c.fill();c.fillStyle='#f2f2f2';c.font=`700 ${H*.07}px Arial`;c.textAlign='center';c.fillText((x.km/1000|0)+' 000',W*.32,H*.62);c.font=`500 ${H*.035}px Arial`;c.fillStyle='#9aa';c.fillText('км',W*.32,H*.67);
+  c.strokeStyle='#111';c.lineWidth=H*.06;c.beginPath();c.arc(W*.32,H*.95,H*.33,Math.PI*1.08,Math.PI*1.92);c.stroke();c.fillStyle='#141416';c.beginPath();c.arc(W*.32,H*.95,H*.08,0,7);c.fill();
+  c.fillStyle=z.p>3e6?'#2a2f3a':'#1d1e22';c.fillRect(W*.55,H*.48,W*.25,H*.18);c.fillStyle=z.p>1.5e6?'#2f6fd6':'#3a3c40';c.fillRect(W*.57,H*.5,W*.21,H*.14);
+  c.fillStyle=z.p>3e6?'#6b4a32':'#2c2d31';c.beginPath();c.moveTo(W*.82,H);c.quadraticCurveTo(W*.85,H*.6,W,H*.62);c.lineTo(W,H);c.fill()}
+ else if(i===3&&x.faults&&x.faults.some(f=>(f.known||x.checked))){/* крупный план дефекта */const f=x.faults.find(f=>f.known||x.checked);c.fillStyle=shade55(x.col||z.c,-.1);c.fillRect(0,0,W,H);
+  if(f.id===0){c.fillStyle='#2b2b2b';c.fillRect(0,H*.65,W,H*.35);for(let k=0;k<260;k++){c.fillStyle=`rgba(${110+r()*60|0},${45+r()*30|0},${15+r()*15|0},${.5+r()*.5})`;c.beginPath();c.arc(r()*W,H*(.45+r()*.25),1+r()*7,0,7);c.fill()}}
+  else if(f.id===4){c.fillStyle='#3c4a58';c.fillRect(0,0,W,H);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;for(let k=0;k<9;k++){c.beginPath();c.moveTo(W*.45,H*.4);let px=W*.45,py=H*.4;for(let s=0;s<6;s++){px+=(r()-.5)*90;py+=(r()-.3)*60;c.lineTo(px,py)}c.stroke()}}
+  else if(f.id===2){c.fillStyle='#5a5d62';c.fillRect(0,0,W,H);for(let k=0;k<6;k++){c.fillStyle='rgba(20,15,8,.85)';c.beginPath();c.ellipse(W*(.3+r()*.4),H*(.55+r()*.3),30+r()*60,10+r()*20,0,0,7);c.fill()}c.fillStyle='#8a8d92';c.fillRect(W*.2,H*.1,W*.6,H*.3)}
+  else{c.fillStyle='#2e3034';c.fillRect(0,0,W,H);c.fillStyle='#55585e';c.beginPath();c.arc(W*.5,H*.5,H*.32,0,7);c.fill();c.fillStyle='#1a1b1e';c.beginPath();c.arc(W*.5,H*.5,H*.12,0,7);c.fill();c.fillStyle='#8a4a1a';for(let k=0;k<40;k++)c.fillRect(W*.5+(r()-.5)*H*.6,H*.5+(r()-.5)*H*.6,3,3)}
+  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-44,W,44);c.fillStyle='#fff';c.font=`700 ${H*.05}px Arial`;c.textAlign='left';c.fillText('⚠ '+faults54[f.id][0],16,H-15)}
+ else{const bg=document.createElement('canvas');bg.width=W;bg.height=H;sceneCar55(bg.getContext('2d'),W,H,kind,r);c.filter='blur(1.6px)';c.drawImage(bg,0,0);c.filter='none';
+  const close=i===1,w=W*(close?1.05:.82),h=w*.42;drawCar55(c,(W-w)/2+(close?W*.12:0),H*.62-h*.7,w,h,z,x,r,i===1);
+  if(x.urgent&&i===0){c.fillStyle='#ff3b30';c.fillRect(W-150,18,132,34);c.fillStyle='#fff';c.font='800 20px Arial';c.textAlign='center';c.fillText('СРОЧНО',W-84,42)}}
+ try{fx(c,W,H,r,.35+r()*.3)}catch(e){}
+ let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}CPH55.set(key,d);return d}
+/* старые рисунки машин в салоне/гараже тоже заменяем фото */
+carSvg=function(z,h){const x={id:'cs_'+z.k,col:z.c,seed:hsh(z.k+'s'),faults:[],km:parseInt(String(z.km||'0').replace(/\D/g,''))||0,k:z.k};const zz=used54.find(u=>u.k===z.k)||z;
+ const src=(()=>{const key='cs|'+z.k+'|'+z.c;if(CPH55.has(key))return CPH55.get(key);const cv=document.createElement('canvas');cv.width=600;cv.height=330;const c=cv.getContext('2d'),r=mb32(hsh(z.k));const bg=document.createElement('canvas');bg.width=600;bg.height=330;sceneCar55(bg.getContext('2d'),600,330,'mall',r);c.filter='blur(1.4px)';c.drawImage(bg,0,0);c.filter='none';const w=490,hh=w*.42;drawCar55(c,55,330*.64-hh*.7,w,hh,zz,x,r,0);try{fx(c,600,330,r,.3)}catch(e){}const d=cv.toDataURL('image/jpeg',.8);CPH55.set(key,d);return d})();
+ return `<img alt="" src="${src}" style="display:block;width:100%;height:${h||130}px;object-fit:cover;border-radius:14px">`};
+
+let carF55={price:'all',body:'all',sort:'cheap'},carPh55=0;
+const PRF55=[['all','Все'],['a','до 500 тыс'],['b','0,5–1,5 млн'],['c','1,5–5 млн'],['d','от 5 млн']];
+const okPrice55=(x,f)=>f==='all'||(f==='a'?x.price<5e5:f==='b'?x.price>=5e5&&x.price<1.5e6:f==='c'?x.price>=1.5e6&&x.price<5e6:x.price>=5e6);
+function chips55(k,opts){return `<div class="chips55">${opts.map(([v,n])=>`<button class="${carF55[k]===v?'on':''}" data-plus="b_cf55" data-key="${k}|${v}">${n}</button>`).join('')}</div>`}
+function card55(v,own){const z=vehicle54(v);return `<button class="lot55" data-plus="b_carView54" data-key="${v.id}"><img alt="" src="${carPhoto55(v,0,480,320)}"><div class="lb55"><b>${own?(v.bid?'Предлагают '+fm(v.bid):v.ask?fm(v.ask):'Вложено '+fm(v.cost)):fm(v.price)}</b><span class="nm55">${esc(z.n)}, ${v.year}</span><small>${v.km.toLocaleString('ru-RU')} км · ${v.spec?v.spec.eng+' '+v.spec.kpp:''} · ${BODY55[z.t]||''}</small><small>${v.dist||'Москва'} · ${v.hrs||1} ч назад</small>${v.urgent?'<i class="tg55 r">Срочно</i>':''}${v.faults.some(f=>f.known)?'<i class="tg55">Требует ремонта</i>':''}${v.discount>6?'<i class="tg55 g">Торг</i>':''}</div></button>`}
+market54=function(){
+ const earned=S.st.p||0,hero=`<div class="banner54"><small>${playtest54?'ТЕСТОВЫЙ ДОСТУП':'АВТО С ПРОБЕГОМ'}</small><b>${openMarket54()?'День '+S.day:'Доступ от 1 млн ₽'}</b></div>`;
+ if(!openMarket54())return hero+`<div class="card"><h2>Прибыль от сделок</h2><strong>${fm(earned)} из 1 000 000 ₽</strong><div class="track54"><i style="width:${cl(earned/10000,0,100)}%"></i></div>${bNote('Осталось заработать '+fm(1000000-earned)+'. Учитывается чистая прибыль в профиле.')}${betaButton('nav','Открыть Барахолку','market')}</div>`;
+ const g=garage54(),own=carTab54==='garage',list=own?g.stock:g.lots;
+ const tabs=bOpts('carTab54',[['lots','Объявления · '+g.lots.length],['garage','Гараж '+g.stock.length+'/3'],['history','Сделки']],carTab54);
+ if(carTab54==='history')return tabs+`<h2>Итог · ${fm(g.net)}</h2>`+(g.history.map(x=>`<div class="card"><b>${x.n}</b> · День ${x.day}${bStats([fm(x.cost),'Вложено'],[fm(x.bid),'Продажа'],[fm(x.net),'Чистыми'])}${bNote('Налог '+fm(x.tax))}</div>`).join('')||bNote('Здесь появятся проданные автомобили.'));
+ const x=list.find(z=>z.id===carPick54);
+ if(!x){let l=list;if(!own){l=l.filter(v=>okPrice55(v,carF55.price)&&(carF55.body==='all'||(BODY55[vehicle54(v).t]||'')===carF55.body));
+   l=l.slice().sort((a,b)=>carF55.sort==='cheap'?a.price-b.price:carF55.sort==='exp'?b.price-a.price:carF55.sort==='new'?b.year-a.year:(a.price/a.ref)-(b.price/b.ref))}
+  return hero+tabs+(own?bNote('Машины на перепродажу. Предложения покупателей поступают утром.'):chips55('price',PRF55)+chips55('body',[['all','Любой кузов'],['Седан','Седан'],['Хэтчбек','Хэтчбек'],['Внедорожник','Внедорожник'],['Купе','Купе']])+chips55('sort',[['cheap','Дешевле'],['exp','Дороже'],['new','Новее'],['deal','Ниже рынка']])+`<div class="cnt55">${l.length} объявлений · новые каждое утро</div>`)+
+  `<div class="grid55">${l.map(v=>card55(v,own)).join('')}</div>`+(l.length?'':bNote(own?'В гараже пусто — купи машину на вкладке «Объявления».':'Под фильтр ничего не нашлось.'))}
+ const z=vehicle54(x),ph=[0,1,2].concat(x.faults.some(f=>f.known||x.checked||own)?[3]:[]);
+ const report=x.faults.filter(f=>own||x.checked||f.known);
+ const vin=x.vin55||own;
+ const rows=[['Год выпуска',x.year],['Пробег',x.km.toLocaleString('ru-RU')+' км'],['Кузов',BODY55[z.t]||'—'],['Цвет',COLN55[x.col]||'серый'],['Двигатель',x.spec?x.spec.eng+' л / '+x.spec.hp+' л.с. / '+x.spec.fuel:'—'],['Коробка',x.spec?x.spec.kpp:'—'],['Привод',x.spec?x.spec.drv:'—'],['Руль','Левый'],['Владельцев по ПТС',x.owner],['ПТС',vin?(x.dup?'Дубликат':'Оригинал'):'со слов: оригинал']];
+ const info=`<div class="gal55">${ph.map(i=>`<img alt="" src="${carPhoto55(x,i)}">`).join('')}</div><div class="phc55">${ph.length} фото · листай</div>
+ <div class="card"><div class="pr55">${fm(own?x.cost:x.price)}</div><h2 style="margin:2px 0">${esc(z.n)}, ${x.year}</h2>${bNote((x.dist||'Москва')+' · '+(x.seller||'Частник')+(x.urgent?' · срочная продажа':''))}
+ ${bStats([fm(x.ref),'Средняя цена на рынке'],[fm(own||x.checked||vin?retail54(x):Math.max(5000,rp(x.ref-x.faults.filter(f=>f.known).reduce((p,d)=>p+d.cost*1.35,0)))),own||x.checked||vin?'Оценка с проверкой':'Оценка по объявлению'])}
+ <div class="tbl55">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+ ${own?'':`<p class="sub" style="line-height:1.5;margin:10px 0 0">${desc55(x,z)}</p>`}</div>
+ ${vin?`<div class="card"><h2>Отчёт по VIN</h2>${[['ДТП',x.dtp?x.dtp+' ДТП в истории':'Не найдено',x.dtp],['Пробег',x.roll?'Скручен! Реально ~'+x.realKm.toLocaleString('ru-RU')+' км':'Совпадает с историей',x.roll],['Ограничения',x.lien?'В залоге у банка':'Нет',x.lien],['ПТС',x.dup?'Дубликат':'Оригинал',x.dup]].map(([a,b,bad])=>`<div class="vin55 ${bad?'bad':''}"><span>${a}</span><b>${bad?'⚠️ ':'✓ '}${b}</b></div>`).join('')}</div>`:''}
+ <div class="card"><h2>${own||x.checked?'Диагностика на СТО':'Со слов владельца'}</h2>${report.map(f=>`<div class="fault54">${faults54[f.id][0]}${own?betaButton('carAct54','Починить · '+fm(f.cost),x.id+'|fix|'+f.id,'s',S.money<f.cost):' · ремонт ≈'+fm(f.cost)}</div>`).join('')||bNote(own||x.checked?'Неисправностей нет':'Проблем не указано')}</div>`;
+ const btn=(k,n,style='s',off=false)=>betaButton('carAct54',n,x.id+'|'+k,style,off);
+ const nav=tabs+betaButton('carTab54','‹ К списку',carTab54,'s');
+ if(!own)return nav+info+`<div class="card">`+(x.vin55?'':betaButton('vin55','Проверить по VIN · 990 ₽',x.id,'s',S.money<990))+(x.checked?bNote('Осмотр на СТО пройден · '+fm(x.check)):btn('inspect','Осмотр на СТО · 2 000 ₽ · 30 мин','s',S.money<2000||S.min+30>TMAX))+
+ (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=3?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=3||S.money<x.price)+'</div>';
+ const margin=x.bid-x.cost;
+ return nav+info+`<div class="card">`+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+btn('quick','Быстрый выкуп · '+fm(rp(retail54(x)*.79)))+
+ `<h2>Выставить на продажу</h2>${bOpts('carAct54',[[92,'Быстрее'],[100,'По рынку'],[109,'Дороже']],x.pct,x.id+'|list|')}`+(x.ask?bNote('Объявление · '+fm(x.ask)+' · Дней в продаже '+x.published):'')+
+ (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Загляни завтра за предложением.'):'')+'</div>'};
+function desc55(x,z){const r=mb32(x.seed||1),k=x.faults.filter(f=>f.known);const a=[pick(['Продаю','Продам','Срочно продаю','Продаётся'])+' '+z.n+'.',x.owner===1?' Один хозяин, ':' ',pick(['обслуживалась у официалов','масло менял вовремя','зимой в гараже','вложений не требует','в такси не работала','резина зима+лето']),'.'];
+ if(k.length)a.push(' Из минусов: '+k.map(f=>faults54[f.id][0].toLowerCase()).join(', ')+'.');if(x.urgent)a.push(' Нужны деньги, отдам быстро.');if(x.discount>6)a.push(' Торг у капота.');return a.join('')}
+Object.assign(plusActions,{
+ b_cf55(v){const [k,val]=v.split('|');carF55[k]=val;render(1)},
+ b_vin55(id){const g=garage54(),x=g.lots.find(a=>a.id===id);if(!x||x.vin55||S.money<990)return;addMoney(-990,'Проверка по VIN · '+vehicle54(x).n,'🔎');x.check=(x.check||0)+990;x.vin55=1;
+  const bad=x.dtp||x.roll||x.lien||x.dup;betaDone(bad?'Отчёт готов: есть проблемы ⚠️':'Отчёт готов: машина чистая ✓',!bad)}
+});
+(function(){const st=document.createElement('style');st.textContent=`
+.chips55{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.chips55 button{flex:none;border:0;border-radius:11px;padding:8px 12px;font:600 13px Inter,system-ui;background:var(--chip,rgba(255,255,255,.08));color:inherit}.chips55 .on{background:#0a84ff;color:#fff}
+.cnt55{font-size:12.5px;opacity:.6;margin:2px 2px 10px}
+.grid55{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lot55{display:flex;flex-direction:column;border:0;padding:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.lot55 img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
+.lb55{padding:6px 2px 2px;display:flex;flex-direction:column;gap:2px;min-width:0}.lb55 b{font-size:17px;font-weight:800}.nm55{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb55 small{font-size:11.5px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg55{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,159,10,.18);color:#ff9f0a;align-self:flex-start;margin-top:2px}.tg55.r{background:rgba(255,59,48,.18);color:#ff453a}.tg55.g{background:rgba(48,209,88,.16);color:#30d158}
+.gal55{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -2px 4px}.gal55 img{flex:0 0 94%;scroll-snap-align:center;aspect-ratio:16/11;object-fit:cover;border-radius:16px}
+.phc55{font-size:12px;opacity:.55;margin:0 4px 10px}
+.pr55{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.tbl55{margin-top:10px;display:flex;flex-direction:column}.tbl55 div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.tbl55 span{opacity:.6}
+.vin55{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.vin55 span{opacity:.6}.vin55 b{color:#30d158}.vin55.bad b{color:#ff9f0a}
+`;document.head.appendChild(st)})();
+function v55mig(){if(S.v55)return;S.v55=1;delete S.layout;homePg=0;if(S.cars54)S.cars54.day=-1}
 
 })();
 </script>
