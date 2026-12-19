@@ -1177,9 +1177,10 @@ function parseCloud(data){
  try{const c=JSON.parse(data);if(c&&c.v===1&&Array.isArray(c.market)&&Array.isArray(c.inv)&&Array.isArray(c.chats)&&Number.isFinite(c.day)&&Number.isFinite(c.money))return c}catch{}
  return null
 }
+async function gzRun(data,Ctor){const cs=new Ctor('gzip'),w=cs.writable.getWriter();w.write(data).catch(()=>{});w.close().catch(()=>{});w.closed.catch(()=>{});const out=[];let n=0;const rd=cs.readable.getReader();for(;;){const {done,value}=await rd.read();if(done)break;out.push(value);n+=value.length}const res=new Uint8Array(n);let o=0;for(const v of out){res.set(v,o);o+=v.length}return res}
 async function cloudPack(s){
  if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')return 'J'+s;
- const buf=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ let buf;try{buf=await gzRun(new TextEncoder().encode(s),CompressionStream)}catch(e){return 'J'+s}
  let binary='';for(let i=0;i<buf.length;i+=8192)binary+=String.fromCharCode(...buf.subarray(i,i+8192));
  return 'G'+btoa(binary)
 }
@@ -1187,7 +1188,7 @@ async function cloudUnpack(s){
  if(s[0]==='J')return s.slice(1);
  if(s[0]!=='G'||typeof DecompressionStream!=='function')throw Error('формат');
  const bin=Uint8Array.from(atob(s.slice(1)),ch=>ch.charCodeAt(0));
- return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ return new TextDecoder().decode(await gzRun(bin,DecompressionStream))
 }
 function cloudQueue(s){
  cloudPending=s;
