@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.21: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.22: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.21 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.22 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3130,7 +3130,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.21';
+const BUILD='5.0.22';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4863,7 +4863,7 @@ const _act64=act;act=function(b,a,id,L,I,C){
 function drops64(cs){casePool(cs);const tw=cs.pool.reduce((a,x)=>a+x.w,0)||1,ic={phone:'📱',gpu:'🎮',laptop:'💻'};
  const rows=cs.pool.slice().sort((a,b)=>b.m.b-a.m.b).map(x=>{const p=x.w/tw*100;return `<div class="row" style="justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid rgba(127,127,127,.15)"><span style="min-width:0">${ic[x.cat]||'•'} ${esc(x.m.n)}</span><b style="white-space:nowrap">${p<1?p.toFixed(1):Math.round(p)}%</b></div>`}).join('');
  return `<details class="card" style="margin-top:-2px"><summary style="font-weight:800;cursor:pointer">📦 Что выпадает · ${cs.pool.length} вариантов</summary><div class="sub" style="margin:8px 0;line-height:1.45">Одна техника в отличном состоянии дороже 100 000 ₽ (телефоны, видеокарты, ноутбуки) + 25 000 ₽ на баланс. Чем дороже вещь, тем реже она выпадает.</div>${rows}</details>`}
-CASES.push({id:'mega',n:'Обнова',stars:29,price:76000,evt:1.7,cats:['phone','gpu','laptop'],c:['#ff2d55','#7a1bd6'],e:'🚀',min:100000,until:1797887959720,bonus:25000});
+CASES.push({id:'mega',n:'Обнова',stars:29,price:76000,evt:1.7,cats:['phone','gpu','laptop'],c:['#ff2d55','#7a1bd6'],e:'🚀',min:100000,until:1,bonus:25000});
 PACKS.push({id:'c_mega',n:'Кейс «Обнова»',e:'🚀',st:29,g:{cs:'mega',money:25000},hide:1});
 
 })();
