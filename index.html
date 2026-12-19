@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.19: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.20: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.19 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.20 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3130,7 +3130,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.19';
+const BUILD='5.0.20';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4846,6 +4846,18 @@ const _donClaim61=donClaim;let claimT61=0;
 donClaim=function(tries,wait){wait=wait||0;if(!restoreFinished){if(wait<45)setTimeout(()=>donClaim(tries,wait+1),2000);return}claimT61=Date.now();return _donClaim61(tries)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-claimT61>15000)donClaim(0)});
 setInterval(()=>{if(!document.hidden&&Date.now()-claimT61>55000)donClaim(0)},60000);
+/* покупатели: без противоречий в первом сообщении и без «договорились» дешевле, чем ты просил */
+const _nb64=newBuyer;newBuyer=function(s){const old=S.chats[0];_nb64(s);const c=S.chats[0];if(!c||c===old||c.sid!==s.it.id||!c.ls||!c.ls.length||c.swap)return;
+ const m=String(c.ls[0].t||'').match(/^(Беру в подарок, важен внешний вид\.|Ищу проверенную технику для работы\.|Беру ребёнку, нужна батарея от 85%\.|Хочу красивые фото перед покупкой\.)\s*(По описанию подходит\.|Это мой предел по цене\.)/);if(!m)return;
+ if(m[2].startsWith('По описанию')){c.offer=Math.min(s.price,rp(s.price*rnd(.88,.96)));c.max=s.price;c.ls[0].t=`${m[1]} По описанию подходит. Отдадите за ${fm(c.offer)}?`}
+ else{c.max=c.offer;c.ls[0].t=c.offer>=s.price*.97?`${m[1]} Возьму за ${fm(c.offer)}, если всё как в описании.`:`${m[1]} У вас не совсем то, поэтому могу только ${fm(c.offer)}.`}};
+const _act64=act;act=function(b,a,id,L,I,C){
+ if(a==='ctr'){const c=C();if(c&&c.k==='buy'&&c.st==='open'){const v=Math.round(+(b.dataset.v||($('cm')?$('cm').value.replace(/\D/g,''):0)));
+  if(v&&v>(c.max||0)){const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity;c.ls.push({f:1,t:`Давайте за ${fm(v)}`});
+   if(c.bump||R()<.3){c.ls.push({f:0,t:pick(v>p?['Это дороже, чем у вас в объявлении 🤨 Поищу другой','Странная цена, мимо']:['Дорого, поищу другой','Не, спасибо','Тогда мимо'])});c.st='gone';hap('err')}
+   else{c.offer=c.max;c.bump=1;c.ls.push({f:0,t:pick(v>p?[`Так в объявлении же ${fm(p)} 😄 Могу ${fm(c.max)}, не больше`,`Это дороже, чем в объявлении. Максимум ${fm(c.max)}`]:[`За ${fm(v)} дорого. Могу ${fm(c.max)}, это последнее слово`,`Нет, ${fm(v)} много. Максимум ${fm(c.max)}`])})}
+   if($('cm'))$('cm').value='';save();render();if(sheetFn)drawSheet();return}}}
+ return _act64(b,a,id,L,I,C)};
 })();
 </script>
 </body>
