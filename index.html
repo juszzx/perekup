@@ -508,7 +508,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.23: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.24: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -525,7 +525,7 @@ body.lgl .wxw{border-radius:26px}body.lgl .wxw .sub{color:rgba(255,255,255,.78)}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.23 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.24 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3130,7 +3130,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.0.23';
+const BUILD='5.0.24';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save()}catch(e){}location.reload()}}).catch(()=>{}),8000)}catch(e){}})();
 
@@ -4880,6 +4880,63 @@ try{if(/PerekupAPK/.test(navigator.userAgent)){
  const vDonA=vDon;vDon=function(){return vDonA().replace('Оплата звёздами Telegram прямо в игре','Оплата звёздами Telegram через нашего бота: нажми покупку, оплати счёт и вернись в приложение')};
  setTimeout(()=>apkClaim(2),2500);
 }}catch(e){}
+
+/* ---------- 5.0.24: общее облако (Telegram + APK) ---------- */
+try{(function(){
+ const isAPK=/PerekupAPK/.test(navigator.userAgent);
+ const apkId=()=>{try{return localStorage.getItem('perekup_apk_id')||''}catch(e){return ''}};
+ const auth=()=>W&&W.initData?{initData:W.initData}:isAPK&&apkId()?{apk:apkId()}:null;
+ if(!auth())return;
+ const FK='perekup_sync_v1',LK='perekup_link_later';
+ let ready=false,dirty=false,upT=0,lastUp=0,upBusy=false,linked=null,checking=false,askedLink=false,pend=null;
+ const post=(path,body)=>fetch(BOTAPI+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({},auth(),body))}).then(r=>r.json());
+ const seen=()=>{try{return localStorage.getItem(FK)==='1'}catch(e){return false}};
+ const setSeen=()=>{try{localStorage.setItem(FK,'1')}catch(e){}};
+ async function upload(force){
+  if(!ready||upBusy||(!dirty&&!force)||S.fresh)return;
+  upBusy=true;dirty=false;lastUp=Date.now();clearTimeout(upT);upT=0;
+  try{const data=await cloudPack(JSON.stringify(S));const j=await post('/sync-save',{ts:S.ts,day:S.day,data});if(!j||!j.ok)dirty=true}catch(e){dirty=true}
+  upBusy=false;if(dirty)sched()}
+ function sched(){clearTimeout(upT);upT=setTimeout(()=>{upT=0;upload()},Math.max(4000,lastUp+120000-Date.now()))}
+ const _sv=save;
+ save=function(){const r=_sv.apply(this,arguments);if(ready&&!S.fresh){dirty=true;if(!upT)sched()}return r};
+ function apply(c){const prev=S;try{S=c;delete S.fresh;fullMig();applyTheme();setWall();_sv();render();return true}catch(e){S=prev;return false}}
+ const whenOpen=(f,still)=>{let mine=null;const go=n=>{if(still&&!still())return;if(!locked&&!travelling&&!sheetFn){f();mine=sheetFn;setTimeout(()=>{if(sheetFn!==mine&&(!still||still()))go(n-1)},2500);return}if(n>0)setTimeout(()=>go(n-1),800)};go(400)};
+ const info=c=>`день ${c.day} · ${fm(c.money)}`;
+ function askLink(){
+  if(askedLink)return;askedLink=true;
+  try{if(Date.now()-(+localStorage.getItem(LK)||0)<3*864e5)return}catch(e){}
+  setTimeout(()=>whenOpen(()=>openSheet(()=>`<h2>🔗 Общий прогресс с Telegram</h2><p style="line-height:1.5">Привяжи приложение к своему Telegram — прогресс, деньги и покупки будут одни и те же здесь и в игре в Telegram.</p><button class="btn w" style="margin-top:14px" data-plus="synclink">Привязать через Telegram</button><button class="btn w" style="margin-top:10px;background:#ffffff1a" data-plus="synclater">Не сейчас</button>`),()=>linked===false),1500)}
+ function askPick(c){
+  pend=c;ready=false;whenOpen(()=>openSheet(()=>`<h2>☁️ Какой прогресс оставить?</h2><p style="line-height:1.5">В облаке уже есть игра. Выбери, с чем продолжить — другой вариант пропадёт.</p><button class="btn w" style="margin-top:14px" data-plus="syncpick" data-key="cloud">☁️ Из облака: ${info(c)}</button><button class="btn w" style="margin-top:10px;background:#ffffff1a" data-plus="syncpick" data-key="local">📱 С этого устройства: ${info(S)}</button>`),()=>pend===c)}
+ plusActions.synclink=()=>{closeSheet();toast('Открываю Telegram… Нажми «Старт» в боте и вернись сюда','set');setTimeout(()=>{location.href=BOTLINK+'?start=apk_'+apkId()+'_link'},400)};
+ plusActions.synclater=()=>{try{localStorage.setItem(LK,Date.now())}catch(e){}closeSheet()};
+ plusActions.syncpick=k=>{const c=pend;if(!c)return closeSheet();pend=null;closeSheet();setSeen();
+  if(k==='cloud'){apply(c);toast('Прогресс из облака загружен ☁️','set')}else{S.ts=Math.max(S.ts||0,(c.ts||0)+1);_sv()}
+  ready=true;dirty=true;upload(true)};
+ async function check(){
+  if(checking||!restoreFinished||pend)return;checking=true;
+  try{
+   const j=await post('/sync-load',{have:seen()?(S.ts||0):0});
+   if(!j||!j.ok)return;
+   linked=j.linked!==false;
+   if(!linked){ready=false;if(isAPK)askLink();return}
+   if(j.none){setSeen();ready=true;upload(true);return}
+   if(!j.data){setSeen();ready=true;if((S.ts||0)>j.ts){dirty=true;sched()}return}
+   const c=parseCloud(await cloudUnpack(j.data));if(!c)return;
+   if(!seen()){
+    if(!progressed(S)||(c.day===S.day&&c.money===S.money&&(c.ts||0)>=(S.ts||0))){apply(c);setSeen();ready=true;if(progressed(c))toast('Прогресс синхронизирован ☁️','set');return}
+    if(c.day===S.day&&c.money===S.money){setSeen();ready=true;dirty=true;upload(true);return}
+    return askPick(c)}
+   if((c.ts||0)>(S.ts||0)){apply(c);toast('Прогресс подтянут с другого устройства ☁️','set')}
+   ready=true
+  }catch(e){}finally{checking=false}}
+ const boot=n=>{if(restoreFinished)return check();if(n>0)setTimeout(()=>boot(n-1),700)};boot(90);
+ document.addEventListener('visibilitychange',()=>{if(dirty)upload(true);if(document.visibilityState==='visible')setTimeout(check,1200)});
+ addEventListener('pagehide',()=>{if(dirty)upload(true)});
+ setInterval(()=>{if(!document.hidden)check()},180000);
+ if(isAPK){const _vs=vSet;vSet=function(){const h=_vs(),i=h.lastIndexOf('</div>');const card=`<div class="card"><b>🔗 Синхронизация с Telegram</b><p class="sub" style="line-height:1.45">${linked?'Привязано: прогресс и покупки общие с игрой в Telegram ✅':'Привяжи приложение к Telegram, чтобы прогресс был общий'}</p>${linked?'':'<button class="btn w" style="margin-top:10px" data-plus="synclink">Привязать</button>'}</div>`;return i<0?h+card:h.slice(0,i)+card+h.slice(i)}}
+})()}catch(e){}
 
 })();
 </script>
