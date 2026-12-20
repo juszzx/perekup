@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.27-beta';
+const BUILD='5.9.28-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9638,6 +9638,13 @@ plusActions._tripBtns84=tripBtns84;
 .mo84{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 14px 6px}.mo84 button{border:0;border-radius:12px;padding:10px 4px;background:#21b194;color:#fff;font:inherit}.mo84 button:disabled{background:rgba(255,255,255,.08);color:inherit;opacity:.5}.mo84 b{display:block;font-size:13px}.mo84 small{display:block;font-size:11.5px;margin-top:2px;opacity:.9}
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v84',e)}
+
+/* ---------- 5.9.28: прибыль «Моего салона» идёт в общую прибыль ---------- */
+try{
+const _s85=sell51;sell51=function(d,v){const g0=d?d.gain:0,n0=d?d.count:0;const r=_s85.apply(this,arguments);
+ try{if(d&&d.count>n0){const net=d.gain-g0;S.st.s=(S.st.s||0)+1;S.st.p=(S.st.p||0)+net;if(net>(S.st.best||0))S.st.best=net;if(net>0){try{qp('profit',net)}catch(e){}try{gainXp(Math.min(5000,Math.ceil(net*.05)))}catch(e){}}}}catch(e){}
+ return r};
+}catch(e){console.error('v85',e)}
 
 try{render()}catch(e){}
 
