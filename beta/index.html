@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.25-beta';
+const BUILD='5.9.26-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9540,7 +9540,7 @@ function moveList83(){start83();const cur=home83();
  ['msk',...CITIES.map(c=>c.k)].filter(k=>k!==cur).map(k=>{const [m]=MV83[k],free=own83(k)||rent83(k),f=fare83(cur,k),open=mvo83===k;
   const st=own83(k)?'Своя квартира':k===S.start83?'Твой родной город':rent83(k)?'Аренда до дня '+rent83(k):'Нужно жильё · от '+fm(m)+' в месяц';
   return `<div class="card mc83 ${open?'on':''}"><button class="mt83" data-plus="b_mvo83" data-key="${k}"><i>${EM83[k]}</i><div><b>${cn83(k)}</b><small>${st}</small></div><em>${free?'билет '+fm(f):'›'}</em></button>
-  ${open?(free?betaButton('mvgo83','🚆 Уехать · билет '+fm(f),k,'g',S.money<f)+(S.money<f?bNote('Не хватает на билет.'):''):
+  ${open?(plusActions._tripBtns84?plusActions._tripBtns84(k)+'<b class="tl84">Переехать насовсем</b>':'')+(free?betaButton('mvgo83','🚆 Уехать · билет '+fm(f),k,'g',S.money<f)+(S.money<f?bNote('Не хватает на билет.'):''):
    betaButton('mvm83','Снять на месяц и уехать · '+fm(m+f),k,'g',S.money<m+f)+(S.money<m+f?bNote('Нужно '+fm(m+f)+' — пока не хватает.'):'')+betaButton('mvq83','Посмотреть квартиры в городе',k,'s')):''}</div>`}).join('')}
 const go83=k=>{if(S.trip52&&!S.trip52.home)return betaErr('Сначала закончи текущую поездку');mvo83='';plusActions.b_mv77('go|'+k)};
 Object.assign(plusActions,{
@@ -9564,6 +9564,69 @@ const _nd83=newDay;newDay=function(){const r=_nd83.apply(this,arguments);try{sta
 `;document.head.appendChild(st)})();
 try{if(APPS.beta)APPS.beta.n='Перекуп'}catch(e){}
 }catch(e){console.error('v83',e)}
+
+/* ---------- 5.9.26: встречи в своём городе, поездки из любого города в любой ---------- */
+try{
+const LOC84={spb:{m:1,p:['Невский проспект','Гостиный двор','Площадь Восстания','Василеостровская','Петроградская','Московская','Купчино','Пионерская'],a:['Центральный','Василеостровский','Петроградский','Московский','Приморский','Фрунзенский']},
+ nn:{m:1,p:['Горьковская','Московская','Ленинская','Бурнаковская','Пролетарская','Канавинская'],a:['Нижегородский','Канавинский','Ленинский','Советский','Автозаводский','Сормовский']},
+ kzn:{m:1,p:['Кремлёвская','Площадь Тукая','Суконная слобода','Козья слобода','Проспект Победы','Горки'],a:['Вахитовский','Ново-Савиновский','Советский','Приволжский','Московский']},
+ ekb:{m:1,p:['Площадь 1905 года','Геологическая','Динамо','Уралмаш','Чкаловская','Ботаническая'],a:['Ленинский','Кировский','Чкаловский','Орджоникидзевский','Верх-Исетский']},
+ nsk:{m:1,p:['Площадь Ленина','Красный проспект','Октябрьская','Студенческая','Речной вокзал','Заельцовская'],a:['Центральный','Заельцовский','Октябрьский','Ленинский','Кировский']},
+ rnd:{m:0,p:['ТЦ «Горизонт»','Центральный рынок','ж/д вокзала','Парка Горького','ТЦ «Мега»','Театральной площади'],a:['Ленинский','Кировский','Октябрьский','Ворошиловский','Советский']},
+ krd:{m:0,p:['ТЦ «Галерея»','Красной улицы','Парка Галицкого','ТЦ «OZ Молл»','ж/д вокзала','Театральной площади'],a:['Центральный','Западный','Карасунский','Прикубанский']}};
+const home84=()=>S&&S.city72&&S.city72!=='msk'&&CITYK[S.city72]&&S.trip52&&S.trip52.home&&S.visit===S.city72?S.city72:'';
+const cn84=k=>k==='msk'?'Москва':(CITYK[k]||{}).n||k;
+/* 1. встреча назначается в твоём городе */
+const _mp84=mPlace;mPlace=function(){const h=home84(),L=LOC84[h];const m=_mp84();if(!L)return m;m.c84=h;m.place=pick(L.p);m.area=pick(L.a);m.km=+(2+Math.random()*10).toFixed(1);return m};
+const _mf84=mFix;mFix=function(m){if(m&&m.c84&&m.km!=null)return m;return _mf84(m)};
+/* 2. на встречу можно ехать, если живёшь в этом городе */
+const _mg84=meetGo;meetGo=function(id){const m=(S.meet||[]).find(z=>z.id===id);
+ if(S.visit&&S.trip52&&S.trip52.home&&m){mFix(m);const sv=S.visit,L=LOC84[m.c84||''];delete S.visit;
+  const os=openSheet;if(L&&!L.m)openSheet=fn=>os(()=>String(fn()).replace(/метро «([^»]+)»/g,'у $1'));
+  try{return _mg84(id)}finally{S.visit=sv;openSheet=os}}
+ return _mg84(id)};
+/* 3. варианты дороги до встречи в своём городе */
+const _tr84=trips;trips=function(x){if(x&&!x.city&&S.visit&&S.trip52&&S.trip52.home){const sv=S.visit;delete S.visit;try{return _tr84(x)}finally{S.visit=sv}}return _tr84(x)};
+/* SMS-напоминание тоже без «метро», где его нет */
+const _rd84=render;render=function(){try{for(const m of S.meet||[]){const L=LOC84[m.c84||''];if(!L||L.m)continue;const c=(S.chats||[]).find(z=>z.id===m.cid);if(c)for(const l of c.ls.slice(-4))if(l.t&&l.t.includes('у метро «'))l.t=l.t.replace(/у метро «([^»]+)»/g,'у $1')}}catch(e){}return _rd84.apply(this,arguments)};
+
+/* ===== поездки на несколько дней из любого города в любой ===== */
+const DAYP84={msk:3500};
+const fareRT84=(a,b)=>{const c1=CITYK[a],c2=CITYK[b];const km=Math.max(c1?c1.km:0,c2?c2.km:0,300);return rp(650+1.6*km)};
+const rent84=(k,d)=>k==='msk'?50*Math.round(DAYP84.msk*d*(d===7?.8:d===3?.9:1)/50):rentPrice52(k,0,d);
+const homeK84=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
+const busy84=()=>!!(S.away84||(S.trip52&&!S.trip52.home));
+function tripBtns84(k){const h=homeK84(),f=fareRT84(h,k);
+ return `<b class="tl84">Съездить на время</b><div class="mo84">${[1,3,7].map(d=>{const p=rent84(k,d)+f;return `<button data-plus="b_trip84" data-key="${k}|${d}" ${S.money<p||busy84()?'disabled':''}><b>${d===1?'1 день':d+' дня'.replace('7 дня','7 дней')}</b><small>${fm(p)}</small></button>`}).join('')}</div>${bNote('Цена: жильё + билеты туда и обратно. Все местные продавцы и покупатели доступны, потом вернёшься домой.')}`}
+Object.assign(plusActions,{
+ b_trip84(v){const [k,ds]=String(v).split('|'),d=+ds,h=homeK84();if(![1,3,7].includes(d)||k===h||(k!=='msk'&&!CITYK[k]))return;
+  if(busy84())return betaErr('Сначала закончи текущую поездку');
+  const f=fareRT84(h,k),rent=rent84(k,d);if(S.money<f+rent)return betaErr('Не хватает денег');
+  if(sheetFn)closeSheet();
+  addMoney(-f,'Поезд · '+cn84(k)+' и обратно','🚆');addMoney(-rent,'Жильё · '+cn84(k)+' · '+d+' дн.','🏠');
+  if(k==='msk'){S.away84={home:h,until:S.day+1+d};delete S.trip52;delete S.visit;S.city72='msk';city='msk';for(const y of S.market)y.here=0}
+  else{if(S.trip52&&S.trip52.home){delete S.trip52;delete S.visit}for(const y of S.market)y.here=0;S.visit=city=k;S.trip52={city:k,flat:0,target:null,until:S.day+1+d,fare:f}}
+  newDay();try{here76()}catch(e){}
+  save();betaGo('market');try{railRide(cn84(h),cn84(k))}catch(e){}
+  toast('Ты в городе '+cn84(k)+' на '+d+' дн. · все встречи доступны','rail')},
+ b_tripBack84(){const a=S.away84;if(!a)return;if(sheetFn)closeSheet();S.away84.until=S.day+1;newDay();save();betaGo('market');toast('Ты снова дома','rail')}
+});
+/* возвращение из Москвы домой */
+const _nd84=newDay;newDay=function(){const a=S.away84;if(a&&S.day+1>=a.until){delete S.away84;S.city72=a.home;delete S.visit;delete S.trip52;city='msk';
+  const msg='Поездка в Москву закончилась. Ты снова дома — '+cn84(a.home)+'.';S.newsLog.unshift({d:S.day+1,t:msg});ev(msg,'rail')}
+ return _nd84.apply(this,arguments)};
+/* вокзал: поездки в списке городов, правильный «домой» */
+const _rv84=railView;railView=function(){let h=_rv84();const hk=homeK84();
+ if(S.away84)return `<div class="bhero btrain"><div><div class="bcap">ПОЕЗДКА</div><strong>Москва</strong><span>До утра ${S.away84.until}-го дня · потом домой</span></div></div>
+  <div class="card"><b>Ты в Москве на время</b>${bNote('Все московские продавцы и покупатели доступны. Дом — '+cn84(S.away84.home)+', билет обратно оплачен.')}${betaButton('nav','Барахолка','market')}${betaButton('tripBack84','Вернуться домой сейчас','','s')}</div>`;
+ if(hk!=='msk')h=h.replace(/Вернуться в Москву · оплачено/g,'Вернуться домой · оплачено').replace(/ты вернёшься в Москву/g,'ты вернёшься домой');
+ return h};
+plusActions._tripBtns84=tripBtns84;
+(function(){const st=document.createElement('style');st.textContent=`
+.tl84{display:block;margin:4px 14px 6px;font-size:13px;opacity:.7}
+.mo84{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 14px 6px}.mo84 button{border:0;border-radius:12px;padding:10px 4px;background:#21b194;color:#fff;font:inherit}.mo84 button:disabled{background:rgba(255,255,255,.08);color:inherit;opacity:.5}.mo84 b{display:block;font-size:13px}.mo84 small{display:block;font-size:11.5px;margin-top:2px;opacity:.9}
+`;document.head.appendChild(st)})();
+}catch(e){console.error('v84',e)}
 
 try{render()}catch(e){}
 
