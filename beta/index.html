@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.26-beta';
+const BUILD='5.9.27-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9590,6 +9590,17 @@ const _tr84=trips;trips=function(x){if(x&&!x.city&&S.visit&&S.trip52&&S.trip52.h
 /* SMS-напоминание тоже без «метро», где его нет */
 const _rd84=render;render=function(){try{for(const m of S.meet||[]){const L=LOC84[m.c84||''];if(!L||L.m)continue;const c=(S.chats||[]).find(z=>z.id===m.cid);if(c)for(const l of c.ls.slice(-4))if(l.t&&l.t.includes('у метро «'))l.t=l.t.replace(/у метро «([^»]+)»/g,'у $1')}}catch(e){}return _rd84.apply(this,arguments)};
 
+
+/* окно «Назначить встречу»: места твоего города */
+const loc84=(m,h)=>{const L=LOC84[h];if(!L||m.c84===h)return;m.c84=h;m.place=pick(L.p);m.area=pick(L.a);m.km=+(2+Math.random()*10).toFixed(1)};
+const _bv84=bookView;bookView=function(){let h=_bv84();const hk=home84(),L=LOC84[hk];if(!L||typeof pickDate==='undefined'||!pickDate||!pickDate.m)return h;
+ const m=pickDate.m;loc84(m,hk);
+ const sel=`<label>Место встречи · ${esc(cn84(hk))}<select data-location84>${L.p.map((p,i)=>`<option value="${i}" ${p===m.place?'selected':''}>${esc(L.m?'метро «'+p+'»':p)}</option>`).join('')}</select></label>`;
+ return h.replace(/<label>Место встречи · Москва<select data-location>[\s\S]*?<\/select><\/label>/,sel)};
+document.addEventListener('change',e=>{if(!e.target.matches('[data-location84]'))return;const L=LOC84[home84()];if(!L||!pickDate||!pickDate.m)return;const m=pickDate.m,i=+e.target.value;
+ m.place=L.p[i];m.area=L.a[i%L.a.length];m.km=+(2+((i*37)%10)).toFixed(1);pickDate.at=0;drawSheet()});
+/* «Согласиться»: в чате видно, что согласился ты */
+const _act84=act;act=function(b,a,id,L,I,C){if(a==='acc'){try{const c=C();if(c&&c.offer&&c.st!=='gone')c.ls.push({f:1,t:pick(['Да, отдам за '+fm(c.offer),'Договорились, '+fm(c.offer)+' устроит','Хорошо, за '+fm(c.offer)+' отдам'])})}catch(e){}}return _act84.apply(this,arguments)};
 /* ===== поездки на несколько дней из любого города в любой ===== */
 const DAYP84={msk:3500};
 const fareRT84=(a,b)=>{const c1=CITYK[a],c2=CITYK[b];const km=Math.max(c1?c1.km:0,c2?c2.km:0,300);return rp(650+1.6*km)};
