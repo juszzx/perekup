@@ -3324,10 +3324,10 @@ async function donBuy(pid){if(!W||!W.initData||!W.openInvoice){toast('Донат
   W.openInvoice(j.link,st=>{DONB=0;render();if(st==='paid'){toast('Оплата прошла, зачисляю…','don');donClaim(6)}else if(st==='failed')toast('Оплата не прошла','don')})}
  catch(e){DONB=0;render();toast('Не получилось создать счёт, попробуй позже','don')}}
 function vDon(){return `<div class="av"><div class="ah"><h1>Донат</h1><span class="sub">за ⭐ Telegram</span></div>
- <div class="card" style="line-height:1.5">Это витрина беты. Здесь можно посмотреть наборы, но списаний и покупок нет.</div>
- ${PACKS.filter(p=>!p.hide).map(p=>`<div class="card dnp ${p.hot?'hot':''}"><span style="font-size:34px">${p.e}</span><div style="flex:1"><b>${p.n}</b>${p.hot?'<div class="sub" style="color:#ffd60a">🔥 выгоднее всего</div>':''}</div><button class="btn sm dnb" data-a="don" data-v="${p.id}" disabled>⭐ ${p.st}</button></div>`).join('')}
+ <div class="card" style="line-height:1.5">Поддержи разработку игры — и получи бонус. Оплата звёздами Telegram прямо в игре, деньги зачисляются сразу после оплаты.</div>
+ ${PACKS.filter(p=>!p.hide).map(p=>`<div class="card dnp ${p.hot?'hot':''}"><span style="font-size:34px">${p.e}</span><div style="flex:1"><b>${p.n}</b>${p.hot?'<div class="sub" style="color:#ffd60a">🔥 выгоднее всего</div>':''}</div><button class="btn sm dnb" data-a="don" data-v="${p.id}" ${DONB?'disabled':''}>⭐ ${p.st}</button></div>`).join('')}
  <div class="card dnp" data-a="gocase" style="cursor:pointer"><span style="font-size:34px">🏆</span><div style="flex:1"><b>Донат-кейсы</b><div class="sub">Золотой и Алмазный — в приложении «Кейсы»</div></div><span class="sub">›</span></div>
- <div class="sub" style="text-align:center;margin:10px;line-height:1.5">Оплата доступна только в основной игре.</div></div>`}
+ <div class="sub" style="text-align:center;margin:10px;line-height:1.5">Донат не влияет на место в рейтинге — там считается только прибыль с продаж.<br>Если оплатил, а деньги не пришли — просто перезайди в игру.</div></div>`}
 Object.assign(A,{don(v){donBuy(v)},gocase(){goHome();setTimeout(()=>openApp('case'),250)}});
 APPS.don={n:'Донат',bg:'#ffb800',light:1,svg:IB('#ffb800','<path d="M30 12l5.3 11.2 12.2 1.5-9 8.4 2.3 12.1L30 39.3l-10.8 5.9 2.3-12.1-9-8.4 12.2-1.5z" fill="#fff"/>')};
 setTimeout(()=>{try{caseRestore()}catch(e){}},2500);
@@ -3377,7 +3377,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.1.1';
+const BUILD='5.1.2';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
