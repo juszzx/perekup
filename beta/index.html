@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.30-beta';
+const BUILD='5.9.31-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9665,6 +9665,17 @@ try{if(/Android/i.test(navigator.userAgent)){document.documentElement.classList.
  const st=document.createElement('style');st.textContent=`.and87 *,.and87 *::before,.and87 *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .and87 .glass{background:rgba(30,32,40,.88)!important}.and87 body.lgl .glass{background:rgba(245,245,250,.9)!important}`;document.head.appendChild(st)}
 }catch(e){console.error('v87',e)}
+
+/* ---------- 5.9.31: иконки открываются с первого касания ---------- */
+try{(function(){const home=$('home');let P=null;
+ home.addEventListener('pointerdown',e=>{if(cur||locked||sheetFn||!e.isPrimary)return;const el=e.target.closest('.ai[data-o],.ai[data-f74]');P=el?{el,k:el.dataset.o||'',f:el.dataset.f74||'',x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}:null;if(el)el.classList.add('pr88')},true);
+ const clear=()=>home.querySelectorAll('.pr88').forEach(x=>x.classList.remove('pr88'));
+ window.addEventListener('pointerup',e=>{const p=P;P=null;clear();if(!p||p.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>14||Date.now()-p.t>360)return;
+  setTimeout(()=>{if(cur||sheetFn||locked||document.querySelector('.ghost411,.fold74.on'))return;if(document.getElementById('fold74')||!p.k)return;
+   if(p.k&&APPS[p.k]!==undefined||p.k==='sleep'||p.k==='msg'){try{openApp(p.k,p.el.querySelector('.ic')||p.el)}catch(e){}}},260)},true);
+ window.addEventListener('pointercancel',()=>{P=null;clear()},true);
+ const st=document.createElement('style');st.textContent='#home .ai.pr88 .ic{transform:scale(.9);filter:brightness(.85);transition:transform .08s,filter .08s}';document.head.appendChild(st)})()}catch(e){console.error('v88',e)}
 
 try{render()}catch(e){}
 
