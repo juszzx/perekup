@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.17-beta';
+const BUILD='5.9.18-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9180,12 +9180,51 @@ let ck75=0;
 const tick75=()=>{try{if(!S)return;if(!S.city72&&old75()){S.city72='msk';return}if(need75()&&(typeof restoreFinished==='undefined'||restoreFinished||localAtBoot!==undefined))show75();if(home75()&&(!S.visit||!S.trip52))setHome75()}catch(e){}};
 setTimeout(tick75,1600);setInterval(()=>{if(++ck75<40)tick75()},1500);
 const _r75=render;render=function(){const r=_r75.apply(this,arguments);try{if(need75()&&!document.getElementById('pick75'))setTimeout(tick75,50)}catch(e){}return r};
+/* ===== переезд без сброса: аренда на год или своя квартира ===== */
+const MV77={msk:[70000,14000000],spb:[52000,9500000],nn:[28000,5200000],kzn:[32000,6500000],rnd:[30000,5600000],krd:[33000,6000000],ekb:[33000,6200000],nsk:[30000,5800000]};
+const cname77=k=>k==='msk'?'Москва':CITYK[k].n;
+const homeK77=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
+const own77=k=>(S.flats77||[]).includes(k);
+const rentOk77=k=>!!(S.rents77&&S.rents77[k]>S.day);
+function moveTo77(k){
+ if(S.trip52&&!S.trip52.home){delete S.trip52;delete S.visit}
+ if(S.trip52&&S.trip52.home){delete S.trip52;delete S.visit}
+ S.city72=k;city='msk';
+ if(k!=='msk')setHome75();
+ try{here76()}catch(e){}
+ newDay();
+ const msg='Ты переехал: теперь живёшь в '+(k==='msk'?'Москве':cname77(k))+'.';
+ S.newsLog.unshift({d:S.day,t:msg});ev(msg,'home52');
+}
+function moveView77(){const cur=homeK77();
+ return `<h2>Переезд</h2>${bNote('Сменить город, где живёшь, без сброса прогресса. Деньги, склад и машины переедут с тобой. Переезд занимает день.')}
+ ${['msk',...CITIES.map(c=>c.k)].map(k=>{const [m,buy]=MV77[k],year=m*12,here=k===cur,own=own77(k),rent=rentOk77(k);
+  const st=!here&&rentOk77(k)&&!own?'Аренда до дня '+S.rents77[k]:here?(own?'Ты здесь живёшь · своя квартира':rent?'Ты здесь живёшь · аренда до дня '+S.rents77[k]:'Ты здесь живёшь'):own?'Своя квартира':'';
+  return `<div class="card mv77"><div class="row sb2"><b>${cname77(k)}</b>${st?`<span class="sub">${st}</span>`:''}</div>
+  ${here&&!own?betaButton('mv77',(rent?'Продлить аренду на год':'Снять на год')+' · '+fm(year),'rent|'+k,'s',S.money<year)+betaButton('mv77','Купить квартиру · '+fm(buy),'buy|'+k,'s',S.money<buy):''}
+  ${!here&&(own||rentOk77(k))?betaButton('mv77',own?'Переехать в свою квартиру':'Переехать (аренда оплачена)','go|'+k,''):''}
+  ${!here&&!own&&!rentOk77(k)?bStats([fm(m),'Аренда в месяц'],[fm(buy),'Квартира'])+`<div class="bpair">${betaButton('mv77','Снять на год · '+fm(year),'rent|'+k,'s',S.money<year)}${betaButton('mv77','Купить',' buy|'+k,'',S.money<buy)}</div>`:''}
+  ${own&&!here?betaButton('mv77','Продать квартиру · '+fm(rp(buy*.9)),'sell|'+k,'s'):''}</div>`}).join('')}`}
+plusActions.b_mv77=v=>{const [a,k]=String(v).trim().split('|');if(!MV77[k])return;const [m,buy]=MV77[k],year=m*12,cur=homeK77();
+ if(a==='rent'){if(S.money<year)return;addMoney(-year,'Аренда на год · '+cname77(k),'🏠');S.rents77=S.rents77||{};const base=rentOk77(k)?S.rents77[k]:S.day;S.rents77[k]=base+365;if(k!==cur)moveTo77(k);return betaDone(k===cur?'Аренда продлена до дня '+S.rents77[k]:'Переезд! Аренда до дня '+S.rents77[k],true)}
+ if(a==='buy'){if(S.money<buy||own77(k))return;addMoney(-buy,'Квартира · '+cname77(k),'🏠');S.flats77=(S.flats77||[]).concat(k);if(S.rents77)delete S.rents77[k];if(k!==cur)moveTo77(k);return betaDone('Квартира твоя! Живёшь в городе '+cname77(k)+' 🏠',true)}
+ if(a==='go'){if(!(own77(k)||rentOk77(k))||k===cur)return;moveTo77(k);return betaDone('Переезд завершён',true)}
+ if(a==='sell'){if(!own77(k)||k===cur)return;const p=rp(buy*.9);S.flats77=S.flats77.filter(x=>x!==k);addMoney(p,'Продажа квартиры · '+cname77(k),'🏠');return betaDone('Квартира продана за '+fm(p))}};
+function rentDay77(){const R=S.rents77;if(!R)return;
+ for(const k of Object.keys(R)){const left=R[k]-S.day;
+  if(left===7)ev('Аренда в городе '+cname77(k)+' заканчивается через неделю. Продли в «Квартирах».','home52');
+  if(left<=0){delete R[k];if(homeK77()===k&&!own77(k)){const back=(S.flats77||[])[0]||Object.keys(R).find(c=>R[c]>S.day)||'msk';if(S.trip52&&S.trip52.home){delete S.trip52;delete S.visit}S.city72=back;city='msk';if(back!=='msk')setHome75();try{here76()}catch(e){}
+   const msg='Аренда в городе '+cname77(k)+' закончилась — ты переехал в '+(back==='msk'?'Москву':cname77(back))+'.';S.newsLog.unshift({d:S.day,t:msg});ev(msg,'home52');toast(msg,'home52')}}}}
+const _nd77=newDay;newDay=function(){const r=_nd77.apply(this,arguments);try{rentDay77()}catch(e){}return r};
+const _rv77=rentView52;rentView52=function(){const h=_rv77();if(onTrip52()||rentCity52)return h;return moveView77()+'<h2 style="margin-top:18px">Съездить на время</h2>'+h.replace('<h2>Куда едем?</h2>','')};
+
 (function(){const st=document.createElement('style');st.textContent=`
 #pick75{position:absolute;inset:0;z-index:70;background:linear-gradient(#0d1424,#05070d);overflow-y:auto;opacity:0;transition:opacity .25s;color:#fff}#pick75.on{opacity:1}
 .pk75{padding:calc(env(safe-area-inset-top) + 54px) 16px 30px}.pkh75 b{display:block;font:800 27px/1.15 Inter,system-ui;margin-bottom:8px}.pkh75 span{display:block;font-size:14px;opacity:.7;line-height:1.45;margin-bottom:16px}
 .pkc75{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:18px;padding:13px 14px;margin:0 0 9px;background:rgba(255,255,255,.07);color:#fff;font:inherit}
 .pkc75 i{font-style:normal;font-size:28px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.08);flex:none}.pkc75 b{display:block;font-size:16px}.pkc75 small{display:block;font-size:12.5px;opacity:.65;margin-top:2px;line-height:1.35}
 .pkc75:active{background:rgba(10,132,255,.35)}
+.mv77 .bstats{margin:8px 0}.mv77 .bpair{margin-top:4px}
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v75',e)}
 
