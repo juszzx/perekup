@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.8-beta';
+const BUILD='5.9.9-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -5809,7 +5809,7 @@ const betaApps52=['beta',...Object.keys(icons52)];
 const betaViews52=Object.fromEntries(betaApps52.map(k=>[k,()=>screen52(k)]));
 function screen52(k){
  const content={cars54:market54,beta:betaHub,rail:railView,home52:rentView52,wall52:gallery52,bench:benchView,brand:brandView,dealer:dealerView,shift:shiftView,cards:cardsView};
- const title={dealer:'Мой салон',brand:'Мой бренд',cards:'Казино · 21',beta:'Тест беты'}[k]||APPS[k].n;
+ const title={dealer:'Мой салон',brand:'Мой бренд',cards:'Казино',beta:'Тест беты'}[k]||APPS[k].n;
  const right=k==='wall52'?allWalls52.length+' варианта':k==='beta'?'5.4':fm(S.money);
  return `<div class="av beta51 screen52-${k}"><div class="bhead"><button data-plus="b_nav" data-key="home" aria-label="На главный экран">${bicon('home')}</button><h1>${title}</h1><span>${right}</span></div>${content[k]()}</div>`
 }
@@ -6433,7 +6433,7 @@ function batch54(){
   const km=Math.round(age*(8+r()*15))*1000;
   const ref=rp(z.p*Math.max(.42,1-(z.y-year||0)*.045-km/1100000));
   const faults=[],count=~~(r()*3)+(km>130000?1:0);
-  for(let n=0;n<count;n++){let id=~~(r()*faults54.length);while(faults.some(f=>f.id===id))id=(id+1)%faults54.length;
+  for(let n=0;n<count;n++){let id=~~(r()*8);while(faults.some(f=>f.id===id))id=(id+1)%8;
    faults.push({id,cost:rp(Math.min(500000,ref*faults54[id][1])*(.74+r()*.44)),known:n===0&&r()<.65})}
   const price=rp(ref*(.79+r()*.22)-faults.filter(f=>f.known).reduce((a,f)=>a+f.cost,0));
   lots.push({id:'lot'+S.day+'_'+i,k:z.k,year,km,ref,faults,price,discount:~~(r()*10),owner:1+~~(r()*4),check:0})
@@ -6461,7 +6461,7 @@ function market54(){
  const earned=S.st.p||0,hero=`<div class="banner54"><small>${playtest54?'ТЕСТОВЫЙ ДОСТУП':'АВТО С ПРОБЕГОМ'}</small><b>${openMarket54()?'День '+S.day:'Доступ от 1 млн ₽'}</b></div>`;
  if(!openMarket54())return hero+`<div class="card"><h2>Прибыль от сделок</h2><strong>${fm(earned)} из 1 000 000 ₽</strong><div class="track54"><i style="width:${cl(earned/10000,0,100)}%"></i></div>${bNote('Осталось заработать '+fm(1000000-earned)+'. Учитывается чистая прибыль в профиле. Кредиты, зарплата и тестовый баланс порог не повышают.') }${betaButton('nav','Открыть Барахолку','market')}</div>`;
  const g=garage54(),own=carTab54==='garage',list=own?g.stock:g.lots;
- const tabs=bOpts('carTab54',[['lots','Объявления'],['garage','Гараж '+g.stock.length+'/3'],['history','Сделки']],carTab54);
+ const tabs=bOpts('carTab54',[['lots','Объявления'],['garage','Гараж '+g.stock.length+'/'+gcap71()],['history','Сделки']],carTab54);
  if(carTab54==='history')return tabs+`<h2>Итог · ${fm(g.net)}</h2>`+(g.history.map(x=>`<div class="card"><b>${x.n}</b> · День ${x.day}${bStats([fm(x.cost),'Вложено'],[fm(x.bid),'Продажа'],[fm(x.net),'Чистыми'])}${bNote('Налог '+fm(x.tax))}</div>`).join('')||bNote('Здесь появятся проданные автомобили.'));
  const x=list.find(z=>z.id===carPick54);
  if(!x)return hero+tabs+bNote(own?'Машины на перепродажу. Предложения покупателей поступают утром.':'Новые объявления каждое утро. Продавцы могут скрывать дефекты.')+(list.map(v=>`<button class="lot54" data-plus="b_carView54" data-key="${v.id}"><span>${carArt54(v)}</span><div><b>${vehicle54(v).n}</b><small>${v.year} г. · ${v.km.toLocaleString('ru-RU')} км</small><strong>${own?(v.bid?'Предложили '+fm(v.bid):v.ask?'В продаже · '+fm(v.ask):'Вложено '+fm(v.cost)):fm(v.price)}</strong></div></button>`).join('')||bNote('Здесь пока нет машин.'));
@@ -6472,7 +6472,7 @@ function market54(){
  const btn=(k,n,style='s',off=false)=>betaButton('carAct54',n,x.id+'|'+k,style,off);
  const nav=tabs+betaButton('carTab54','‹ К списку',carTab54,'s');
  if(!own)return nav+info+(x.checked?bNote('Осмотр оплачен · '+fm(x.check)):btn('inspect','Осмотр на СТО · 2 000 ₽ · 30 мин','s',S.money<2000||S.min+30>TMAX))+
- (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=3?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=3||S.money<x.price)+'</div>';
+ (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=gcap71()?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=gcap71()||S.money<x.price)+'</div>';
  const margin=x.bid-x.cost;
  return nav+info+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+
  btn('quick','Быстрый выкуп · '+fm(rp(retail54(x)*.79)))+
@@ -7221,7 +7221,7 @@ function lot55(z,i,r){
  const realKm=Math.min(420000,Math.round(age*(Math.max(6,16-age*.3)+r()*9))*1000);const roll=realKm>90000&&r()<.28;const km=roll?Math.round(realKm*(.45+r()*.25)/1000)*1000:realKm;
  const ref=rp(z.p*Math.max(.35,1-(z.y-year||0)*.05-realKm/1000000));
  const faults=[],count=~~(r()*3)+(realKm>150000?1:0);
- for(let n=0;n<count;n++){let id=~~(r()*faults54.length);while(faults.some(f=>f.id===id))id=(id+1)%faults54.length;
+ for(let n=0;n<count;n++){let id=~~(r()*8);while(faults.some(f=>f.id===id))id=(id+1)%8;
   faults.push({id,cost:rp(Math.min(500000,ref*faults54[id][1])*(.74+r()*.44)),known:n===0&&r()<.6})}
  const dtp=r()<.3?1+~~(r()*2):0,lien=r()<.06,dup=r()<.15,urgent=r()<.12,owner=1+~~(r()*(age>10?5:3));
  const knownCost=faults.filter(f=>f.known).reduce((a,f)=>a+f.cost,0);
@@ -7231,7 +7231,7 @@ function lot55(z,i,r){
  return {id:'lot'+S.day+'_'+i,k:z.k,year,km,realKm,roll,ref,faults,price:Math.max(20000,price),discount:~~(r()*(urgent?14:10)),owner,check:0,col,dtp,lien,dup,urgent,
   spec:spec55(z,r),dist:pick(DIST55),seller:pick(SELL55),seed:~~(r()*1e9),hrs:~~(r()*20)+1}}
 batch54=function(){const r=mb32(hsh('cars55'+S.day)),lots=[];const cheap=used54.filter(z=>z.p<1.2e6),mid=used54.filter(z=>z.p>=1.2e6&&z.p<5e6),top=used54.filter(z=>z.p>=5e6);
- for(let i=0;i<30;i++){const u=r(),pool=u<.5?cheap:u<.85?mid:top;lots.push(lot55(pool[~~(r()*pool.length)],i,r))}
+ for(let i=0;i<100;i++){const u=r(),pool=u<.5?cheap:u<.85?mid:top;lots.push(lot55(pool[~~(r()*pool.length)],i,r))}
  return lots.sort((a,b)=>a.price-b.price)};
 function risk55(x){let m=1;if(x.roll)m*=.86;if(x.dtp)m*=1-.08*x.dtp;if(x.lien)m*=.78;if(x.dup)m*=.95;return m}
 
@@ -7322,7 +7322,7 @@ market54=function(){
  const earned=S.st.p||0,hero=`<div class="banner54"><small>${playtest54?'ТЕСТОВЫЙ ДОСТУП':'АВТО С ПРОБЕГОМ'}</small><b>${openMarket54()?'День '+S.day:'Доступ от 1 млн ₽'}</b></div>`;
  if(!openMarket54())return hero+`<div class="card"><h2>Прибыль от сделок</h2><strong>${fm(earned)} из 1 000 000 ₽</strong><div class="track54"><i style="width:${cl(earned/10000,0,100)}%"></i></div>${bNote('Осталось заработать '+fm(1000000-earned)+'. Учитывается чистая прибыль в профиле.')}${betaButton('nav','Открыть Барахолку','market')}</div>`;
  const g=garage54(),own=carTab54==='garage',list=own?g.stock:g.lots;
- const tabs=bOpts('carTab54',[['lots','Объявления · '+g.lots.length],['garage','Гараж '+g.stock.length+'/3'],['history','Сделки']],carTab54);
+ const tabs=bOpts('carTab54',[['lots','Объявления · '+g.lots.length],['garage','Гараж '+g.stock.length+'/'+gcap71()],['history','Сделки']],carTab54);
  if(carTab54==='history')return tabs+`<h2>Итог · ${fm(g.net)}</h2>`+(g.history.map(x=>`<div class="card"><b>${x.n}</b> · День ${x.day}${bStats([fm(x.cost),'Вложено'],[fm(x.bid),'Продажа'],[fm(x.net),'Чистыми'])}${bNote('Налог '+fm(x.tax))}</div>`).join('')||bNote('Здесь появятся проданные автомобили.'));
  const x=list.find(z=>z.id===carPick54);
  if(!x){let l=list;if(!own){l=l.filter(v=>okPrice55(v,carF55.price)&&(carF55.body==='all'||(BODY55[vehicle54(v).t]||'')===carF55.body));
@@ -7343,7 +7343,7 @@ market54=function(){
  const btn=(k,n,style='s',off=false)=>betaButton('carAct54',n,x.id+'|'+k,style,off);
  const nav=tabs+betaButton('carTab54','‹ К списку',carTab54,'s');
  if(!own)return nav+info+`<div class="card">`+(x.vin55?'':betaButton('vin55','Проверить по VIN · 990 ₽',x.id,'s',S.money<990))+(x.checked?bNote('Осмотр на СТО пройден · '+fm(x.check)):btn('inspect','Осмотр на СТО · 2 000 ₽ · 30 мин','s',S.money<2000||S.min+30>TMAX))+
- (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=3?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=3||S.money<x.price)+'</div>';
+ (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=gcap71()?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=gcap71()||S.money<x.price)+'</div>';
  const margin=x.bid-x.cost;
  return nav+info+`<div class="card">`+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+btn('quick','Быстрый выкуп · '+fm(rp(retail54(x)*.79)))+
  `<h2>Выставить на продажу</h2>${bOpts('carAct54',[[92,'Быстрее'],[100,'По рынку'],[109,'Дороже']],x.pct,x.id+'|list|')}`+(x.ask?bNote('Объявление · '+fm(x.ask)+' · Дней в продаже '+x.published):'')+
@@ -8533,7 +8533,7 @@ function pcArt70(t){const it=find51(t.id)||t.result||{parts:[]},k=bTarget(t),P=n
  <filter id="ds70" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.5" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".5"/></filter></defs>
  ${R(0,0,340,288,'url(#bm70)',13)}${many(65,i=>R(7+i*5,4,.9,i%5?3:7,'#8fbab8',0))}`;
  a+=`<g filter="url(#ds70)" transform="translate(4 252) rotate(-8)">${R(0,0,26,10,'#ffb340',3)+R(26,3,14,4,'#c8d0d8',1)}</g>`;
- if(!done('case'))return a+`<rect x="28" y="22" width="284" height="241" rx="10" stroke="#78e6d4" stroke-width="2" fill="#12273866" stroke-dasharray="6 4"/>`;
+ if(!done('case')){a+=`<rect x="28" y="22" width="284" height="241" rx="10" stroke="#78e6d4" stroke-width="2" fill="#12273866" stroke-dasharray="6 4"/>`;if(k==='case')a+=`<g data-plus="b_spot" data-key="case" role="button" aria-label="Точка монтажа" style="cursor:pointer"><circle cx="170" cy="139" r="23" fill="#65ffcb" opacity=".18"><animate attributeName="r" values="18;27;18" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="170" cy="139" r="19" fill="#0a1a2ce6" stroke="#65ffcb" stroke-width="2"/><circle cx="170" cy="139" r="11" fill="#65ffcb"/><path d="M165 139h10m-5 -5v10" stroke="#112433" stroke-width="3" stroke-linecap="round"/></g>`;return a}
  a+=`<g filter="url(#ds70)">${R(28,22,284,241,'url(#cs70)',9,'#4a525c',1.4)}</g>`+R(34,28,272,229,'none',6,'rgba(255,255,255,.05)',1);
  a+=many(3,i=>R(222,60+i*58,10,22,'#090b0e',4,'#2c333c',1))+R(222,36,10,14,'#090b0e',4,'#2c333c',1);
  a+=many(3,i=>fan(270,68+75*i,30,i<3?'rgba(120,200,255,.75)':''))+R(244,30,3,227,'#0b0d10');
@@ -8578,13 +8578,338 @@ benchSvg=function(t){let h;if(t.cat==='pc'){h=`<svg id="benchMat" class="${bTarg
 try{
 PAGES55.splice(0,PAGES55.length,
  ['box16','imp','shop','work','don','wth','case','web','top','biz','stk','sleep'],
- ['tasks','lab','orders','map','cal','news','auto','me','calc','dealer','cars54','club417','build','set','brand','home52'],
- ['rail','cards','taxes','notes','wall52','beta']);
+ ['tasks','lab','orders','map','cal','news','auto','me','calc','dealer','cars54','club417','build','set','cards','home52'],
+ ['rail','taxes','notes','wall52','beta']);
 for(const p of PAGES55){const i=p.indexOf('bench');if(i>=0)p.splice(i,1)}
 DOCK55.splice(0,4,'market','msg','bank','inv');
 defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55);
 const st71=document.createElement('style');st71.textContent='#home .hpg.p55 .hgrid{margin-top:clamp(10px,3.2cqh,30px)!important;row-gap:clamp(12px,3.4cqh,28px)!important}';document.head.appendChild(st71);
 }catch(e){}
+
+function gcap71(){return 3+(S&&S.sto72?S.sto72.posts:0)}
+/* ---------- 5.9.9: авто (аукцион, импорт, СТО, проверки), казино, без бренда ---------- */
+try{
+/* ===== миграция ===== */
+const mig72=()=>{if(!S||S.v599)return;S.v599=1;
+ if(S.brand51){let back=0;for(const m of S.brand51.models||[])back+=(m.units||0)*(m.cost||0);if(back>0)addMoney(back,'Закрытие своего бренда · возврат за телефоны','📱');delete S.brand51}
+ if(S.bench51&&S.bench51.mode==='build'&&S.bench51.cat!=='pc')delete S.bench51;
+ if(S.cars54)S.cars54.day=-1;
+ if(Array.isArray(S.layout))S.layout=S.layout.filter(k=>k!=='brand')};
+const _r72=render;render=function(){try{mig72()}catch(e){}return _r72.apply(this,arguments)};
+
+/* ===== без бренда и без сборки телефонов ===== */
+{const i=betaTiles.findIndex(t=>t[0]==='brand');if(i>=0)betaTiles.splice(i,1);
+ const c=betaTiles.find(t=>t[0]==='cards');if(c){c[1]='Казино';c[2]='Рулетка, слоты, краш, мины'}}
+for(const p of PAGES55){const i=p.indexOf('brand');if(i>=0)p.splice(i,1)}
+try{defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}catch(e){}
+const _bl72=bLink;bLink=function(k){if(k==='brand'||!betaTiles.find(t=>t[0]===k))return '';return _bl72.apply(this,arguments)};
+const _bv72=benchView;benchView=function(){if(benchTab==='phone'||benchTab==='tablet')benchTab='service';
+ return _bv72().split(bOpts('tabBench',[['service','Сервис'],['pc','ПК'],['phone','Телефон'],['tablet','Планшет']],benchTab)).join(bOpts('tabBench',[['service','Ремонт и чистка'],['pc','Сборка ПК']],benchTab))
+  .replace('Собери устройство в соседней вкладке.','Телефоны и планшеты можно только чинить или разобрать на детали.')};
+const _as72=plusActions.b_assemble;plusActions.b_assemble=function(c){if(c!=='pc')return betaErr('Телефоны и планшеты можно только чинить или разобрать');return _as72.apply(this,arguments)};
+const _bp72=buildPlan;buildPlan=function(c){const p=_bp72(c);if(c==='pc'&&p&&!p.err)p.cost=0;return p};
+
+/* ===== сборка ПК только руками ===== */
+const _vb72=vBuild;vBuild=function(){const h=_vb72();
+ const P={};SLOT.forEach(k=>P[k]=S.inv.find(i=>i.id===B[k]));
+ const ok=SLOT.every(k=>P[k])&&!(P.cpu.s!==P.mb.s||P.ram.t!==P.mb.t||P.psu.w<P.cpu.tdp+P.gpu.tdp+150);
+ return h.replace(/<button class="btn g w" data-a="build"[^>]*>[^<]*<\/button>/,`<button class="btn g w" data-plus="b_pcBench72" ${ok?'':'disabled'}>🔧 Собрать руками в мастерской</button><p class="sub" style="margin:8px 4px 0;line-height:1.45">Сборка только вручную на верстаке: ставишь детали по одной и закручиваешь винты. Займёт 65 минут.</p>`)};
+plusActions.b_pcBench72=()=>{if(S.bench51)return betaGo('bench');benchTab='pc';benchId='';betaGo('bench')};
+
+/* ===== КАЗИНО ===== */
+let casTab72='21',crT72=0;
+const bet72=()=>{const g=bag51();return g.bet72||10};
+const won72=(g,w,bet)=>{g.st72=g.st72||{best:0,games:0};g.st72.games++;if(w-bet>g.st72.best)g.st72.best=w-bet};
+const RL72=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const RED72=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const col72=n=>n===0?'#1f9d55':RED72.has(n)?'#d33a2c':'#1b1d22';
+function wheel72(deg){const a=360/37;let s='';RL72.forEach((n,i)=>{const a0=(i*a-90-a/2)*Math.PI/180,a1=((i+1)*a-90-a/2)*Math.PI/180,R=100,r=62;
+  const p=(ang,rad)=>`${(110+rad*Math.cos(ang)).toFixed(2)} ${(110+rad*Math.sin(ang)).toFixed(2)}`;
+  s+=`<path d="M${p(a0,R)}A${R} ${R} 0 0 1 ${p(a1,R)}L${p(a1,r)}A${r} ${r} 0 0 0 ${p(a0,r)}Z" fill="${col72(n)}" stroke="#c9a54a" stroke-width=".6"/>`;
+  const am=(i*a-90)*Math.PI/180;s+=`<text x="${(110+83*Math.cos(am)).toFixed(1)}" y="${(110+83*Math.sin(am)).toFixed(1)}" fill="#fff" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central" transform="rotate(${i*a} ${(110+83*Math.cos(am)).toFixed(1)} ${(110+83*Math.sin(am)).toFixed(1)})">${n}</text>`});
+ return `<div class="rlw72"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="108" fill="#5a3a1c" stroke="#c9a54a" stroke-width="3"/><g class="wheel72" style="transform:rotate(${deg}deg)">${s}<circle cx="110" cy="110" r="62" fill="#3b2614"/><circle cx="110" cy="110" r="40" fill="#6b4524" stroke="#c9a54a" stroke-width="2"/>${[0,1,2,3].map(i=>`<rect x="107" y="74" width="6" height="72" rx="3" fill="#d8b85c" transform="rotate(${i*45} 110 110)"/>`).join('')}<circle cx="110" cy="110" r="9" fill="#f0d27a"/></g><path d="M110 4l-9 -2 9 22 9 -22z" fill="#f4f4f4" stroke="#333"/></svg></div>`}
+const SY72=['🍒','🍋','🍇','🔔','⭐','💎','7️⃣'],SW72=[30,26,20,12,7,4,2],SP72=[5,8,12,25,50,100,300];
+const sym72=r=>{let t=SW72.reduce((a,b)=>a+b),x=r*t;for(let i=0;i<SW72.length;i++){if((x-=SW72[i])<0)return i}return 0};
+const crM72=ms=>Math.floor(Math.exp(ms*.00012)*100)/100;
+function crTick72(){const g=bag51(),c=g.cr72;if(!c||c.done){clearInterval(crT72);crT72=0;return}
+ const m=crM72(Date.now()-c.start);
+ if(m>=c.cp){c.done=1;c.m=c.cp;g.msg72='💥 Ракета взорвалась на x'+c.cp.toFixed(2)+' · −'+c.bet;won72(g,0,c.bet);clearInterval(crT72);crT72=0;save();if(cur==='cards')render();return}
+ const e=document.getElementById('crm72');if(e){e.textContent='x'+m.toFixed(2);const r=document.getElementById('crr72');if(r)r.style.transform=`translate(${Math.min(250,(m-1)*55)}px,${-Math.min(150,(m-1)*36)}px) rotate(-35deg)`;const b=document.getElementById('crb72');if(b)b.textContent='Забрать '+Math.floor(c.bet*m)+' фишек'}}
+const mMul72=(k,m)=>{let x=1;for(let i=0;i<k;i++)x*=(25-i)/(25-m-i);return Math.floor(x*.97*100)/100};
+function casino72(){const g=bag51(),b=bet72(),busy=(g.cr72&&!g.cr72.done)||(g.mn72&&!g.mn72.done);
+ const tabs=`<div class="chips55 cas72">${[['21','🃏 21'],['roul','🎡 Рулетка'],['slot','🎰 Слоты'],['crash','🚀 Краш'],['mines','💣 Мины'],['dice','🎲 Кости']].map(([k,n])=>`<button class="${casTab72===k?'on':''}" data-plus="b_cas72" data-key="${k}">${n}</button>`).join('')}</div>`;
+ const head=`<div class="card">${bStats([g.chips,'Фишки'],[g.st72?g.st72.best:0,'Лучший выигрыш'],[g.st72?g.st72.games:0,'Игр сыграно'])}${bNote('Только бесплатные фишки: каждый день баланс пополняется до 100. Фишки нельзя купить или обменять на деньги.')}</div>`;
+ const bets=`<div class="bet72"><span>Ставка</span>${[10,25,50,100].map(v=>`<button class="${b===v?'on':''}" data-plus="b_bet72" data-key="${v}" ${busy?'disabled':''}>${v}</button>`).join('')}</div>`;
+ const msg=g.msg72?`<div class="msg72">${g.msg72}</div>`:'';
+ let body='';
+ if(casTab72==='roul'){const r=g.rl72,spin=r&&Date.now()<r.at+3200;
+  body=wheel72(g.rlDeg72||0)+`<div class="msg72">${spin?'Шарик крутится…':r?`Выпало <b style="color:${r.res===0?'#30d158':RED72.has(r.res)?'#ff6b5e':'#fff'}">${r.res}</b> · ${r.win?'выигрыш +'+(r.win-r.bet):'мимо −'+r.bet}`:'Выбери, на что ставишь'}</div>`+bets+
+  `<div class="rlb72">${[['red','Красное ×2','#d33a2c'],['black','Чёрное ×2','#2a2d33'],['even','Чётное ×2'],['odd','Нечётное ×2'],['low','1–18 ×2'],['high','19–36 ×2'],['d1','1–12 ×3'],['d2','13–24 ×3'],['d3','25–36 ×3'],['zero','Зеро ×36','#1f9d55']].map(([k,n,c])=>`<button data-plus="b_rl72" data-key="${k}" ${spin||g.chips<b?'disabled':''} style="${c?'background:'+c+';color:#fff':''}">${n}</button>`).join('')}</div>`}
+ else if(casTab72==='slot'){const s=g.sl72,now=Date.now();
+  body=`<div class="slot72">${[0,1,2].map(i=>{const stop=s?s.at+900+i*450:0;return now<stop?`<div class="reel72 sp"><div>${SY72.concat(SY72).map(x=>`<span>${x}</span>`).join('')}</div></div>`:`<div class="reel72"><span>${SY72[s?s.res[i]:[6,6,6][i]]}</span></div>`}).join('')}</div>`+
+  `<div class="msg72">${s&&now<s.at+1900?'Крутим…':s?(s.win>s.bet?'Выигрыш +'+(s.win-s.bet)+' 🎉':s.win?'Пара — ставка вернулась':'Ничего не выпало · −'+s.bet):'Три одинаковых — выигрыш'}</div>`+bets+betaButton('sl72','Крутить · '+b+' фишек','','',g.chips<b||(s&&now<s.at+1900))+
+  `<div class="pay72">${SY72.map((x,i)=>`<span>${x}${x}${x} ×${SP72[i]}</span>`).reverse().join('')}<span>Любая пара — возврат ставки</span></div>`}
+ else if(casTab72==='crash'){const c=g.cr72,live=c&&!c.done,m=live?crM72(Date.now()-c.start):c?c.m:1;
+  body=`<div class="cr72"><div class="crg72"></div><div id="crr72" class="crr72" style="transform:translate(${live?Math.min(250,(m-1)*55):0}px,${live?-Math.min(150,(m-1)*36):0}px) rotate(-35deg)">${c&&c.done&&!c.out?'💥':'🚀'}</div><div id="crm72" class="crm72 ${c&&c.done&&!c.out?'bad':''}">x${(c&&c.done?(c.out||c.m):m).toFixed(2)}</div></div>`+
+  (live?`<button class="btn g w bbtn" id="crb72" data-plus="b_crOut72">Забрать ${Math.floor(c.bet*m)} фишек</button>`:bets+betaButton('cr72','Запустить ракету · '+b+' фишек','','',g.chips<b))+bNote('Множитель растёт, пока ракета летит. Успей забрать выигрыш до взрыва.')}
+ else if(casTab72==='mines'){const n=g.mn72,live=n&&!n.done,mc=g.mc72||3;
+  const mul=n?mMul72(n.open.length,n.m):1;
+  body=`<div class="mn72">${Array.from({length:25},(_,i)=>{const o=n&&n.open.includes(i),boom=n&&n.done&&n.mines.includes(i);return `<button data-plus="b_mine72" data-key="${i}" class="${o?'ok':boom?'bm':''}" ${live&&!o?'':'disabled'}>${o?'💎':boom?'💣':''}</button>`}).join('')}</div>`+
+  `<div class="msg72">${live?'Множитель x'+mul.toFixed(2)+(n.open.length?' · следующий x'+mMul72(n.open.length+1,n.m).toFixed(2):''):n?n.msg:'Открывай клетки с алмазами и не попади на мину'}</div>`+
+  (live?(n.open.length?`<button class="btn g w bbtn" data-plus="b_mineOut72">Забрать ${Math.floor(n.bet*mul)} фишек</button>`:bNote('Открой первую клетку')):`<div class="bet72"><span>Мин</span>${[3,5,10].map(v=>`<button class="${mc===v?'on':''}" data-plus="b_mc72" data-key="${v}">${v}</button>`).join('')}</div>`+bets+betaButton('mn72','Начать · '+b+' фишек','','',g.chips<b))}
+ else if(casTab72==='dice'){const d=g.dc72,F=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  body=`<div class="dice72">${d?`<span>${F[d.a-1]}</span><span>${F[d.b-1]}</span>`:'<span>⚄</span><span>⚁</span>'}</div><div class="msg72">${d?'Сумма '+(d.a+d.b)+' · '+(d.win?'выигрыш +'+(d.win-d.bet):'мимо −'+d.bet):'Угадай сумму двух кубиков'}</div>`+bets+
+  `<div class="rlb72 d3">${[['lo','Меньше 7 ×2.3'],['seven','Ровно 7 ×5.5'],['hi','Больше 7 ×2.3']].map(([k,t])=>`<button data-plus="b_dc72" data-key="${k}" ${g.chips<b?'disabled':''}>${t}</button>`).join('')}</div>`}
+ else body=_cv72().replace(/^\s*<div class="card">[\s\S]*?<\/p><\/div>/,'');
+ return tabs+head+(casTab72==='21'?'':msg)+body}
+const _cv72=cardsView;cardsView=casino72;
+const take72=b=>{const g=bag51();if(g.day!==S.day){g.chips=Math.max(100,g.chips);g.day=S.day;g.rounds=0}if(g.chips<b){betaErr('Не хватает фишек');return false}g.chips-=b;return true};
+Object.assign(plusActions,{
+ b_cas72(k){casTab72=k;bag51().msg72='';render(1)},
+ b_bet72(v){const g=bag51();if([10,25,50,100].includes(+v)){g.bet72=+v;render()}},
+ b_rl72(k){const g=bag51(),b=bet72();if(g.rl72&&Date.now()<g.rl72.at+3200)return;if(!take72(b))return;
+  const res=ri(0,36),hit={red:RED72.has(res),black:res&&!RED72.has(res),even:res&&res%2===0,odd:res%2===1,low:res>=1&&res<=18,high:res>=19,d1:res>=1&&res<=12,d2:res>=13&&res<=24,d3:res>=25,zero:res===0}[k];
+  const mult={zero:36,d1:3,d2:3,d3:3}[k]||2,win=hit?b*mult:0;g.chips+=win;won72(g,win,b);
+  const a=360/37,idx=RL72.indexOf(res),prev=g.rlDeg72||0,target=prev-(prev%360)-360*5-idx*a+(Math.random()-.5)*a*.6;
+  g.rl72={res,bet:b,win,at:Date.now()};g.rlDeg72=target;save();render();
+  const w=document.querySelector('.wheel72');if(w){w.style.transition='none';w.style.transform=`rotate(${prev}deg)`;w.getBoundingClientRect();requestAnimationFrame(()=>{w.style.transition='transform 3s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${target}deg)`})}
+  setTimeout(()=>{if(cur==='cards'&&casTab72==='roul')render();if(win)hap('ok')},3250)},
+ b_sl72(){const g=bag51(),b=bet72();if(g.sl72&&Date.now()<g.sl72.at+1900)return;if(!take72(b))return;
+  const res=[sym72(Math.random()),sym72(Math.random()),sym72(Math.random())];let win=0;
+  if(res[0]===res[1]&&res[1]===res[2])win=b*SP72[res[0]];else if(res[0]===res[1]||res[1]===res[2]||res[0]===res[2])win=b;
+  g.chips+=win;won72(g,win,b);g.sl72={res,bet:b,win,at:Date.now()};save();render();
+  [900,1350,1950].forEach(t=>setTimeout(()=>{if(cur==='cards'&&casTab72==='slot')render()},t+20))},
+ b_cr72(){const g=bag51(),b=bet72();if(g.cr72&&!g.cr72.done)return;if(!take72(b))return;
+  const u=Math.random(),cp=Math.max(1,Math.floor(96/(1-u))/100);g.msg72='';
+  g.cr72={bet:b,cp:Math.min(cp,200),start:Date.now(),done:0};save();render();clearInterval(crT72);crT72=setInterval(crTick72,100)},
+ b_crOut72(){const g=bag51(),c=g.cr72;if(!c||c.done)return;const m=crM72(Date.now()-c.start);if(m>=c.cp)return crTick72();
+  const win=Math.floor(c.bet*m);c.done=1;c.out=m;g.chips+=win;won72(g,win,c.bet);g.msg72='✅ Забрал на x'+m.toFixed(2)+' · +'+(win-c.bet);clearInterval(crT72);crT72=0;hap('ok');save();render()},
+ b_mc72(v){if([3,5,10].includes(+v)){bag51().mc72=+v;render()}},
+ b_mn72(){const g=bag51(),b=bet72();if(g.mn72&&!g.mn72.done)return;if(!take72(b))return;const m=g.mc72||3,mines=[];while(mines.length<m){const x=ri(0,24);if(!mines.includes(x))mines.push(x)}
+  g.mn72={bet:b,m,mines,open:[],done:0};g.msg72='';save();render()},
+ b_mine72(k){const g=bag51(),n=g.mn72,i=+k;if(!n||n.done||n.open.includes(i))return;
+  if(n.mines.includes(i)){n.done=1;n.msg='💣 Мина! −'+n.bet;won72(g,0,n.bet);hap('err')}else{n.open.push(i);if(n.open.length>=25-n.m)return plusActions.b_mineOut72()}save();render()},
+ b_mineOut72(){const g=bag51(),n=g.mn72;if(!n||n.done||!n.open.length)return;const win=Math.floor(n.bet*mMul72(n.open.length,n.m));n.done=1;g.chips+=win;won72(g,win,n.bet);n.msg='✅ Забрал +'+(win-n.bet)+' фишек';hap('ok');save();render()},
+ b_dc72(k){const g=bag51(),b=bet72();if(!take72(b))return;const a=ri(1,6),c=ri(1,6),s=a+c,hit=k==='lo'?s<7:k==='hi'?s>7:s===7,win=hit?Math.floor(b*(k==='seven'?5.5:2.3)):0;
+  g.chips+=win;won72(g,win,b);g.dc72={a,b:c,bet:b,win};save();render()}
+});
+
+/* ===== АВТО: вместимость, вкладки, 100 объявлений ===== */
+const tabs72=()=>{const g=garage54();return `<div class="chips55 ctab72">${[['lots','Объявления'],['auction','Аукцион битых'],['import','Импорт'],['garage','Гараж '+g.stock.length+'/'+gcap71()],['sto','Моё СТО'],['history','Сделки']].map(([k,n])=>`<button class="${carTab54===k?'on':''}" data-plus="b_carTab72" data-key="${k}">${n}</button>`).join('')}</div>`};
+let shown72=40,cc72=0;
+const _c72=card55;card55=function(v,own){if(!own&&++cc72>shown72)return '';return _c72(v,own)};
+const _cf72=plusActions.b_cf55;plusActions.b_cf55=function(){shown72=40;return _cf72.apply(this,arguments)};
+
+/* поломки для битых и импортных машин */
+const DMG72=[['ДТП · удар спереди','Кузовной ремонт передней части',.22,1],['ДТП · удар сбоку','Кузовной ремонт двери и стойки',.18,1],['ДТП · удар сзади','Кузовной ремонт задней части',.14,1],
+ ['Утопленник','Восстановление после подтопления',.3,0],['После пожара','Восстановление после возгорания',.42,1],['Не заводится','Капремонт двигателя',.24,0],['Сработали подушки','Замена подушек и торпедо',.13,1]];
+const DID72=DMG72.map(d=>faults54.push([d[1],d[2]])-1);
+const body72=id=>DID72.indexOf(id)>=0&&DMG72[DID72.indexOf(id)][3];
+
+/* цены ремонта на своём СТО */
+const stoOn72=()=>!!(S.sto72&&S.sto72.staff.length);
+function stoPrice72(){const g=S.cars54;if(!g)return;for(const x of g.stock)for(const f of x.faults){if(f.base==null)f.base=f.cost;f.cost=stoOn72()?rp(f.base*(body72(f.id)&&S.sto72.paint?.45:.6)):f.base}}
+const _ca72=plusActions.b_carAct54;plusActions.b_carAct54=function(v){try{stoPrice72()}catch(e){}return _ca72.apply(this,arguments)};
+
+/* ===== проверки: толщиномер, OBD, история ===== */
+const PAN72=['Капот','Крыша','Багажник','Переднее левое крыло','Переднее правое крыло','Передняя левая дверь','Передняя правая дверь','Задняя левая дверь','Задняя правая дверь','Заднее левое крыло','Заднее правое крыло'];
+function paint72(x){const r=mb32((x.seed||hsh(x.id))+77),v=PAN72.map(()=>85+~~(r()*55));
+ const dt=(x.dtp||0)+(x.faults||[]).filter(f=>body72(f.id)).length;
+ if(dt){const zones=[[0,3,4],[5,7,3,9],[6,8,4,10],[2,9,10],[0,1,3,4]];for(let n=0;n<dt;n++){const z=zones[~~(r()*zones.length)];for(const p of z)if(r()<.8)v[p]=180+~~(r()*260);v[z[0]]=520+~~(r()*900)}}
+ else if(r()<.25)v[~~(r()*11)]=160+~~(r()*60);
+ return v}
+function paintSvg72(v){const c=n=>n<160?'#30d158':n<400?'#ff9f0a':'#ff453a';
+ const P=[[60,8,60,52,0],[60,92,60,62,1],[60,198,60,40,2],[22,12,34,62,3],[124,12,34,62,4],[18,78,36,58,5],[126,78,36,58,6],[18,140,36,52,7],[126,140,36,52,8],[22,196,34,44,9],[124,196,34,44,10]];
+ return `<svg viewBox="0 0 180 250" class="pt72"><rect x="16" y="4" width="148" height="242" rx="40" fill="none" stroke="#5b6470" stroke-width="2"/>${P.map(([x,y,w,h,i])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c(v[i])}" fill-opacity=".22" stroke="${c(v[i])}" stroke-width="1.4"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" font-weight="800" fill="${c(v[i])}">${v[i]}</text>`).join('')}</svg>`}
+const OBD72={3:['P0730','Неверное передаточное число АКПП'],5:['P0300','Случайные пропуски зажигания'],6:['P0016','Рассогласование фаз ГРМ'],2:['P0520','Датчик давления масла'],1:['C1145','Датчик ABS / подвеска']};
+function hist72(x){const r=mb32((x.seed||hsh(x.id))+31),rows=[],now=2026,real=x.realKm||x.km;
+ const yrs=Math.max(1,now-x.year),n=Math.min(7,1+~~(yrs/1.4));
+ for(let i=1;i<=n;i++){const y=x.year+Math.round(i*yrs/(n+1)),km=Math.round(real*(i/(n+1))/1000)*1000;rows.push([y,'Техосмотр / ТО · '+km.toLocaleString('ru-RU')+' км',0])}
+ if(x.roll)rows.push([now-1,'Последняя запись: '+(Math.round(real*.93/1000)*1000).toLocaleString('ru-RU')+' км — больше, чем сейчас на панели!',1]);
+ for(let d=0;d<(x.dtp||0);d++)rows.push([x.year+1+~~(r()*Math.max(1,yrs-1)),pick(['Удар в переднюю часть','Удар в левый бок','Удар в правый бок','Удар сзади'])+' · ущерб ≈'+fm(rp(x.ref*(.06+r()*.16))),1]);
+ for(let o=1;o<x.owner;o++)rows.push([x.year+~~(r()*yrs),'Смена владельца',0]);
+ if(x.lien)rows.push([now,'Залог в банке (ограничение на регистрацию)',1]);
+ rows.sort((a,b)=>a[0]-b[0]);
+ return `<h2 style="margin-top:12px">История</h2><div class="hs72">${rows.map(([y,t,bad])=>`<div class="${bad?'bad':''}"><b>${y}</b><span>${t}</span></div>`).join('')}</div>`}
+function tools72(x,own){const T=S.tools72||{};let h=`<div class="card"><h2>Проверить самому</h2>`;
+ if(!T.paint)h+=betaButton('tool72','📏 Купить толщиномер · 4 900 ₽','paint','s',S.money<4900);
+ else if(!x.pm72)h+=betaButton('meas72','📏 Замерить толщину краски · 15 мин',x.id,'s',S.min+15>TMAX);
+ else{const bad=x.pm72.filter(v=>v>=160).length;h+=`<b>Толщиномер, мкм</b>${paintSvg72(x.pm72)}${bNote(bad?`Крашеных деталей: ${bad}. 🟢 до 160 — завод, 🟠 до 400 — перекрас, 🔴 больше — шпаклёвка после ДТП.`:'Все детали в заводской краске ✓')}`}
+ if(!T.obd)h+=betaButton('tool72','💻 Купить OBD-сканер · 3 900 ₽','obd','s',S.money<3900);
+ else if(!x.obd72)h+=betaButton('obd72','💻 Компьютерная диагностика · 10 мин',x.id,'s',S.min+10>TMAX);
+ else{const codes=x.faults.filter(f=>OBD72[f.id]).map(f=>OBD72[f.id]);
+  h+=`<b style="display:block;margin-top:10px">Сканер OBD-II</b><div class="hs72">${codes.map(([c,t])=>`<div class="bad"><b>${c}</b><span>${t}</span></div>`).join('')||'<div><b>OK</b><span>Ошибок в блоках не найдено</span></div>'}<div class="${x.roll?'bad':''}"><b>ЭБУ</b><span>Пробег в блоке двигателя: ${(x.roll?x.realKm:x.km).toLocaleString('ru-RU')} км${x.roll?' — на панели меньше, пробег скручен!':' — совпадает'}</span></div></div>`}
+ return h+'</div>'}
+const lot72=id=>{const g=garage54();return g.lots.find(a=>a.id===id)||g.stock.find(a=>a.id===id)};
+Object.assign(plusActions,{
+ b_tool72(k){const p={paint:4900,obd:3900}[k];if(!p||S.money<p)return;S.tools72=S.tools72||{};if(S.tools72[k])return;addMoney(-p,k==='paint'?'Толщиномер':'OBD-сканер','🧰');S.tools72[k]=1;betaDone(k==='paint'?'Толщиномер в кармане 📏':'Сканер куплен 💻')},
+ b_meas72(id){const x=lot72(id);if(!x||x.pm72||S.min+15>TMAX)return;x.pm72=paint72(x);S.min+=15;const bad=x.pm72.filter(v=>v>=400).length;
+  if(bad&&!x.paintDisc72&&x.discount!=null){x.discount+=4;x.paintDisc72=1}betaDone(bad?'Нашёл шпаклёвку — машина была в ДТП. Можно сильнее торговаться':'Замер готов')},
+ b_obd72(id){const x=lot72(id);if(!x||x.obd72||S.min+10>TMAX)return;x.obd72=1;S.min+=10;let n=0;for(const f of x.faults)if(OBD72[f.id]&&!f.known){f.known=1;n++}
+  if(x.roll&&x.discount!=null&&!x.rollDisc72){x.discount+=5;x.rollDisc72=1}betaDone(x.roll?'Пробег скручен! Торгуйся смелее':n?'Сканер нашёл скрытые ошибки: '+n:'Ошибок нет')},
+ b_carTab72(k){carTab54=k;carPick54='';aucPick72='';shown72=40;render(1)},
+ b_more72(){shown72+=40;render()}
+});
+
+/* ===== АУКЦИОН БИТЫХ ===== */
+let aucPick72='';
+const BID72=['Авто_Выкуп77','ДжейДиЭм','Перекуп_Санёк','KorchMaster','ВыкупВсё','Гараж_на_Шоссейке','Битки_РФ'];
+function auc72(){const a=S.auc72||(S.auc72={day:-1,lots:[]});
+ if(a.day!==S.day){a.day=S.day;const r=mb32(hsh('auc72'+S.day)),pool=used54.filter(z=>z.p>=350000);a.lots=[];
+  for(let i=0;i<10;i++){const z=pool[~~(r()*pool.length)],x=lot55(z,i,r);x.id='auc'+S.day+'_'+i;
+   const di=~~(r()*DMG72.length),dmg=DMG72[di],cost=rp(Math.min(1800000,x.ref*dmg[2]*(.8+r()*.5)));
+   x.faults=x.faults.map(f=>({...f,known:r()<.4?1:0}));x.faults.unshift({id:DID72[di],cost,known:1});
+   if(r()<.35){const j=(di+1+~~(r()*(DMG72.length-1)))%DMG72.length;x.faults.push({id:DID72[j],cost:rp(Math.min(900000,x.ref*DMG72[j][2]*.5*(.6+r()*.5))),known:0})}
+   x.dmg72=dmg[0];x.urgent=0;x.dtp=Math.max(x.dtp||0,dmg[3]);
+   const all=x.faults.reduce((s,f)=>s+f.cost,0);
+   x.start=rp(Math.max(30000,x.ref*(.1+r()*.08)));x.botMax=rp(Math.max(x.start*1.3,(x.ref*.86-all*1.25)*(.55+r()*.3)));x.now=x.start;x.lead='';x.buyNow=rp(x.botMax*1.22);x.price=x.now;x.log=[];
+   a.lots.push(x)}}
+ return a}
+function aucView72(){const a=auc72(),x=a.lots.find(l=>l.id===aucPick72);
+ if(!x)return bNote('Битые машины со страховых аукционов. Стартовая цена копеечная, но торгуются перекупы. Комиссия площадки 5%. Новые лоты каждое утро.')+
+  `<div class="grid55">${a.lots.map(v=>`<button class="lot55" data-plus="b_aucView72" data-key="${v.id}"><div class="ap72"><img alt="" src="${carPhoto55(v,0,480,320)}">${dent72()}<i>${esc(v.dmg72)}</i></div><div class="lb55"><b>${v.sold?'Продано':fm(v.now)}</b><span class="nm55">${esc(vehicle54(v).n)}, ${v.year}</span><small>${v.sold?(v.sold==='me'?'Ты выиграл':'Ушла другому'):v.lead==='me'?'Твоя ставка лидирует':'Ставка · '+(v.lead||'нет ставок')}</small></div></button>`).join('')}</div>`;
+ const z=vehicle54(x),known=x.faults.filter(f=>f.known||x.insp72),fee=s=>rp(s*.05),g=garage54(),full=g.stock.length>=gcap71();
+ let h=betaButton('aucBack72','‹ К лотам','','s')+`<div class="ap72 big"><img alt="" src="${carPhoto55(x,0)}">${dent72()}<i>${esc(x.dmg72)}</i></div>
+ <div class="card"><div class="pr55">${fm(x.now)}</div><h2 style="margin:2px 0">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км · '+(x.spec?x.spec.eng+' л, '+x.spec.kpp:''))}
+ ${bStats([fm(x.ref),'Целая стоит'],[fm(known.reduce((s,f)=>s+f.cost,0)),x.insp72?'Ремонт (осмотр)':'Ремонт по фото'])}
+ <h2>Повреждения</h2>${known.map(f=>`<div class="fault54">${faults54[f.id][0]} · ≈${fm(f.cost)}</div>`).join('')}
+ ${x.insp72?'':bNote('По фото видно не всё. Осмотр на площадке покажет скрытые повреждения.')}</div>`;
+ if(x.sold)return h+bNote(x.sold==='me'?'Машина твоя — она в гараже.':'Лот ушёл другому участнику.');
+ h+=`<div class="card">`+(x.insp72?'':betaButton('aucInsp72','Осмотр на площадке · 3 000 ₽ · 40 мин',x.id,'s',S.money<3000||S.min+40>TMAX))+
+  `<h2>Торги</h2>${x.log.slice(-4).map(l=>`<div class="hs72"><div class="${l[0]==='Ты'?'':'bad'}"><b>${l[0]}</b><span>${fm(l[1])}</span></div></div>`).join('')||bNote('Ставок пока нет. Старт · '+fm(x.start))}
+  ${full?bNote('Гараж заполнен — освободи место или купи СТО для стоянки.'):''}
+  <div class="rlb72 d3">${[5,10,20].map(p=>{const s=rp(x.now*(1+p/100));return `<button data-plus="b_bid72" data-key="${x.id}|${p}" ${full||S.money<s+fee(s)?'disabled':''}>+${p}% · ${fm(s)}</button>`}).join('')}</div>
+  ${betaButton('bid72','Купить сейчас · '+fm(x.buyNow)+' + 5%',x.id+'|now','g',full||S.money<x.buyNow+fee(x.buyNow))}</div>`;
+ return h}
+function dent72(){return `<svg class="dn72" viewBox="0 0 100 66" preserveAspectRatio="none"><path d="M70 30l6 4-3 5 7 3-5 6 8 2" stroke="rgba(255,255,255,.75)" stroke-width=".8" fill="none"/><path d="M62 36q6-4 12 0t10 6" stroke="rgba(0,0,0,.55)" stroke-width="2.4" fill="none"/><ellipse cx="74" cy="44" rx="9" ry="4" fill="rgba(0,0,0,.28)"/></svg>`}
+function winAuc72(x,sum){const g=garage54(),f=rp(sum*.05);addMoney(-(sum+f),'Аукцион битых · '+vehicle54(x).n,'🔨');
+ const c={...x,price:sum,cost:sum+f+(x.insp72?3000:0),check:0,faults:x.faults.map(q=>({...q,known:1})),id:'own'+uid()};delete c.botMax;delete c.log;delete c.now;
+ g.stock.push(c);x.sold='me';x.lead='me';ev(vehicle54(x).n+' · выиграна на аукционе за '+fm(sum),'cars54')}
+Object.assign(plusActions,{
+ b_aucView72(id){aucPick72=id;render(1)},
+ b_aucBack72(){aucPick72='';render(1)},
+ b_aucInsp72(id){const x=auc72().lots.find(l=>l.id===id);if(!x||x.insp72||S.money<3000||S.min+40>TMAX)return;addMoney(-3000,'Осмотр лота','🔍');x.insp72=1;S.min+=40;
+  const hid=x.faults.filter(f=>!f.known).length;betaDone(hid?'Нашёл скрытые повреждения: '+hid:'Скрытых повреждений нет')},
+ b_bid72(v){if(cur!=='cars54')return;const [id,p]=v.split('|'),x=auc72().lots.find(l=>l.id===id),g=garage54();if(!x||x.sold||g.stock.length>=gcap71())return;
+  if(p==='now'){if(S.money<x.buyNow*1.05)return;winAuc72(x,x.buyNow);return betaDone('Выкупил без торгов! Машина в гараже 🔨',true)}
+  const s=rp(x.now*(1+(+p)/100));if(S.money<s*1.05)return;x.log.push(['Ты',s]);x.now=s;x.lead='me';
+  if(s<x.botMax){const bot=pick(BID72),c=rp(Math.min(x.botMax,s*(1.03+Math.random()*.07)));x.now=Math.max(c,rp(s*1.02));x.lead=bot;x.log.push([bot,x.now]);hap('err');return betaDone('Тебя перебили: '+bot)}
+  winAuc72(x,s);betaDone('Торги закрыты — ты победил! Машина в гараже 🔨',true)}
+});
+
+/* ===== ИМПОРТ ===== */
+const CTR72={de:['🇩🇪 Германия',18,.8,180000,.04,'Европейские машины, честная история'],jp:['🇯🇵 Япония',24,.72,150000,.03,'Аукционы Японии, ухоженные, но правый руль у части'],kr:['🇰🇷 Корея',20,.77,140000,.04,'Kia, Hyundai, Genesis — быстро и недорого'],
+ ae:['🇦🇪 ОАЭ',16,.82,160000,.06,'Свежие машины без пробега по РФ'],cn:['🇨🇳 Китай',12,.84,110000,.05,'Быстрая доставка, новые и почти новые'],us:['🇺🇸 США · страховые аукционы',35,.52,260000,.32,'Очень дёшево, но часто приходят битыми']};
+let impC72='de';
+function imp72(){const m=S.imp72||(S.imp72={day:-1,offers:{},orders:[]});if(m.day!==S.day){m.day=S.day;m.offers={}}
+ if(!m.offers[impC72]){const r=mb32(hsh('imp72'+S.day+impC72)),pool=used54.filter(z=>z.p>=700000),c=CTR72[impC72],list=[];
+  for(let i=0;i<6;i++){const z=pool[~~(r()*pool.length)],x=lot55(z,i,r);x.id='imp'+S.day+impC72+i;x.year=Math.max(2016,2026-~~(r()*7));x.km=(2026-x.year)*(9+~~(r()*11))*1000;x.realKm=x.km;x.roll=0;x.dtp=0;x.lien=0;x.dup=0;x.urgent=0;x.owner=1+~~(r()*2);
+   x.ref=rp(z.p*Math.max(.5,1-(z.y-x.year>0?z.y-x.year:0)*.05-x.km/1500000)*(1.02+r()*.08));x.faults=x.faults.filter(()=>r()<.4);
+   const age=2026-x.year,abroad=rp(x.ref*c[2]*(.9+r()*.18)),duty=rp(abroad*(age<3?.48:age<=5?.3:.6)),util=age<=3?90000:age<=5?160000:300000;
+   x.abroad=abroad;x.duty=duty;x.util=util;x.ship=c[3];x.broker=50000;x.total=abroad+duty+util+c[3]+50000;list.push(x)}
+  m.offers[impC72]=list}
+ return m}
+function impView72(){const m=imp72(),c=CTR72[impC72],act=m.orders.filter(o=>!o.done);
+ let h=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.');
+ if(act.length)h+=`<div class="card"><h2>В пути · ${act.length}/3</h2>${act.map(o=>`<div class="hs72"><div><b>${o.arrive<=S.day?'Пришла':'День '+o.arrive}</b><span>${esc(vehicle54(o.x).n)} · ${CTR72[o.c][0]}${o.arrive<=S.day?' · ждёт места в гараже':''}</span></div></div>`).join('')}</div>`;
+ h+=m.offers[impC72].map(x=>{const z=vehicle54(x),gain=x.ref-x.total,taken=m.orders.some(o=>o.x.id===x.id);return `<div class="card imp72"><img alt="" src="${carPhoto55(x,0,480,320)}"><h2 style="margin:8px 0 2px">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км'+(x.spec?' · '+x.spec.eng+' л, '+x.spec.kpp:''))}
+  <div class="tbl55">${[['Цена в '+c[0].replace(/^\S+ /,'').split(' ·')[0],fm(x.abroad)],['Доставка',fm(x.ship)],['Растаможка',fm(x.duty)],['Утильсбор',fm(x.util)],['Брокер и СБКТС',fm(x.broker)],['Итого под ключ',fm(x.total)],['Такая же в Москве',fm(x.ref)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+  <p class="bnote" style="color:${gain>0?'#30d158':'#ff6b5e'};font-weight:700">${gain>0?'Выгода ≈ '+fm(gain):'Дороже, чем в Москве, на '+fm(-gain)}${c[4]>.1?' · риск прийти битой':''}</p>
+  ${taken?bNote('Заказано ✓'):betaButton('imp72','Заказать за '+fm(x.total),x.id,'g',S.money<x.total||act.length>=3)}</div>`}).join('');
+ return h}
+function impDeliver72(){const m=S.imp72;if(!m)return;const g=garage54();
+ for(const o of m.orders)if(!o.done&&o.arrive<=S.day&&g.stock.length<gcap71()){o.done=1;const x={...o.x,id:'own'+uid(),cost:o.x.total,price:o.x.total,check:0};
+  if(o.bad){const j=~~(Math.random()*3);x.faults.push({id:DID72[j],cost:rp(x.ref*DMG72[j][2]*.6),known:1});x.dtp=1}
+  x.faults.forEach(f=>f.known=1);g.stock.push(x);ev(vehicle54(x).n+' пришла из-за границы'+(o.bad?' — с повреждениями после перевозки':'')+' · в гараже','cars54')}
+ m.orders=m.orders.filter(o=>!o.done||o.arrive>S.day-3)}
+Object.assign(plusActions,{
+ b_impC72(k){if(CTR72[k]){impC72=k;render()}},
+ b_imp72(id){if(cur!=='cars54')return;const m=imp72(),x=m.offers[impC72].find(o=>o.id===id);if(!x||S.money<x.total||m.orders.filter(o=>!o.done).length>=3||m.orders.some(o=>o.x.id===id))return;
+  const c=CTR72[impC72];addMoney(-x.total,'Импорт авто · '+vehicle54(x).n,'🚢');m.orders.push({x:JSON.parse(JSON.stringify(x)),c:impC72,arrive:S.day+c[1]+ri(-2,3),bad:Math.random()<c[4]});betaDone('Заказ оформлен. Машина приедет примерно через '+c[1]+' дн. 🚢')}
+});
+
+/* ===== СВОЁ СТО ===== */
+const NM72=['Ашот','Серёга','Михалыч','Дима','Рустам','Валера','Костя','Тимур','Саня','Гена','Олег','Фархад','Витя','Андрей'];
+function cand72(){const s=S.sto72;if(s.cd!==S.day){s.cd=S.day;s.cand=Array.from({length:4},()=>{const sk=ri(1,5);return {id:uid(),n:pick(NM72),sk,pay:rp(1600+sk*1500+ri(-300,600)),age:ri(21,58)}})}return s.cand}
+function stoView72(){const s=S.sto72;
+ if(!s)return `<div class="card"><h2>🔧 Своё СТО</h2>${bNote('Арендуй бокс с подъёмниками и найми мастеров. СТО каждый день зарабатывает на ремонте машин клиентов, твои машины ремонтирует со скидкой 40% (кузовщину с покрасочной камерой — 55%), а на территории есть места для стоянки.')}
+  ${bStats([fm(3500000),'Запуск'],['2 поста','На старте'],['+2 места','В гараже'])}${betaButton('stoBuy72','Открыть СТО · 3 500 000 ₽','','g',S.money<3500000)}</div>`;
+ const work=Math.min(s.staff.length,s.posts),last=s.log[0];
+ return `<div class="card"><h2>🔧 ${esc(s.name||'Моё СТО')}</h2>${bStats([s.posts+' / 6','Постов'],[s.staff.length,'Мастеров'],[fm(s.earned||0),'Заработано всего'])}
+  ${last?bNote('Вчера: '+last.cars+' машин клиентов, выручка '+fm(last.rev)+', зарплаты и аренда '+fm(last.cost)+' · итог '+(last.net>=0?'+':'')+fm(last.net)):bNote('Первый отчёт придёт завтра утром.')}
+  ${work<s.posts?bNote('⚠️ Свободных постов: '+(s.posts-work)+'. Найми мастеров, иначе подъёмники простаивают.'):''}
+  ${stoOn72()?bNote('✓ Твои машины в гараже чинятся тут со скидкой.'):''}</div>
+ <div class="card"><h2>Мастера</h2>${s.staff.map(m=>`<div class="hs72 st72"><div><b>${'★'.repeat(m.sk)}<i>${'★'.repeat(5-m.sk)}</i></b><span>${esc(m.n)}, ${m.age} · ${fm(m.pay)}/день · ${m.days||0} дн.</span></div>${betaButton('stoFire72','Уволить',m.id,'s')}</div>`).join('')||bNote('Пока никого. Выбери из кандидатов ниже.')}</div>
+ <div class="card"><h2>Кандидаты сегодня</h2>${cand72().map(m=>`<div class="hs72 st72"><div><b>${'★'.repeat(m.sk)}<i>${'★'.repeat(5-m.sk)}</i></b><span>${esc(m.n)}, ${m.age} · хочет ${fm(m.pay)}/день</span></div>${betaButton('stoHire72','Нанять',m.id,'',s.staff.length>=s.posts+2)}</div>`).join('')}${bNote('Звёзды — опыт: опытный мастер берёт больше машин и сложные работы.')}</div>
+ <div class="card"><h2>Развитие</h2>
+  ${s.posts<6?betaButton('stoUp72','➕ Ещё один пост с подъёмником · '+fm(600000*s.posts),'post','s',S.money<600000*s.posts):bNote('Все 6 постов построены.')}
+  ${s.paint?bNote('🎨 Покрасочная камера есть'):betaButton('stoUp72','🎨 Покрасочная камера · 1 200 000 ₽','paint','s',S.money<1200000)}
+  ${s.diag?bNote('🖥 Диагностический стенд есть'):betaButton('stoUp72','🖥 Стенд диагностики · 450 000 ₽','diag','s',S.money<450000)}
+  ${bNote('Камера: кузовной ремонт клиентам и своим машинам дешевле. Стенд: +15% клиентов.')}</div>
+ ${s.log.length>1?`<div class="card"><h2>Последние дни</h2><div class="hs72">${s.log.slice(0,7).map(l=>`<div class="${l.net<0?'bad':''}"><b>День ${l.day}</b><span>${l.cars} машин · ${(l.net>=0?'+':'')+fm(l.net)}</span></div>`).join('')}</div></div>`:''}`}
+function stoDay72(){const s=S.sto72;if(!s)return;const work=s.staff.slice().sort((a,b)=>b.sk-a.sk).slice(0,s.posts);let cars=0,rev=0;
+ for(const m of work){const n=ri(2,3)+(m.sk>=4?1:0)+(Math.random()<.15*(s.diag?2:1)?1:0);cars+=n;rev+=n*rp((9000+m.sk*4000)*(.75+Math.random()*.6)*(s.paint?1.2:1)*(s.diag?1.15:1))}
+ const cost=s.staff.reduce((a,m)=>a+m.pay,0)+12000+s.posts*3000,net=rev-cost;
+ for(const m of s.staff)m.days=(m.days||0)+1;
+ addMoney(net,'СТО · итог дня','🔧');s.earned=(s.earned||0)+net;s.log.unshift({day:S.day-1,cars,rev,cost,net});s.log.length=Math.min(s.log.length,14);
+ ev('СТО за день: '+cars+' машин, итог '+(net>=0?'+':'')+fm(net),'cars54')}
+Object.assign(plusActions,{
+ b_stoBuy72(){if(S.sto72||S.money<3500000)return;addMoney(-3500000,'Открытие своего СТО','🔧');S.sto72={posts:2,staff:[],log:[],earned:0,paint:0,diag:0,name:'СТО «'+(myName?myName():'Перекуп')+'»'};betaDone('СТО открыто! Найми мастеров 🔧',true)},
+ b_stoHire72(id){const s=S.sto72;if(!s)return;const m=(s.cand||[]).find(c=>c.id===id);if(!m||s.staff.length>=s.posts+2)return;s.staff.push({...m,days:0});s.cand=s.cand.filter(c=>c!==m);betaDone(m.n+' теперь работает у тебя')},
+ b_stoFire72(id){const s=S.sto72;if(!s)return;const m=s.staff.find(c=>c.id===id);if(!m)return;s.staff=s.staff.filter(c=>c!==m);betaDone(m.n+' уволен')},
+ b_stoUp72(k){const s=S.sto72;if(!s)return;const p=k==='post'?600000*s.posts:k==='paint'?1200000:k==='diag'?450000:0;if(!p||S.money<p)return;
+  if(k==='post'){if(s.posts>=6)return;s.posts++}else if(s[k])return;else s[k]=1;addMoney(-p,'СТО · '+(k==='post'?'новый пост':k==='paint'?'покрасочная камера':'стенд диагностики'),'🔧');betaDone('Готово!')}
+});
+
+const _d72=day54;day54=function(){_d72.apply(this,arguments);try{stoDay72()}catch(e){}try{impDeliver72()}catch(e){}};
+
+/* ===== авторынок: сборка экрана ===== */
+const _m72=market54;market54=function(){
+ cc72=0;
+ if(!openMarket54())return _m72().replace('class="banner54"','class="banner54 nb72"');
+ try{impDeliver72()}catch(e){}
+ if(carTab54==='auction')return tabs72()+aucView72();
+ if(carTab54==='import')return tabs72()+impView72();
+ if(carTab54==='sto')return tabs72()+stoView72();
+ if(carTab54==='garage')try{stoPrice72()}catch(e){}
+ const g=garage54();
+ let h=_m72();
+ const orig=bOpts('carTab54',[['lots','Объявления · '+g.lots.length],['garage','Гараж '+g.stock.length+'/'+gcap71()],['history','Сделки']],carTab54);
+ h=h.split(orig).join(tabs72()).replace(/<div class="banner54">[\s\S]*?<\/div>/,'');
+ if(!carPick54&&carTab54==='lots'&&cc72>shown72)h+=betaButton('more72','Показать ещё · '+(cc72-shown72),'','s');
+ const x=carPick54&&(g.lots.find(a=>a.id===carPick54)||g.stock.find(a=>a.id===carPick54));
+ if(x){h=h.replace('Проверить по VIN · 990 ₽','📋 История: ДТП и пробег · 990 ₽');
+  const i=h.indexOf('<h2>Отчёт по VIN</h2>');
+  if(i>=0){const j=h.indexOf('<div class="card"><h2>',i),k=h.lastIndexOf('</div>',j);if(j>0&&k>i)h=h.slice(0,k)+hist72(x)+h.slice(k)}
+  h+=tools72(x,carTab54==='garage')}
+ return h};
+
+(function(){const st=document.createElement('style');st.textContent=`
+.banner54.nb72{background:linear-gradient(135deg,#1d3557,#0f1726)!important}
+.ctab72{margin:0 0 12px;display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.ctab72 button{padding:9px 4px}
+.cas72{margin:0 0 10px;display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.cas72 button{padding:9px 4px}
+.bet72{display:flex;align-items:center;gap:6px;margin:10px 0}.bet72 span{font-size:13px;opacity:.6;margin-right:4px}.bet72 button{flex:1;border:0;border-radius:10px;padding:9px 0;font:700 14px Inter,system-ui;background:rgba(255,255,255,.08);color:inherit}.bet72 .on{background:#ffd60a;color:#1c1c1e}
+.msg72{text-align:center;font-weight:700;font-size:15px;margin:10px 0}
+.rlw72{width:min(260px,72vw);margin:6px auto}.rlw72 svg{width:100%;display:block}.wheel72{transform-origin:110px 110px;transform-box:view-box}
+.rlb72{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:8px 0}.rlb72.d3{grid-template-columns:repeat(3,1fr)}.rlb72 button{border:0;border-radius:12px;padding:12px 4px;font:700 13.5px Inter,system-ui;background:rgba(255,255,255,.09);color:inherit}.rlb72 button:disabled{opacity:.4}
+.slot72{display:flex;gap:8px;justify-content:center;padding:14px;border-radius:20px;background:linear-gradient(#3b1d5e,#1d0f30);box-shadow:inset 0 0 0 3px #ffd60a55}
+.reel72{width:30%;height:96px;border-radius:14px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:inset 0 6px 10px rgba(0,0,0,.25)}
+.reel72.sp>div{display:flex;flex-direction:column;animation:rl72 .35s linear infinite;filter:blur(1.5px)}.reel72.sp span{height:96px;display:flex;align-items:center;justify-content:center}
+@keyframes rl72{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.pay72{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px;opacity:.75;margin-top:8px}.pay72 span{background:rgba(255,255,255,.07);border-radius:8px;padding:3px 7px}
+.cr72{position:relative;height:210px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 20% 110%,#2a3f6d,#0b1020 70%)}
+.crg72{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px}
+.crr72{position:absolute;left:18px;bottom:14px;font-size:40px;transition:transform .1s linear}.crm72{position:absolute;right:16px;top:12px;font:800 40px Inter,system-ui;color:#30d158}.crm72.bad{color:#ff453a}
+.mn72{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:4px 0}.mn72 button{aspect-ratio:1;border:0;border-radius:12px;background:#2c3440;font-size:22px;color:#fff}.mn72 button.ok{background:#1f6f43}.mn72 button.bm{background:#7a1f1f}.mn72 button:disabled{opacity:1}
+.dice72{display:flex;justify-content:center;gap:20px;font-size:84px;line-height:1;margin:8px 0}
+.ap72{position:relative}.ap72 img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}.ap72.big img{aspect-ratio:16/11;border-radius:16px}.ap72 .dn72{position:absolute;inset:0;width:100%;height:100%}.ap72 i{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;background:#ff453a;color:#fff;border-radius:7px;padding:3px 7px}
+.ap72.big{margin-bottom:10px}
+.hs72{display:flex;flex-direction:column}.hs72>div{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.hs72 b{min-width:46px;color:#30d158}.hs72 .bad b{color:#ff9f0a}.hs72 span{opacity:.85;line-height:1.35}
+.hs72.st72{flex-direction:row;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}.st72>div{flex:1;border:0;flex-direction:column;gap:2px}.st72 .bbtn{width:auto;margin:0;padding:8px 14px;min-height:0;flex:none}.st72 b{color:#ffd60a;letter-spacing:1px}.st72 b i{font-style:normal;opacity:.25}
+.pt72{width:min(220px,60vw);display:block;margin:10px auto}
+.imp72 img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block}
+`;document.head.appendChild(st)})();
+}catch(e){console.error('v72',e)}
 
 try{render()}catch(e){}
 
