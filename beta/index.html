@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.20-beta';
+const BUILD='5.9.21-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6420,7 +6420,7 @@ marketInvite54.then(valid=>{
  try{localStorage.setItem(passKey54,'yes')}catch{}
  if(cur==='cars54'||cur==='auto')render()
 });
-const openMarket54=()=>playtest54||!!S.autoUnlocked54||(S.st.p||0)>=1000000;
+const openMarket54=()=>!!S.autoUnlocked54||(S.st.p||0)>=1000000;
 const used54=[{k:'old9',n:'ВАЗ 2109',y:2003,p:235000,c:'#477d76',t:'hatch'},{k:'old10',n:'ВАЗ 2110',y:2006,p:290000,c:'#b7bac2',t:'classic'},...CARS];
 const vehicle54=x=>used54.find(z=>z.k===x.k);
 const faults54=[['Коррозия порогов',.081],['Стук в подвеске',.054],['Течь масла',.045],['Пробуксовка коробки',.18],['Трещина стекла',.038],['Пропуски зажигания',.04],['Шум цепи ГРМ',.095],['Износ тормозов',.03]];
@@ -6766,7 +6766,7 @@ for(const evt of ['pointerup','pointercancel'])document.addEventListener(evt,e=>
 safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.push(genListing())}catch(e){}}
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
 
-if(!S.beta){S.beta=1;S.money+=300000;S.xp=Math.max(S.xp||0,200000);S.cap=Math.max(S.cap,20)}
+if(!S.beta){S.beta=1}
 migrate52();safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home'),l=$('lock');if(locked&&l&&!l.firstElementChild&&h&&h.firstElementChild){try{showLock()}catch(e){if(window.__perekupBoot)window.__perekupBoot.note(e.message)}if(!l.firstElementChild){locked=0;l.classList.add('off')}}if(h&&!h.firstElementChild)safe('retry-render',render);if(BOOTERR.length&&window.__perekupBoot)window.__perekupBoot.note(BOOTERR.join(' ;; '))},3500);
@@ -9423,6 +9423,17 @@ box16=function(){const h=_tb79.apply(this,arguments);if(TB.t!=='home'||(TB.q||''
 .wbcat79 img{width:56px;height:56px;object-fit:contain}.wbcat79 b{font-size:11.5px;font-weight:600;line-height:1.15;text-align:center}
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v79',e)}
+
+/* ---------- 5.9.21: без тестовых денег и без «Что выпадает» ---------- */
+try{
+drops64=function(){return ''};
+playtest54=false;
+plusActions.b_kit=function(){};plusActions.b_day=function(){};
+for(const p of PAGES55){const i=p.indexOf('beta');if(i>=0)p.splice(i,1)}
+try{const i=betaTiles.findIndex(t=>t[0]==='beta');if(i>=0)betaTiles.splice(i,1)}catch(e){}
+try{defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}catch(e){}
+const _r80=render;render=function(){try{if(S&&S.home74){for(const c of [S.home74.dock,...S.home74.pages])for(let i=c.length-1;i>=0;i--){const it=c[i];if(it==='beta')c.splice(i,1);else if(it&&it.a)it.a=it.a.filter(k=>k!=='beta')}}if(cur==='beta')cur=null}catch(e){}return _r80.apply(this,arguments)};
+}catch(e){console.error('v80',e)}
 
 try{render()}catch(e){}
 
