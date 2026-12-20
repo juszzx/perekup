@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.13-beta';
+const BUILD='5.9.14-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -3447,7 +3447,7 @@ const CITIES=[
  {k:'ekb',n:'Екатеринбург',s:'Екб',km:1790,dd:3,f:.86},
  {k:'nsk',n:'Новосибирск',s:'Новосиб',km:3300,dd:4,f:.83}];
 const CITYK={};for(const c of CITIES)CITYK[c.k]=c;
-const CITYPER=22;
+const CITYPER=40;
 let city='msk';
 function cityOk(x){return city==='msk'?!x.city:city==='all'?!!x.city:x.city===(CITYK[city]||{}).n}
 function genCity(ct){const x=genListing();x.city=ct.n;x.dd=ct.dd;delete x.mx;delete x.my;x.here=0;
@@ -9132,7 +9132,7 @@ plusActions.resetIcons=function(){delete S.layout;delete S.home74;uiDone('Зна
 
 /* ---------- 5.9.13: выбор города при первом запуске ---------- */
 try{
-const HOMEPER75=46;
+const HOMEPER75=60;
 const DESC75={msk:['🏙','Больше всего объявлений и покупателей. Цены самые высокие.'],spb:['🌉','Много техники, цены на 8% ниже московских.'],nn:['🏞','Тихий рынок, цены на 10% ниже.'],kzn:['🕌','Цены на 12% ниже, хорошие сделки на телефоны.'],
  rnd:['🌾','Юг: цены на 11% ниже, торгуются охотно.'],krd:['☀️','Цены на 12% ниже, много б/у с рук.'],ekb:['⛰','Урал: цены на 14% ниже, до Москвы далеко.'],nsk:['❄️','Сибирь: цены на 17% ниже, самые дешёвые закупки.']};
 const home75=()=>S&&S.city72&&S.city72!=='msk'&&CITYK[S.city72]?S.city72:'';
