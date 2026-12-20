@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.9-beta';
+const BUILD='5.9.10-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -8910,6 +8910,52 @@ const _m72=market54;market54=function(){
 .imp72 img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block}
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v72',e)}
+
+/* ---------- 5.9.10: поиск и фильтр на авторынке ---------- */
+try{
+let carQ72='',carX72={year:'all',km:'all'};
+const YR72=[['all','Любой'],['2010','от 2010'],['2015','от 2015'],['2019','от 2019'],['2022','от 2022']];
+const KM72=[['all','Любой'],['50','до 50 000'],['100','до 100 000'],['200','до 200 000'],['300','до 300 000']];
+const SORT72=[['cheap','Дешевле'],['exp','Дороже'],['new','Новее'],['deal','Ниже рынка']];
+const BOD72=[['all','Любой'],['Седан','Седан'],['Хэтчбек','Хэтчбек'],['Внедорожник','Внедорожник'],['Купе','Купе']];
+const qOk72=v=>{const q=carQ72.trim().toLowerCase();if(!q)return true;const z=vehicle54(v);return q.split(/\s+/).every(w=>(z.n+' '+v.year+' '+(v.dist||'')).toLowerCase().includes(w))};
+const xOk72=v=>(carX72.year==='all'||v.year>=+carX72.year)&&(carX72.km==='all'||v.km<=+carX72.km*1000);
+const fOk72=v=>okPrice55(v,carF55.price)&&(carF55.body==='all'||(BODY55[vehicle54(v).t]||'')===carF55.body)&&xOk72(v)&&qOk72(v);
+const nF72=()=>['price','body'].filter(k=>carF55[k]!=='all').length+['year','km'].filter(k=>carX72[k]!=='all').length+(carF55.sort!=='cheap'?1:0);
+let cnt72=0;
+const _c73=card55;card55=function(v,own){if(!own){if(!xOk72(v)||!qOk72(v))return '';cnt72++}return _c73(v,own)};
+function bar72(){const n=nF72();return `<div class="srch72"><label><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="carQ72" type="search" autocomplete="off" enterkeyhint="search" placeholder="Марка, модель или год" value="${esc(carQ72)}">${carQ72?'<button data-plus="b_q72" aria-label="Очистить">✕</button>':''}</label><button class="fb72 ${n?'on':''}" data-plus="b_flt72" aria-label="Фильтры"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>${n?`<i>${n}</i>`:''}</button></div>`}
+const grp72=(t,k,opts,obj)=>`<b class="fg72">${t}</b><div class="chips55 wrap72">${opts.map(([v,n])=>`<button class="${obj[k]===v?'on':''}" data-plus="b_fs72" data-key="${obj===carX72?'x':'f'}|${k}|${v}">${n}</button>`).join('')}</div>`;
+function sheet72(){const n=garage54().lots.filter(fOk72).length;
+ return `<h2>Фильтры</h2>${grp72('Сортировка','sort',SORT72,carF55)}${grp72('Цена','price',PRF55,carF55)}${grp72('Кузов','body',BOD72,carF55)}${grp72('Год выпуска','year',YR72,carX72)}${grp72('Пробег','km',KM72,carX72)}
+ <button class="btn w" style="margin-top:14px" data-plus="b_fgo72">Показать ${n} ${n%10===1&&n%100!==11?'объявление':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'объявления':'объявлений'}</button>${nF72()?'<button class="btn s w" style="margin-top:8px" data-plus="b_freset72">Сбросить всё</button>':''}`}
+Object.assign(plusActions,{
+ b_flt72(){openSheet(sheet72)},
+ b_fs72(v){const [o,k,val]=v.split('|');(o==='x'?carX72:carF55)[k]=val;drawSheet()},
+ b_fgo72(){closeSheet();shown72_reset();render(1)},
+ b_freset72(){carF55.price='all';carF55.body='all';carF55.sort='cheap';carX72={year:'all',km:'all'};drawSheet()},
+ b_q72(){carQ72='';shown72_reset();render()}
+});
+function shown72_reset(){try{plusActions.b_cf55('price|'+carF55.price)}catch(e){}}
+let qT72=0;
+document.addEventListener('input',e=>{if(e.target.id!=='carQ72')return;carQ72=e.target.value;clearTimeout(qT72);qT72=setTimeout(()=>{const pos=e.target.selectionStart;shown72_reset();render();const i=document.getElementById('carQ72');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}},350)});
+document.addEventListener('keydown',e=>{if(e.target.id==='carQ72'&&e.key==='Enter')e.target.blur()});
+const _m73=market54;market54=function(){cnt72=0;let h=_m73();
+ if(!openMarket54()||carTab54!=='lots'||carPick54)return h;
+ const a=h.indexOf('<div class="chips55">'),b=h.indexOf('<div class="cnt55">');
+ if(a>=0&&b>a)h=h.slice(0,a)+bar72()+h.slice(b);
+ h=h.replace(/<div class="cnt55">\d+ объявлений/,`<div class="cnt55">${cnt72} ${cnt72%10===1&&cnt72%100!==11?'объявление':[2,3,4].includes(cnt72%10)&&![12,13,14].includes(cnt72%100)?'объявления':'объявлений'}${carQ72?' по запросу «'+esc(carQ72)+'»':''}`);
+ if(!cnt72&&!h.includes('Под фильтр ничего не нашлось'))h=h.replace('<div class="grid55"></div>','<div class="grid55"></div>'+bNote('Ничего не нашлось. Попробуй другой запрос или сбрось фильтры.'));
+ return h};
+(function(){const st=document.createElement('style');st.textContent=`
+.srch72{display:flex;gap:8px;margin:0 0 10px}.srch72 label{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:14px;padding:0 12px;height:46px;opacity:1}.srch72 label svg{opacity:.55;flex:none}
+.srch72 input{flex:1;min-width:0;border:0;background:none;color:inherit;font:500 16px Inter,system-ui;outline:none;height:100%}.srch72 input::-webkit-search-cancel-button{display:none}
+.srch72 label button{border:0;background:rgba(255,255,255,.15);color:inherit;border-radius:50%;width:22px;height:22px;font-size:11px;flex:none}
+.fb72{position:relative;width:46px;height:46px;flex:none;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;display:flex;align-items:center;justify-content:center}.fb72.on{background:#0a84ff;color:#fff}
+.fb72 i{position:absolute;top:-4px;right:-4px;font-style:normal;font-size:11px;font-weight:800;background:#ff453a;color:#fff;border-radius:9px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.fg72{display:block;margin:12px 0 6px;font-size:14px}.wrap72{flex-wrap:wrap;overflow:visible}
+`;document.head.appendChild(st)})();
+}catch(e){console.error('v73',e)}
 
 try{render()}catch(e){}
 
