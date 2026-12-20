@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.24-beta';
+const BUILD='5.9.25-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9520,16 +9520,49 @@ const _s82=sell54;sell54=function(g,x){if(x&&S.drive82===x.id)S.drive82='';retur
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v82',e)}
 
-/* ---------- 5.9.24: вокзал в своём городе не пустой, ссылка на переезд ---------- */
+/* ---------- 5.9.24: вокзал в своём городе, переезд с вокзала, бесплатный возврат домой ---------- */
 try{
-const in83=k=>k==='msk'?'Москве':{spb:'Санкт-Петербурге',nn:'Нижнем Новгороде',kzn:'Казани',rnd:'Ростове-на-Дону',krd:'Краснодаре',ekb:'Екатеринбурге',nsk:'Новосибирске'}[k]||k;
+const MV83={msk:[70000,14000000],spb:[52000,9500000],nn:[28000,5200000],kzn:[32000,6500000],rnd:[30000,5600000],krd:[33000,6000000],ekb:[33000,6200000],nsk:[30000,5800000]};
+const EM83={msk:'🏙',spb:'🌉',nn:'🏞',kzn:'🕌',rnd:'🌾',krd:'☀️',ekb:'⛰',nsk:'❄️'};
+const cn83=k=>k==='msk'?'Москва':(CITYK[k]||{}).n||k;
+const in83=k=>k==='msk'?'Москве':{spb:'Санкт-Петербурге',nn:'Нижнем Новгороде',kzn:'Казани',rnd:'Ростове-на-Дону',krd:'Краснодаре',ekb:'Екатеринбурге',nsk:'Новосибирске'}[k]||cn83(k);
 const home83=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
-const _rv83=railView;railView=function(){const t=S.trip52;
+const own83=k=>(S.flats77||[]).includes(k);
+const PERM83=1e9;
+/* город, откуда начинал, всегда остаётся твоим: туда можно вернуться без аренды */
+function start83(){if(!S||!S.city72)return;if(!S.start83){const h=home83(),R=S.rents77||{};S.start83=(R[h]>S.day||own83(h))?'msk':h}
+ S.rents77=S.rents77||{};if(!own83(S.start83)&&!(S.rents77[S.start83]>=PERM83))S.rents77[S.start83]=PERM83}
+const rent83=k=>S.rents77&&S.rents77[k]>S.day?S.rents77[k]:0;
+const fare83=(a,b)=>{const c1=CITYK[a],c2=CITYK[b];const km=Math.max(c1?c1.km:0,c2?c2.km:0,300);return rp((650+1.6*km)/2)};
+let mvo83='';
+function moveList83(){start83();const cur=home83();
+ return `<h2 style="margin:16px 2px 8px">Переехать в другой город</h2>${bNote('Деньги, склад, гараж и прогресс переезжают с тобой. Дорога занимает день.')}`+
+ ['msk',...CITIES.map(c=>c.k)].filter(k=>k!==cur).map(k=>{const [m]=MV83[k],free=own83(k)||rent83(k),f=fare83(cur,k),open=mvo83===k;
+  const st=own83(k)?'Своя квартира':k===S.start83?'Твой родной город':rent83(k)?'Аренда до дня '+rent83(k):'Нужно жильё · от '+fm(m)+' в месяц';
+  return `<div class="card mc83 ${open?'on':''}"><button class="mt83" data-plus="b_mvo83" data-key="${k}"><i>${EM83[k]}</i><div><b>${cn83(k)}</b><small>${st}</small></div><em>${free?'билет '+fm(f):'›'}</em></button>
+  ${open?(free?betaButton('mvgo83','🚆 Уехать · билет '+fm(f),k,'g',S.money<f)+(S.money<f?bNote('Не хватает на билет.'):''):
+   betaButton('mvm83','Снять на месяц и уехать · '+fm(m+f),k,'g',S.money<m+f)+(S.money<m+f?bNote('Нужно '+fm(m+f)+' — пока не хватает.'):'')+betaButton('mvq83','Посмотреть квартиры в городе',k,'s')):''}</div>`}).join('')}
+const go83=k=>{if(S.trip52&&!S.trip52.home)return betaErr('Сначала закончи текущую поездку');mvo83='';plusActions.b_mv77('go|'+k)};
+Object.assign(plusActions,{
+ b_mvo83(k){mvo83=mvo83===k?'':k;hap();render()},
+ b_mvgo83(k){start83();if(k===home83()||!(own83(k)||rent83(k)))return;const f=fare83(home83(),k);if(S.money<f)return betaErr('Не хватает на билет');addMoney(-f,'Билет на поезд · '+cn83(k),'🚆');go83(k)},
+ b_mvm83(k){start83();if(k===home83()||!MV83[k])return;const m=MV83[k][0],f=fare83(home83(),k);if(S.money<m+f)return betaErr('Не хватает денег');
+  addMoney(-m,'Аренда на месяц · '+cn83(k),'🏠');addMoney(-f,'Билет на поезд · '+cn83(k),'🚆');S.rents77=S.rents77||{};S.rents77[k]=Math.max(S.rents77[k]||0,S.day)+30;go83(k)},
+ b_mvq83(k){mvo83='';betaGo('home52');try{plusActions.b_fcity78(k)}catch(e){}}
+});
+const _rv83=railView;railView=function(){start83();const t=S.trip52;
  if(t&&t.home&&S.visit&&home83()!=='msk'){const c=CITYK[S.visit];
   return `<div class="bhero btrain"><div><div class="bcap">СТАНЦИЯ ОТПРАВЛЕНИЯ</div><strong>${c?c.n:''}</strong><span>День ${S.day} · ${hhmm(S.min)}</span></div></div>
-  <div class="card"><b>Ты живёшь в ${in83(home83())}</b>${bNote('Чтобы торговать в другом городе, например в Москве, переезжай туда: открой «Квартиры», выбери город сверху и сними или купи квартиру — сразу переедешь. Деньги, склад и прогресс останутся с тобой.')}${betaButton('nav','🚚 Переехать в другой город','home52')}</div>
-  <div class="card"><b>Купить в другом городе</b>${bNote('Товары из других городов можно заказать с доставкой: открой объявление и выбери доставку.')}${betaButton('regional','Найти товар в другом городе','','s')}</div>`}
- return _rv83()+`<div class="card" style="margin-top:12px"><b>Хочешь жить в другом городе?</b>${bNote('Открой «Квартиры», выбери город и сними квартиру — переедешь без сброса прогресса.')}${betaButton('nav','🚚 Переезд','home52','s')}</div>`};
+  <div class="card"><b>Ты живёшь в ${in83(home83())}</b>${bNote('Товары из других городов можно заказать с доставкой: открой объявление и выбери доставку.')}${betaButton('regional','Найти товар в другом городе','','s')}</div>`+moveList83()}
+ if(t&&!t.home)return _rv83();
+ return _rv83()+moveList83()};
+const _nd83=newDay;newDay=function(){const r=_nd83.apply(this,arguments);try{start83()}catch(e){}return r};
+(function(){const st=document.createElement('style');st.textContent=`
+.mc83{padding:0;overflow:hidden}.mt83{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:14px}
+.mt83 i{font-style:normal;font-size:28px;flex:none}.mt83 div{flex:1;min-width:0}.mt83 b{display:block;font-size:16px}.mt83 small{display:block;font-size:12.5px;opacity:.6;margin-top:2px}.mt83 em{font-style:normal;font-size:12.5px;font-weight:700;opacity:.8;flex:none}
+.mc83.on{box-shadow:inset 0 0 0 2px #21b194}.mc83 .bbtn,.mc83 .bnote{margin-left:14px;margin-right:14px;width:calc(100% - 28px)}.mc83 .bbtn:last-child{margin-bottom:14px}
+`;document.head.appendChild(st)})();
+try{if(APPS.beta)APPS.beta.n='Перекуп'}catch(e){}
 }catch(e){console.error('v83',e)}
 
 try{render()}catch(e){}
