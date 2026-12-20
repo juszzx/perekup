@@ -1567,7 +1567,7 @@ let locked=1;
 function vLock(){const ns=[];for(const c of S.chats.filter(c=>c.un).slice(0,3))ns.push(['msg',c.who,c.ls[c.ls.length-1].t]);
  if(S.newsLog[0]&&S.newsLog[0].d===S.day)ns.push(['news','Новости',S.newsLog[0].t]);
  const q=(S.q||[]).find(q=>!q.done);if(q)ns.push(['tasks','Задание дня',q.txt]);
- return `<div class="wall">${wall52(S.lock52||S.wp||'peaks',S.lockDim52)}</div><div class="ld">${wday()}, день ${S.day}</div><div class="lt">${hhmm(S.min)}</div><div style="width:100%;margin-top:26px">${[['rail','Бета 5.4','Авторынок, новые смены и карты городов'],...ns].slice(0,3).map(([a,t,m])=>`<div class="nt glass"><div class="bi">${APPS[a].svg}</div><div style="flex:1;min-width:0"><div class="row sb2"><b style="font-size:13.5px">${esc(t)}</b><span class="sub" style="color:rgba(255,255,255,.6);font-size:12px">${APPS[a].n}</span></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9">${esc(m)}</div></div></div>`).join('')}</div><div class="hint">Нажми, чтобы открыть</div>`}
+ return `<div class="wall">${wall52(S.lock52||S.wp||'peaks',S.lockDim52)}</div><div class="ld">${wday()}, день ${S.day}</div><div class="lt">${hhmm(S.min)}</div><div style="width:100%;margin-top:26px">${[['cars54','Обнова','Авторынок, импорт авто, своё СТО и квартиры'],...ns].slice(0,3).map(([a,t,m])=>`<div class="nt glass"><div class="bi">${APPS[a].svg}</div><div style="flex:1;min-width:0"><div class="row sb2"><b style="font-size:13.5px">${esc(t)}</b><span class="sub" style="color:rgba(255,255,255,.6);font-size:12px">${APPS[a].n}</span></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9">${esc(m)}</div></div></div>`).join('')}</div><div class="hint">Нажми, чтобы открыть</div>`}
 function showLock(){hideOverview53();locked=1;const L=$('lock');morph(L,vLock());L.classList.remove('off')}
 $('lock').onclick=()=>{locked=0;$('lock').classList.add('off');hap('light')};
 
@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.21-beta';
+const BUILD='5.9.22-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -5843,7 +5843,7 @@ function migrate52(){
    const old=S.layout.filter(k=>defaultGrid.includes(k)&&!icons52[k]);
    S.layout=[...Object.keys(icons52),...old]
   }
-  if(Array.isArray(S.newsLog))S.newsLog.unshift({d:S.day,t:'Бета 5.4 · Авторынок откроется после 1 млн ₽ прибыли от сделок.'})
+  if(Array.isArray(S.newsLog))S.newsLog.unshift({d:S.day,t:'Обнова · Авторынок откроется после 1 млн ₽ прибыли от сделок.'})
  }
  if(!S.up54){
   if(S.layout?.length>=4){
@@ -8191,7 +8191,7 @@ function drops64(cs){casePool(cs);const tw=cs.pool.reduce((a,x)=>a+x.w,0)||1,ic=
 /* ---------- 5.9.2: новые иконки (ровные глифы 24px в стиле системных) ---------- */
 const MI64=d=>`<g transform="translate(12 12) scale(1.5)"><path d="${d}" fill="#fff"/></g>`;
 const IC64={
- market:['#3ea8ff','#0a56d6','<g transform="rotate(-38 30 30)"><path d="M15 21.5h20.5l9 8.5-9 8.5H15a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="38.6" cy="30" r="2.4" fill="#0a56d6"/></g><path d="M25.3 38.5V22.8h5.4a4.3 4.3 0 0 1 0 8.6h-7.7M23 35h8.6" stroke="#0a56d6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+ market:['#3ea8ff','#0a56d6','<g transform="rotate(-38 30 30)"><path d="M15 21.5h20.5l9 8.5-9 8.5H15a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="38.6" cy="30" r="2.4" fill="#0a56d6"/></g>'],
  msg:['#67f28a','#11b53b','<path d="M30 13.5c-10.2 0-18.5 6.7-18.5 15 0 4.8 2.7 9 7 11.8-.4 2.6-1.8 5-3.8 6.7 4-.1 7.6-1.4 10-3.6 1.7.4 3.5.6 5.3.6 10.2 0 18.5-6.7 18.5-15s-8.3-15.5-18.5-15.5z" fill="#fff"/>'],
  inv:['#ffb340','#ef7a00',MI64('M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4l16-.02V7z')],
  bank:['#4a5263','#1b1f2a',MI64('M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z')],
@@ -9434,6 +9434,15 @@ try{const i=betaTiles.findIndex(t=>t[0]==='beta');if(i>=0)betaTiles.splice(i,1)}
 try{defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}catch(e){}
 const _r80=render;render=function(){try{if(S&&S.home74){for(const c of [S.home74.dock,...S.home74.pages])for(let i=c.length-1;i>=0;i--){const it=c[i];if(it==='beta')c.splice(i,1);else if(it&&it.a)it.a=it.a.filter(k=>k!=='beta')}}if(cur==='beta')cur=null}catch(e){}return _r80.apply(this,arguments)};
 }catch(e){console.error('v80',e)}
+
+/* ---------- 5.9.22: склад без кривой шапки, без «беты» в новостях ---------- */
+try{
+const _vi81=vInv;vInv=function(){let h=_vi81.apply(this,arguments);const link=bLink('bench');const i=h.indexOf(link);if(i<0)return h;h=h.slice(0,i)+h.slice(i+link.length);
+ const a=h.indexOf('<div class="ah">');if(a<0)return h;let d=0,j=a;const re=/<div\b|<\/div>/g;re.lastIndex=a;let m;while((m=re.exec(h))){d+=m[0]==='</div>'?-1:1;if(d===0){j=m.index+6;break}}
+ return h.slice(0,j)+'<div class="inv81">'+link+'</div>'+h.slice(j)};
+const _r81=render;render=function(){try{if(S&&Array.isArray(S.newsLog))for(const n of S.newsLog)if(n&&typeof n.t==='string'&&/^Бета 5\.4/.test(n.t))n.t=n.t.replace(/^Бета 5\.4/,'Обнова');if(S&&typeof S.news==='string')S.news=S.news.replace(/^Бета 5\.4/,'Обнова')}catch(e){}return _r81.apply(this,arguments)};
+(function(){const st=document.createElement('style');st.textContent='.inv81{margin:0 0 12px}.inv81 .brow{width:100%}';document.head.appendChild(st)})();
+}catch(e){console.error('v81',e)}
 
 try{render()}catch(e){}
 
