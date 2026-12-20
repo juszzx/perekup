@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.14-beta';
+const BUILD='5.9.15-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9132,7 +9132,7 @@ plusActions.resetIcons=function(){delete S.layout;delete S.home74;uiDone('Зна
 
 /* ---------- 5.9.13: выбор города при первом запуске ---------- */
 try{
-const HOMEPER75=60;
+const HOMEPER75=110;
 const DESC75={msk:['🏙','Больше всего объявлений и покупателей. Цены самые высокие.'],spb:['🌉','Много техники, цены на 8% ниже московских.'],nn:['🏞','Тихий рынок, цены на 10% ниже.'],kzn:['🕌','Цены на 12% ниже, хорошие сделки на телефоны.'],
  rnd:['🌾','Юг: цены на 11% ниже, торгуются охотно.'],krd:['☀️','Цены на 12% ниже, много б/у с рук.'],ekb:['⛰','Урал: цены на 14% ниже, до Москвы далеко.'],nsk:['❄️','Сибирь: цены на 17% ниже, самые дешёвые закупки.']};
 const home75=()=>S&&S.city72&&S.city72!=='msk'&&CITYK[S.city72]?S.city72:'';
@@ -9140,17 +9140,25 @@ function setHome75(){const k=home75();if(!k)return;if(S.visit&&S.visit!==k&&S.tr
  S.visit=k;city=k;S.trip52={city:k,flat:0,target:null,until:1e12,home:1};fillHome75()}
 function fillHome75(){const k=home75();if(!k)return;const ct=CITYK[k];let n=S.market.filter(x=>x.city===ct.n).length;while(n<HOMEPER75){S.market.push(genCity(ct));n++}}
 /* поездки: по окончании возвращаемся домой, а не в Москву */
-const _ct75=clearTrip52;clearTrip52=function(){const r=_ct75.apply(this,arguments);if(r&&home75())setHome75();return r};
+const _ct75=clearTrip52;clearTrip52=function(){const r=_ct75.apply(this,arguments);if(r&&home75())setHome75();try{here76()}catch(e){}return r};
 const _nr75=noticeReturn52;noticeReturn52=function(t){if(!home75())return _nr75(t);const msg=(t.target?'Поездка завершена.':'Аренда закончилась.')+' Ты снова дома.';
  S.newsLog.unshift({d:S.day,t:msg});S.news=msg;ev(msg,'rail');toast(msg,'rail')};
 const _rr75=railRide;railRide=function(a,b){const h=home75();if(h){if(a==='Москва')a=CITYK[h].n;if(b==='Москва')b=CITYK[h].n}return _rr75(a,b)};
-const _nd75=newDay;newDay=function(){const r=_nd75.apply(this,arguments);try{if(home75()){if(!S.trip52||!S.visit)setHome75();fillHome75()}}catch(e){}return r};
+
+/* больше объявлений там, где ты сейчас */
+const HERE76=110;
+function here76(){if(!S||!S.market)return;const cur76=S.visit&&CITYK[S.visit]?CITYK[S.visit]:null;
+ if(cur76){let n=S.market.filter(x=>x.city===cur76.n).length;while(n<HERE76){S.market.push(genCity(cur76));n++}}
+ for(const ct of CITIES){if(cur76&&ct.k===cur76.k)continue;const list=S.market.filter(x=>x.city===ct.n);let extra=list.length-CITYPER;if(extra<=0)continue;
+  for(const x of list){if(extra<=0)break;if(x.deal||x.chat||(S.fav||[]).includes(x.id)||(x.talk&&x.talk.length)||x.here||(S.trip52&&S.trip52.target===x.id))continue;S.market.splice(S.market.indexOf(x),1);extra--}}}
+const _tr76=travel52;travel52=function(){const r=_tr76.apply(this,arguments);try{here76();save();render()}catch(e){}return r};
+const _nd75=newDay;newDay=function(){const r=_nd75.apply(this,arguments);try{if(home75()){if(!S.trip52||!S.visit)setHome75();fillHome75()}here76()}catch(e){}return r};
 /* экран выбора */
 function pick75(){return `<div class="pk75"><div class="pkh75"><b>Где будешь перекупать?</b><span>Выбери свой город. Объявления и встречи будут рядом с домом, в другие города можно съездить на поезде.</span></div>
  ${[['msk','Москва'],...CITIES.map(c=>[c.k,c.n])].map(([k,n])=>`<button class="pkc75" data-pk75="${k}"><i>${DESC75[k][0]}</i><div><b>${n}</b><small>${DESC75[k][1]}</small></div></button>`).join('')}</div>`}
 function show75(){if(document.getElementById('pick75'))return;const o=document.createElement('div');o.id='pick75';o.innerHTML=pick75();($('scr')||document.body).appendChild(o);requestAnimationFrame(()=>o.classList.add('on'))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pk75]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.pk75;
- S.city72=k;delete S.fresh;if(k!=='msk'){setHome75()}save();const o=document.getElementById('pick75');if(o){o.classList.remove('on');setTimeout(()=>o.remove(),250)}render();
+ S.city72=k;delete S.fresh;if(k!=='msk'){setHome75()}try{here76()}catch(e){}save();const o=document.getElementById('pick75');if(o){o.classList.remove('on');setTimeout(()=>o.remove(),250)}render();
  toast(k==='msk'?'Добро пожаловать в Москву!':'Добро пожаловать в '+CITYK[k].n.replace(/^Санкт-/,'')+'!','me');hap('ok')},true);
 const old75=()=>S.day>1||(S.inv||[]).length||(S.sale||[]).length||(S.st&&(S.st.b||S.st.s));const need75=()=>S&&!S.city72&&!old75();
 let ck75=0;
