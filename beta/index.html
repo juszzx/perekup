@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.11-beta';
+const BUILD='5.9.12-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -8895,8 +8895,8 @@ function impApp72(){
   const c=CTR72[impC72];
   body=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.')+
   m.offers[impC72].map(x=>{const z=vehicle54(x),gain=x.ref-x.total,taken=m.orders.some(o=>o.x.id===x.id);return `<div class="card imp72"><img alt="" src="${carPhoto55(x,0,480,320)}"><h2 style="margin:8px 0 2px">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км'+(x.spec?' · '+x.spec.eng+' л, '+x.spec.kpp:''))}
-   ${bStats([fm(x.total),'Под ключ'],[fm(x.ref),'Такая в Москве'])}
-   <p class="bnote" style="color:${gain>0?'#30d158':'#ff6b5e'};font-weight:700">${gain>0?'Выгода ≈ '+fm(gain):'Дороже, чем в Москве, на '+fm(-gain)}${c[4]>.1?' · риск прийти битой':''}</p>
+   ${bStats([fm(x.total),'Под ключ'],[fm(x.abroad),'Цена машины'])}
+   ${c[4]>.1?'<p class="bnote" style="color:#ff9f0a;font-weight:700">⚠️ Риск прийти битой</p>':''}
    ${taken?bNote('Заказано ✓'):betaButton('impOrd72','Оформить',x.id,'g',act.length>=3)}</div>`}).join('')+(act.length>=3?bNote('Одновременно можно везти не больше 3 машин.'):'');
  }
  return head+tabs+body+'</div>'}
