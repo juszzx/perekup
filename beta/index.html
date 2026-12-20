@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.23-beta';
+const BUILD='5.9.24-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9519,6 +9519,18 @@ const _s82=sell54;sell54=function(g,x){if(x&&S.drive82===x.id)S.drive82='';retur
 .gp82 .gb82{margin-top:8px}
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v82',e)}
+
+/* ---------- 5.9.24: вокзал в своём городе не пустой, ссылка на переезд ---------- */
+try{
+const in83=k=>k==='msk'?'Москве':{spb:'Санкт-Петербурге',nn:'Нижнем Новгороде',kzn:'Казани',rnd:'Ростове-на-Дону',krd:'Краснодаре',ekb:'Екатеринбурге',nsk:'Новосибирске'}[k]||k;
+const home83=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
+const _rv83=railView;railView=function(){const t=S.trip52;
+ if(t&&t.home&&S.visit&&home83()!=='msk'){const c=CITYK[S.visit];
+  return `<div class="bhero btrain"><div><div class="bcap">СТАНЦИЯ ОТПРАВЛЕНИЯ</div><strong>${c?c.n:''}</strong><span>День ${S.day} · ${hhmm(S.min)}</span></div></div>
+  <div class="card"><b>Ты живёшь в ${in83(home83())}</b>${bNote('Чтобы торговать в другом городе, например в Москве, переезжай туда: открой «Квартиры», выбери город сверху и сними или купи квартиру — сразу переедешь. Деньги, склад и прогресс останутся с тобой.')}${betaButton('nav','🚚 Переехать в другой город','home52')}</div>
+  <div class="card"><b>Купить в другом городе</b>${bNote('Товары из других городов можно заказать с доставкой: открой объявление и выбери доставку.')}${betaButton('regional','Найти товар в другом городе','','s')}</div>`}
+ return _rv83()+`<div class="card" style="margin-top:12px"><b>Хочешь жить в другом городе?</b>${bNote('Открой «Квартиры», выбери город и сними квартиру — переедешь без сброса прогресса.')}${betaButton('nav','🚚 Переезд','home52','s')}</div>`};
+}catch(e){console.error('v83',e)}
 
 try{render()}catch(e){}
 
