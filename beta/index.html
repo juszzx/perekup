@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.18-beta';
+const BUILD='5.9.19-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9218,12 +9218,193 @@ function rentDay77(){const R=S.rents77;if(!R)return;
 const _nd77=newDay;newDay=function(){const r=_nd77.apply(this,arguments);try{rentDay77()}catch(e){}return r};
 const _rv77=rentView52;rentView52=function(){const h=_rv77();if(onTrip52()||rentCity52)return h;return moveView77()+'<h2 style="margin-top:18px">Съездить на время</h2>'+h.replace('<h2>Куда едем?</h2>','')};
 
+if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this};
+/* ===== Квартиры: объявления с фото, поиск и карта ===== */
+const CNT78={msk:[40,50],spb:[23,30],nsk:[13,14],ekb:[12,14],kzn:[11,13],nn:[10,12],krd:[9,12],rnd:[9,11]};
+towns54.msk78=['Москва-река','M-25 -4Q-12 6 -4 0T6 2T14 -6T25 -2','M-3 -25Q-1 -12 -4 0',['СЗАО','СВАО','ЮЗАО','ЮВАО'],8];
+const mapKey78=k=>k==='msk'?'msk78':k;
+const ST78={msk:['Профсоюзная','Ленинский пр.','Мичуринский пр.','ул. Народного Ополчения','Дмитровское ш.','ул. Вавилова','Ярцевская','Каширское ш.','пр. Мира','ул. Бутлерова','Варшавское ш.','Кутузовский пр.'],
+ spb:['Невский пр.','Лиговский пр.','Московский пр.','пр. Просвещения','ул. Савушкина','Гражданский пр.','ул. Типанова','Большой пр. В.О.','пр. Ветеранов','Коломяжский пр.'],
+ nn:['ул. Белинского','ул. Родионова','пр. Гагарина','ул. Большая Покровская','Сормовское ш.','ул. Ванеева'],kzn:['ул. Баумана','пр. Победы','ул. Чистопольская','ул. Пушкина','ул. Сибгата Хакима','пр. Ямашева'],
+ rnd:['ул. Большая Садовая','пр. Ворошиловский','ул. Пушкинская','пр. Стачки','ул. Малиновского','Буденновский пр.'],krd:['ул. Красная','ул. Северная','ул. Ставропольская','ул. Восточно-Кругликовская','ул. Тургенева','ул. Московская'],
+ ekb:['ул. Малышева','пр. Ленина','ул. 8 Марта','ул. Белинского','ул. Вайнера','ул. Шейнкмана'],nsk:['Красный пр.','ул. Кирова','ул. Ленина','ул. Фрунзе','ул. Богдана Хмельницкого','ул. Титова']};
+const RN78=['Бабушкин ремонт','Косметический ремонт','Евроремонт','Дизайнерский ремонт'],HT78={panel:'Панельный',brick:'Кирпичный',new:'Новостройка',stalin:'Сталинка'};
+let fc78='',fm78='rent',fr78='all',fv78='list',fq78='',fp78='',fn78=0;
+const week78=()=>Math.floor((S.day-1)/7);
+const C78=new Map();
+function flats78(k){const key=k+'|'+week78();if(C78.has(key))return C78.get(key);const r=mb32(hsh('flat78'+key)),[a,b]=CNT78[k],n=a+~~(r()*(b-a+1)),list=[],names=towns54[mapKey78(k)][3],[m0,b0]=MV77[k];
+ for(let i=0;i<n;i++){const ang=r()*Math.PI*2,rad=Math.sqrt(r())*6.3,pin=[+(Math.cos(ang)*rad).toFixed(2),+(Math.sin(ang)*rad*.85).toFixed(2)];
+  const rooms=r()<.18?0:r()<.42?1:r()<.75?2:3,big=k==='msk'||k==='spb';
+  const ht=rad<2&&big&&r()<.4?'stalin':r()<.34?'new':r()<.62?'panel':'brick';
+  const reno=ht==='new'?(r()<.4?3:r()<.7?2:1):(r()<.22?0:r()<.55?1:r()<.85?2:3);
+  const area=[[22,30],[32,42],[44,62],[64,92]][rooms],ar=Math.round(area[0]+r()*(area[1]-area[0]));
+  const floors=ht==='stalin'?ri2(r,5,8):ht==='brick'?(r()<.5?5:9):ht==='panel'?[9,12,14,16,17][~~(r()*5)]:ri2(r,17,30),fl=1+~~(r()*floors);
+  const year=ht==='stalin'?1949+~~(r()*9):ht==='brick'?1958+~~(r()*40):ht==='panel'?1968+~~(r()*24):2014+~~(r()*12);
+  const f=[.72,1,1.42,1.9][rooms]*[.84,1,1.2,1.48][reno]*(1.22-rad*.045)*(ht==='new'?1.06:ht==='stalin'?1.12:1)*(fl===1?.93:1)*(.92+r()*.16);
+  const sale=r()<.42,price=sale?Math.round(b0*f/10000)*10000:Math.round(m0*f/1000)*1000;
+  const dist=names[(pin[1]>0?2:0)+(pin[0]>0?1:0)],st=ST78[k][~~(r()*ST78[k].length)]+', '+(1+~~(r()*120));
+  list.push({id:'fl'+k+week78()+'_'+i,k,sale,price,rooms,area:ar,fl,floors,ht,reno,year,pin,dist,st,seed:~~(r()*1e9),owner:r()<.55?'Собственник':pick2(r,['Агентство «Этажи»','Агентство «Инком»','Агентство «Самолёт Плюс»','Риелтор Ольга']),days:1+~~(r()*20),
+   bal:r()<.6,meb:reno>0&&r()<.75,pets:r()<.3,ph:4+~~(r()*3),metro:k==='msk'||k==='spb'||k==='nn'||k==='kzn'||k==='ekb'||k==='nsk'?(5+~~(r()*20))+' мин пешком до метро':(5+~~(r()*25))+' мин до центра'})}
+ C78.set(key,list);return list}
+function ri2(r,a,b){return a+~~(r()*(b-a+1))}function pick2(r,a){return a[~~(r()*a.length)]}
+const rname78=x=>x.rooms===0?'Студия':x.rooms+'-комн. квартира';
+const title78=x=>rname78(x)+', '+x.area+' м², '+x.fl+'/'+x.floors+' эт.';
+const priceS78=x=>x.sale?fm(x.price):fm(x.price)+' в мес.';
+const taken78=id=>Object.values(S.flatInfo77||{}).some(f=>f&&f.id===id);
+/* ---------- фото ---------- */
+const FPH78=new Map();
+function shade78(hex,k){return shade55(hex,k)}
+function exterior78(c,W,H,x,r){const snow=r()<.55;const sky=c.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,snow?'#9fb2c6':'#6ea6dc');sky.addColorStop(1,snow?'#dfe5ec':'#cfe3f3');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ if(!snow){c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<4;i++){c.beginPath();c.ellipse(r()*W,H*(.08+r()*.2),40+r()*60,10+r()*12,0,0,7);c.fill()}}
+ const t=x.ht,col={panel:['#cfd3d6','#b9bec3'],brick:[r()<.5?'#a8533a':'#d4b071','#8c4330'],new:[pick2(r,['#e9e4da','#d9dde2','#f0e0c8']),pick2(r,['#e07a3c','#3c6e9c','#6a7380','#2f8f7d'])],stalin:['#e6d3b0','#cdb48e']}[t];
+ const bx=W*.12,bw=W*.76,rows=t==='brick'?5:t==='stalin'?6:t==='panel'?9:12,fh=(H*.74)/rows,top=H*.74-fh*rows-(t==='new'?0:H*.0);
+ c.fillStyle=col[0];c.fillRect(bx,Math.max(H*.02,top),bw,H*.74-Math.max(H*.02,top));
+ if(t==='brick'){for(let y=top;y<H*.74;y+=6)for(let xx=bx+((y/6)%2)*7;xx<bx+bw;xx+=14){c.fillStyle=`rgba(0,0,0,${r()*.12})`;c.fillRect(xx,y,13,5)}}
+ if(t==='panel'){c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=1.5;for(let y=top;y<H*.74;y+=fh){c.beginPath();c.moveTo(bx,y);c.lineTo(bx+bw,y);c.stroke()}for(let xx=bx;xx<bx+bw;xx+=bw/6){c.beginPath();c.moveTo(xx,top);c.lineTo(xx,H*.74);c.stroke()}}
+ if(t==='stalin'){c.fillStyle=col[1];c.fillRect(bx-8,top-10,bw+16,14);for(let i=0;i<rows;i++)c.fillRect(bx,top+i*fh+fh-4,bw,3)}
+ const cols=t==='new'?7:8,ww=bw/cols;
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const wx=bx+j*ww+ww*.22,wy=top+i*fh+fh*.2,w2=ww*(t==='new'?.7:.56),h2=fh*(t==='stalin'?.62:.55);
+  const lit=r()<.18;c.fillStyle=lit?'#f6dc96':t==='new'?'#41566e':'#4d6278';c.fillRect(wx,wy,w2,h2);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(wx,wy,w2*.45,h2);
+  c.strokeStyle=t==='brick'||t==='stalin'?'#f2efe8':'#e8e8e8';c.lineWidth=1.6;c.strokeRect(wx,wy,w2,h2);c.beginPath();c.moveTo(wx+w2/2,wy);c.lineTo(wx+w2/2,wy+h2);c.stroke();
+  if((t==='panel'||t==='new')&&j%3===1&&r()<.75){c.fillStyle=t==='new'?col[1]:(r()<.5?'#dfe3e6':'#a9b4bd');c.fillRect(wx-ww*.12,wy+h2*.55,w2+ww*.24,h2*.6)}}
+ if(t==='new'){c.fillStyle=col[1];for(let j=0;j<cols;j+=3)c.fillRect(bx+j*ww,top,ww*.18,H*.74-top)}
+ c.fillStyle='#5e5a55';c.fillRect(bx+bw*.42,H*.64,bw*.14,H*.1);c.fillStyle='#2d2b29';c.fillRect(bx+bw*.45,H*.66,bw*.08,H*.08);
+ const g=c.createLinearGradient(0,H*.74,0,H);g.addColorStop(0,snow?'#eef1f4':'#6b6f74');g.addColorStop(1,snow?'#cfd6de':'#3e4246');c.fillStyle=g;c.fillRect(0,H*.74,W,H*.26);
+ for(let i=0;i<4;i++){const tx=W*(.04+i*.3+r()*.08),ty=H*.76;c.fillStyle='#4a3a2e';c.fillRect(tx-3,ty-H*.16,6,H*.16);c.fillStyle=snow?'#dfe6ec':'#3f7a3a';c.beginPath();c.arc(tx,ty-H*.2,H*.07+r()*H*.04,0,7);c.fill();if(snow){c.fillStyle='#b8c4ce';c.beginPath();c.arc(tx+6,ty-H*.18,H*.05,0,7);c.fill()}}
+ for(let i=0;i<3;i++){const cx=W*(.15+i*.3+r()*.05),cy=H*.86,cw=W*.18;c.fillStyle=pick2(r,['#2b2f36','#b8bcc2','#8a1f22','#e8e8ea','#1f4e9a']);c.beginPath();c.roundRect(cx,cy-H*.05,cw,H*.05,6);c.fill();c.beginPath();c.roundRect(cx+cw*.2,cy-H*.085,cw*.55,H*.04,8);c.fill();
+  c.fillStyle='#111';c.beginPath();c.arc(cx+cw*.2,cy,H*.018,0,7);c.arc(cx+cw*.8,cy,H*.018,0,7);c.fill();if(snow){c.fillStyle='#f4f6f8';c.fillRect(cx+cw*.2,cy-H*.09,cw*.55,4)}}}
+function room78(c,W,H,x,r,kind){const rn=x.reno,L=W*.27,R=W*.73,T=H*.17,B=H*.6;
+ const wall=[['#c9b48a','#b59e72'],['#e6e1d6','#d7d0c2'],['#eeeeec','#e0e0de'],[pick2(r,['#3b4a45','#3a3f4a','#5b4a3e']),'#e9e6e0']][rn],floor=[['#7a4a2a','#5e3a22'],['#b58d62','#9c774f'],['#cdb08a','#bb9b74'],['#8a6a4e','#6e533c']][rn],ceil=rn===0?'#efe7d4':'#f7f7f5';
+ const poly=(pts,f)=>{c.fillStyle=f;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill()};
+ const sideWall=kind==='bath'?'#dfe8ea':rn===3?wall[1]:wall[0];
+ poly([[0,0],[W,0],[R,T],[L,T]],ceil);poly([[0,0],[L,T],[L,B],[0,H]],shade78(sideWall,-.08));poly([[W,0],[R,T],[R,B],[W,H]],shade78(sideWall,-.04));
+ poly([[L,T],[R,T],[R,B],[L,B]],kind==='bath'?'#e7eef0':wall[0]);
+ const fl=c.createLinearGradient(0,B,0,H);fl.addColorStop(0,floor[1]);fl.addColorStop(1,floor[0]);poly([[L,B],[R,B],[W,H],[0,H]],kind==='bath'?'#c8ccd0':fl);
+ if(kind==='bath'){c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=1;for(let y=T;y<B;y+=14){c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke()}for(let xx=L;xx<R;xx+=14){c.beginPath();c.moveTo(xx,T);c.lineTo(xx,B);c.stroke()}}
+ else{c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;for(let i=-8;i<=8;i++){c.beginPath();c.moveTo(W/2+i*(R-L)/16,B);c.lineTo(W/2+i*W/16,H);c.stroke()}for(let y=B+8;y<H;y+=(y-B)*.35+6){const t=(y-B)/(H-B);c.beginPath();c.moveTo(L-t*L,y);c.lineTo(R+t*(W-R),y);c.stroke()}}
+ if(rn===0&&kind!=='bath'){c.fillStyle='rgba(120,80,40,.25)';for(let y=T+8;y<B;y+=18)for(let xx=L+6+((y/18)%2)*9;xx<R;xx+=18){c.beginPath();c.arc(xx,y,2.4,0,7);c.fill()}}
+ if(rn===3&&kind!=='bath'){c.fillStyle='rgba(255,255,255,.06)';for(let xx=L;xx<R;xx+=12)c.fillRect(xx,T,1.2,B-T)}
+ /* окно на левой стене */
+ if(kind!=='bath'){const wx0=L*.22,wy0=H*.2,wx1=L*.8,wy1=H*.55;const sky=c.createLinearGradient(0,wy0,0,wy1);sky.addColorStop(0,'#a9cbe8');sky.addColorStop(1,'#e8f1f8');
+  poly([[wx0,wy0+L*.06],[wx1,wy0+L*.17],[wx1,wy1-L*.04],[wx0,wy1+L*.04]],sky);c.strokeStyle='#f4f4f2';c.lineWidth=5;c.beginPath();c.moveTo(wx0,wy0+L*.06);c.lineTo(wx1,wy0+L*.17);c.lineTo(wx1,wy1-L*.04);c.lineTo(wx0,wy1+L*.04);c.closePath();c.stroke();
+  c.beginPath();c.moveTo((wx0+wx1)/2,wy0+L*.115);c.lineTo((wx0+wx1)/2,(wy1+wy1)/2);c.stroke();
+  const lg=c.createLinearGradient(wx1,B,W*.6,H);lg.addColorStop(0,'rgba(255,245,215,.32)');lg.addColorStop(1,'rgba(255,245,215,0)');poly([[wx0+20,H*.82],[wx1,B+10],[W*.62,H*.75],[W*.45,H]],lg)}
+ /* свет */
+ if(rn>=2&&kind!=='bath'){c.fillStyle='#fff';for(let i=0;i<4;i++){c.beginPath();c.ellipse(W*(.3+i*.13),H*.06+i%2*4,5,2.5,0,0,7);c.fill()}}
+ if(rn===3&&kind!=='bath'){c.strokeStyle='#222';c.lineWidth=1.2;for(const px of [.42,.58]){c.beginPath();c.moveTo(W*px,0);c.lineTo(W*px,H*.2);c.stroke();c.fillStyle='#222';c.beginPath();c.moveTo(W*px-16,H*.24);c.lineTo(W*px+16,H*.24);c.lineTo(W*px+8,H*.2);c.lineTo(W*px-8,H*.2);c.fill();c.fillStyle='rgba(255,230,170,.9)';c.beginPath();c.ellipse(W*px,H*.245,10,3,0,0,7);c.fill()}}
+ if(kind==='living'){
+  if(rn===0){c.fillStyle='#8e1f22';c.fillRect(W*.36,T+14,W*.28,(B-T)*.55);c.strokeStyle='#d8b25a';c.lineWidth=3;c.strokeRect(W*.37,T+20,W*.26,(B-T)*.5);c.fillStyle='#d8b25a';for(let i=0;i<5;i++){c.beginPath();c.arc(W*(.4+i*.05),T+(B-T)*.3,5,0,7);c.fill()}}
+  else{c.fillStyle=rn===3?'#c9a46a':'#333';c.fillRect(W*.44,T+(B-T)*.18,W*.12,(B-T)*.26);c.fillStyle=rn===3?'#2a2a2a':'#9fb4c8';c.fillRect(W*.448,T+(B-T)*.2,W*.104,(B-T)*.22)}
+  const sc=[ '#6a4a3a','#7d8b99','#b7b2a8','#2f4a5c'][rn];c.fillStyle=shade78(sc,-.2);c.beginPath();c.roundRect(W*.32,B-H*.13,W*.36,H*.13,12);c.fill();c.fillStyle=sc;c.beginPath();c.roundRect(W*.3,B-H*.07,W*.4,H*.11,12);c.fill();
+  c.fillStyle=shade78(sc,.15);c.beginPath();c.roundRect(W*.33,B-H*.065,W*.16,H*.05,8);c.roundRect(W*.51,B-H*.065,W*.16,H*.05,8);c.fill();
+  c.fillStyle=rn===0?'#6b2b2b':'rgba(0,0,0,.18)';c.beginPath();c.ellipse(W*.5,H*.8,W*.26,H*.08,0,0,7);c.fill();
+  c.fillStyle=rn===0?'#7a4a2a':'#3a3a3c';c.beginPath();c.roundRect(W*.42,H*.72,W*.16,H*.04,4);c.fill();
+  c.fillStyle='#2e6b3a';c.beginPath();c.arc(R-12,B-H*.12,16,0,7);c.arc(R-24,B-H*.16,13,0,7);c.fill();c.fillStyle='#8a5a3a';c.fillRect(R-28,B-H*.08,20,H*.08)}
+ if(kind==='kitchen'){const cab=[ '#c8a27a','#e9e6df','#f2f2f0','#1f2a33'][rn],top2=rn>=2?'#d9d3c7':'#9a8c76';
+  c.fillStyle=cab;c.fillRect(L,B-(B-T)*.38,R-L,(B-T)*.38);c.fillStyle=top2;c.fillRect(L-4,B-(B-T)*.4,R-L+8,6);c.fillStyle=cab;c.fillRect(L,T+(B-T)*.08,(R-L)*.7,(B-T)*.26);
+  c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=1;for(let i=1;i<6;i++){c.beginPath();c.moveTo(L+i*(R-L)/6,B-(B-T)*.36);c.lineTo(L+i*(R-L)/6,B);c.stroke()}for(let i=1;i<4;i++){c.beginPath();c.moveTo(L+i*(R-L)*.7/4,T+(B-T)*.08);c.lineTo(L+i*(R-L)*.7/4,T+(B-T)*.34);c.stroke()}
+  c.fillStyle=rn===0?'#f1efe8':'#c9ccd0';c.fillRect(R-(R-L)*.22,T+(B-T)*.06,(R-L)*.2,B-T-(B-T)*.06);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(R-(R-L)*.05,T+(B-T)*.3,3,20);
+  c.fillStyle='#222';c.fillRect(L+(R-L)*.35,B-(B-T)*.41,(R-L)*.14,4);
+  if(rn===0){c.fillStyle='#e6e3dc';for(let y=T+(B-T)*.36;y<B-(B-T)*.4;y+=10)for(let xx=L;xx<R-(R-L)*.22;xx+=10){c.strokeStyle='rgba(0,0,0,.08)';c.strokeRect(xx,y,10,10)}}
+  c.fillStyle=rn===3?'#d8d2c8':'#8a5a3a';c.beginPath();c.ellipse(W*.42,H*.8,W*.16,H*.05,0,0,7);c.fill();c.fillRect(W*.41,H*.8,8,H*.14);
+  for(const cx of [.24,.6]){c.fillStyle=rn===3?'#222':'#6a4a32';c.fillRect(W*cx,H*.72,W*.07,H*.06);c.fillRect(W*cx,H*.66,6,H*.2)}}
+ if(kind==='bed'){const bc=[ '#a3473f','#b8c4d0','#f2f2f0','#d9cdb8'][rn];c.fillStyle=rn===3?'#3a3330':'#7a5a42';c.fillRect(W*.34,B-H*.2,W*.32,H*.2);
+  const pb=[[W*.33,B],[W*.67,B],[W*.8,H*.92],[W*.2,H*.92]];c.fillStyle='#e9e5dc';c.beginPath();pb.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.fill();
+  c.fillStyle=bc;c.beginPath();c.moveTo(W*.31,B+H*.06);c.lineTo(W*.69,B+H*.06);c.lineTo(W*.82,H*.94);c.lineTo(W*.18,H*.94);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.roundRect(W*.36,B-H*.03,W*.12,H*.06,8);c.roundRect(W*.52,B-H*.03,W*.12,H*.06,8);c.fill();
+  for(const nx of [.25,.7]){c.fillStyle=rn===3?'#2a2a2a':'#8a6448';c.fillRect(W*nx,B-H*.04,W*.06,H*.07);c.fillStyle='#f6e3b0';c.beginPath();c.moveTo(W*nx+8,B-H*.1);c.lineTo(W*nx+W*.06-8,B-H*.1);c.lineTo(W*nx+W*.05-8,B-H*.05);c.lineTo(W*nx+W*.01+8,B-H*.05);c.fill()}
+  if(rn===0){c.fillStyle='#8e1f22';c.fillRect(W*.38,T+12,W*.24,(B-T)*.4)}}
+ if(kind==='bath'){c.fillStyle='#fbfbfb';c.beginPath();c.roundRect(L+8,B-H*.1,R-L-16,H*.12,10);c.fill();c.fillStyle='#dfe8ef';c.beginPath();c.roundRect(L+16,B-H*.095,R-L-32,H*.05,8);c.fill();
+  c.fillStyle='#c0c6cc';c.fillRect(R-30,T+20,4,(B-T)*.4);c.beginPath();c.arc(R-28,T+20,10,0,7);c.fill();
+  c.fillStyle='#fbfbfb';c.beginPath();c.ellipse(W*.12,H*.62,W*.08,H*.04,0,0,7);c.fill();c.fillRect(W*.08,H*.62,W*.08,H*.14);c.fillStyle='#bcd4e4';c.fillRect(W*.06,H*.26,W*.12,H*.2);c.strokeStyle='#ddd';c.lineWidth=3;c.strokeRect(W*.06,H*.26,W*.12,H*.2);
+  c.fillStyle='#fbfbfb';c.beginPath();c.ellipse(W*.86,H*.84,W*.06,H*.05,0,0,7);c.fill();c.fillRect(W*.83,H*.7,W*.06,H*.12)}
+}
+function view78(c,W,H,x,r){const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#5f86b8');sky.addColorStop(.7,'#f1c9a0');sky.addColorStop(1,'#f6dcc0');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ for(let l=0;l<3;l++){c.fillStyle=['#7d8aa0','#5d677a','#3d4555'][l];let xx=0;while(xx<W){const bw=20+r()*60,bh=H*(.15+l*.12+r()*(.2+l*.1));c.fillRect(xx,H*.95-bh,bw,bh);if(l===2)for(let y=H*.95-bh+6;y<H*.95;y+=10)for(let wx=xx+4;wx<xx+bw-6;wx+=9)if(r()<.3){c.fillStyle='#f6dc96';c.fillRect(wx,y,4,5);c.fillStyle='#3d4555'}xx+=bw+2}}
+ c.fillStyle='#e9e6df';c.fillRect(0,H*.95,W,H*.05);c.strokeStyle='#f4f4f2';c.lineWidth=14;c.strokeRect(0,0,W,H);c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,H);c.stroke()}
+function flatPhoto78(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+W;if(FPH78.has(key))return FPH78.get(key);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=mb32(x.seed+i*7919);
+ const seq=['ext','living','kitchen',x.rooms>=1?'bed':'living','bath','view'];const kind=i===0&&x.reno>=2&&x.seed%3===0?'living':seq[i]||'living';
+ if(kind==='ext')exterior78(c,W,H,x,r);else if(kind==='view')view78(c,W,H,x,r);else room78(c,W,H,x,r,kind);
+ try{c.filter='blur(.5px)';c.drawImage(cv,0,0);c.filter='none'}catch(e){}
+ try{fx(c,W,H,r,.45+r()*.3)}catch(e){}
+ let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}FPH78.set(key,d);return d}
+{const _p=flatPhoto78,DONE=new Set(),PH=new Map(),Q=[];let run=0,n=0;
+ const pump=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<10){const [a,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_p(...a)}catch(e){u=''}DONE.add(k);const p=PH.get(k);if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}if(Q.length)setTimeout(pump,20);else run=0};
+ flatPhoto78=function(x,...rest){const a=[x,...rest],k=[x.id,...rest].join('|');if(DONE.has(k))return _p(...a);
+  if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2' data-f='${++n}'%3E%3Crect width='3' height='2' fill='%23262a33'/%3E%3C/svg%3E`);if(!Q.some(q=>q[1]===k))Q.push([a,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)}}
+/* ---------- карта ---------- */
+function map78(k,list,sel,vb){const pins=list.map(x=>{const [a,b]=x.pin,on=x.id===sel,lbl=x.sale?(x.price>=1e6?(x.price/1e6).toFixed(1).replace('.0','')+' млн':Math.round(x.price/1000)+'к'):Math.round(x.price/1000)+'к';
+  return `<g class="fp78 ${on?'on':''} ${x.sale?'s':''}" data-plus="b_flat78" data-key="${x.id}" transform="translate(${a} ${b}) scale(${vb>14?.027:.034})"><rect x="${-lbl.length*4.6-8}" y="-25" width="${lbl.length*9.2+16}" height="22" rx="9"/><path d="M-5 -3.5L0 3L5 -3.5Z"/><text y="-9.5">${lbl}</text></g>`}).join('');
+ const v=vb||17;return `<div class="mapw map54 fm78"><svg class="msk zl" viewBox="${-v/2} ${-v/2} ${v} ${v}" preserveAspectRatio="xMidYMid slice">${roads54(mapKey78(k))}${pins}</svg><div class="mattr">${towns54[mapKey78(k)][0]} · схема города</div></div>`}
+/* ---------- экран ---------- */
+const myFlat78=()=>{const L=[];const inf=S.flatInfo77||{};for(const k of ['msk',...CITIES.map(c=>c.k)]){const own=own77(k),rent=rentOk77(k);if(own||rent)L.push({k,own,rent,info:inf[k]})}return L};
+function realty78(){const home=homeK77();if(!fc78)fc78=home;const k=fc78,cn=cname77(k);
+ const all=flats78(k).filter(x=>!taken78(x.id));
+ const q=fq78.trim().toLowerCase();
+ const list=all.filter(x=>(fm78==='sale')===x.sale&&(fr78==='all'||(fr78==='3'?x.rooms>=3:x.rooms===+fr78))&&(!q||q.split(/\s+/).every(w=>(x.st+' '+x.dist+' '+rname78(x)+' '+HT78[x.ht]+' '+RN78[x.reno]).toLowerCase().includes(w))))
+  .sort((a,b)=>a.price-b.price);
+ const x=fp78&&all.find(z=>z.id===fp78);
+ if(x)return detail78(x);
+ const mine=myFlat78();
+ let h=`<div class="chips55 cty78">${['msk',...CITIES.map(c=>c.k)].map(c=>`<button class="${c===k?'on':''}" data-plus="b_fcity78" data-key="${c}">${c==='msk'?'Москва':CITYK[c].s}${c===home?' 🏠':''}</button>`).join('')}</div>`;
+ if(mine.length)h+=`<div class="my78">${mine.map(m=>{const i=m.info;return `<div class="card myc78">${i?`<img alt="" src="${flatPhoto78(i,1,360,240)}">`:''}<div><b>${m.own?'Своя квартира':'Аренда до дня '+S.rents77[m.k]} · ${cname77(m.k)}</b><small>${i?esc(title78(i))+' · '+esc(i.st):''}</small>
+   <div class="row" style="gap:6px;margin-top:6px">${m.k!==home?betaButton('my78','Переехать','go|'+m.k,'s'):'<span class="sub">Ты здесь живёшь</span>'}${m.own&&m.k!==home?betaButton('my78','Продать · '+fm(rp((i?i.paid:MV77[m.k][1])*.9)),'sell|'+m.k,'s'):''}${m.rent&&!m.own?betaButton('my78','Продлить · '+fm(((i&&i.price)||MV77[m.k][0])*12),'ext|'+m.k,'s',S.money<((i&&i.price)||MV77[m.k][0])*12):''}</div></div></div>`}).join('')}</div>`;
+ h+=`<div class="srch72"><label><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="fq78" type="search" autocomplete="off" placeholder="Улица, район, ремонт" value="${esc(fq78)}">${fq78?'<button data-plus="b_fq78" aria-label="Очистить">✕</button>':''}</label><button class="fb72 ${fv78==='map'?'on':''}" data-plus="b_fv78" aria-label="Карта">${fv78==='map'?'☰':'🗺'}</button></div>
+ ${bOpts('fm78',[['rent','Снять на год'],['sale','Купить']],fm78)}
+ <div class="chips55">${[['all','Все'],['0','Студии'],['1','1-комн.'],['2','2-комн.'],['3','3+']].map(([v,n])=>`<button class="${fr78===v?'on':''}" data-plus="b_fr78" data-key="${v}">${n}</button>`).join('')}</div>
+ <div class="cnt55">${cn} · ${list.length} ${list.length%10===1&&list.length%100!==11?'объявление':[2,3,4].includes(list.length%10)&&![12,13,14].includes(list.length%100)?'объявления':'объявлений'} · обновляются каждую неделю</div>`;
+ if(fv78==='map')h+=map78(k,list,'',17);
+ else h+=list.map(x=>`<button class="fl78" data-plus="b_flat78" data-key="${x.id}"><img alt="" src="${flatPhoto78(x,0,480,320)}"><div><b>${priceS78(x)}</b><span>${esc(title78(x))}</span><small>${esc(x.st)} · ${esc(x.dist)}</small><small>${esc(x.metro)}</small><div>${x.ht==='new'?'<i class="tg55 g">Новостройка</i>':''}${x.reno>=2?'<i class="tg55">'+RN78[x.reno].split(' ')[0]+'</i>':''}${x.owner==='Собственник'?'<i class="tg55 g">Собственник</i>':''}</div></div></button>`).join('')||bNote('Ничего не нашлось. Попробуй другой запрос.');
+ return h}
+function desc78(x){const r=mb32(x.seed+5),a=[];a.push(pick2(r,['Сдаётся','Сдам','Сдаю'])+(x.sale?'':' на длительный срок')+' '+(x.rooms===0?'уютную студию':x.rooms+'-комнатную квартиру')+'.');
+ if(x.sale)a[0]=pick2(r,['Продаётся','Продам','Продаю'])+' '+(x.rooms===0?'студию':x.rooms+'-комнатную квартиру')+(x.owner==='Собственник'?' от собственника.':'. Чистая продажа, один взрослый собственник.');
+ a.push(' '+[ 'Ремонт старый, но всё работает — можно освежить под себя.','Сделан косметический ремонт, всё чисто.','Свежий евроремонт, встроенная техника.','Дизайнерский ремонт, тёплые полы, кондиционер.'][x.reno]);
+ if(x.meb&&!x.sale)a.push(' Мебель и техника остаются.');if(x.bal)a.push(' Есть застеклённый балкон.');a.push(' '+x.metro.replace(/^./,m=>m.toUpperCase())+', рядом магазины и школа.');
+ if(!x.sale)a.push(x.pets?' Можно с животными.':' Без животных.');return a.join('')}
+function detail78(x){const home=homeK77(),k=x.k,year=x.price*12,cost=x.sale?x.price:year,own=own77(k);
+ const rows=[['Комнат',x.rooms===0?'студия':x.rooms],['Площадь',x.area+' м²'],['Этаж',x.fl+' из '+x.floors],['Дом',HT78[x.ht]+', '+x.year+' г.'],['Ремонт',RN78[x.reno]],['Балкон',x.bal?'есть':'нет'],['Район',x.dist],['Адрес',x.st]].concat(x.sale?[]:[['Мебель',x.meb?'есть':'нет'],['Животные',x.pets?'можно':'нельзя']]);
+ let btn;
+ if(x.sale)btn=own?bNote('У тебя уже есть своя квартира в этом городе.'):betaButton('take78','Купить за '+fm(x.price),x.id,'g',S.money<x.price);
+ else btn=betaButton('take78',(k===home?'Снять на год':'Снять на год и переехать')+' · '+fm(year),x.id,'g',S.money<year);
+ return betaButton('fback78','‹ К объявлениям','','s')+`<div class="gal55">${Array.from({length:x.ph},(_,i)=>`<img alt="" src="${flatPhoto78(x,i)}">`).join('')}</div><div class="phc55">${x.ph} фото · листай</div>
+ <div class="card"><div class="pr55">${priceS78(x)}</div><h2 style="margin:2px 0">${esc(title78(x))}</h2>${bNote(esc(cname77(k)+', '+x.st)+' · '+esc(x.dist)+'<br>'+esc(x.metro)+' · '+esc(x.owner)+' · '+x.days+' дн. назад')}
+ ${x.sale?'':bStats([fm(x.price),'В месяц'],[fm(year),'За год сразу'])}
+ <div class="tbl55">${rows.map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div><p class="sub" style="line-height:1.5;margin:10px 0 0">${desc78(x)}</p></div>
+ <div class="card"><h2>На карте</h2>${map78(k,[x],x.id,13)}</div>
+ <div class="card">${btn}${k!==home?bNote('Переезд займёт день. Деньги, склад и машины переедут с тобой.'):''}</div>`}
+function take78(x){const k=x.k,home=homeK77();S.flatInfo77=S.flatInfo77||{};
+ if(x.sale){if(own77(k)||S.money<x.price)return;addMoney(-x.price,'Квартира · '+cname77(k),'🏠');S.flats77=(S.flats77||[]).concat(k);if(S.rents77)delete S.rents77[k];S.flatInfo77[k]={...x,paid:x.price}}
+ else{const y=x.price*12;if(S.money<y)return;addMoney(-y,'Аренда на год · '+cname77(k),'🏠');S.rents77=S.rents77||{};const base=rentOk77(k)?S.rents77[k]:S.day;S.rents77[k]=base+365;if(!own77(k))S.flatInfo77[k]={...x}}
+ fp78='';if(k!==home)moveTo77(k);betaDone(x.sale?'Квартира твоя! 🏠':'Договор аренды подписан до дня '+S.rents77[k]+' 🏠',true)}
+Object.assign(plusActions,{
+ b_fcity78(k){if(k==='msk'||CITYK[k]){fc78=k;fp78='';fq78='';render(1)}},
+ b_fm78(v){fm78=v==='sale'?'sale':'rent';render()},b_fr78(v){fr78=v;render()},b_fv78(){fv78=fv78==='map'?'list':'map';render()},
+ b_flat78(id){fp78=id;render(1)},b_fback78(){fp78='';render(1)},b_fq78(){fq78='';render()},
+ b_take78(id){const x=flats78(fc78||homeK77()).find(z=>z.id===id);if(x&&!taken78(id))take78(x)},
+ b_my78(v){const [a,k]=v.split('|'),i=(S.flatInfo77||{})[k],home=homeK77();
+  if(a==='go'&&k!==home&&(own77(k)||rentOk77(k))){moveTo77(k);return betaDone('Переезд завершён 🏠',true)}
+  if(a==='sell'&&own77(k)&&k!==home){const p=rp(((i&&i.paid)||MV77[k][1])*.9);S.flats77=S.flats77.filter(z=>z!==k);if(S.flatInfo77)delete S.flatInfo77[k];addMoney(p,'Продажа квартиры · '+cname77(k),'🏠');return betaDone('Квартира продана за '+fm(p))}
+  if(a==='ext'&&rentOk77(k)){const y=((i&&i.price)||MV77[k][0])*12;if(S.money<y)return;addMoney(-y,'Продление аренды · '+cname77(k),'🏠');S.rents77[k]+=365;return betaDone('Аренда продлена до дня '+S.rents77[k])}}
+});
+let fqT78=0;document.addEventListener('input',e=>{if(e.target.id!=='fq78')return;fq78=e.target.value;clearTimeout(fqT78);fqT78=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=document.getElementById('fq78');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}},350)});
+rentView52=function(){const t=onTrip52();if(t||rentCity52)return _rv77();return realty78()+'<h2 style="margin-top:22px">Съездить на время</h2>'+bNote('Короткая аренда на 1–7 дней, чтобы купить что-то в другом городе.')+_rv77().replace(/<h2>Куда едем\?<\/h2>[\s\S]*?<\/p>/,'').replace(/^[\s\S]*?(<button class="brow")/,'$1')};
+
 (function(){const st=document.createElement('style');st.textContent=`
 #pick75{position:absolute;inset:0;z-index:70;background:linear-gradient(#0d1424,#05070d);overflow-y:auto;opacity:0;transition:opacity .25s;color:#fff}#pick75.on{opacity:1}
 .pk75{padding:calc(env(safe-area-inset-top) + 54px) 16px 30px}.pkh75 b{display:block;font:800 27px/1.15 Inter,system-ui;margin-bottom:8px}.pkh75 span{display:block;font-size:14px;opacity:.7;line-height:1.45;margin-bottom:16px}
 .pkc75{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:18px;padding:13px 14px;margin:0 0 9px;background:rgba(255,255,255,.07);color:#fff;font:inherit}
 .pkc75 i{font-style:normal;font-size:28px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.08);flex:none}.pkc75 b{display:block;font-size:16px}.pkc75 small{display:block;font-size:12.5px;opacity:.65;margin-top:2px;line-height:1.35}
 .pkc75:active{background:rgba(10,132,255,.35)}
+
+.cty78{margin:0 0 10px}
+.my78{margin-bottom:6px}.myc78{display:flex;gap:12px;align-items:flex-start}.myc78 img{width:96px;height:66px;object-fit:cover;border-radius:10px;flex:none}.myc78>div{flex:1;min-width:0}.myc78 b{display:block;font-size:14px}.myc78 small{display:block;font-size:12px;opacity:.6;margin-top:2px}.myc78 .bbtn{width:auto;margin:0;padding:7px 12px;min-height:0;font-size:13px}
+.fl78{display:block;width:100%;text-align:left;border:0;padding:0;margin:0 0 16px;background:none;color:inherit;font:inherit;cursor:pointer}.fl78 img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px;display:block}
+.fl78>div{padding:8px 2px 0;display:flex;flex-direction:column;gap:2px}.fl78 b{font-size:20px;font-weight:800}.fl78 span{font-size:14.5px;font-weight:600}.fl78 small{font-size:12.5px;opacity:.6}.fl78 i{margin-right:5px}
+.fm78{position:relative;height:330px;border-radius:16px;overflow:hidden;margin:0 0 12px}.fm78 svg{width:100%;height:100%;display:block}
+.fm78 .lbls text{font:700 .62px Inter,system-ui!important;fill:rgba(255,255,255,.75)!important;stroke:none!important;text-anchor:middle;letter-spacing:.02px}
+.fp78{cursor:pointer}.fp78 rect{fill:#fff;stroke:rgba(0,0,0,.25);stroke-width:1}.fp78 path{fill:#fff}.fp78 text{font:800 13px Inter,system-ui;fill:#111;text-anchor:middle}
+.fp78.s rect,.fp78.s path{fill:#0a84ff}.fp78.s text{fill:#fff}.fp78.on rect,.fp78.on path{fill:#ff453a}.fp78.on text{fill:#fff}
 .mv77 .bstats{margin:8px 0}.mv77 .bpair{margin-top:4px}
 `;document.head.appendChild(st)})();
 }catch(e){console.error('v75',e)}
