@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.22-beta';
+const BUILD='5.9.23-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9443,6 +9443,82 @@ const _vi81=vInv;vInv=function(){let h=_vi81.apply(this,arguments);const link=bL
 const _r81=render;render=function(){try{if(S&&Array.isArray(S.newsLog))for(const n of S.newsLog)if(n&&typeof n.t==='string'&&/^Бета 5\.4/.test(n.t))n.t=n.t.replace(/^Бета 5\.4/,'Обнова');if(S&&typeof S.news==='string')S.news=S.news.replace(/^Бета 5\.4/,'Обнова')}catch(e){}return _r81.apply(this,arguments)};
 (function(){const st=document.createElement('style');st.textContent='.inv81{margin:0 0 12px}.inv81 .brow{width:100%}';document.head.appendChild(st)})();
 }catch(e){console.error('v81',e)}
+
+/* ---------- 5.9.23: понятный гараж, без автосалона ---------- */
+try{
+/* автосалон новых машин убран: ярлык пропадает, старые ссылки ведут в гараж */
+delete APPS.auto;
+for(const p of PAGES55){const i=p.indexOf('auto');if(i>=0)p.splice(i,1)}
+{const i=defaultGrid.indexOf('auto');if(i>=0)defaultGrid.splice(i,1)}
+{const i=betaTiles.findIndex(t=>t[0]==='auto');if(i>=0)betaTiles.splice(i,1)}
+const _oa82=openApp;openApp=function(k,el){if(k==='auto'){carTab54='garage';carPick54='';k='cars54';el=null}return _oa82(k,el)};
+A.goauto=function(){hap();carTab54='garage';carPick54='';openApp('cars54')};
+const _ts82=toast;toast=function(t,app){return _ts82(t,app==='auto'?'cars54':app)};
+
+/* своя машина: на любой машине из гаража можно ездить */
+const drv82=()=>{const id=S.drive82;if(!id||!S.cars54)return null;return S.cars54.stock.find(x=>x.id===id)||null};
+const spec82=x=>{const z=vehicle54(x)||{};const sp=z.sp||(x.ref<400000?1.2:x.ref<1500000?1.05:x.ref<5000000?.92:.8);return {e:z.e||'🚗',n:z.n||'Машина',sp,fuel:z.fuel||8}};
+const _tr82=trips;trips=function(x){let o=_tr82(x);const d=drv82();
+ if(d&&o.length){o=o.filter(t=>t.m!=='car');const tx=o.find(t=>t.m==='taxi');if(tx){const z=spec82(d);o.push({m:'car',e:z.e,n:z.n,t:Math.max(3,Math.round(tx.t*z.sp)),p:Math.round((40+(x&&x.km||5)*z.fuel)/10)*10,note:'своя машина из гаража, бензин'})}}
+ return o};
+
+const tabs72=()=>{const g=garage54();return `<div class="chips55 ctab72">${[['lots','Объявления'],['auction','Аукцион битых'],['import','Автоимпорт ↗'],['garage','Гараж '+g.stock.length+'/'+gcap71()],['sto','Моё СТО'],['history','Сделки']].map(([k,n])=>`<button class="${carTab54===k?'on':''}" data-plus="b_carTab72" data-key="${k}">${n}</button>`).join('')}</div>`};
+const st82=x=>{const n=x.faults.length,fix=x.faults.reduce((s,f)=>s+f.cost,0);
+ if(x.bid)return {c:'g',t:'Покупатель предлагает '+fm(x.bid),step:3};
+ if(x.ask)return {c:'b',t:'В продаже за '+fm(x.ask)+' · ждём покупателя утром',step:3};
+ if(n)return {c:'o',t:'Нужен ремонт: '+n+' '+(n===1?'поломка':n<5?'поломки':'поломок')+' · ≈'+fm(fix),step:1};
+ return {c:'g',t:'Готова к продаже · выставь объявление',step:2}};
+const steps82=x=>{const s=st82(x).step,pp=x.prep72&&Object.keys(x.prep72).length;
+ return `<div class="stp82">${[['Ремонт',!x.faults.length],['Подготовка',!!pp||s>=3],['Продажа',false]].map(([n,ok],i)=>`<span class="${ok?'ok':s===i+1?'now':''}">${ok?'✓':i+1} ${n}</span>`).join('')}</div>`};
+function card82(x){const z=vehicle54(x),s=st82(x),buy=x.price||0,extra=Math.max(0,x.cost-buy),me=S.drive82===x.id;
+ return `<div class="gc82"><button class="gt82" data-plus="b_carView54" data-key="${x.id}"><img alt="" src="${carPhoto55(x,0,480,320)}"><div><b>${esc(z.n)}, ${x.year}</b><small>${x.km.toLocaleString('ru-RU')} км${me?' · 🚗 ты на ней ездишь':''}</small><i class="sb82 ${s.c}">${s.t}</i></div></button>
+ ${steps82(x)}
+ <div class="gm82"><div><small>Куплена</small><b>${fm(buy)}</b></div><div><small>Ремонт и услуги</small><b>${fm(extra)}</b></div><div><small>Всего вложено</small><b>${fm(x.cost)}</b></div></div>
+ <div class="gb82">${x.bid?`<button class="btn sl82b" data-plus="b_gSell82" data-key="${x.id}">Продать за ${fm(x.bid)}</button>`:''}<button class="btn ${x.bid?'s':''}" data-plus="b_carView54" data-key="${x.id}">${x.faults.length?'Чинить':x.ask||x.bid?'Открыть':'Выставить на продажу'}</button><button class="btn s dr82 ${me?'on':''}" data-plus="b_drive82" data-key="${x.id}">${me?'Пешком':'Ездить'}</button></div></div>`}
+function garage82(){const g=garage54(),cap=gcap71(),n=g.stock.length,sum=g.stock.reduce((a,x)=>a+x.cost,0),bids=g.stock.filter(x=>x.bid).length;
+ const own=CARS.filter(z=>(S.cars||[]).includes(z.k));
+ let h=`<div class="card gs82"><div class="row sb2"><b>Места в гараже</b><b>${n} из ${cap}</b></div><div class="sl82">${Array.from({length:cap},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
+ ${bStats([fm(sum),'Вложено в машины'],[String(bids),bids===1?'Предложение':'Предложений'])}
+ ${bNote('Как заработать: купи машину → почини → выставь на продажу → утром придёт предложение покупателя.'+(S.sto72?'':' Больше мест даёт своё СТО.'))}</div>`;
+ h+=g.stock.map(card82).join('');
+ if(n<cap)h+=`<button class="ge82" data-plus="b_carTab72" data-key="lots"><b>＋ Свободное место</b><small>Купи машину в «Объявлениях» или на аукционе</small></button>`;
+ if(own.length)h+=`<h2 style="margin:16px 2px 8px">Личные машины</h2>`+own.map(z=>`<div class="card gp82"><div class="row sb2"><b>${esc(z.n)}</b><span class="sub">${S.car===z.k&&!drv82()?'🚗 ездишь на ней':''}</span></div><div class="gb82"><button class="btn s" data-plus="b_drOld82" data-key="${z.k}">Ездить</button><button class="btn s" data-a="quote18" data-v="${z.k}">Продать</button></div></div>`).join('');
+ return h}
+
+const _m82=market54;market54=function(){
+ if(!openMarket54()||carTab54!=='garage')return _m82();
+ try{stoPrice72()}catch(e){}
+ if(!carPick54)return tabs72()+garage82();
+ const g=garage54(),x=g.stock.find(a=>a.id===carPick54);let h=_m82();
+ if(x){const s=st82(x);const top=`<div class="card nx82">${steps82(x)}<i class="sb82 ${s.c}">${s.t}</i>${bNote(s.step===1?'Почини поломки ниже — каждая занимает час. Свои СТО чинят дешевле.':s.step===2?'Сделай предпродажку, если хочешь подороже, и выставь объявление внизу.':x.bid?'Жми «Продать» внизу или подожди ещё день — цена может вырасти.':'Покупатели пишут по утрам. Ложись спать, чтобы наступило утро.')}</div>`;
+  h=h.replace(/(<div class="gal55">)/,top+'$1')}
+ return h};
+
+Object.assign(plusActions,{
+ b_drive82(id){const x=S.cars54&&S.cars54.stock.find(a=>a.id===id);if(!x)return;S.drive82=S.drive82===id?'':id;betaDone(S.drive82?'Теперь ездишь на '+spec82(x).n:'Машина осталась в гараже')},
+ b_drOld82(k){S.drive82='';if((S.cars||[]).includes(k))S.car=k;betaDone('Едешь на '+(CARS.find(z=>z.k===k)||{}).n)},
+ b_gSell82(id){if(cur!=='cars54')return;carTab54='garage';carPick54=id;plusActions.b_carAct54(id+'|accept')}
+});
+/* если на машине ездили и её продали — пешком */
+const _s82=sell54;sell54=function(g,x){if(x&&S.drive82===x.id)S.drive82='';return _s82.apply(this,arguments)};
+
+(function(){const st=document.createElement('style');st.textContent=`
+.gs82 .sl82{display:flex;gap:6px;margin:10px 0 4px}.sl82 i{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.1)}.sl82 i.on{background:#0a84ff}
+.gc82{background:var(--card,#1c1f26);border-radius:18px;padding:10px;margin-bottom:12px}
+.gt82{display:flex;gap:12px;width:100%;border:0;background:none;color:inherit;text-align:left;padding:0;font:inherit;align-items:center}
+.gt82 img{width:42%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;flex:none}.gt82>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gt82 b{font-size:16px}.gt82 small{font-size:12.5px;opacity:.6}
+.sb82{font-style:normal;font-size:12px;font-weight:700;border-radius:8px;padding:5px 8px;line-height:1.3;display:inline-block}
+.sb82.o{background:rgba(255,159,10,.16);color:#ffb340}.sb82.g{background:rgba(48,209,88,.15);color:#30d158}.sb82.b{background:rgba(10,132,255,.16);color:#5eb0ff}
+.stp82{display:flex;gap:5px;margin:10px 0 8px}.stp82 span{flex:1;text-align:center;font-size:11.5px;font-weight:700;border-radius:9px;padding:6px 2px;background:rgba(255,255,255,.06);opacity:.55}
+.stp82 span.ok{background:rgba(48,209,88,.16);color:#30d158;opacity:1}.stp82 span.now{background:#0a84ff;color:#fff;opacity:1}
+.gm82{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.gm82 div{background:rgba(255,255,255,.05);border-radius:10px;padding:7px 8px}.gm82 small{display:block;font-size:10.5px;opacity:.55}.gm82 b{font-size:13px}
+.gb82{display:flex;gap:6px;flex-wrap:wrap}.gb82 .btn.sl82b{flex:1 0 100%}.gb82 .btn{flex:1;margin:0;padding:11px 6px;font-size:14px;min-height:0}.gb82 .dr82{flex:0 0 auto;padding:11px 14px}.gb82 .dr82.on{background:#30d158;color:#06210f}
+.ge82{width:100%;border:2px dashed rgba(255,255,255,.18);background:none;color:inherit;border-radius:18px;padding:18px;margin-bottom:12px;display:flex;flex-direction:column;gap:4px;font:inherit}.ge82 b{font-size:16px}.ge82 small{opacity:.6}
+.nx82{display:flex;flex-direction:column;gap:6px}.nx82 .stp82{margin:0}
+.gp82 .gb82{margin-top:8px}
+`;document.head.appendChild(st)})();
+}catch(e){console.error('v82',e)}
 
 try{render()}catch(e){}
 
