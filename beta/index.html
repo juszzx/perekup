@@ -9949,8 +9949,8 @@ const _rp90=R57.phone;R57.phone=(c,it,i,U,r,e)=>{const st=SM90[it.m];if(st&&i===
 // The beta bank is independent from production saves, purchases and leaderboards.
 const endpoint92='https://perekup-bot.denis26999.workers.dev/beta-bank92';
 let busy92=false,ready92=false,quote92=null,status92='',live92=false,username92='',amount92='';
-const errors92={auth:'Открой бету заново через /beta в Telegram.',missing:'Игрок не найден. Получателю нужно открыть переводы в бете с актуальным @username.',self:'Это твой аккаунт.',amount:'Введи целую сумму от 1 до 25 000 ₽.',changed:'Данные изменились. Обнови баланс и проверь получателя.',offline:'Сервер переводов пока недоступен.',account:'Это сохранение связано с другим аккаунтом Telegram.'};
-const limit92=()=>Math.max(0,Math.min(25000,Math.floor(S.money),25000+(S.bank92?.net||0)));
+const errors92={auth:'Открой бету заново через /beta в Telegram.',missing:'Игрок не найден. Получателю нужно открыть переводы в бете с актуальным @username.',self:'Это твой аккаунт.',amount:'Введи целую сумму от 1 до 10 000 000 ₽.',changed:'Данные изменились. Обнови баланс и проверь получателя.',offline:'Сервер переводов пока недоступен.',account:'Это сохранение связано с другим аккаунтом Telegram.'};
+const limit92=()=>Math.max(0,Math.min(10000000,Math.floor(S.money),10000000+(S.bank92?.net||0)));
 function panel92(){
  const d=S.bank92,q=quote92,p=d?.pending;
  const button=(op,t,alt=false)=>`<button class="btn w ${alt?'s':''}" style="margin-top:10px" data-act="wire92" data-id="${op}" ${busy92?'disabled':''}>${t}</button>`;
@@ -9960,9 +9960,9 @@ function panel92(){
  ${p?'<p>Проверяем перевод '+fm(p.amount)+' для @'+esc(p.handle)+'</p>'+button('retry','Проверить операцию'):!live92?button('sync','Обновить баланс'):q?
  `<div class="card"><b>${esc(q.label)}</b><p>@${esc(q.handle)}</p><h2>${fm(q.amount)}</h2><div class="sub">Без комиссии · отменить перевод нельзя</div></div>${button('send','Подтвердить перевод')}${button('edit','Изменить',true)}`:
  `<p>Доступно для перевода <b>${fm(limit92())}</b></p>
- <div class="sub">Лимит беты — стартовые 25 000 ₽ плюс входящие минус отправленные. До 25 000 ₽ за раз. Получателю нужно открыть этот раздел.</div>
+ <div class="sub">До 10 000 000 ₽ за перевод. Общий лимит — 10 млн ₽ плюс входящие минус отправленные. Получателю нужно открыть этот раздел.</div>
  <label class="field92">Получатель<input id="name92" placeholder="@username" autocomplete="off" autocapitalize="off" maxlength="33" value="${esc(username92)}"></label>
- <label class="field92">Сумма в ₽<input id="sum92" placeholder="1 000" inputmode="numeric" maxlength="7" value="${esc(amount92)}"></label>
+ <label class="field92">Сумма в ₽<input id="sum92" placeholder="1 000" inputmode="numeric" maxlength="10" value="${esc(amount92)}"></label>
  ${button('lookup','Проверить получателя')}${button('sync','Обновить',true)}`}
  ${live92&&d?.history?.length?'<h2>Последние переводы</h2>'+d.history.map(x=>`<div class="wpr"><span>${x.value>0?'От':'Кому'} ${x.other?'@'+esc(x.other):'игрок без имени'}<small style="display:block" class="sub">${new Date(x.ts).toLocaleString('ru-RU')}</small></span><b class="${x.value>0?'pos':'neg'}">${x.value>0?'+':''}${fm(x.value)}</b></div>`).join(''):''}`
 }
