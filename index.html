@@ -3384,7 +3384,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.1.8';
+const BUILD='5.1.9';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -7485,11 +7485,7 @@ drawPhone=function(c,it,side,cx,cy,h,ang,r,on){
   c.fillStyle='#050507';c.fillRect(-w,-h,2*w,2*h);
   const s=h*.016,sx=-w/2+b+s,sy=-h/2+b+s,sw=w-2*(b+s),shh=h-2*(b+s);
   c.save();c.beginPath();c.roundRect(sx,sy,sw,shh,R*.78);c.clip();
-  if(on){const hu=sdOf(it)%360,base=`hsl(${hu},28%,16%)`;c.fillStyle=base;c.fillRect(sx,sy,sw,shh);
-   const g1=c.createLinearGradient(sx,sy,sx+sw,sy+shh);g1.addColorStop(0,`hsl(${hu},45%,70%)`);g1.addColorStop(1,`hsl(${hu+30},35%,38%)`);c.fillStyle=g1;
-   c.beginPath();c.moveTo(sx+sw*.55,sy);c.bezierCurveTo(sx+sw*.2,sy+shh*.35,sx+sw*1.1,sy+shh*.55,sx+sw*.95,sy+shh);c.lineTo(sx+sw,sy+shh);c.lineTo(sx+sw,sy);c.fill();
-   c.fillStyle=`hsla(${hu+200},30%,8%,.85)`;c.beginPath();c.arc(sx-sw*.05,sy+shh*.52,sw*.42,0,7);c.fill();
-   const g2=c.createLinearGradient(sx,sy+shh*.4,sx+sw,sy+shh*.8);g2.addColorStop(0,`hsla(${hu},50%,80%,.0)`);g2.addColorStop(.5,`hsla(${hu},50%,80%,.55)`);g2.addColorStop(1,`hsla(${hu},50%,80%,0)`);c.strokeStyle=g2;c.lineWidth=sw*.05;c.beginPath();c.moveTo(sx,sy+shh*.38);c.quadraticCurveTo(sx+sw*.6,sy+shh*.55,sx+sw*.85,sy+shh*1.05);c.stroke();
+  if(on){wall91(c,sx,sy,sw,shh,it,r);
    c.fillStyle='rgba(255,255,255,.92)';c.textAlign='center';c.textBaseline='alphabetic';c.font=`600 ${h*.02}px Inter,Arial`;c.fillText(typeof DATE!=='undefined'?DATE:'',0,sy+shh*.1);c.font=`300 ${h*.08}px Inter,Arial`;c.fillText(`${9+(sdOf(it)%12)}:${String(sdOf(it)%60).padStart(2,'0')}`,0,sy+shh*.19)
   }else{const g=c.createLinearGradient(sx,sy,sx,sy+shh);g.addColorStop(0,'#101217');g.addColorStop(1,'#07080a');c.fillStyle=g;c.fillRect(sx,sy,sw,shh)}
   const rg=c.createLinearGradient(sx,sy,sx+sw,sy+shh);rg.addColorStop(0,'rgba(255,255,255,.14)');rg.addColorStop(.38,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(sx,sy,sw,shh);
@@ -7642,6 +7638,29 @@ const _photo57=photo;photo=function(it,i,w){if(!it||!R57[it.cat]||(it.cat==='pho
 /* ---------- общие детали экранов ---------- */
 function qp57(c,P,u0,v0,u1,v1){const a=P(u0,v0),b=P(u1,v0),d=P(u1,v1),e=P(u0,v1);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath()}
 function bil57(A,B,C,D){return (u,v)=>[A[0]*(1-u)*(1-v)+B[0]*u*(1-v)+C[0]*u*v+D[0]*(1-u)*v,A[1]*(1-u)*(1-v)+B[1]*u*(1-v)+C[1]*u*v+D[1]*(1-u)*v]}
+/* 5.9.34: разные обои на экранах телефонов */
+function wall91(c,x,y,w,h,it,r0){const sd=sdOf(it),hu=sd%360,st=Math.floor(sd/7)%12;let q=sd%9973;const r=()=>{q=(q*16807+11)%2147483647;return q/2147483647};
+ const lin=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,cl])=>g.addColorStop(o,cl));return g};
+ const rad=(cx,cy,R,a,b)=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+ if(st===0){c.fillStyle=`hsl(${hu},28%,16%)`;c.fillRect(x,y,w,h);c.fillStyle=lin(x,y,x+w,y+h,[[0,`hsl(${hu},45%,70%)`],[1,`hsl(${hu+30},35%,38%)`]]);c.beginPath();c.moveTo(x+w*.55,y);c.bezierCurveTo(x+w*.2,y+h*.35,x+w*1.1,y+h*.55,x+w*.95,y+h);c.lineTo(x+w,y+h);c.lineTo(x+w,y);c.fill();c.fillStyle=`hsla(${hu+200},30%,8%,.85)`;c.beginPath();c.arc(x-w*.05,y+h*.52,w*.42,0,7);c.fill()}
+ else if(st===1){c.fillStyle=lin(x,y,x,y+h,[[0,`hsl(${hu},70%,62%)`],[1,`hsl(${hu+60},65%,45%)`]]);c.fillRect(x,y,w,h);for(let i=0;i<5;i++){const X=x+r()*w,Y=y+r()*h,R=w*(.35+r()*.4);c.fillStyle=rad(X,Y,R,`hsla(${hu+i*40},90%,70%,.7)`,`hsla(${hu+i*40},90%,60%,0)`);c.fillRect(x,y,w,h)}}
+ else if(st===2){c.fillStyle=lin(x,y,x,y+h,[[0,`hsl(${hu},60%,78%)`],[.6,`hsl(${hu+20},55%,62%)`],[1,`hsl(${hu+40},40%,40%)`]]);c.fillRect(x,y,w,h);c.fillStyle=`hsla(${hu+30},90%,92%,.9)`;c.beginPath();c.arc(x+w*.68,y+h*.36,w*.12,0,7);c.fill();
+  for(let l=0;l<4;l++){c.fillStyle=`hsl(${hu+200+l*8},${25+l*5}%,${48-l*10}%)`;c.beginPath();c.moveTo(x,y+h);let yy=y+h*(.5+l*.12);c.lineTo(x,yy);for(let k=0;k<=8;k++)c.lineTo(x+w*k/8,yy-h*(.03+r()*.09)+(k%2)*h*.05);c.lineTo(x+w,y+h);c.fill()}}
+ else if(st===3){c.fillStyle=`hsl(${hu},45%,18%)`;c.fillRect(x,y,w,h);for(let b=0;b<7;b++){c.fillStyle=`hsla(${hu+b*14},70%,${45+b*5}%,.55)`;c.beginPath();c.moveTo(x,y+h);const yy=y+h*(.3+b*.1);c.lineTo(x,yy);for(let k=0;k<=20;k++){const X=x+w*k/20;c.lineTo(X,yy+Math.sin(k*.6+b*1.3)*h*.03)}c.lineTo(x+w,y+h);c.fill()}}
+ else if(st===4){c.fillStyle=lin(x,y,x,y+h,[[0,'#04060f'],[1,`hsl(${hu+200},50%,14%)`]]);c.fillRect(x,y,w,h);for(let i=0;i<70;i++){c.fillStyle=`rgba(255,255,255,${.3+r()*.7})`;c.fillRect(x+r()*w,y+r()*h*.75,1.2,1.2)}
+  for(let b=0;b<3;b++){c.strokeStyle=`hsla(${140+b*40},90%,60%,.35)`;c.lineWidth=w*.12;c.beginPath();c.moveTo(x-w*.1,y+h*(.35+b*.07));c.bezierCurveTo(x+w*.3,y+h*(.15+b*.1),x+w*.6,y+h*(.5+b*.05),x+w*1.1,y+h*(.25+b*.08));c.stroke()}
+  c.fillStyle='#030409';c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+h*.85);for(let k=0;k<=10;k++)c.lineTo(x+w*k/10,y+h*(.8+r()*.06));c.lineTo(x+w,y+h);c.fill()}
+ else if(st===5){for(let i=0;i<10;i++){c.fillStyle=`hsl(${hu+i*9},60%,${30+i*5}%)`;c.beginPath();const a=-w+i*w*.35;c.moveTo(x+a,y+h);c.lineTo(x+a+w*.35,y+h);c.lineTo(x+a+w*1.6,y);c.lineTo(x+a+w*1.25,y);c.fill()}}
+ else if(st===6){c.fillStyle=`hsl(${hu},35%,10%)`;c.fillRect(x,y,w,h);for(let i=0;i<18;i++){const X=x+r()*w,Y=y+r()*h,R=w*(.05+r()*.16);c.fillStyle=rad(X,Y,R,`hsla(${hu+r()*80},90%,70%,${.35+r()*.4})`,`hsla(${hu},90%,60%,0)`);c.beginPath();c.arc(X,Y,R,0,7);c.fill()}}
+ else if(st===7){c.fillStyle=`hsl(${hu},55%,88%)`;c.fillRect(x,y,w,h);for(let i=0;i<4;i++){c.fillStyle=`hsla(${hu+i*50},75%,${55+i*6}%,.85)`;c.beginPath();const cx=x+w*(r()),cy=y+h*(.2+i*.22);c.ellipse(cx,cy,w*(.4+r()*.3),h*(.12+r()*.08),r()*3,0,7);c.fill()}}
+ else if(st===8){c.fillStyle=lin(x,y,x+w,y+h,[[0,`hsl(${hu},65%,55%)`],[1,`hsl(${hu+150},60%,30%)`]]);c.fillRect(x,y,w,h);c.lineWidth=w*.02;for(let i=0;i<7;i++){c.strokeStyle=`hsla(${hu+i*20},90%,85%,${.15+i*.04})`;c.beginPath();c.arc(x+w*.5,y+h*.62,w*(.12+i*.09),0,7);c.stroke()}}
+ else if(st===9){c.fillStyle=lin(x,y,x,y+h,[[0,`hsl(${hu+220},60%,10%)`],[1,`hsl(${hu+260},45%,28%)`]]);c.fillRect(x,y,w,h);c.fillStyle='rgba(255,240,200,.85)';c.beginPath();c.arc(x+w*.3,y+h*.25,w*.07,0,7);c.fill();
+  for(let k=0;k<14;k++){const bw=w*(.06+r()*.08),bh=h*(.15+r()*.35),bx=x+w*k/13-bw/2;c.fillStyle=`hsl(${hu+230},30%,${8+r()*8}%)`;c.fillRect(bx,y+h-bh,bw,bh);for(let j=0;j<8;j++)if(r()<.5){c.fillStyle=`hsla(45,90%,70%,${.4+r()*.5})`;c.fillRect(bx+bw*(.2+r()*.6),y+h-bh+bh*r()*.9,bw*.1,bh*.02)}}}
+ else if(st===10){c.fillStyle=lin(x,y,x,y+h*.6,[[0,`hsl(${(hu%60)+260},55%,40%)`],[.6,'hsl(20,90%,60%)'],[1,'hsl(40,95%,70%)']]);c.fillRect(x,y,w,h*.6);c.fillStyle='hsl(45,100%,80%)';c.beginPath();c.arc(x+w*.5,y+h*.58,w*.14,0,7);c.fill();
+  c.fillStyle=lin(x,y+h*.6,x,y+h,[[0,'hsl(210,50%,35%)'],[1,'hsl(220,55%,14%)']]);c.fillRect(x,y+h*.6,w,h*.4);for(let i=0;i<9;i++){c.fillStyle='rgba(255,210,140,.5)';c.fillRect(x+w*(.35+r()*.3),y+h*(.62+i*.035),w*(.05+r()*.2),h*.005)}}
+ else{c.fillStyle='#07080c';c.fillRect(x,y,w,h);const px=x+w*.55,py=y+h*.68,R=w*.55;c.fillStyle=rad(px-R*.3,py-R*.3,R*1.2,`hsl(${hu},60%,60%)`,`hsl(${hu+30},50%,10%)`);c.beginPath();c.arc(px,py,R,0,7);c.fill();
+  c.strokeStyle=`hsla(${hu+40},70%,80%,.5)`;c.lineWidth=w*.012;c.beginPath();c.ellipse(px,py,R*1.5,R*.3,-.3,0,7);c.stroke();for(let i=0;i<40;i++){c.fillStyle='rgba(255,255,255,.8)';c.fillRect(x+r()*w,y+r()*h*.5,1,1)}}
+ if(st!==0&&st!==4&&st!==6&&st!==9&&st!==11){c.fillStyle=lin(x,y,x,y+h*.3,[[0,'rgba(0,0,0,.25)'],[1,'rgba(0,0,0,0)']]);c.fillRect(x,y,w,h*.3)}}
 function wallp57(c,x,y,w,h,hue,r){c.fillStyle=lg57(c,x,y,x+w,y+h,[[0,`hsl(${hue},55%,62%)`],[.55,`hsl(${hue+40},45%,40%)`],[1,`hsl(${hue+80},50%,22%)`]]);c.fillRect(x,y,w,h);
  for(let i=0;i<4;i++){const X=x+r()*w,Y=y+r()*h,R=Math.max(w,h)*(.2+r()*.3);c.fillStyle=rg57(c,X,Y,0,R,[[0,`hsla(${hue+i*35},80%,72%,.45)`],[1,`hsla(${hue+i*35},80%,60%,0)`]]);c.fillRect(x,y,w,h)}
  c.strokeStyle=`hsla(${hue},70%,85%,.35)`;c.lineWidth=h*.03;c.beginPath();c.moveTo(x,y+h*.75);c.bezierCurveTo(x+w*.3,y+h*.45,x+w*.6,y+h*.95,x+w,y+h*.55);c.stroke()}
@@ -8662,7 +8681,7 @@ function crTick72(){const g=bag51(),c=g.cr72;if(!c||c.done){clearInterval(crT72)
  const m=crM72(Date.now()-c.start);
  if(m>=c.cp){c.done=1;c.m=c.cp;g.msg72='💥 Ракета взорвалась на x'+c.cp.toFixed(2)+' · −'+fm(c.bet);won72(g,0,c.bet);op72(-c.bet,'Краш');clearInterval(crT72);crT72=0;save();if(cur==='cards')render();return}
  const e=document.getElementById('crm72');if(e){e.textContent='x'+m.toFixed(2);const r=document.getElementById('crr72');if(r)r.style.transform=`translate(${Math.min(250,(m-1)*55)}px,${-Math.min(150,(m-1)*36)}px) rotate(-35deg)`;const b=document.getElementById('crb72');if(b)b.textContent='Забрать '+fm(Math.round(c.bet*m))}c.shown=m}
-const mMul72=(k,m)=>{let x=1;for(let i=0;i<k;i++)x*=(25-i)/(25-m-i);return Math.floor(x*.97*100)/100};
+const mMul72=(k,m)=>{let x=1;for(let i=0;i<k;i++)x*=(25-i)/(25-m-i);return Math.floor(x*.88*100)/100};
 function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.cr72&&!g.cr72.done)||(g.mn72&&!g.mn72.done);
  const tabs=`<div class="chips55 cas72">${[['21','🃏 21'],['roul','🎡 Рулетка'],['slot','🎰 Слоты'],['crash','🚀 Краш'],['mines','💣 Мины'],['dice','🎲 Кости']].map(([k,n])=>`<button class="${casTab72===k?'on':''}" data-plus="b_cas72" data-key="${k}">${n}</button>`).join('')}</div>`;
  const head=`<div class="card">${bStats([fm(S.money),'Баланс'],[fm(g.st72?g.st72.best:0),'Лучший выигрыш'],[g.st72?g.st72.games:0,'Игр сыграно'])}${bNote('Ставки списываются с баланса. На дистанции казино всегда в плюсе — играй на то, что не жалко.')}</div>`;
@@ -8671,11 +8690,11 @@ function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.c
  let body='';
  if(casTab72==='roul'){const r=g.rl72,spin=r&&Date.now()<r.at+3200;
   body=wheel72(g.rlDeg72||0)+`<div class="msg72">${spin?'Шарик крутится…':r?`Выпало <b style="color:${r.res===0?'#30d158':RED72.has(r.res)?'#ff6b5e':'#fff'}">${r.res}</b> · ${r.win?'выигрыш +'+fm(r.win-r.bet):'мимо −'+fm(r.bet)}`:'Выбери, на что ставишь'}</div>`+bets+
-  `<div class="rlb72">${[['red','Красное ×2','#d33a2c'],['black','Чёрное ×2','#2a2d33'],['even','Чётное ×2'],['odd','Нечётное ×2'],['low','1–18 ×2'],['high','19–36 ×2'],['d1','1–12 ×3'],['d2','13–24 ×3'],['d3','25–36 ×3'],['zero','Зеро ×36','#1f9d55']].map(([k,n,c])=>`<button data-plus="b_rl72" data-key="${k}" ${spin||S.money<b?'disabled':''} style="${c?'background:'+c+';color:#fff':''}">${n}</button>`).join('')}</div>`}
+  `<div class="rlb72">${[['red','Красное ×1.9','#d33a2c'],['black','Чёрное ×1.9','#2a2d33'],['even','Чётное ×1.9'],['odd','Нечётное ×1.9'],['low','1–18 ×1.9'],['high','19–36 ×1.9'],['d1','1–12 ×2.7'],['d2','13–24 ×2.7'],['d3','25–36 ×2.7'],['zero','Зеро ×2.70','#1f9d55']].map(([k,n,c])=>`<button data-plus="b_rl72" data-key="${k}" ${spin||S.money<b?'disabled':''} style="${c?'background:'+c+';color:#fff':''}">${n}</button>`).join('')}</div>`}
  else if(casTab72==='slot'){const s=g.sl72,now=Date.now();
   body=`<div class="slot72">${[0,1,2].map(i=>{const stop=s?s.at+900+i*450:0;return now<stop?`<div class="reel72 sp"><div>${SY72.concat(SY72).map(x=>`<span>${x}</span>`).join('')}</div></div>`:`<div class="reel72"><span>${SY72[s?s.res[i]:[6,6,6][i]]}</span></div>`}).join('')}</div>`+
-  `<div class="msg72">${s&&now<s.at+1900?'Крутим…':s?(s.win>s.bet?'Выигрыш +'+fm(s.win-s.bet)+' 🎉':s.win?'Пара — ставка вернулась':'Ничего не выпало · −'+fm(s.bet)):'Три одинаковых — выигрыш'}</div>`+bets+betaButton('sl72','Крутить · '+fm(b),'','',S.money<b||(s&&now<s.at+1900))+
-  `<div class="pay72">${SY72.map((x,i)=>`<span>${x}${x}${x} ×${SP72[i]}</span>`).reverse().join('')}<span>Любая пара — возврат ставки</span></div>`}
+  `<div class="msg72">${s&&now<s.at+1900?'Крутим…':s?(s.win>s.bet?'Выигрыш +'+fm(s.win-s.bet)+' 🎉':s.win?'Пара — вернулось '+fm(s.win):'Ничего не выпало · −'+fm(s.bet)):'Три одинаковых — выигрыш'}</div>`+bets+betaButton('sl72','Крутить · '+fm(b),'','',S.money<b||(s&&now<s.at+1900))+
+  `<div class="pay72">${SY72.map((x,i)=>`<span>${x}${x}${x} ×${SP72[i]}</span>`).reverse().join('')}<span>Любая пара — возврат 85% ставки</span></div>`}
  else if(casTab72==='crash'){const c=g.cr72,live=c&&!c.done,m=live?crM72(Date.now()-c.start):c?c.m:1;
   body=`<div class="cr72"><div class="crg72"></div><div id="crr72" class="crr72" style="transform:translate(${live?Math.min(250,(m-1)*55):0}px,${live?-Math.min(150,(m-1)*36):0}px) rotate(-35deg)">${c&&c.done&&!c.out?'💥':'🚀'}</div><div id="crm72" class="crm72 ${c&&c.done&&!c.out?'bad':''}">x${(c&&c.done?(c.out||c.m):m).toFixed(2)}</div></div>`+
   (live?`<button class="btn g w bbtn" id="crb72" data-plus="b_crOut72">Забрать ${fm(Math.round(c.bet*m))}</button>`:bets+betaButton('cr72','Запустить ракету · '+fm(b),'','',S.money<b))+bNote('Множитель растёт, пока ракета летит. Успей забрать выигрыш до взрыва.')}
@@ -8686,17 +8705,17 @@ function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.c
   (live?(n.open.length?`<button class="btn g w bbtn" data-plus="b_mineOut72">Забрать ${fm(Math.round(n.bet*mul))}</button>`:bNote('Открой первую клетку')):`<div class="bet72"><span>Мин</span>${[3,5,10].map(v=>`<button class="${mc===v?'on':''}" data-plus="b_mc72" data-key="${v}">${v}</button>`).join('')}</div>`+bets+betaButton('mn72','Начать · '+fm(b),'','',S.money<b))}
  else if(casTab72==='dice'){const d=g.dc72,F=['⚀','⚁','⚂','⚃','⚄','⚅'];
   body=`<div class="dice72">${d?`<span>${F[d.a-1]}</span><span>${F[d.b-1]}</span>`:'<span>⚄</span><span>⚁</span>'}</div><div class="msg72">${d?'Сумма '+(d.a+d.b)+' · '+(d.win?'выигрыш +'+fm(d.win-d.bet):'мимо −'+fm(d.bet)):'Угадай сумму двух кубиков'}</div>`+bets+
-  `<div class="rlb72 d3">${[['lo','Меньше 7 ×2.3'],['seven','Ровно 7 ×5.5'],['hi','Больше 7 ×2.3']].map(([k,t])=>`<button data-plus="b_dc72" data-key="${k}" ${S.money<b?'disabled':''}>${t}</button>`).join('')}</div>`}
+  `<div class="rlb72 d3">${[['lo','Меньше 7 ×2.1'],['seven','Ровно 7 ×5'],['hi','Больше 7 ×2.1']].map(([k,t])=>`<button data-plus="b_dc72" data-key="${k}" ${S.money<b?'disabled':''}>${t}</button>`).join('')}</div>`}
  else{const r=g.bj72,live=r&&!r.msg;
   body=`<div class="felt51"><div class="row sb2"><b>Дилер</b><span>${r?(live?'?':count51(r.house)):''}</span></div>${drawHand51(r?r.house:[],live)}<div class="score51">${r?.msg||'Двадцать одно'}</div>${drawHand51(r?r.hand:[],false)}<div class="row sb2"><b>Ты</b><span>${r?count51(r.hand):''}</span></div></div>`+
   (live?`<div class="bpair">${betaButton('bjHit72','Ещё карту')}${betaButton('bjStand72','Хватит','','s')}</div>`:bets+betaButton('bjDeal72','Раздать · '+fm(b),'','',S.money<b))+
-  bNote('Собери больше очков, чем дилер, не перебрав 21. Победа ×2, блэкджек с раздачи ×2.5, ничья — ставка возвращается.')}
+  bNote('Собери больше очков, чем дилер, не перебрав 21. Победа ×1.85, блэкджек с раздачи ×2.2, ничья — ставка возвращается.')}
  return tabs+head+(casTab72==='21'?'':msg)+body}
 const _cv72=cardsView;cardsView=casino72;
 const take72=b=>{if(S.money<b){betaErr('Не хватает денег');return false}S.money-=b;return true};
 function bjEnd72(){const g=bag51(),r=g.bj72;if(!r||r.msg)return;const a=count51(r.hand),nat=a===21&&r.hand.length===2;
  if(a<=21&&!nat)while(count51(r.house)<17)r.house.push(r.deck.pop());const h=count51(r.house),hn=h===21&&r.house.length===2;
- const win=a>21?0:nat&&!hn?Math.floor(r.bet*2.5):a===h?r.bet:(h>21||a>h)?r.bet*2:0;pay72(win,r.bet,'21');won72(g,win,r.bet);
+ const win=a>21?0:nat&&!hn?Math.floor(r.bet*2.2):a===h?r.bet:(h>21||a>h)?Math.round(r.bet*1.85):0;pay72(win,r.bet,'21');won72(g,win,r.bet);
  r.msg=a>21?'Перебор · −'+fm(r.bet):nat&&!hn?'Блэкджек! +'+fm(win-r.bet):win>r.bet?'Победа · +'+fm(win-r.bet):win===r.bet?'Ничья · ставка вернулась':'Дилер выиграл · −'+fm(r.bet);if(win>r.bet)hap('ok')}
 Object.assign(plusActions,{
  b_cas72(k){casTab72=k;bag51().msg72='';render(1)},
@@ -8707,18 +8726,18 @@ Object.assign(plusActions,{
  b_bjStand72(){bjEnd72();betaDone()},
  b_rl72(k){const g=bag51(),b=bet72();if(g.rl72&&Date.now()<g.rl72.at+3200)return;if(!take72(b))return;
   const res=ri(0,36),hit={red:RED72.has(res),black:res&&!RED72.has(res),even:res&&res%2===0,odd:res%2===1,low:res>=1&&res<=18,high:res>=19,d1:res>=1&&res<=12,d2:res>=13&&res<=24,d3:res>=25,zero:res===0}[k];
-  const mult={zero:36,d1:3,d2:3,d3:3}[k]||2,win=hit?b*mult:0;later72(win,b,'Рулетка',3200);won72(g,win,b);
+  const mult={zero:30,d1:2.7,d2:2.7,d3:2.7}[k]||1.9,win=hit?b*mult:0;later72(win,b,'Рулетка',3200);won72(g,win,b);
   const a=360/37,idx=RL72.indexOf(res),prev=g.rlDeg72||0,target=prev-(prev%360)-360*5-idx*a+(Math.random()-.5)*a*.6;
   g.rl72={res,bet:b,win,at:Date.now()};g.rlDeg72=target;save();render();
   const w=document.querySelector('.wheel72');if(w){w.style.transition='none';w.style.transform=`rotate(${prev}deg)`;w.getBoundingClientRect();requestAnimationFrame(()=>{w.style.transition='transform 3s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${target}deg)`})}
   setTimeout(()=>{if(cur==='cards'&&casTab72==='roul')render();if(win)hap('ok')},3250)},
  b_sl72(){const g=bag51(),b=bet72();if(g.sl72&&Date.now()<g.sl72.at+1900)return;if(!take72(b))return;
   const res=[sym72(Math.random()),sym72(Math.random()),sym72(Math.random())];let win=0;
-  if(res[0]===res[1]&&res[1]===res[2])win=b*SP72[res[0]];else if(res[0]===res[1]||res[1]===res[2]||res[0]===res[2])win=b;
+  if(res[0]===res[1]&&res[1]===res[2])win=b*SP72[res[0]];else if(res[0]===res[1]||res[1]===res[2]||res[0]===res[2])win=Math.round(b*.85);
   later72(win,b,'Слоты',1900);won72(g,win,b);g.sl72={res,bet:b,win,at:Date.now()};save();render();
   [900,1350,1950].forEach(t=>setTimeout(()=>{if(cur==='cards'&&casTab72==='slot')render()},t+20))},
  b_cr72(){const g=bag51(),b=bet72();if(g.cr72&&!g.cr72.done)return;if(!take72(b))return;
-  const u=Math.random(),cp=Math.max(1,Math.floor(96/(1-u))/100);g.msg72='';
+  const u=Math.random(),cp=Math.max(1,Math.floor(88/(1-u))/100);g.msg72='';
   g.cr72={bet:b,cp:Math.min(cp,200),start:Date.now(),done:0};save();render();clearInterval(crT72);crT72=setInterval(crTick72,100)},
  b_crOut72(){const g=bag51(),c=g.cr72;if(!c||c.done)return;const m=crM72(Date.now()-c.start);if(m>=c.cp)return crTick72();
   const mm=Math.min(m,c.shown||m);const win=Math.round(c.bet*mm);c.done=1;c.out=mm;pay72(win,c.bet,'Краш');won72(g,win,c.bet);g.msg72='✅ Забрал на x'+mm.toFixed(2)+' · +'+fm(win-c.bet);clearInterval(crT72);crT72=0;hap('ok');save();render()},
@@ -8728,7 +8747,7 @@ Object.assign(plusActions,{
  b_mine72(k){const g=bag51(),n=g.mn72,i=+k;if(!n||n.done||n.open.includes(i))return;
   if(n.mines.includes(i)){n.done=1;n.msg='💣 Мина! −'+fm(n.bet);won72(g,0,n.bet);op72(-n.bet,'Мины');hap('err')}else{n.open.push(i);if(n.open.length>=25-n.m)return plusActions.b_mineOut72()}save();render()},
  b_mineOut72(){const g=bag51(),n=g.mn72;if(!n||n.done||!n.open.length)return;const win=Math.round(n.bet*mMul72(n.open.length,n.m));n.done=1;pay72(win,n.bet,'Мины');won72(g,win,n.bet);n.msg='✅ Забрал +'+fm(win-n.bet);hap('ok');save();render()},
- b_dc72(k){const g=bag51(),b=bet72();if(!take72(b))return;const a=ri(1,6),c=ri(1,6),s=a+c,hit=k==='lo'?s<7:k==='hi'?s>7:s===7,win=hit?Math.round(b*(k==='seven'?5.5:2.3)):0;
+ b_dc72(k){const g=bag51(),b=bet72();if(!take72(b))return;const a=ri(1,6),c=ri(1,6),s=a+c,hit=k==='lo'?s<7:k==='hi'?s>7:s===7,win=hit?Math.round(b*(k==='seven'?5:2.1)):0;
   pay72(win,b,'Кости');won72(g,win,b);g.dc72={a,b:c,bet:b,win};save();render()}
 });
 
@@ -9699,6 +9718,129 @@ try{(function(){const home=$('home');let P=null;
    if(p.k&&APPS[p.k]!==undefined||p.k==='sleep'||p.k==='msg'){try{openApp(p.k,p.el.querySelector('.ic')||p.el)}catch(e){}}},260)},true);
  window.addEventListener('pointercancel',()=>{P=null;clear()},true);
  const st=document.createElement('style');st.textContent='#home .ai.pr88 .ic{transform:scale(.9);filter:brightness(.85);transition:transform .08s,filter .08s}';document.head.appendChild(st)})()}catch(e){console.error('v88',e)}
+
+/* ---------- 5.9.32: новые телефоны — складные, Xiaomi 18, Huawei Pura/nova, POCO, OnePlus, vivo, Infinix, OPPO, LG, Motorola ---------- */
+try{
+const NEW89=[
+ /* Samsung складные */
+ {n:'Samsung Galaxy Z Flip 5',u:24000,k:'flip',c:['#c9d8ec','#2a2c31','#e3d7f0','#cfe3c9']},
+ {n:'Samsung Galaxy Z Flip 6',u:33000,k:'flip',c:['#9fc0e8','#f0e9c0','#2a2c31','#c9e3c9']},
+ {n:'Samsung Galaxy Z Fold 5',u:42000,k:'duo',ar:.72,c:['#cfd6e3','#25282e','#ece5d6']},
+ {n:'Samsung Galaxy Z Fold 6',u:57000,k:'duo',ar:.72,c:['#2a2c31','#e8c9cf','#d7dde8']},
+ /* Xiaomi */
+ {n:'Xiaomi 18',u:42000,k:'sq3',c:['#1c1d21','#f2f2f4','#a9c6e8','#c9e0c9']},
+ {n:'Xiaomi 18 Pro',u:51000,k:'sq3',c:['#1c1d21','#e9e4da','#6f8fb5']},
+ {n:'Xiaomi 18 Pro Max',u:60000,k:'sq3',c:['#1c1d21','#e9e4da','#3d5a43']},
+ {n:'Xiaomi 13 Lite 5G',u:10800,k:'vplate',c:['#1f2128','#b9d3ec','#f0c9d6']},
+ {n:'Xiaomi Mi Mix Alpha',u:90000,k:'r4',c:['#2a2c31','#c9a86a']},
+ /* Huawei */
+ {n:'Huawei Mate XT (тройное сложение)',u:120000,k:'duo',ar:.72,c:['#2a2c31','#b8343a']},
+ {n:'Huawei Pura 70',u:21000,k:'rcirc',c:['#1c1d21','#f2f1ee','#9fc8e0']},
+ {n:'Huawei Pura 70 Pro',u:30000,k:'rcirc',c:['#1c1d21','#f2f1ee','#e3d0b0']},
+ {n:'Huawei Pura 70 Ultra',u:42000,k:'rcirc',c:['#1c1d21','#2e5a43','#e3d0b0']},
+ {n:'Huawei Pura 80 Pro',u:45000,k:'rcirc',c:['#1c1d21','#e9e4da','#c9a86a']},
+ {n:'Huawei Pura 80 Ultra',u:60000,k:'rcirc',c:['#1c1d21','#c9a86a']},
+ {n:'Huawei P60 Pro',u:21000,k:'rcirc',c:['#f2efe8','#1c1d21']},
+ {n:'Huawei nova Y72',u:6000,k:'r4',c:['#1f2128','#c9d8ec']},
+ {n:'Huawei nova 11',u:9000,k:'vpill',c:['#1f2128','#b8e0c9','#f2f1ee']},
+ {n:'Huawei nova 12',u:12000,k:'vpill',c:['#1f2128','#f2f1ee','#c9b8e6']},
+ {n:'Huawei nova 13',u:15600,k:'vpill',c:['#1f2128','#e8c9cf','#f2f1ee']},
+ {n:'Huawei nova 13 Pro',u:19800,k:'vring',c:['#1f2128','#c9b8e6','#f2f1ee']},
+ /* POCO */
+ {n:'POCO C65',u:4200,k:'r4',c:['#1f2128','#b8d0ec']},
+ {n:'POCO M6 Pro',u:7800,k:'poco',c:['#1f2128','#6f8fb5']},
+ {n:'POCO X5 5G',u:8400,k:'hon',c:['#1f2128','#2e7d5e','#2b5ea8']},
+ {n:'POCO F6',u:18000,k:'hon',c:['#1f2128','#e8e6e1']},
+ {n:'POCO X7 Pro',u:17000,k:'poco',c:['#1f2128','#f0c43a']},
+ /* OnePlus */
+ {n:'OnePlus 10 Pro',u:15000,k:'op12',c:['#1b1d22','#3e7d5e']},
+ {n:'OnePlus 12R',u:18000,k:'op12',c:['#1b1d22','#8fb4d9']},
+ {n:'OnePlus 13',u:33000,k:'op12',c:['#1b1d22','#e8e6e1','#2b3f5c']},
+ {n:'OnePlus Nord CE 4',u:10800,k:'vpill',c:['#1e2024','#9fd3b8']},
+ {n:'OnePlus Open',u:48000,k:'duo',ar:.72,c:['#2a3a33','#1b1d22']},
+ /* vivo */
+ {n:'vivo Y28',u:5400,k:'vpill',c:['#1d1f24','#cfe6f2']},
+ {n:'vivo V40',u:15000,k:'vpill',c:['#1c1d22','#c9b8e6','#e8e6e1']},
+ {n:'vivo X200',u:30000,k:'vring',c:['#1c1d21','#e9e4da','#38506b']},
+ {n:'vivo X Fold 3 Pro',u:54000,k:'duo',ar:.72,c:['#1c1d21','#e9e4da']},
+ /* Infinix */
+ {n:'Infinix Hot 40',u:4800,k:'vplate',c:['#1f2128','#c9a86a','#9fc8e0']},
+ {n:'Infinix Note 40 Pro',u:9000,k:'vplate',c:['#1f2128','#3e7d5e','#e8c870']},
+ {n:'Infinix GT 20 Pro',u:12000,k:'r4',c:['#1f2128','#c0c3c9']},
+ {n:'Infinix Zero 40',u:15000,k:'vplate',c:['#1f2128','#e8e6e1','#6f8f6a']},
+ /* OPPO */
+ {n:'OPPO A98',u:9000,k:'r4',c:['#1f2128','#9ec7e6']},
+ {n:'OPPO Reno 12',u:15000,k:'vpill',c:['#22252c','#e7ddd0','#c9b8e6']},
+ {n:'OPPO Find N3 Flip',u:27000,k:'flip',c:['#e9c9a8','#1c1d21','#e8c9cf']},
+ {n:'OPPO Find N3',u:48000,k:'duo',ar:.72,c:['#2a3a33','#e9e4da','#1c1d21']},
+ /* LG */
+ {n:'LG K61',u:2400,k:'r4',c:['#1f2128','#e8e6e1']},
+ {n:'LG G8 ThinQ',u:5400,k:'s21',c:['#1f2128','#c9302c','#2b4f8a']},
+ {n:'LG Velvet',u:6000,k:'vplate',c:['#e8e6e1','#3a5f4c','#c9b8e6']},
+ {n:'LG V60 ThinQ',u:7200,k:'s21',c:['#2b4f8a','#e8e6e1']},
+ {n:'LG Wing',u:15000,k:'r4',c:['#1f2128','#e8e6e1']},
+ /* Motorola */
+ {n:'Motorola Moto G54',u:5400,k:'r4',c:['#1f2128','#9ec7e6','#b8d6b0']},
+ {n:'Motorola Moto G84',u:7800,k:'r4',c:['#1f2128','#c9302c','#9ec7e6']},
+ {n:'Motorola Edge 40',u:10800,k:'vpill',c:['#1f2128','#e0b2a8','#7fa88f']},
+ {n:'Motorola Edge 50 Pro',u:15000,k:'vpill',c:['#1f2128','#e8e6e1','#c9b8e6']},
+ {n:'Motorola Razr 50',u:21000,k:'flip',c:['#e7d6b8','#2a2c31','#9ec7e6']},
+ {n:'Motorola Razr 50 Ultra',u:33000,k:'flip',c:['#2e5a43','#e0a6b4','#e9c9a8']}];
+for(const m of NEW89){if(M.phone.some(x=>x.n===m.n))continue;const o={n:m.n,b:Math.round(m.u/condF(80)/100)*100,k:m.k,f:'punch',c:m.c};if(m.ar)o.ar=m.ar;M.phone.push(o);PL[o.n]=o}
+/* раскладушка: внешний экран сверху и петля посередине */
+const _cams89=cams56;cams56=function(c,k,col,w,h,o){if(k!=='flip')return _cams89(c,k,col,w,h,o);
+ const ox=-w/2,oy=-h/2,r=o.r,L=(x,y,R)=>lens56(c,x,y,R,{crack:o.crack&&r()<.7,r,ring:dk(col,.15)});
+ const px=ox+w*.05,py=oy+h*.025,pw=w*.9,ph=h*.42;
+ c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=w*.04;c.fillStyle='#0b0c0f';rr57(c,px,py,pw,ph,w*.09);c.fill();c.restore();
+ c.save();rr57(c,px+w*.02,py+w*.02,pw-w*.04,ph-w*.04,w*.075);c.clip();c.fillStyle=lg57(c,px,py,px+pw,py+ph,[[0,'#1c2533'],[1,'#0d1118']]);c.fillRect(px,py,pw,ph);
+ t57(c,'12:30',px+pw*.62,py+ph*.62,ph*.13,'rgba(255,255,255,.85)',{al:'center'});c.restore();
+ L(ox+w*.22,py+ph*.2,w*.1);L(ox+w*.22,py+ph*.5,w*.1);flash56(c,ox+w*.38,py+ph*.2,w*.03);
+ const hy=oy+h*.5;c.fillStyle=lg57(c,0,hy-h*.012,0,hy+h*.012,[[0,'rgba(0,0,0,0)'],[.4,hx57(dk(col,.35),.8)],[.5,'rgba(255,255,255,.35)'],[.6,hx57(dk(col,.35),.8)],[1,'rgba(0,0,0,0)']]);c.fillRect(ox,hy-h*.012,w,h*.024)};
+}catch(e){console.error('v89',e)}
+
+/* ---------- 5.9.33: у каждого складного свой вид в раскрытом состоянии ---------- */
+try{
+const FST90={
+ sfold:{ar:.9,cr:[.5],ico:'c',cols:4,rows:5,frame:'#2b2e35',nav:1,hueA:205,punch:[.78,.06]},
+ mxt:{ar:.58,cr:[1/3,2/3],ico:'h',cols:3,rows:4,frame:'#3a2a1c',gold:1,hueA:12,punch:[.9,.06]},
+ open:{ar:.86,cr:[.5],ico:'c',cols:3,rows:5,frame:'#30343b',hueA:150,punch:[.25,.06]},
+ xfold:{ar:.86,cr:[.5],ico:'s',cols:3,rows:5,frame:'#25272c',hueA:265,punch:[.75,.07]},
+ n3:{ar:.86,cr:[.5],ico:'c',cols:3,rows:4,frame:'#2a2d33',hueA:30,punch:[.75,.06],big:1}};
+const SM90={'Samsung Galaxy Z Fold 5':'sfold','Samsung Galaxy Z Fold 6':'sfold','Huawei Mate XT (тройное сложение)':'mxt','OnePlus Open':'open','vivo X Fold 3 Pro':'xfold','OPPO Find N3':'n3'};
+function fold90(c,it,U,ang,r,st){const s=FST90[st],col=pcol(it),hu=(s.hueA+sdOf(it)%40)%360;
+ const W=U*(s.ar<.7?1.38:1.12),H=W*s.ar,R=U*(st==='mxt'?.03:.045),b=U*.011;c.save();c.rotate(ang);
+ c.fillStyle=s.gold?lg57(c,-W/2,0,W/2,0,[[0,'#6b4a26'],[.05,'#e4c48a'],[.5,'#b8935a'],[.95,'#e4c48a'],[1,'#6b4a26']]):lg57(c,-W/2,0,W/2,0,[[0,dk(col,.35)],[.04,lt(col,.25)],[.5,col],[.96,lt(col,.2)],[1,dk(col,.4)]]);rr57(c,-W/2,-H/2,W,H,R);c.fill();
+ c.fillStyle='#050507';rr57(c,-W/2+b,-H/2+b,W-2*b,H-2*b,R-b);c.fill();const g=U*.014,sx=-W/2+b+g,sy=-H/2+b+g,sw=W-2*(b+g),sh=H-2*(b+g);
+ c.save();rr57(c,sx,sy,sw,sh,R*.6);c.clip();
+ if(st==='sfold'){c.fillStyle=lg57(c,sx,sy,sx+sw,sy+sh,[[0,`hsl(${hu},70%,58%)`],[.5,`hsl(${hu+30},60%,35%)`],[1,`hsl(${hu+60},55%,18%)`]]);c.fillRect(sx,sy,sw,sh);
+  for(let q=0;q<5;q++){c.fillStyle=`hsla(${hu+q*12},80%,75%,.18)`;c.beginPath();c.arc(sx+sw*(.2+q*.18),sy+sh*(.9-q*.08),sw*(.25-q*.03),0,7);c.fill()}}
+ else if(st==='mxt'){const gg=lg57(c,sx,sy,sx,sy+sh,[[0,'#1a1410'],[.5,`hsl(${hu},45%,28%)`],[1,'#0c0a08']]);c.fillStyle=gg;c.fillRect(sx,sy,sw,sh);
+  c.strokeStyle='rgba(228,196,138,.35)';c.lineWidth=sh*.006;for(let q=0;q<9;q++){c.beginPath();c.moveTo(sx,sy+sh*(.2+q*.08));c.bezierCurveTo(sx+sw*.3,sy+sh*(.05+q*.09),sx+sw*.7,sy+sh*(.45+q*.05),sx+sw,sy+sh*(.25+q*.07));c.stroke()}}
+ else wallp57(c,sx,sy,sw,sh,hu,r);
+ /* виджет часов */
+ const big=s.big||st==='sfold';t57(c,`${9+sdOf(it)%12}:${String(sdOf(it)%60).padStart(2,'0')}`,sx+sw*(st==='mxt'?.17:.25),sy+sh*(big?.16:.1),sh*(big?.11:.07),'#fff',{al:'center',w:300});
+ /* иконки на каждой панели */
+ const P=s.cr.length+1,pw=sw/P;
+ for(let pn=0;pn<P;pn++)for(let a=0;a<s.rows;a++)for(let q=0;q<s.cols;q++){if(pn===0&&a<(big?2:1)&&q<2)continue;
+  const cell=pw/(s.cols+.6),isz=Math.min(cell*.62,sh/(s.rows+2)*.62),x=sx+pw*pn+pw*.08+q*cell+(cell-isz)/2,y=sy+sh*.1+a*(sh*.8/(s.rows+.4));
+  const hh=(hu+pn*70+a*37+q*61)%360;c.fillStyle=`hsl(${hh},${st==='mxt'?50:65}%,${50+(q%3)*7}%)`;
+  if(s.ico==='c'){c.beginPath();c.arc(x+isz/2,y+isz/2,isz/2,0,7);c.fill()}else if(s.ico==='h'){rr57(c,x,y,isz,isz,isz*.32);c.fill();c.strokeStyle='rgba(228,196,138,.55)';c.lineWidth=isz*.05;c.stroke()}else{rr57(c,x,y,isz,isz,isz*.18);c.fill()}
+  c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(x+isz/2,y+isz/2,isz*.16,0,7);c.fill();c.fillStyle='rgba(255,255,255,.65)';c.fillRect(x+isz*.1,y+isz*1.1,isz*.8,isz*.09)}
+ /* низ: навигация Samsung или полоска жестов */
+ if(s.nav){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=sh*.006;const ny=sy+sh*.955;[[.4,'|||'],[.5,'o'],[.6,'<']].forEach(([fx,k])=>{const x=sx+sw*fx;c.beginPath();if(k==='o')rr57(c,x-sh*.014,ny-sh*.014,sh*.028,sh*.028,sh*.008);else if(k==='<'){c.moveTo(x+sh*.008,ny-sh*.015);c.lineTo(x-sh*.008,ny);c.lineTo(x+sh*.008,ny+sh*.015)}else for(let z=-1;z<=1;z++){c.moveTo(x+z*sh*.012,ny-sh*.013);c.lineTo(x+z*sh*.012,ny+sh*.013)}c.stroke()})}
+ else{c.fillStyle='rgba(255,255,255,.7)';rr57(c,sx+sw*.42,sy+sh*.955,sw*.16,sh*.012,sh*.006);c.fill()}
+ /* сгибы */
+ for(const f of s.cr){const x=sx+sw*f;c.fillStyle=lg57(c,x-sw*.015,0,x+sw*.015,0,[[0,'rgba(0,0,0,0)'],[.42,'rgba(0,0,0,.22)'],[.5,'rgba(255,255,255,.14)'],[.58,'rgba(0,0,0,.16)'],[1,'rgba(0,0,0,0)']]);c.fillRect(x-sw*.015,sy,sw*.03,sh)}
+ /* фронталка */
+ c.fillStyle='#000';c.beginPath();c.arc(sx+sw*s.punch[0],sy+sh*s.punch[1],sh*.016,0,7);c.fill();
+ glass57(c,sx,sy,sw,sh,.13);if(hasD(it,'scr'))crack57(c,sx,sy,sw,sh,r,2);c.restore();
+ c.fillStyle=s.gold?'#8a6a3a':dk(col,.3);c.fillRect(W/2-U*.002,-H*.25,U*.007,H*.14);c.restore()}
+
+/* сзади — сложенный телефон со своим блоком камер */
+const BK90={'Samsung Galaxy Z Fold 5':'s3','Samsung Galaxy Z Fold 6':'s3','Huawei Mate XT (тройное сложение)':'sq3','OnePlus Open':'op12','vivo X Fold 3 Pro':'vring','OPPO Find N3':'op12'};
+for(const n in BK90){const m=PL[n];if(m){m.k=BK90[n];delete m.ar}}
+const _rp90=R57.phone;R57.phone=(c,it,i,U,r,e)=>{const st=SM90[it.m];if(st&&i===0){fold90(c,it,U*.95,(e.pq?0:e.rot*.4)+(r()-.5)*.3,r,st);return}return _rp90(c,it,i,U,r,e)};
+}catch(e){console.error('v90',e)}
 
 /* ---------- APK: покупки через бота ---------- */
 try{if(/PerekupAPK/.test(navigator.userAgent)){
