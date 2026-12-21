@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.34-beta';
+const BUILD='5.9.35-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -8658,7 +8658,7 @@ function crTick72(){const g=bag51(),c=g.cr72;if(!c||c.done){clearInterval(crT72)
  const m=crM72(Date.now()-c.start);
  if(m>=c.cp){c.done=1;c.m=c.cp;g.msg72='💥 Ракета взорвалась на x'+c.cp.toFixed(2)+' · −'+fm(c.bet);won72(g,0,c.bet);op72(-c.bet,'Краш');clearInterval(crT72);crT72=0;save();if(cur==='cards')render();return}
  const e=document.getElementById('crm72');if(e){e.textContent='x'+m.toFixed(2);const r=document.getElementById('crr72');if(r)r.style.transform=`translate(${Math.min(250,(m-1)*55)}px,${-Math.min(150,(m-1)*36)}px) rotate(-35deg)`;const b=document.getElementById('crb72');if(b)b.textContent='Забрать '+fm(Math.round(c.bet*m))}c.shown=m}
-const mMul72=(k,m)=>{let x=1;for(let i=0;i<k;i++)x*=(25-i)/(25-m-i);return Math.floor(x*.97*100)/100};
+const mMul72=(k,m)=>{let x=1;for(let i=0;i<k;i++)x*=(25-i)/(25-m-i);return Math.floor(x*.88*100)/100};
 function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.cr72&&!g.cr72.done)||(g.mn72&&!g.mn72.done);
  const tabs=`<div class="chips55 cas72">${[['21','🃏 21'],['roul','🎡 Рулетка'],['slot','🎰 Слоты'],['crash','🚀 Краш'],['mines','💣 Мины'],['dice','🎲 Кости']].map(([k,n])=>`<button class="${casTab72===k?'on':''}" data-plus="b_cas72" data-key="${k}">${n}</button>`).join('')}</div>`;
  const head=`<div class="card">${bStats([fm(S.money),'Баланс'],[fm(g.st72?g.st72.best:0),'Лучший выигрыш'],[g.st72?g.st72.games:0,'Игр сыграно'])}${bNote('Ставки списываются с баланса. На дистанции казино всегда в плюсе — играй на то, что не жалко.')}</div>`;
@@ -8667,11 +8667,11 @@ function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.c
  let body='';
  if(casTab72==='roul'){const r=g.rl72,spin=r&&Date.now()<r.at+3200;
   body=wheel72(g.rlDeg72||0)+`<div class="msg72">${spin?'Шарик крутится…':r?`Выпало <b style="color:${r.res===0?'#30d158':RED72.has(r.res)?'#ff6b5e':'#fff'}">${r.res}</b> · ${r.win?'выигрыш +'+fm(r.win-r.bet):'мимо −'+fm(r.bet)}`:'Выбери, на что ставишь'}</div>`+bets+
-  `<div class="rlb72">${[['red','Красное ×2','#d33a2c'],['black','Чёрное ×2','#2a2d33'],['even','Чётное ×2'],['odd','Нечётное ×2'],['low','1–18 ×2'],['high','19–36 ×2'],['d1','1–12 ×3'],['d2','13–24 ×3'],['d3','25–36 ×3'],['zero','Зеро ×36','#1f9d55']].map(([k,n,c])=>`<button data-plus="b_rl72" data-key="${k}" ${spin||S.money<b?'disabled':''} style="${c?'background:'+c+';color:#fff':''}">${n}</button>`).join('')}</div>`}
+  `<div class="rlb72">${[['red','Красное ×1.9','#d33a2c'],['black','Чёрное ×1.9','#2a2d33'],['even','Чётное ×1.9'],['odd','Нечётное ×1.9'],['low','1–18 ×1.9'],['high','19–36 ×1.9'],['d1','1–12 ×2.7'],['d2','13–24 ×2.7'],['d3','25–36 ×2.7'],['zero','Зеро ×2.70','#1f9d55']].map(([k,n,c])=>`<button data-plus="b_rl72" data-key="${k}" ${spin||S.money<b?'disabled':''} style="${c?'background:'+c+';color:#fff':''}">${n}</button>`).join('')}</div>`}
  else if(casTab72==='slot'){const s=g.sl72,now=Date.now();
   body=`<div class="slot72">${[0,1,2].map(i=>{const stop=s?s.at+900+i*450:0;return now<stop?`<div class="reel72 sp"><div>${SY72.concat(SY72).map(x=>`<span>${x}</span>`).join('')}</div></div>`:`<div class="reel72"><span>${SY72[s?s.res[i]:[6,6,6][i]]}</span></div>`}).join('')}</div>`+
-  `<div class="msg72">${s&&now<s.at+1900?'Крутим…':s?(s.win>s.bet?'Выигрыш +'+fm(s.win-s.bet)+' 🎉':s.win?'Пара — ставка вернулась':'Ничего не выпало · −'+fm(s.bet)):'Три одинаковых — выигрыш'}</div>`+bets+betaButton('sl72','Крутить · '+fm(b),'','',S.money<b||(s&&now<s.at+1900))+
-  `<div class="pay72">${SY72.map((x,i)=>`<span>${x}${x}${x} ×${SP72[i]}</span>`).reverse().join('')}<span>Любая пара — возврат ставки</span></div>`}
+  `<div class="msg72">${s&&now<s.at+1900?'Крутим…':s?(s.win>s.bet?'Выигрыш +'+fm(s.win-s.bet)+' 🎉':s.win?'Пара — вернулось '+fm(s.win):'Ничего не выпало · −'+fm(s.bet)):'Три одинаковых — выигрыш'}</div>`+bets+betaButton('sl72','Крутить · '+fm(b),'','',S.money<b||(s&&now<s.at+1900))+
+  `<div class="pay72">${SY72.map((x,i)=>`<span>${x}${x}${x} ×${SP72[i]}</span>`).reverse().join('')}<span>Любая пара — возврат 85% ставки</span></div>`}
  else if(casTab72==='crash'){const c=g.cr72,live=c&&!c.done,m=live?crM72(Date.now()-c.start):c?c.m:1;
   body=`<div class="cr72"><div class="crg72"></div><div id="crr72" class="crr72" style="transform:translate(${live?Math.min(250,(m-1)*55):0}px,${live?-Math.min(150,(m-1)*36):0}px) rotate(-35deg)">${c&&c.done&&!c.out?'💥':'🚀'}</div><div id="crm72" class="crm72 ${c&&c.done&&!c.out?'bad':''}">x${(c&&c.done?(c.out||c.m):m).toFixed(2)}</div></div>`+
   (live?`<button class="btn g w bbtn" id="crb72" data-plus="b_crOut72">Забрать ${fm(Math.round(c.bet*m))}</button>`:bets+betaButton('cr72','Запустить ракету · '+fm(b),'','',S.money<b))+bNote('Множитель растёт, пока ракета летит. Успей забрать выигрыш до взрыва.')}
@@ -8682,17 +8682,17 @@ function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.c
   (live?(n.open.length?`<button class="btn g w bbtn" data-plus="b_mineOut72">Забрать ${fm(Math.round(n.bet*mul))}</button>`:bNote('Открой первую клетку')):`<div class="bet72"><span>Мин</span>${[3,5,10].map(v=>`<button class="${mc===v?'on':''}" data-plus="b_mc72" data-key="${v}">${v}</button>`).join('')}</div>`+bets+betaButton('mn72','Начать · '+fm(b),'','',S.money<b))}
  else if(casTab72==='dice'){const d=g.dc72,F=['⚀','⚁','⚂','⚃','⚄','⚅'];
   body=`<div class="dice72">${d?`<span>${F[d.a-1]}</span><span>${F[d.b-1]}</span>`:'<span>⚄</span><span>⚁</span>'}</div><div class="msg72">${d?'Сумма '+(d.a+d.b)+' · '+(d.win?'выигрыш +'+fm(d.win-d.bet):'мимо −'+fm(d.bet)):'Угадай сумму двух кубиков'}</div>`+bets+
-  `<div class="rlb72 d3">${[['lo','Меньше 7 ×2.3'],['seven','Ровно 7 ×5.5'],['hi','Больше 7 ×2.3']].map(([k,t])=>`<button data-plus="b_dc72" data-key="${k}" ${S.money<b?'disabled':''}>${t}</button>`).join('')}</div>`}
+  `<div class="rlb72 d3">${[['lo','Меньше 7 ×2.1'],['seven','Ровно 7 ×5'],['hi','Больше 7 ×2.1']].map(([k,t])=>`<button data-plus="b_dc72" data-key="${k}" ${S.money<b?'disabled':''}>${t}</button>`).join('')}</div>`}
  else{const r=g.bj72,live=r&&!r.msg;
   body=`<div class="felt51"><div class="row sb2"><b>Дилер</b><span>${r?(live?'?':count51(r.house)):''}</span></div>${drawHand51(r?r.house:[],live)}<div class="score51">${r?.msg||'Двадцать одно'}</div>${drawHand51(r?r.hand:[],false)}<div class="row sb2"><b>Ты</b><span>${r?count51(r.hand):''}</span></div></div>`+
   (live?`<div class="bpair">${betaButton('bjHit72','Ещё карту')}${betaButton('bjStand72','Хватит','','s')}</div>`:bets+betaButton('bjDeal72','Раздать · '+fm(b),'','',S.money<b))+
-  bNote('Собери больше очков, чем дилер, не перебрав 21. Победа ×2, блэкджек с раздачи ×2.5, ничья — ставка возвращается.')}
+  bNote('Собери больше очков, чем дилер, не перебрав 21. Победа ×1.85, блэкджек с раздачи ×2.2, ничья — ставка возвращается.')}
  return tabs+head+(casTab72==='21'?'':msg)+body}
 const _cv72=cardsView;cardsView=casino72;
 const take72=b=>{if(S.money<b){betaErr('Не хватает денег');return false}S.money-=b;return true};
 function bjEnd72(){const g=bag51(),r=g.bj72;if(!r||r.msg)return;const a=count51(r.hand),nat=a===21&&r.hand.length===2;
  if(a<=21&&!nat)while(count51(r.house)<17)r.house.push(r.deck.pop());const h=count51(r.house),hn=h===21&&r.house.length===2;
- const win=a>21?0:nat&&!hn?Math.floor(r.bet*2.5):a===h?r.bet:(h>21||a>h)?r.bet*2:0;pay72(win,r.bet,'21');won72(g,win,r.bet);
+ const win=a>21?0:nat&&!hn?Math.floor(r.bet*2.2):a===h?r.bet:(h>21||a>h)?Math.round(r.bet*1.85):0;pay72(win,r.bet,'21');won72(g,win,r.bet);
  r.msg=a>21?'Перебор · −'+fm(r.bet):nat&&!hn?'Блэкджек! +'+fm(win-r.bet):win>r.bet?'Победа · +'+fm(win-r.bet):win===r.bet?'Ничья · ставка вернулась':'Дилер выиграл · −'+fm(r.bet);if(win>r.bet)hap('ok')}
 Object.assign(plusActions,{
  b_cas72(k){casTab72=k;bag51().msg72='';render(1)},
@@ -8703,18 +8703,18 @@ Object.assign(plusActions,{
  b_bjStand72(){bjEnd72();betaDone()},
  b_rl72(k){const g=bag51(),b=bet72();if(g.rl72&&Date.now()<g.rl72.at+3200)return;if(!take72(b))return;
   const res=ri(0,36),hit={red:RED72.has(res),black:res&&!RED72.has(res),even:res&&res%2===0,odd:res%2===1,low:res>=1&&res<=18,high:res>=19,d1:res>=1&&res<=12,d2:res>=13&&res<=24,d3:res>=25,zero:res===0}[k];
-  const mult={zero:36,d1:3,d2:3,d3:3}[k]||2,win=hit?b*mult:0;later72(win,b,'Рулетка',3200);won72(g,win,b);
+  const mult={zero:30,d1:2.7,d2:2.7,d3:2.7}[k]||1.9,win=hit?b*mult:0;later72(win,b,'Рулетка',3200);won72(g,win,b);
   const a=360/37,idx=RL72.indexOf(res),prev=g.rlDeg72||0,target=prev-(prev%360)-360*5-idx*a+(Math.random()-.5)*a*.6;
   g.rl72={res,bet:b,win,at:Date.now()};g.rlDeg72=target;save();render();
   const w=document.querySelector('.wheel72');if(w){w.style.transition='none';w.style.transform=`rotate(${prev}deg)`;w.getBoundingClientRect();requestAnimationFrame(()=>{w.style.transition='transform 3s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${target}deg)`})}
   setTimeout(()=>{if(cur==='cards'&&casTab72==='roul')render();if(win)hap('ok')},3250)},
  b_sl72(){const g=bag51(),b=bet72();if(g.sl72&&Date.now()<g.sl72.at+1900)return;if(!take72(b))return;
   const res=[sym72(Math.random()),sym72(Math.random()),sym72(Math.random())];let win=0;
-  if(res[0]===res[1]&&res[1]===res[2])win=b*SP72[res[0]];else if(res[0]===res[1]||res[1]===res[2]||res[0]===res[2])win=b;
+  if(res[0]===res[1]&&res[1]===res[2])win=b*SP72[res[0]];else if(res[0]===res[1]||res[1]===res[2]||res[0]===res[2])win=Math.round(b*.85);
   later72(win,b,'Слоты',1900);won72(g,win,b);g.sl72={res,bet:b,win,at:Date.now()};save();render();
   [900,1350,1950].forEach(t=>setTimeout(()=>{if(cur==='cards'&&casTab72==='slot')render()},t+20))},
  b_cr72(){const g=bag51(),b=bet72();if(g.cr72&&!g.cr72.done)return;if(!take72(b))return;
-  const u=Math.random(),cp=Math.max(1,Math.floor(96/(1-u))/100);g.msg72='';
+  const u=Math.random(),cp=Math.max(1,Math.floor(88/(1-u))/100);g.msg72='';
   g.cr72={bet:b,cp:Math.min(cp,200),start:Date.now(),done:0};save();render();clearInterval(crT72);crT72=setInterval(crTick72,100)},
  b_crOut72(){const g=bag51(),c=g.cr72;if(!c||c.done)return;const m=crM72(Date.now()-c.start);if(m>=c.cp)return crTick72();
   const mm=Math.min(m,c.shown||m);const win=Math.round(c.bet*mm);c.done=1;c.out=mm;pay72(win,c.bet,'Краш');won72(g,win,c.bet);g.msg72='✅ Забрал на x'+mm.toFixed(2)+' · +'+fm(win-c.bet);clearInterval(crT72);crT72=0;hap('ok');save();render()},
@@ -8724,7 +8724,7 @@ Object.assign(plusActions,{
  b_mine72(k){const g=bag51(),n=g.mn72,i=+k;if(!n||n.done||n.open.includes(i))return;
   if(n.mines.includes(i)){n.done=1;n.msg='💣 Мина! −'+fm(n.bet);won72(g,0,n.bet);op72(-n.bet,'Мины');hap('err')}else{n.open.push(i);if(n.open.length>=25-n.m)return plusActions.b_mineOut72()}save();render()},
  b_mineOut72(){const g=bag51(),n=g.mn72;if(!n||n.done||!n.open.length)return;const win=Math.round(n.bet*mMul72(n.open.length,n.m));n.done=1;pay72(win,n.bet,'Мины');won72(g,win,n.bet);n.msg='✅ Забрал +'+fm(win-n.bet);hap('ok');save();render()},
- b_dc72(k){const g=bag51(),b=bet72();if(!take72(b))return;const a=ri(1,6),c=ri(1,6),s=a+c,hit=k==='lo'?s<7:k==='hi'?s>7:s===7,win=hit?Math.round(b*(k==='seven'?5.5:2.3)):0;
+ b_dc72(k){const g=bag51(),b=bet72();if(!take72(b))return;const a=ri(1,6),c=ri(1,6),s=a+c,hit=k==='lo'?s<7:k==='hi'?s>7:s===7,win=hit?Math.round(b*(k==='seven'?5:2.1)):0;
   pay72(win,b,'Кости');won72(g,win,b);g.dc72={a,b:c,bet:b,win};save();render()}
 });
 
