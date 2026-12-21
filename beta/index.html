@@ -3093,7 +3093,7 @@ function customer91(u){
 function front91(sh){
  const L=SHOPL[sh.lvl],a=rack91(sh),move=sh.items.find(x=>x.it.id===move91);
  return `<div class="bar91"><b>${move?'Выбери новое место':'Витрина'}</b>${move?btn91('cancel91','','Отмена',false,true):'<span>'+sh.items.length+' из '+L.slots+'</span>'}</div>
- <div class="rack91">${a.map((x,i)=>`<button class="place91 ${move&&x===move?'selected91':''}" data-a="slot91" data-v="${i}">${x?`<img src="${photo(x.it,0,200)}" alt=""><span>${esc(x.it.m)}</span><strong>${fm(x.price)}</strong>`:`<i>＋</i><span>Место ${i+1}</span>`}</button>`).join('')}</div>
+ <div class="rack91">${a.map((x,i)=>`<button class="place91 ${move&&x===move?'selected91':''}" data-a="slot91" data-v="${i}">${x?`<img src="${shelf95(x.it)}" alt=""><span>${esc(x.it.m)}</span><strong>${fm(x.price)}</strong>`:`<i>＋</i><span>Место ${i+1}</span>`}</button>`).join('')}</div>
  <p class="sub">Нажми на свободное место, чтобы выставить товар. Нажми на товар, чтобы изменить цену или переставить его.</p>
  <div class="row">${btn91('fill91','','Заполнить всё',!S.inv.length||!a.includes(null))}${btn91('clear91','','Снять всё',!sh.items.length,true)}</div>
  <h2>Продажи</h2>${sh.log.slice(0,8).map(l=>`<div class="wpr"><span>${esc(l.t)}<small class="sub" style="display:block">День ${l.d} · ${esc(l.who||'Покупатель')}</small></span><b class="pos">+${fm(l.p)}</b></div>`).join('')||'<p class="sub">Продаж пока нет</p>'}
@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.45-beta';
+const BUILD='5.9.46-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -7492,7 +7492,7 @@ function drawCar55(c,x0,y0,w,h,z,x,r,flip){
   c.fillStyle='#55585e';c.beginPath();c.arc(cx,wy,wr*.1,0,7);c.fill()}
  c.restore()}
 function shade55(hex,k){const n=parseInt(hex.slice(1),16);let R=n>>16,G=(n>>8)&255,B=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return `rgb(${f(R)},${f(G)},${f(B)})`}
-function carPhoto55(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+(x.checked?1:0)+'|'+(x.col||'')+W;if(CPH55.has(key))return CPH55.get(key);
+function carPhoto55(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+(x.checked?1:0)+(x.prep72&&x.prep72.wash?'w':'')+'|'+(x.dmg72||'')+(x.col||'')+W;if(CPH55.has(key))return CPH55.get(key);if(i!==2&&wait95(vehicle54(x),i,x))return null;NC95=0;
  const z=vehicle54(x)||{t:'sedan',p:500000,c:'#999'},cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=mb32((x.seed||hsh(x.id))+i*7919);
  const kinds=['yard','mall','snow','garage','road'],kind=kinds[((x.seed||hsh(x.id))+i)%kinds.length];
  if(i===2){/* салон */c.fillStyle='#1a1b1e';c.fillRect(0,0,W,H);const g=c.createLinearGradient(0,0,0,H*.4);g.addColorStop(0,'#9fb4c8');g.addColorStop(1,'#4b5866');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,H*.34);c.quadraticCurveTo(W/2,H*.44,0,H*.34);c.fill();
@@ -7508,12 +7508,12 @@ function carPhoto55(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+(x.checked?1:0)+'|
   else{c.fillStyle='#2e3034';c.fillRect(0,0,W,H);c.fillStyle='#55585e';c.beginPath();c.arc(W*.5,H*.5,H*.32,0,7);c.fill();c.fillStyle='#1a1b1e';c.beginPath();c.arc(W*.5,H*.5,H*.12,0,7);c.fill();c.fillStyle='#8a4a1a';for(let k=0;k<40;k++)c.fillRect(W*.5+(r()-.5)*H*.6,H*.5+(r()-.5)*H*.6,3,3)}
   c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-44,W,44);c.fillStyle='#fff';c.font=`700 ${H*.05}px Arial`;c.textAlign='left';c.fillText('⚠ '+faults54[f.id][0],16,H-15)}
  else{const bg=document.createElement('canvas');bg.width=W;bg.height=H;sceneCar55(bg.getContext('2d'),W,H,kind,r);c.filter='blur(1.6px)';c.drawImage(bg,0,0);c.filter='none';
-  const close=i===1,w=W*(close?1.05:.82),h=w*.42;drawCar55(c,(W-w)/2+(close?W*.12:0),H*.62-h*.7,w,h,z,x,r,i===1);
+  const close=i===1,w=W*(close?1.05:.82),h=w*.42;if(!carOn95(c,W,H,z,x,r,i))drawCar55(c,(W-w)/2+(close?W*.12:0),H*.62-h*.7,w,h,z,x,r,i===1);
   if(x.urgent&&i===0){c.fillStyle='#ff3b30';c.fillRect(W-150,18,132,34);c.fillStyle='#fff';c.font='800 20px Arial';c.textAlign='center';c.fillText('СРОЧНО',W-84,42)}}
  try{fx(c,W,H,r,.35+r()*.3)}catch(e){}
- let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}CPH55.set(key,d);return d}
+ let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}if(!NC95)CPH55.set(key,d);return d}
 /* старые рисунки машин в салоне/гараже тоже заменяем фото */
-carSvg=function(z,h){const x={id:'cs_'+z.k,col:z.c,seed:hsh(z.k+'s'),faults:[],km:parseInt(String(z.km||'0').replace(/\D/g,''))||0,k:z.k};const zz=used54.find(u=>u.k===z.k)||z;
+carSvg=function(z,h){const k95=has95(z.k)&&used54.some(u=>u.k===z.k)?z.k:(used54.find(u=>u.n===z.n)||{}).k;if(has95(k95)&&spr95(k95+'_f')!==false){const u=salon95(k95,z.c);return `<img alt="" src="${u||PHB}" ${u?'':`data-w95="cs|${k95}|${z.c}"`} style="display:block;width:100%;height:${h||130}px;object-fit:cover;border-radius:14px">`}const x={id:'cs_'+z.k,col:z.c,seed:hsh(z.k+'s'),faults:[],km:parseInt(String(z.km||'0').replace(/\D/g,''))||0,k:z.k};const zz=used54.find(u=>u.k===z.k)||z;
  const src=(()=>{const key='cs|'+z.k+'|'+z.c;if(CPH55.has(key))return CPH55.get(key);const cv=document.createElement('canvas');cv.width=600;cv.height=330;const c=cv.getContext('2d'),r=mb32(hsh(z.k));const bg=document.createElement('canvas');bg.width=600;bg.height=330;sceneCar55(bg.getContext('2d'),600,330,'mall',r);c.filter='blur(1.4px)';c.drawImage(bg,0,0);c.filter='none';const w=490,hh=w*.42;drawCar55(c,55,330*.64-hh*.7,w,hh,zz,x,r,0);try{fx(c,600,330,r,.3)}catch(e){}const d=cv.toDataURL('image/jpeg',.8);CPH55.set(key,d);return d})();
  return `<img alt="" src="${src}" style="display:block;width:100%;height:${h||130}px;object-fit:cover;border-radius:14px">`};
 
@@ -8728,7 +8728,7 @@ drawCar55=function(c,x0,y0,w,h,z,x,r,flip){drawCar70(c,x0+w/2,y0+h*.72+h*.19,w*(
  else{c.fillStyle='#1c1d20';c.fillRect(cx-W*.08,H*.55,W*.16,H*.07);c.fillStyle='#7fd17a';c.font=`700 ${H*.03}px "Courier New",monospace`;c.textAlign='center';c.fillText('FM 104.2',cx,H*.6)}
  for(const vx of [cx-W*.08,cx+W*.08]){c.fillStyle='#070708';c.fillRect(vx-W*.035,H*.7,W*.07,H*.06);c.strokeStyle='#2a2b2e';c.lineWidth=1;for(let k=1;k<4;k++){c.beginPath();c.moveTo(vx-W*.035,H*.7+k*H*.015);c.lineTo(vx+W*.035,H*.7+k*H*.015);c.stroke()}}
 
- try{fx(c,W,H,r,.35)}catch(e){}let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}CPH55.set(key,d);return d}}
+ try{fx(c,W,H,r,.35)}catch(e){}let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}if(!NC95)CPH55.set(key,d);return d}}
 /* ---------- 5.9.7: сборка ПК на верстаке — новая графика + «фото»-свет для всего верстака ---------- */
 {const _bs70=benchSvg;
 function pcArt70(t){const it=find51(t.id)||t.result||{parts:[]},k=bTarget(t),P=n=>((it.parts||[]).find(p=>p.cat===n)||{}).m||'';
@@ -8785,7 +8785,7 @@ const PHOTO70=`<defs><radialGradient id="lamp70" cx=".3" cy=".18" r=".95"><stop 
 benchSvg=function(t){let h;if(t.cat==='pc'){h=`<svg id="benchMat" class="${bTarget(t)==='dust'?'wipe51':''}" viewBox="0 0 340 288" style="display:block;width:100%;border-radius:16px">${pcArt70(t)}</svg>`}else h=_bs70(t);
  const i=h.indexOf('<g data-plus="b_spot"');return i>=0?h.slice(0,i)+PHOTO70+h.slice(i):h.replace('</svg>',PHOTO70+'</svg>')}}
 /* фото машин на Авторынке — тоже в фоне */
-{const P=picQ94(carPhoto55,(x,...r)=>[x.id,x.k,x.checked?1:0,x.col||'',...r].join('|'),'data-c','3 2');carPhoto55=function(...a){return P.fn(...a)};
+{const P=picQ94(carPhoto55,(x,...r)=>['v95',x.dmg72||'',x.prep72&&x.prep72.wash?1:0,x.id,x.k,x.checked?1:0,x.col||'',...r].join('|'),'data-c','3 2');carPhoto55=function(...a){return P.fn(...a)};
  const _r=render;render=function(){P.in();try{return _r.apply(this,arguments)}finally{P.out()}}}
 /* ---------- 5.9.8: главный экран как в основной игре ---------- */
 try{
@@ -8995,9 +8995,9 @@ function auc72(){const a=S.auc72||(S.auc72={day:-1,lots:[]});
  return a}
 function aucView72(){const a=auc72(),x=a.lots.find(l=>l.id===aucPick72);
  if(!x)return bNote('Битые машины со страховых аукционов. До полного ремонта скупщик даст максимум 95% цены покупки. Комиссия площадки 5%. Новые лоты каждое утро.')+
-  `<div class="grid55">${a.lots.map(v=>`<button class="lot55" data-plus="b_aucView72" data-key="${v.id}"><div class="ap72"><img alt="" src="${carPhoto55(v,0,480,320)}">${dent72()}<i>${esc(v.dmg72)}</i></div><div class="lb55"><b>${v.sold?'Продано':fm(v.now)}</b><span class="nm55">${esc(vehicle54(v).n)}, ${v.year}</span><small>${v.sold?(v.sold==='me'?'Ты выиграл':'Ушла другому'):v.lead==='me'?'Твоя ставка лидирует':'Ставка · '+(v.lead||'нет ставок')}</small></div></button>`).join('')}</div>`;
+  `<div class="grid55">${a.lots.map(v=>`<button class="lot55" data-plus="b_aucView72" data-key="${v.id}"><div class="ap72"><img alt="" src="${carPhoto55(v,0,480,320)}"><i>${esc(v.dmg72)}</i></div><div class="lb55"><b>${v.sold?'Продано':fm(v.now)}</b><span class="nm55">${esc(vehicle54(v).n)}, ${v.year}</span><small>${v.sold?(v.sold==='me'?'Ты выиграл':'Ушла другому'):v.lead==='me'?'Твоя ставка лидирует':'Ставка · '+(v.lead||'нет ставок')}</small></div></button>`).join('')}</div>`;
  const z=vehicle54(x),known=x.faults.filter(f=>f.known||x.insp72),fee=s=>rp(s*.05)+tow96(x),g=garage54(),full=g.stock.length>=gcap71();
- let h=betaButton('aucBack72','‹ К лотам','','s')+`<div class="ap72 big"><img alt="" src="${carPhoto55(x,0)}">${dent72()}<i>${esc(x.dmg72)}</i></div>
+ let h=betaButton('aucBack72','‹ К лотам','','s')+`<div class="ap72 big"><img alt="" src="${carPhoto55(x,0)}"><i>${esc(x.dmg72)}</i></div>
  <div class="card"><div class="pr55">${fm(x.now)}</div><h2 style="margin:2px 0">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км · '+(x.spec?x.spec.eng+' л, '+x.spec.kpp:''))}
  ${bStats([fm(x.ref),'Целая стоит'],[fm(known.reduce((s,f)=>s+f.cost,0)),x.insp72?'Ремонт (осмотр)':'Ремонт по фото'])}
  <h2>Повреждения</h2>${known.map(f=>`<div class="fault54">${faults54[f.id][0]} · ≈${fm(f.cost)}</div>`).join('')}
@@ -10168,10 +10168,10 @@ function picQ94(draw,keyOf,tag,box){disk94();const U=new Map(),PH=new Map(),Q=ne
   for(const im of document.getElementsByTagName('img')){const s=im.getAttribute('src');if(s&&s.includes(tag)){const l=at.get(s);l?l.push(im):at.set(s,[im])}}
   for(const [k,a] of Q){const l=at.get(PH.get(k));if(!l){if(a.app!==cur||a.t<t0-4000)Q.delete(k);else far.push([k,9e9]);continue}const r=(l[0].closest('.lc,.lot55,.ct94')||l[0]).getBoundingClientRect(),d=r.top>vh?r.top-vh:r.bottom<0?-r.bottom:0;(d<vh*.6?near:far).push([k,d])}
   const list=near.length?near.sort((a,b)=>a[1]-b[1]):far.filter(z=>z[1]<vh*2.5||z[1]===9e9);
-  for(const [k] of list){if(performance.now()-t0>9)break;const a=Q.get(k);Q.delete(k);const dk=tag+k;let u=DISK94.get(dk);if(!u){try{u=draw(...a.a)}catch(e){u=PHB}if(u&&u!==PHB&&u.length<90000){DISK94.set(dk,u);if(DISK94.size>500)DISK94.delete(DISK94.keys().next().value);DW94.set(dk,u)}}
+  let wt=0;for(const [k] of list){if(performance.now()-t0>9)break;const a=Q.get(k);Q.delete(k);const dk=tag+k;let u=DISK94.get(dk);if(!u){NC95=0;try{u=draw(...a.a)}catch(e){u=PHB}if(u===null){a.t=performance.now();Q.set(k,a);wt=1;continue}if(u&&u!==PHB&&!NC95&&u.length<90000){DISK94.set(dk,u);if(DISK94.size>500)DISK94.delete(DISK94.keys().next().value);DW94.set(dk,u)}}
    put(k,u);for(const im of at.get(PH.get(k))||[])im.src=u}
-  if(Q.size)setTimeout(pump,near.length?20:list.length?70:260);else run=0};
- return {fn(...a){const k=keyOf(...a);if(U.has(k))return U.get(k);if(!lazy){const u=DISK94.get(tag+k)||draw(...a);put(k,u);return u}
+  if(Q.size)setTimeout(pump,wt?110:near.length?20:list.length?70:260);else run=0};
+ return {fn(...a){const k=keyOf(...a);if(U.has(k))return U.get(k);if(!lazy){const u=DISK94.get(tag+k)||draw(...a);if(u!==null){put(k,u);return u}}
    if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${box}' ${tag}='${++n}'%3E%3Crect width='4' height='3' fill='%23262a33'/%3E%3C/svg%3E`);
    const q=Q.get(k);if(q){q.app=cur;q.t=performance.now()}else Q.set(k,{a,app:cur,t:performance.now()});if(!run){run=1;setTimeout(pump,0)}return PH.get(k)},in(){lazy++},out(){lazy--}}}
 
@@ -10383,13 +10383,10 @@ function conts94(){const c=S.cont94||(S.cont94={day:-1,lots:[],won:0});if(c.day!
   const real=items.reduce((s,x)=>s+val(x,false),0),e=est94(t),cats=[...new Set(items.slice().sort((a,b)=>b.b-a.b).map(x=>x.cat))].slice(0,3).map(k=>R()<.82?k:pick(CT94[t][1]));
   const mx=rp((e*.55+real*.4)*rnd(.72,1.02)),st=rp(Math.max(1500,mx*rnd(.3,.45)));return {id:'ct'+S.day+i,t,items,hint:cats,now:st,start:st,mx,lead:'',log:[],sd:ri(1,1e9)}})]}return c}
 const SIL94={phone:'<rect x="-9" y="-19" width="18" height="38" rx="4"/>',tablet:'<rect x="-17" y="-22" width="34" height="44" rx="4"/>',laptop:'<path d="M-24-16h48v28h-48zM-30 14h60l-4 6h-52z"/>',gpu:'<path d="M-28-11h56v22h-56z"/><circle cx="-13" r="8" fill="#0008"/><circle cx="12" r="8" fill="#0008"/>',console:'<path d="M-22-9Q-30 14-20 16T-8 6H8Q14 18 20 16T22-9Q0-16-22-9z"/>',monitor:'<path d="M-28-20h56v34h-56zM-4 14h8v7h10v4h-28v-4h10z"/>',kbd:'<path d="M-30-8h60v17h-60z"/><path d="M-26-3h52M-26 3h52" stroke="#0008" stroke-width="2" stroke-dasharray="4 3"/>',mouse:'<rect x="-9" y="-14" width="18" height="29" rx="9"/>',hp:'<path d="M-17 8v-8a17 17 0 0 1 34 0v8" fill="none" stroke-width="5"/><rect x="-22" y="3" width="10" height="17" rx="4"/><rect x="12" y="3" width="10" height="17" rx="4"/>',mic:'<rect x="-7" y="-20" width="14" height="25" rx="7"/><path d="M-2 5h4v12h9v4h-22v-4h9z"/>',cpu:'<path d="M-14-14h28v28h-28z"/><path d="M-18-8h4M-18 0h4M-18 8h4M14-8h4M14 0h4M14 8h4" stroke-width="3"/>',ram:'<path d="M-28-7h56v14h-56z"/><path d="M-24 9h48" stroke-width="3" stroke-dasharray="3 2"/>',ssd:'<path d="M-20-7h40v14h-40z"/>',mb:'<path d="M-20-22h40v44h-40z"/><path d="M-12-14h14v14h-14z" fill="#0008"/>',other:'<path d="M-16-12h32v26h-32zM-16-12l8-8h32l-8 8M16 14l8-8v-26"/>'};
-function cPic94(l,open){const r=mb32(l.sd),T=CT94[l.t],col=T[3];let h='';l.hint.forEach((k,i)=>{const x=74+i*62+r()*14,y=112+r()*16,z=.95+r()*.45;h+=`<g transform="translate(${x},${y}) rotate(${(r()*36-18).toFixed(0)}) scale(${z.toFixed(2)})" fill="#0d1016" stroke="#ffe0a0" stroke-opacity=".55" stroke-width="1.3">${SIL94[k]||SIL94.other}</g>`});
- for(let i=0;i<4;i++){const w=26+r()*30;h+=`<rect x="${(34+r()*200).toFixed(0)}" y="${(134-r()*14).toFixed(0)}" width="${w.toFixed(0)}" height="${(16+r()*16).toFixed(0)}" fill="#120f0d" opacity=".85"/>`}
- let ribs='';for(let i=0;i<9;i++)ribs+=`<path d="M${i*5+3} 14v148" stroke="#0003" stroke-width="2"/><path d="M${320-i*5-3} 14v148" stroke="#0003" stroke-width="2"/>`;
- return `<svg class="cp94" viewBox="0 0 320 176"><defs><radialGradient id="b${l.id}" cx="${(.35+r()*.3).toFixed(2)}" cy=".55" r=".55"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".45" stop-color="#b98a45" stop-opacity=".7"/><stop offset="1" stop-color="#14100c"/></radialGradient></defs><rect width="320" height="176" fill="${col}"/><rect x="26" y="14" width="268" height="150" fill="#0b0908"/><rect x="26" y="14" width="268" height="150" fill="url(#b${l.id})"/>${h}<path d="M26 150h268v14h-268z" fill="#0008"/><path d="M0 8l46 6v150l-46 8z" fill="${col}"/><path d="M320 8l-46 6v150l46 8z" fill="${col}"/>${ribs}<path d="M40 60v56M280 60v56" stroke="#d7d9de" stroke-width="4" stroke-linecap="round"/><rect y="0" width="320" height="14" fill="#0004"/><text x="160" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" opacity=".85">ЛОТ № ${String(l.sd).slice(-5)}</text></svg>`}
+function cPic94(l){return ctPic95(l,SIL94)}
 let cPick94='';
 function cont94(){const c=conts94(),l=c.lots.find(x=>x.id===cPick94),H=head94('cont','Контейнеры');
- if(!l)return H+`<div class="hero94"><small>СЛЕПОЙ АУКЦИОН</small><b>Что внутри — узнаешь после победы</b><span>Дверь приоткрыли на пару секунд: силуэты на фото подсказывают, но иногда обманывают.</span></div>${c.lots.map(v=>`<button class="ct94" data-plus="b_ctv94" data-key="${v.id}">${cPic94(v)}<div><b>${CT94[v.t][0]}</b><strong>${v.sold==='me'?(v.items.length?'Твой · разбери':'Разобран'):v.sold?'Ушёл другому':fm(v.now)}</strong><small>${v.sold?'':v.lead==='me'?'Твоя ставка лидирует':v.lead?'Лидирует '+v.lead:'Ставок ещё нет'}</small></div></button>`).join('')}${bNote('Новые лоты каждое утро. Неразобранный контейнер подождёт.')}</div>`;
+ if(!l)return H+`<div class="hero94"><small>СЛЕПОЙ АУКЦИОН</small><b>Что внутри — узнаешь после победы</b><span>Сканер примерно показывает, что лежит внутри, но иногда ошибается.</span></div>${c.lots.map(v=>`<button class="ct94" data-plus="b_ctv94" data-key="${v.id}">${cPic94(v)}<div><b>${CT94[v.t][0]}</b><strong>${v.sold==='me'?(v.items.length?'Твой · разбери':'Разобран'):v.sold?'Ушёл другому':fm(v.now)}</strong><small>${v.sold?'':v.lead==='me'?'Твоя ставка лидирует':v.lead?'Лидирует '+v.lead:'Ставок ещё нет'}</small></div></button>`).join('')}${bNote('Новые лоты каждое утро. Неразобранный контейнер подождёт.')}</div>`;
  let b=betaButton('ctv94','‹ Ко всем лотам','','s')+cPic94(l)+`<h2>${CT94[l.t][0]}</h2>`;
  if(l.sold==='me'){b+=l.open?`<div class="card">${bStats([fm(l.paid),'Заплатил'],[l.items.length,'Осталось вещей'])}</div>`+(l.items.length?l.items.map(it=>`<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${cond(it)}%${defs(it).some(z=>z.d.kn)?' · '+esc(defs(it).filter(z=>z.d.kn).map(z=>DK[z.o.cat][z.d.k].n).join(', ')):''}</small></div>${betaButton('ctk94','На склад',l.id+'|'+it.id,'s',!cnFree())}</div>`).join('')+betaButton('cts94','Остальное скупщику · '+fm(l.items.reduce((s,it)=>s+rp(val(it,false)*.6),0)),l.id,'g')+bNote('Свободно мест на складе: '+cnFree()):bNote('Контейнер пуст. Всё разобрано.')):`<div class="card" style="text-align:center"><h2>Контейнер твой!</h2>${bNote('Срывай пломбу и смотри, что досталось.')}${betaButton('cto94','✂️ Сорвать пломбу',l.id,'g')}</div>`}
  else if(l.sold)b+=bNote('Лот забрал другой участник.');
@@ -10568,6 +10565,59 @@ const SK94={work:['255,170,40','#ffb52e','#ff7a18'],shop:['255,96,150','#ff6f9f'
 /* --- скорость: фоновое сохранение реже, если игрок ничего не трогал --- */
 {let act94=1,last94=0;for(const t of ['pointerdown','keydown'])document.addEventListener(t,()=>{act94=1},{passive:true,capture:true});
  const _s94=save;save=function(){if(!act94&&Date.now()-last94<25000)return;act94=0;last94=Date.now();return _s94.apply(this,arguments)};save.now=_s94.now}
+
+/* ---------- 5.9.46: машины — у каждой модели свой кузов (3D-рендер), грязь, пыль, ржавчина, вмятины; контейнер; витрина без фона ---------- */
+var SPR95=new Map(),T95=0;const URL95=window.__IMG95||((location.protocol==='file:'||/appassets|localhost/.test(location.host)&&!window.__IMG95)?'https://juszzx.github.io/perekup/img/cars/':'/perekup/img/cars/');
+/* готовая картинка, null — ещё грузится, false — не загрузилась */
+function spr95(n){const s=SPR95.get(n);if(s)return s.ok?s.im:s.bad?false:null;const im=new Image(),o={im};SPR95.set(n,o);im.crossOrigin='anonymous';let tries=0;
+ im.onload=()=>{o.ok=1;if(!T95)T95=setTimeout(()=>{T95=0;fill95()},40)};im.onerror=()=>{if(tries++<2)setTimeout(()=>{im.src=URL95+n+'.webp?r='+tries},900*tries);else{o.bad=1;setTimeout(()=>SPR95.delete(n),60000)}};im.src=URL95+n+'.webp';return null}
+/* картинки вне очереди (контейнеры, салон) подставляются, когда загрузятся */
+function fill95(){for(const im of document.querySelectorAll('img[data-w95]')){const [t,a,b]=im.dataset.w95.split('|'),u=t==='ct'?ctImg95(+a,+b):salon95(a,b);if(u){im.src=u;im.removeAttribute('data-w95')}}}
+var CS95=new Map(),NC95=0;
+function salon95(k,col){const id=k+'|'+col;if(CS95.has(id))return CS95.get(id);const z=used54.find(u=>u.k===k);if(!z||spr95(k+'_f')===null||spr95('bg_mall')===null)return '';const cv=document.createElement('canvas');cv.width=600;cv.height=330;const c=cv.getContext('2d'),r=mb32(hsh(k)),bg=document.createElement('canvas');bg.width=600;bg.height=330;sceneCar55(bg.getContext('2d'),600,330,'mall',r);c.filter='blur(1.4px)';c.drawImage(bg,0,0);c.filter='none';
+ if(!carOn95(c,600,330,z,{id:'cs_'+k,col,seed:hsh(k+'s'),bg95:'mall',prep72:{wash:1}},r,0,1.02))return '';const u=cv.toDataURL('image/jpeg',.84);cv.width=0;CS95.set(id,u);return u}
+const has95=k=>/^(a[1-6]|c[1-3]|old9|old10|z51\d{1,2}|g94[a-s])$/.test(k||'');
+function dirt95(x,z){if(x.prep72&&x.prep72.wash)return 0;const q=mb32((x.seed||hsh(String(x.id)))+95)(),old=(x.km||0)>150000?.12:0;return Math.max(0,q<.34?.08:q<.62?.38:q<.84?.68:1)+old}
+function spray95(c,w,h,L,z,x,r,flip,back){/* c — слой w×h, L — маска кузова */
+ const lv=dirt95(x,z);const m=document.createElement('canvas');m.width=w;m.height=h;const g=m.getContext('2d');
+ if(lv>.02){const tone=r()<.5?[126,104,78]:[150,140,124],C=a=>`rgba(${tone},${Math.min(.92,a).toFixed(3)})`;
+  g.fillStyle=C(.20*lv);g.fillRect(0,0,w,h);const v=g.createLinearGradient(0,h*.42,0,h*.84);v.addColorStop(0,C(0));v.addColorStop(.55,C(.34*lv));v.addColorStop(1,C(.82*lv));g.fillStyle=v;g.fillRect(0,0,w,h);
+  if(lv>.3)for(let i=0;i<620*lv;i++){const px=r()*w,py=h*(.46+Math.pow(r(),.6)*.38),R=.4+r()*r()*2.6;g.fillStyle=C(.25+r()*.5);g.beginPath();g.ellipse(px,py,R*1.5,R,0,0,7);g.fill()}
+  if(lv>.6)for(let i=0;i<26;i++){const px=w*(.08+r()*.84),py=h*(.24+r()*.35);g.strokeStyle=C(.16+r()*.16);g.lineWidth=.8+r()*2;g.beginPath();g.moveTo(px,py);g.lineTo(px+(r()-.5)*3,py+h*(.04+r()*.14));g.stroke()}
+  try{g.globalCompositeOperation='destination-out';g.globalAlpha=.5;g.fillStyle=g.createPattern(TX57.fine(),'repeat');g.globalAlpha=1;g.globalCompositeOperation='source-over'}catch(e){}}
+ if(z.p<560000&&(x.year||2010)<2013)for(let k=0,n=1+r()*4;k<n;k++){const px=w*(back?.42-r()*.12:.5+r()*.13),py=h*(.60+r()*.09);for(let i=0;i<30;i++){g.fillStyle=`rgba(${74+r()*46|0},${36+r()*18|0},${16+r()*10|0},${(.25+r()*.45).toFixed(2)})`;g.beginPath();g.arc(px+(r()-.5)*w*.035*r(),py+(r()-.5)*h*.035*r(),.4+r()*1.7,0,7);g.fill()}}
+ const d=x.dmg72||'';
+ if(d){const dent=(X,Y,R)=>{for(let i=0;i<7;i++){const a=r()*6.3,q=R*(.3+r()*.6);g.fillStyle=`rgba(0,0,0,${(.10+r()*.14).toFixed(2)})`;g.beginPath();g.ellipse(X+Math.cos(a)*q,Y+Math.sin(a)*q*.6,R*(.25+r()*.3),R*(.1+r()*.14),r()*3,0,7);g.fill();g.strokeStyle=`rgba(255,255,255,${(.2+r()*.3).toFixed(2)})`;g.lineWidth=1;g.beginPath();g.moveTo(X+(r()-.5)*R*1.8,Y+(r()-.5)*R);g.lineTo(X+(r()-.5)*R*1.8,Y+(r()-.5)*R);g.stroke()}g.fillStyle='rgba(12,12,13,.5)';g.beginPath();g.moveTo(X-R*.35,Y);for(let i=0;i<5;i++)g.lineTo(X+(i/4-.35)*R*.8,Y+(r()-.5)*R*.35);g.fill()};
+  if(/спереди|подушки/.test(d)&&!back)dent(w*.28,h*.62,w*.10);if(/сбоку/.test(d))dent(w*.62,h*.6,w*.08);if(/сзади/.test(d)&&back)dent(w*.74,h*.58,w*.09);if(/сзади/.test(d)&&!back)dent(w*.76,h*.52,w*.045);
+  if(/подушки|спереди/.test(d)&&!back){const X=w*.44,Y=h*.33;g.strokeStyle='rgba(235,242,250,.75)';g.lineWidth=.9;for(let i=0;i<13;i++){let a=i/13*6.3+r()*.4,px=X,py=Y;g.beginPath();g.moveTo(px,py);for(let k=0;k<3;k++){px+=Math.cos(a)*w*.022;py+=Math.sin(a)*h*.030;a+=(r()-.5)*.7;g.lineTo(px,py)}g.stroke()}}
+  if(/Утопленник/.test(d)){const v=g.createLinearGradient(0,h*.36,0,h*.5);v.addColorStop(0,'rgba(104,92,62,0)');v.addColorStop(.5,'rgba(104,92,62,.62)');v.addColorStop(1,'rgba(88,76,50,.7)');g.fillStyle=v;g.fillRect(0,0,w,h)}
+  if(/пожара/.test(d)){const X=w*(back?.7:.3),v=g.createRadialGradient(X,h*.45,4,X,h*.45,w*.34);v.addColorStop(0,'rgba(8,7,6,.97)');v.addColorStop(.6,'rgba(18,14,11,.82)');v.addColorStop(1,'rgba(30,22,16,0)');g.fillStyle=v;g.fillRect(0,0,w,h)}}
+ g.globalCompositeOperation='destination-in';g.drawImage(L,0,600,640,300,0,0,w,h);c.drawImage(m,0,0);m.width=0}
+function tint95(im,w,h,sw,sh,col){const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=w;a.height=b.height=h;const c=a.getContext('2d'),d=b.getContext('2d');c.imageSmoothingQuality=d.imageSmoothingQuality='high';
+ const n=parseInt((col||'#999999').slice(1),16),f=v=>Math.round(255*Math.pow(v/255,1.4));d.fillStyle=`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;d.fillRect(0,0,w,h);d.globalCompositeOperation='destination-in';d.drawImage(im,0,sh,sw,sh,0,0,w,h);
+ c.drawImage(im,0,0,sw,sh,0,0,w,h);c.globalCompositeOperation='lighter';c.drawImage(b,0,0);c.globalCompositeOperation='source-over';b.width=0;return a}
+/* машина на готовом фоне; false — картинки нет, рисуем по-старому */
+const BG95=['yard','mall','snow','gsk','road','garage'],sd95=x=>x.seed||hsh(String(x.id)),bgk95=(x,i)=>x.bg95||BG95[(sd95(x)+(i===1?1:0))%6];
+function bgOn95(c,W,H,x,i,r){const b=spr95('bg_'+bgk95(x,i));if(!b)return false;const s=W/640*1.08,h=440*s,dx=(W-640*s)*r(),dy=Math.min(0,Math.max(H-h,H*.55-244*s));c.save();if(r()<.5){c.translate(W,0);c.scale(-1,1)}c.drawImage(b,dx,dy,640*s,h);c.restore();const t=r();if(t<.3){c.fillStyle='rgba(255,176,96,.10)';c.fillRect(0,0,W,H)}else if(t<.5){c.fillStyle='rgba(20,34,64,.17)';c.fillRect(0,0,W,H)}return true}
+function carOn95(c,W,H,z,x,r,i,k){if(!has95(z.k))return false;const im=spr95(z.k+(i===1?'_r':'_f'));if(!im){NC95=1;return false}const w=Math.round(W*(k||(i===3?1.5:1.2))),h=Math.round(w*300/640),a=tint95(im,w,h,640,300,x.col||z.c);if(!bgOn95(c,W,H,x,i,r))NC95=1;spray95(a.getContext('2d'),w,h,im,z,x,r,0,i===1);
+ const X=(W-w)/2+(i===3?W*.2:0),Y=H*.555-h*.5;c.save();if(((x.seed||hsh(String(x.id)))>>2)%2&&i!==3){c.translate(W,0);c.scale(-1,1);c.drawImage(a,W-X-w,Y)}else c.drawImage(a,X,Y);c.restore();a.width=0;return true}
+const wait95=(z,i,x)=>{if(!has95(z&&z.k))return false;const a=spr95(z.k+(i===1?'_r':'_f')),b=spr95('bg_'+bgk95(x,i));return a===null||b===null};
+/* контейнер */
+const CTP95=new Map(),CTC95=['#a8492a','#2f6d9c','#4b5a66','#6a3f94','#b58a2a','#2f7d56'];
+function ctImg95(t,open){const k=t+'|'+(open?1:0);if(CTP95.has(k))return CTP95.get(k);const im=spr95('cont'+(open?1:0));if(!im)return '';const W=640,H=360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=mb32(t*77+5);
+ const s=c.createLinearGradient(0,0,0,H*.62);s.addColorStop(0,'#8fa3b8');s.addColorStop(1,'#d9dde0');c.fillStyle=s;c.fillRect(0,0,W,H);
+ c.save();c.filter='blur(2.2px)';for(let y=0;y<4;y++)for(let x=-1;x<6;x++){if(y>1+r()*2.6)continue;const cl=CTC95[Math.floor(r()*6)],X=x*126+(y%2)*30+r()*8,Y=H*.60-(y+1)*46;c.fillStyle=shade55(cl,-.18);c.fillRect(X,Y,122,45);c.fillStyle='rgba(0,0,0,.16)';for(let q=0;q<15;q++)c.fillRect(X+q*8+3,Y+4,3,37)}c.restore();
+ const g=c.createLinearGradient(0,H*.58,0,H);g.addColorStop(0,'#8b8d8e');g.addColorStop(1,'#56585a');c.fillStyle=g;c.fillRect(0,H*.595,W,H*.41);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.5?0:255},${r()<.5?0:255},${r()<.5?0:255},.05)`;c.fillRect(r()*W,H*(.6+r()*.4),2+r()*16,1+r()*2)}
+ const a=tint95(im,W,H,640,360,CTC95[t%6]);c.drawImage(a,0,0);a.width=0;const u=cv.toDataURL('image/jpeg',.86);cv.width=0;CTP95.set(k,u);return u}
+function ctPic95(l,SIL){const o=l.sold==='me'&&l.open?1:0,u=ctImg95(l.t,o),ic=o?'':`<div class="hn95"><small>Сканер</small>${l.hint.map(k=>`<svg viewBox="-34 -28 68 56"><g fill="#fff" stroke="#fff" stroke-width="1.5">${SIL[k]||SIL.other}</g></svg>`).join('')}<b>?</b></div>`;return `<div class="cp95"><img alt="" src="${u||PHB}" ${u?'':`data-w95="ct|${l.t}|${o}"`}>${ic}</div>`}
+/* витрина: сами гаджеты, без фона */
+function shelf95(it){try{return cut65(it,240)}catch(e){return photo(it,0,200)}}
+(function(){const st=document.createElement('style');st.textContent=`
+.cp95{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#59626b;margin-bottom:2px}.cp95 img{width:100%;height:100%;object-fit:cover;display:block}.ct94 .cp95{border-radius:0;margin:0;padding:0!important;display:block}
+.hn95{position:absolute;left:10px;top:10px;padding:5px 11px!important;display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:12px;background:rgba(9,11,15,.78);color:#fff}.hn95 small{grid-column:auto!important;font-size:11px;opacity:.75}.hn95 svg{width:25px;height:21px}.hn95 b{font-size:15px!important;color:#ffb35c}
+.place91 img{width:92%!important;height:86px!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important;background:none!important;margin-bottom:-2px}
+.n94 .tabs91 [aria-pressed=true]{background:linear-gradient(100deg,var(--a1),var(--a2))!important}
+`;document.head.appendChild(st)})();
 
 try{render()}catch(e){}
 
