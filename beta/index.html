@@ -909,9 +909,9 @@ function scene(c,W,H,t,r){
  if(t!=='studio'){const lx=r()*W,ly=r()*H*.5,g=c.createRadialGradient(lx,ly,0,lx,ly,W*.85);g.addColorStop(0,'rgba(255,248,232,.16)');g.addColorStop(1,'rgba(0,0,0,.2)');c.fillStyle=g;c.fillRect(0,0,W,H)}
 }
 function fx(c,W,H,r,q){
- const im=c.getImageData(0,0,W,H),d=im.data,n=(1-q)*30+5,wm=(r()-.5)*16*(1-q),ex=(r()-.5)*(1-q)*36;
- const nr=mb32(Math.floor(r()*1e9));for(let i=0;i<d.length;i+=4){const z=(nr()-.5)*n;d[i]+=z+wm+ex;d[i+1]+=z+ex;d[i+2]+=z-wm+ex}
- c.putImageData(im,0,0);
+ const n=(1-q)*30+5,wm=(r()-.5)*16*(1-q),ex=(r()-.5)*(1-q)*36;r();
+ try{c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(.55,n/55);c.fillStyle=c.createPattern(TX57.fine(),'repeat');c.fillRect(0,0,W,H);c.restore()}catch(e){c.restore()}
+ c.fillStyle=wm>0?`rgba(255,170,60,${(wm/110).toFixed(3)})`:`rgba(60,130,255,${(-wm/110).toFixed(3)})`;c.fillRect(0,0,W,H);c.fillStyle=ex>0?`rgba(255,255,255,${(ex/255).toFixed(3)})`:`rgba(0,0,0,${(-ex/255).toFixed(3)})`;c.fillRect(0,0,W,H);
  const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${.42-q*.27})`);c.fillStyle=v;c.fillRect(0,0,W,H);
  if(q<.5&&r()<.4){const x=W*(.3+r()*.4),y=H*(.25+r()*.4),g=c.createRadialGradient(x,y,0,x,y,H*.22);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
 }
@@ -1434,7 +1434,7 @@ function openTalk(id){const x0=S.market.find(y=>y.id===id);if(x0&&!x0.seen)x0.se
   const it=x.it,price=x.deal||x.ask,chips=[];
   if(!x.pend){if(!x.talk.length)chips.push(['ask','Ещё актуально?']);
    if(!x.deal&&!x.off){[.9,.85,.8].forEach(p=>chips.push(['qoffer',`Отдадите за ${fm(rp(x.ask*p))}?`,p]));if(x.ctr)chips.unshift(['takectr',`Согласен на ${fm(x.ctr)}`]);chips.push(['offer1',`Беру за ${fm(x.ask)}`])}
-   if(!x.aT)chips.push(['ask','Торг уместен?']);if(!x.aD)chips.push(['ask','Есть дефекты?']);if(!x.aW)chips.push(['ask','Где можно посмотреть?']);if(it.cat==='phone'&&!x.aB)chips.push(['ask','Что с батареей?']);if(!x.aY)chips.push(['ask','Почему продаёте?']);if(!x.aX)chips.push(['ask','Есть коробка и чек?'])}
+   if(x.off&&!x.deal&&!x.alt94&&S.my94&&(S.my94.sims||[]).length>1)chips.unshift(['alt94','📶 Написать с другой симки']);if(!x.aT)chips.push(['ask','Торг уместен?']);if(!x.aD)chips.push(['ask','Есть дефекты?']);if(!x.aW)chips.push(['ask','Где можно посмотреть?']);if(it.cat==='phone'&&!x.aB)chips.push(['ask','Что с батареей?']);if(!x.aY)chips.push(['ask','Почему продаёте?']);if(!x.aX)chips.push(['ask','Есть коробка и чек?'])}
   return `${chatHead(photo(it,0,200),fm(price),it.m,x.seller,x.scam?'был(а) 3 дня назад':x.seen||'онлайн',['back',x.id],x.nr>=3?x.rt:0)}
   <div class="chat">${x.talk.length?'':`<div class="msys">Напишите продавцу — например, спросите про состояние или предложите цену</div>`}${bubbles(x.talk,x.pend)}</div>
   ${x.deal?(x.scam?`<div class="msys" style="color:var(--grn)">Договорились на ${fm(x.deal)} · только доставка</div>`:talkGo(x)):''}
@@ -1778,14 +1778,14 @@ function openChat(id){
  openSheet(()=>{
   const c=S.chats.find(y=>y.id===id);if(!c)return '';
   const sl=c.sid&&S.sale.find(y=>y.it.id===c.sid),item=sl?sl.it:c.item,chips=[];
-  if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);if(!c.bump&&c.offer<salePrice(c)){const cv=Math.min(rp(c.offer*1.08),salePrice(c));if(cv>c.offer)chips.push(['ctr',`Давайте за ${fm(cv)}`,cv])}chips.push(['dec','Нет, спасибо'])}
+  if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);chips94(c,chips,sl);if(!c.bump&&c.offer<salePrice(c)){const cv=Math.min(rp(c.offer*1.08),salePrice(c));if(cv>c.offer)chips.push(['ctr',`Давайте за ${fm(cv)}`,cv])}chips.push(['dec','Нет, спасибо'])}
   if(c.st==='meet'&&c.k==='buy'){const mm=(S.meet||[]).find(z=>z.cid===c.id);if(mm){if(mm.day===S.day)chips.push(['mgo',`🚗 Поехать на встречу · ${hhmm(mm.at)}`]);else chips.push(['mcal',`📅 Встреча ${dateOf(mm.day)} в ${hhmm(mm.at)}`])}}
   if(c.st==='open'&&c.k==='ret'&&!c.pend){if(!c.checked16)chips.push(['inspect16','Проверка · 300 ₽']);chips.push(['partial16','Компенсация '+fm(partial16(c))]);chips.push(['refund',`Вернуть ${fm(c.price)}`]);chips.push(['deny','Отказать (−15 репутации)'])}
   const head=c.k==='info'?`<div class="chh"><div class="ava" style="width:38px;height:38px;font-size:16px;background:#ff9500">${esc(c.who[0])}</div><div style="flex:1"><b>${esc(c.who)}</b><div class="sub" style="font-size:12px">${c.it?esc(c.it):'системное сообщение'}</div></div></div>`
    :chatHead(item?photo(item,0,200):'',sl?fm(sl.price):c.k==='ret'?'Возврат':'Продано',c.it||'',c.who,c.st==='open'?c.seen||'онлайн':'был(а) недавно',null,0);
   return `${head}<div class="chat">${bubbles(c.ls,c.pend)}</div>
   ${c.reg91&&c.st==="open"?customer91(clients91().find(u=>u.req&&u.req.id===c.id)||{}):c.booking?`<div class="cmpw"><button class="btn w" style="background:#0787f6;color:white;min-height:50px;border-radius:13px;font-size:16px" data-plus="shift411" data-key="${c.id}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18M7 14h2m2 0h2m2 0h2M7 17h2m2 0h2"/></svg>Выбрать дату и время</button><div style="color:#36c993;font-weight:700;margin-top:16px;padding:14px 0 5px;border-top:1px solid #8884">Сделка согласована — переходите к встрече</div></div>`:c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
-  ${c.k==='buy'?`<div class="cmp"><input id="cm" type="text" inputmode="numeric" placeholder="Своя цена, ₽" autocomplete="off"><button class="snd" data-act="ctr" data-id="${c.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div>`:''}</div>`}`;
+  ${c.k==='buy'?`<div class="cmp"><input id="cm" type="text" enterkeyhint="send" placeholder="Цена или сообщение" autocomplete="off"><button class="snd" data-act="ctr" data-id="${c.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div>`:''}</div>`}`;
  });
  setTimeout(()=>{const b=$('shB');b.scrollTop=b.scrollHeight},30);
 }
@@ -1845,7 +1845,7 @@ $('shB').onclick=e=>{
  if(a==='wire92'){wire92(id);return}
  if(tired(a)){noEnergy();return}hap();
  const L=()=>S.market.find(x=>x.id===id),I=()=>S.inv.find(x=>x.id===id),C=()=>S.chats.find(x=>x.id===id);
- const tx=['offer','qoffer','takectr','call','ask','offer1','send'].includes(a)?L():null,tc=['ctr','acc','dec','refund','deny','csend'].includes(a)?C():null,n0=tx?tx.talk.length:tc?tc.ls.length:0;
+ const tx=['offer','qoffer','takectr','call','ask','offer1','send'].includes(a)?L():null,tc=['ctr','acc','dec','refund','deny','csend','ans94'].includes(a)?C():null,n0=tx?tx.talk.length:tc?tc.ls.length:0;
  act(b,a,id,L,I,C);
  if(tx&&S.market.includes(tx))hold(tx,'talk',n0);if(tc)hold(tc,'ls',n0);
  save();drawSheet();render();
@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.44-beta';
+const BUILD='5.9.45-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -4745,8 +4745,8 @@ function rfTick(){if(!RF||!sheetFn){clearInterval(RFI);return}const it=S.inv.fin
    if(RF.prog>=100){RF.prog=100;RF.done=1;rfDone(it)}}}
  drawSheet()}
 function rfFail(m){RF.msg=m;RF.ph='a';RF.t=0;RF.pw=0;RF.vd=0;RF.fails++;hap('err')}
-function rfDone(it){it.def=it.def.filter(d=>d.k!=='pwd');rfLog('✓ Прошивка завершена');S.min=Math.min(S.min+ri(30,45),TMAX);it.os=null;S.st.flash=(S.st.flash||0)+1;
- const l=(it.def||[]).find(d=>d.k==='lck');if(l){l.kn=1;rfLog('⚠️ Просит чужой аккаунт — блокировка активации');RF.msg='Прошил, но телефон привязан к чужому аккаунту 😬'}else RF.msg='Готово! Пароль снят, телефон как новый ✨';
+function rfDone(it){it.def=it.def.filter(d=>d.k!=='pwd'&&d.k!=='brk');rfLog('✓ Прошивка завершена');S.min=Math.min(S.min+ri(30,45),TMAX);it.os=null;S.st.flash=(S.st.flash||0)+1;
+ const l=(it.def||[]).find(d=>d.k==='lck');if(l){l.kn=1;rfLog('⚠️ Просит чужой аккаунт — блокировка активации');RF.msg='Прошил, но телефон привязан к чужому аккаунту 😬'}else RF.msg='Готово! Телефон прошит и запускается ✨';
  hap(l?'warn':'ok');save();clearInterval(RFI)}
 function vFlash(){if(!RF)return '';const it=S.inv.find(y=>y.id===RF.id);if(!it)return '<div class="empty">Телефона нет на складе</div>';const ap=isApple(it);
  const G='#36f08a',sc=RF.step===1?(RF.ph==='a'&&RF.pw&&RF.vd?'#1d2a52':'#151b33'):RF.step===3?'#000':'#000';
@@ -4793,9 +4793,9 @@ Object.assign(plusActions,{
 });
 APPS.lab={n:'Мастерская',bg:'#0f3d2a',svg:IB('#0f3d2a','<rect x="12" y="16" width="36" height="24" rx="3" fill="none" stroke="#36f08a" stroke-width="3"/><path d="M20 46h20M30 40v6" stroke="#36f08a" stroke-width="3" stroke-linecap="round"/><path d="M19 25l5 4-5 4M27 34h9" stroke="#36f08a" stroke-width="2.6" stroke-linecap="round" fill="none"/>')};
 if(!defaultGrid.includes('lab'))defaultGrid.splice(defaultGrid.length-4,0,'lab');
-function vLab(){const U=usbList(),lockd=S.inv.filter(it=>(it.def||[]).some(d=>d.k==='pwd'&&d.kn)),nos=S.inv.filter(it=>needOS(it));
+function vLab(){const U=usbList(),lockd=S.inv.filter(it=>(it.def||[]).some(d=>(d.k==='pwd'||d.k==='brk')&&d.kn)),nos=S.inv.filter(it=>needOS(it));
  return `<div class="av"><div class="ah"><h1>Мастерская</h1></div>
- <h2>🔌 Перепрошивка</h2>${lockd.length?lockd.map(it=>`<div class="li" data-plus="rfgo" data-key="${it.id}"><div class="ti"><img alt="" src="${photo(it,0,200)}"></div><div class="bx"><div class="t1">${esc(it.m)}</div><div class="t2">Заблокирован паролем · прошить</div></div><div class="rt">›</div></div>`).join(''):'<div class="card sub">Заблокированных телефонов нет. Ищи на Барахолке «забыли пароль» — они сильно дешевле.</div>'}
+ <h2>🔌 Перепрошивка</h2>${lockd.length?lockd.map(it=>`<div class="li" data-plus="rfgo" data-key="${it.id}"><div class="ti"><img alt="" src="${photo(it,0,200)}"></div><div class="bx"><div class="t1">${esc(it.m)}</div><div class="t2">${(it.def||[]).some(d=>d.k==='brk')?'Висит на логотипе':'Заблокирован паролем'} · прошить</div></div><div class="rt">›</div></div>`).join(''):'<div class="card sub">Заблокированных телефонов нет. Ищи на Барахолке «забыли пароль» — они сильно дешевле.</div>'}
  <h2>💾 Флешки</h2><div class="card"><div class="row sb2"><b>Флешек: ${U.length}</b><button class="btn sm" data-plus="labmk">Купить на Барахолке ›</button></div>
  ${U.map((u,i)=>`<div class="row sb2" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span>💾 Флешка ${i+1} · <b>${u.os?OSN[u.os]:'пустая'}</b></span><span class="row" style="gap:6px">${['win','mac'].filter(o=>o!==u.os).map(o=>`<button class="btn sm s" data-plus="usbw" data-key="${u.id}|${o}">${o==='win'?'Записать Windows':'Записать macOS'}</button>`).join('')}</span></div>`).join('')}
  <div class="sub" style="margin-top:8px">Запись образа — ${WRT} мин. Флешка не тратится, ею можно ставить систему сколько угодно раз.</div></div>
@@ -4805,7 +4805,7 @@ function vLab(){const U=usbList(),lockd=S.inv.filter(it=>(it.def||[]).some(d=>d.
 /* предмет на складе: кнопки прошивки и системы, тег ОС */
 const _openItem414=openItem;openItem=function(id){_openItem414(id);if(!sheetFn)return;const f=sheetFn;sheetFn=()=>decoItem414(id,f());drawSheet()};
 function decoItem414(id,h){const it=S.inv.find(y=>y.id===id);if(!it||typeof h!=='string')return h;let add='';
- if((it.def||[]).some(d=>d.k==='pwd'&&d.kn))add+=`<button class="btn w" style="margin-top:10px;background:#0f3d2a;color:#36f08a" data-plus="rfgo" data-key="${it.id}">🔌 Перепрошить — снять пароль</button><div class="sub" style="margin:4px 4px 0">Мини-игра: режим ${isApple(it)?'DFU':'Fastboot'}, выбор прошивки, запись. Бесплатно, ~40 мин.</div>`;
+ if((it.def||[]).some(d=>(d.k==='pwd'||d.k==='brk')&&d.kn))add+=`<button class="btn w" style="margin-top:10px;background:#0f3d2a;color:#36f08a" data-plus="rfgo" data-key="${it.id}">🔌 Перепрошить</button><div class="sub" style="margin:4px 4px 0">Мини-игра: режим ${isApple(it)?'DFU':'Fastboot'}, выбор прошивки, запись. Бесплатно, ~40 мин.</div>`;
  if(needOS(it)){const U=usbList();add+=`<div class="row" style="gap:6px;margin-top:10px">${(isMac(it)?['mac','win']:['win']).map(o=>`<button class="btn s" style="flex:1" data-plus="osi" data-key="${it.id}|${o}">💿 ${OSN[o]}${U.some(u=>u.os===o)?'':' · нет флешки'}</button>`).join('')}</div>`}
  if(it.os||isMac(it))h=h.replace('<div class="row wr" style="margin:6px 0 12px">',`<div class="row wr" style="margin:6px 0 12px"><span class="tag b">${it.os?OSN[it.os]:'macOS'}${it.bc?' (Boot Camp)':''}</span>`);
  if(!add)return h;const k='<h2 style="font-size:18px">Разместить на Барахолке</h2>';const i=h.indexOf(k);return i<0?h+add:h.slice(0,i)+add+h.slice(i)}
@@ -5617,9 +5617,9 @@ function brandView(){
  <div class="row sb2"><b>Розничная цена</b><b>${fm(price)}</b></div>
  ${bOpts('retail',[[90,'−10%'],[100,'Рынок'],[115,'+15%']],p.pct)}
  ${bNote('Себестоимость '+fm(p.cost)+' за штуку. Продажи каждое утро. Чем выше цена, тем ниже спрос. С прибыли удерживается налог 5%.')}
- ${[3,10].map(n=>betaButton('produce','Выпустить '+n+' шт. · '+fm(n*p.cost),String(n),'',S.money<n*p.cost||p.units+n>50)).join('')}
- ${betaButton('proto','Собрать себе на верстаке · '+fm(p.cost),'','s',S.money<p.cost||!cnFree())}
- ${bNote('В магазине до 50 шт. Ручная сборка отправит один новый телефон на твой склад.')}
+ ${[3,10,30].map(n=>betaButton('produce','Выпустить '+n+' шт. · '+fm(n*p.cost),String(n),'',S.money<n*p.cost||p.units+n>150)).join('')}
+ ${betaButton('proto','Один телефон себе · '+fm(p.cost),'','s',S.money<p.cost||!cnFree())}
+ ${bNote('В магазине до 150 шт.')}
  </div>
  ${betaButton('day','До следующего утра','','s')}
  ${betaButton('newModel','Разработать ещё одну модель','','s',br.models.length>=12)}
@@ -5660,7 +5660,7 @@ Object.assign(plusActions,{
  b_model(k){if(!S.brand51?.models[+k])return;S.brand51.sel=+k;betaDone()},
  b_retail(k){if([90,100,115].includes(+k)){S.brand51.models[S.brand51.sel].pct=+k;betaDone()}},
  b_produce(k){
-  const n=+k,p=S.brand51?.models[S.brand51.sel];if(!p||![3,10].includes(n)||n+p.units>50||S.money<n*p.cost)return;
+  const n=+k,p=S.brand51?.models[S.brand51.sel];if(!p||![3,10,30].includes(n)||n+p.units>150||S.money<n*p.cost)return;
   addMoney(-n*p.cost,'Производство · '+name51(p)+' × '+n,'📱');p.units+=n;betaDone('Партия в магазине')
  },
  b_proto(){
@@ -7661,6 +7661,7 @@ drawPhone=function(c,it,side,cx,cy,h,ang,r,on){
   for(let i=0;i<260;i++){c.fillStyle=`rgba(255,255,255,${r()*.035})`;c.fillRect((r()-.5)*w,(r()-.5)*h,1.2,1.2)}
   const ed=c.createRadialGradient(0,0,h*.3,0,0,h*.62);ed.addColorStop(0,'rgba(0,0,0,0)');ed.addColorStop(1,'rgba(0,0,0,.18)');c.fillStyle=ed;c.fillRect(-w,-h,2*w,2*h);
   cams56(c,pm.k,col,w,h,{crack:hasD(it,'cam')&&sdOf(it)%2===0||hasD(it,'scr')&&sdOf(it)%3===0,r});
+  if(hasD(it,'bck'))crack(c,-w/2,-h/2,w,h,mb32(sdOf(it)+3));
   const sc=Math.round((100-(it.cond||80))/6);c.lineWidth=.7;for(let i=0;i<sc;i++){c.strokeStyle=`rgba(255,255,255,${.1+r()*.22})`;const x=(r()-.5)*w*.9,y=(r()-.2)*h*.7;c.beginPath();c.moveTo(x,y);c.lineTo(x+(r()-.5)*w*.35,y+(r()-.5)*h*.12);c.stroke()}
   if(hasD(it,'wat')){for(let i=0;i<14;i++){c.fillStyle=`rgba(190,200,210,${.08+r()*.1})`;c.beginPath();c.ellipse((r()-.5)*w*.8,(r()-.1)*h*.6,4+r()*10,3+r()*7,r()*3,0,7);c.fill()}}
  }else{
@@ -7671,7 +7672,7 @@ drawPhone=function(c,it,side,cx,cy,h,ang,r,on){
    c.fillStyle='rgba(255,255,255,.92)';c.textAlign='center';c.textBaseline='alphabetic';c.font=`600 ${h*.02}px Inter,Arial`;c.fillText(typeof DATE!=='undefined'?DATE:'',0,sy+shh*.1);c.font=`300 ${h*.08}px Inter,Arial`;c.fillText(`${9+(sdOf(it)%12)}:${String(sdOf(it)%60).padStart(2,'0')}`,0,sy+shh*.19)
   }else{const g=c.createLinearGradient(sx,sy,sx,sy+shh);g.addColorStop(0,'#101217');g.addColorStop(1,'#07080a');c.fillStyle=g;c.fillRect(sx,sy,sw,shh)}
   const rg=c.createLinearGradient(sx,sy,sx+sw,sy+shh);rg.addColorStop(0,'rgba(255,255,255,.14)');rg.addColorStop(.38,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(sx,sy,sw,shh);
-  if(hasD(it,'scr'))crack(c,sx,sy,sw,shh,r);
+  if(hasD(it,'scr'))crack(c,sx,sy,sw,shh,r);dmg94(c,it,sx,sy,sw,shh);
   c.restore();
   c.fillStyle='#000';if(pm.f==='drop'){c.beginPath();c.roundRect(-w*.05,sy-3,w*.1,h*.026,[0,0,w*.05,w*.05]);c.fill();c.fillStyle='#1b2036';c.beginPath();c.arc(0,sy+h*.011,h*.005,0,7);c.fill()}else if(pm.f==='notch'){c.beginPath();c.roundRect(-w*.22,sy-2,w*.44,h*.036,h*.016);c.fill()}else if(pm.f==='island'){c.beginPath();c.roundRect(-w*.14,sy+h*.014,w*.28,h*.027,h*.0135);c.fill();c.fillStyle='#1b2036';c.beginPath();c.arc(w*.09,sy+h*.0275,h*.006,0,7);c.fill()}else{c.beginPath();c.arc(0,sy+h*.028,h*.011,0,7);c.fill();c.fillStyle='#1b2036';c.beginPath();c.arc(0,sy+h*.028,h*.005,0,7);c.fill()}
  }
@@ -7786,7 +7787,7 @@ function light57(c,W,H,e){if(e.pq)return;const lx=Math.cos(e.la),ly=Math.sin(e.l
  c.fillStyle=rg57(c,W/2,H/2,H*.3,W*.78,[[0,'rgba(0,0,0,0)'],[1,`rgba(0,0,0,${.22+(1-e.q)*.2})`]]);c.fillRect(0,0,W,H);
  c.save();c.globalCompositeOperation='multiply';c.fillStyle=e.warm<.55?`rgb(255,${236+e.warm*20|0},${205+e.warm*40|0})`:`rgb(${232+(1-e.warm)*20|0},${240},255)`;c.fillRect(0,0,W,H);c.restore();
  if(e.flash){c.fillStyle=rg57(c,W*.52,H*.46,0,H*.5,[[0,'rgba(255,255,255,.16)'],[1,'rgba(255,255,255,0)']]);c.fillRect(0,0,W,H)}}
-function persp57(cv,W,H,p){if(p<.01)return;const t=cv57(W,H),tc=t.getContext('2d');tc.drawImage(cv,0,0);const c=cv.getContext('2d');c.clearRect(0,0,W,H);const st=3;
+function persp57(cv,W,H,p){if(p<.01)return;const t=cv57(W,H),tc=t.getContext('2d');tc.drawImage(cv,0,0);const c=cv.getContext('2d');c.clearRect(0,0,W,H);const st=6;
  for(let y=0;y<H;y+=st){const u=y/H,k=1+p*u,f=Math.min(H-st,Math.max(0,H*(u+p*.9*u*(1-u))));c.drawImage(t,0,f,W,st,(W-W*k)/2,y,W*k,st+.6)}t.width=0}
 function grainPass57(cv,W,H,e,small){if(e.pq)return;const c=cv.getContext('2d');
  if(e.q<.6&&!small){const s=.62+e.q*.5,t=cv57(W*s,H*s),tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(cv,0,0,W*s,H*s);c.imageSmoothingQuality='high';c.drawImage(t,0,0,W,H);t.width=0}
@@ -8628,18 +8629,9 @@ vLab=(f=>function(){const h=f.apply(this,arguments),b=S.bench51;
  addEventListener('pagehide',flush);addEventListener('beforeunload',flush);
  try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.onEvent)W.onEvent('viewportChanged',e=>{if(e&&e.isStateStable===false)flush()})}catch(e){}}
 /* 2. фото в списках рисуются в фоне, экран открывается сразу */
-{const _ph=photo,DONE=new Set(),PH=new Map(),Q=[];let lazy=0,run=0,n=0;
- const key=(it,i,w)=>[it.id,it.m,i,w,it.pq?1:0,it.cond,it.col||'',it.bh||0,(it.def||[]).map(d=>d.k+(d.kn?1:0)).join(''),it.cat==='pc'?(it.parts||[]).map(p=>p.m+(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|');
- const pump=()=>{const t0=performance.now();
-  while(Q.length&&performance.now()-t0<9){const [it,i,w,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_ph(it,i,w)}catch(e){u=PHB}DONE.add(k);const p=PH.get(k);
-   if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}
-  if(Q.length)setTimeout(pump,24);else run=0};
- photo=function(it,i,w){if(!it||!lazy)return _ph(it,i,w);const k=key(it,i,w);if(DONE.has(k))return _ph(it,i,w);
-  if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-p='${++n}'%3E%3Crect width='4' height='3' fill='%23262a33'/%3E%3C/svg%3E`);
-  if(!Q.some(q=>q[3]===k))Q.push([it,i,w,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)};
- for(const f of ['render','drawSheet']){const o=window[f]===undefined?null:null}
- const _r=render;render=function(){lazy++;try{return _r.apply(this,arguments)}finally{lazy--}};
- const _d=drawSheet;drawSheet=function(){lazy++;try{return _d.apply(this,arguments)}finally{lazy--}}}
+{const P=picQ94(photo,(it,i,w)=>!it?'':[it.id,it.m,i,w,it.pq?1:0,it.cond,it.col||'',it.bh||0,(it.def||[]).map(d=>d.k+(d.kn?1:0)).join(''),it.cat==='pc'?(it.parts||[]).map(p=>p.m+(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|'),'data-p','4 3');photo=function(it,i,w){return P.fn(it,i,w)};
+ const _r=render;render=function(){P.in();try{return _r.apply(this,arguments)}finally{P.out()}};
+ const _d=drawSheet;drawSheet=function(){P.in();try{return _d.apply(this,arguments)}finally{P.out()}}}
 /* 3. на Android размытие «стекла» легче — меньше нагрузка на видеочип */
 if(/Android/i.test(navigator.userAgent)){try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
  for(const r of rs){const st=r.style;if(!st)continue;for(const p of ['backdrop-filter','-webkit-backdrop-filter']){const v=st.getPropertyValue(p);if(v&&/blur\(/.test(v))st.setProperty(p,'blur(8px)',st.getPropertyPriority(p))}}}}catch(e){}}
@@ -8793,11 +8785,8 @@ const PHOTO70=`<defs><radialGradient id="lamp70" cx=".3" cy=".18" r=".95"><stop 
 benchSvg=function(t){let h;if(t.cat==='pc'){h=`<svg id="benchMat" class="${bTarget(t)==='dust'?'wipe51':''}" viewBox="0 0 340 288" style="display:block;width:100%;border-radius:16px">${pcArt70(t)}</svg>`}else h=_bs70(t);
  const i=h.indexOf('<g data-plus="b_spot"');return i>=0?h.slice(0,i)+PHOTO70+h.slice(i):h.replace('</svg>',PHOTO70+'</svg>')}}
 /* фото машин на Авторынке — тоже в фоне */
-{const _p=carPhoto55,DONE=new Set(),PH=new Map(),Q=[];let run=0,n=0,lz=0;
- const pump=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<9){const [a,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_p(...a)}catch(e){u=PHB}DONE.add(k);const p=PH.get(k);if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}if(Q.length)setTimeout(pump,24);else run=0};
- carPhoto55=function(x,...rest){const a=[x,...rest],k=[x.id,x.checked?1:0,x.col||'',...rest].join('|');if(DONE.has(k)||!lz)return DONE.add(k),_p(...a);
-  if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2' data-c='${++n}'%3E%3Crect width='3' height='2' fill='%23262a33'/%3E%3C/svg%3E`);if(!Q.some(q=>q[1]===k))Q.push([a,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)};
- const _r=render;render=function(){lz++;try{return _r.apply(this,arguments)}finally{lz--}}}
+{const P=picQ94(carPhoto55,(x,...r)=>[x.id,x.k,x.checked?1:0,x.col||'',...r].join('|'),'data-c','3 2');carPhoto55=function(...a){return P.fn(...a)};
+ const _r=render;render=function(){P.in();try{return _r.apply(this,arguments)}finally{P.out()}}}
 /* ---------- 5.9.8: главный экран как в основной игре ---------- */
 try{
 PAGES55.splice(0,PAGES55.length,
@@ -8810,12 +8799,12 @@ defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55);
 const st71=document.createElement('style');st71.textContent='#home .hpg.p55 .hgrid{margin-top:clamp(10px,3.2cqh,30px)!important;row-gap:clamp(12px,3.4cqh,28px)!important}';document.head.appendChild(st71);
 }catch(e){}
 
-function gcap71(){return 3+(S&&S.sto72?S.sto72.posts:0)}
+function gcap71(){return 3+(S&&S.sto72?S.sto72.posts:0)+(S&&S.gar94||0)}
 /* ---------- 5.9.9: авто (аукцион, импорт, СТО, проверки), казино, без бренда ---------- */
 try{
 /* ===== миграция ===== */
 const mig72=()=>{if(!S||S.v599)return;S.v599=1;
- if(S.brand51){let back=0;for(const m of S.brand51.models||[])back+=(m.units||0)*(m.cost||0);if(back>0)addMoney(back,'Закрытие своего бренда · возврат за телефоны','📱');delete S.brand51}
+ if(S.brand51){let back=0;for(const m of S.brand51.models||[])back+=(m.units||0)*(m.cost||0);if(back>0)0}
  if(S.bench51&&S.bench51.mode==='build'&&S.bench51.cat!=='pc')delete S.bench51;
  if(S.cars54)S.cars54.day=-1;
  if(Array.isArray(S.layout))S.layout=S.layout.filter(k=>k!=='brand')};
@@ -8994,8 +8983,8 @@ Object.assign(plusActions,{
 let aucPick72='';
 const BID72=['Авто_Выкуп77','ДжейДиЭм','Перекуп_Санёк','KorchMaster','ВыкупВсё','Гараж_на_Шоссейке','Битки_РФ'];
 function auc72(){const a=S.auc72||(S.auc72={day:-1,lots:[]});
- if(a.day!==S.day){a.day=S.day;const r=mb32(hsh('auc72'+S.day)),pool=used54.filter(z=>z.p>=350000);a.lots=[];
-  for(let i=0;i<10;i++){const z=pool[~~(r()*pool.length)],x=lot55(z,i,r);x.id='auc'+S.day+'_'+i;
+ if(a.day!==S.day){a.day=S.day;const r=mb32(hsh('auc72'+S.day)),pool=used54.filter(z=>z.p>=180000);a.lots=[];
+  for(let i=0;i<24;i++){const z=pool[~~(r()*pool.length)],x=lot55(z,i,r);x.id='auc'+S.day+'_'+i;
    const di=~~(r()*DMG72.length),dmg=DMG72[di],cost=rp(Math.min(1800000,x.ref*dmg[2]*(.8+r()*.5)));
    x.faults=x.faults.map(f=>({...f,known:r()<.4?1:0}));x.faults.unshift({id:DID72[di],cost,known:1});
    if(r()<.35){const j=(di+1+~~(r()*(DMG72.length-1)))%DMG72.length;x.faults.push({id:DID72[j],cost:rp(Math.min(900000,x.ref*DMG72[j][2]*.5*(.6+r()*.5))),known:0})}
@@ -9421,7 +9410,7 @@ const MV77={msk:[70000,14000000],spb:[52000,9500000],nn:[28000,5200000],kzn:[320
 const cname77=k=>k==='msk'?'Москва':CITYK[k].n;
 const homeK77=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
 const own77=k=>(S.flats77||[]).includes(k);
-const rentOk77=k=>!!(S.rents77&&S.rents77[k]>S.day);
+F94={homeK77,own77,MV77,cname77};const rentOk77=k=>!!(S.rents77&&S.rents77[k]>S.day);
 function moveTo77(k){
  const t=route97(homeK77(),k);
  if(S.trip52&&!S.trip52.home){delete S.trip52;delete S.visit}
@@ -10168,6 +10157,417 @@ const _v93=vCase;vCase=function(){
 Object.assign(plusActions,{b_cm93(id){buy93(id)},b_cm93ok(){CM93=null;render(1)}});
 (function(){const st=document.createElement('style');st.textContent='.cse.cart93{font-size:0;width:104px;flex:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px #0006)}';document.head.appendChild(st)})();
 }catch(e){console.error('v93',e)}
+
+/* ---------- 5.9.45: фото — сначала то, что на экране; закрытые экраны не рисуем; готовые хранятся между запусками ---------- */
+var DISK94,DW94,db94;
+function disk94(){if(DISK94)return;DISK94=new Map();DW94=new Map();try{const o=indexedDB.open('perekup-ph94',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onsuccess=()=>{db94=o.result;try{const s=db94.transaction('p').objectStore('p'),k=s.getAllKeys(),v=s.getAll();v.onsuccess=()=>{try{const a=k.result.map((x,i)=>[x,v.result[i]]).sort((p,q)=>q[1].t-p[1].t);a.slice(0,220).forEach(([x,y])=>{if(!DISK94.has(x))DISK94.set(x,y.u)});if(a.length>220){const d=db94.transaction('p','readwrite').objectStore('p');a.slice(220).forEach(([x])=>d.delete(x))}}catch(e){}}}catch(e){}}}catch(e){}
+ setInterval(()=>{if(!db94||!DW94.size)return;const w=[...DW94];DW94.clear();try{const s=db94.transaction('p','readwrite').objectStore('p'),t=Date.now();for(const [k,u] of w)s.put({u,t},k)}catch(e){}},5000)}
+function picQ94(draw,keyOf,tag,box){disk94();const U=new Map(),PH=new Map(),Q=new Map();let run=0,n=0,lazy=0;
+ const put=(k,u)=>{U.set(k,u);if(U.size>420)U.delete(U.keys().next().value)};
+ const pump=()=>{const t0=performance.now(),at=new Map(),vh=innerHeight,near=[],far=[];
+  for(const im of document.getElementsByTagName('img')){const s=im.getAttribute('src');if(s&&s.includes(tag)){const l=at.get(s);l?l.push(im):at.set(s,[im])}}
+  for(const [k,a] of Q){const l=at.get(PH.get(k));if(!l){if(a.app!==cur||a.t<t0-4000)Q.delete(k);else far.push([k,9e9]);continue}const r=(l[0].closest('.lc,.lot55,.ct94')||l[0]).getBoundingClientRect(),d=r.top>vh?r.top-vh:r.bottom<0?-r.bottom:0;(d<vh*.6?near:far).push([k,d])}
+  const list=near.length?near.sort((a,b)=>a[1]-b[1]):far.filter(z=>z[1]<vh*2.5||z[1]===9e9);
+  for(const [k] of list){if(performance.now()-t0>9)break;const a=Q.get(k);Q.delete(k);const dk=tag+k;let u=DISK94.get(dk);if(!u){try{u=draw(...a.a)}catch(e){u=PHB}if(u&&u!==PHB&&u.length<90000){DISK94.set(dk,u);if(DISK94.size>500)DISK94.delete(DISK94.keys().next().value);DW94.set(dk,u)}}
+   put(k,u);for(const im of at.get(PH.get(k))||[])im.src=u}
+  if(Q.size)setTimeout(pump,near.length?20:list.length?70:260);else run=0};
+ return {fn(...a){const k=keyOf(...a);if(U.has(k))return U.get(k);if(!lazy){const u=DISK94.get(tag+k)||draw(...a);put(k,u);return u}
+   if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${box}' ${tag}='${++n}'%3E%3Crect width='4' height='3' fill='%23262a33'/%3E%3C/svg%3E`);
+   const q=Q.get(k);if(q){q.app=cur;q.t=performance.now()}else Q.set(k,{a,app:cur,t:performance.now()});if(!run){run=1;setTimeout(pump,0)}return PH.get(k)},in(){lazy++},out(){lazy--}}}
+
+/* ---------- 5.9.45: идеи подписчиков — телефоны, поломки экрана, машины, умные чаты, контейнеры, блог, бренд, прошивки, симки, клуб ---------- */
+/* --- поломки экрана на фото --- */
+function dmg94(c,it,x,y,w,h){try{
+ const sd=sdOf(it),q=mb32(sd+94),scr=hasD(it,'scr');
+ const blob=(cx,cy,R)=>{c.save();c.translate(cx,cy);for(const [k,col] of [[1.16,'rgba(150,60,220,.55)'],[1.07,'rgba(70,20,120,.8)'],[1,'#020203']]){c.fillStyle=col;c.beginPath();const z=mb32(sd+7);for(let a=0;a<=22;a++){const g=a/22*Math.PI*2,rr=R*k*(.72+(a===22?mb32(sd+7)():z())*.45);a?c.lineTo(Math.cos(g)*rr,Math.sin(g)*rr*1.25):c.moveTo(Math.cos(g)*rr,Math.sin(g)*rr*1.25)}c.closePath();c.fill()}c.restore()};
+ if(hasD(it,'brk')){c.fillStyle='#000';c.fillRect(x,y,w,h);c.strokeStyle='#e9e9ee';c.lineWidth=w*.03;c.beginPath();c.arc(x+w/2,y+h*.42,w*.11,-.5,4.4);c.stroke();c.fillStyle='#3a3a3e';c.fillRect(x+w*.28,y+h*.58,w*.44,h*.008);c.fillStyle='#fff';c.fillRect(x+w*.28,y+h*.58,w*.13,h*.008);return}
+ if(hasD(it,'grn')){c.fillStyle='rgba(20,235,90,.42)';c.fillRect(x,y,w,h);c.fillStyle='rgba(190,255,205,.22)';c.fillRect(x+w*.62,y,w*.02,h)}
+ if(hasD(it,'lin')||scr&&sd%5===1){for(let i=0,n=3+Math.floor(q()*4);i<n;i++){c.fillStyle=['#ff2fd0','#28ff6a','#ffffff','#2fd6ff','#0a0a0a'][Math.floor(q()*5)];const lw=w*(.006+q()*.028);c.fillRect(x+w*(.12+q()*.76),y,lw,h)}}
+ if(hasD(it,'mtx')||scr&&sd%5===0){blob(x+w*(.2+q()*.6),y+h*(.2+q()*.6),w*(.2+q()*.2));if(q()<.5)blob(x+w*(q()<.5?.02:.98),y+h*q(),w*.17)}
+}catch(e){}}
+try{
+/* --- телефоны из заявок --- */
+const NEW94=[
+ {n:'iPhone 8 64 ГБ',u:4200,k:'x1',f:'notch',c:['#1c1c1e','#f2f2f4','#b5202b']},
+ {n:'iPhone 13 mini 128 ГБ',u:17500,k:'i2d',f:'notch',c:['#1c1c1e','#f4d9d5','#2b4a68','#f2f2f4']},
+ {n:'Samsung Galaxy S10',u:7200,k:'s21',c:['#1f2128','#f2f2f4','#3f8f7a','#c9302c']},
+ {n:'Samsung Galaxy S24',u:33000,k:'s3',c:['#2a2c31','#e9dfc7','#b9a9d6']},
+ {n:'Samsung Galaxy S25',u:43000,k:'s3',c:['#1d2a44','#c9d8ec','#b8d6c0','#d7dde8']},
+ {n:'Samsung Galaxy S25+',u:52000,k:'s3',c:['#1d2a44','#c9d8ec','#d7dde8']},
+ {n:'Samsung S25 Ultra',u:70000,k:'ultra',c:['#6d7079','#2a2c31','#c9d4e3']},
+ {n:'POCO F3',u:8500,k:'poco',c:['#1f2128','#dfe7f2','#3a63b8']},
+ {n:'POCO F4 GT',u:13500,k:'poco',c:['#1f2128','#d8d9de','#e8c53a']},
+ {n:'POCO F5 Pro',u:16500,k:'poco',c:['#1f2128','#f2f2f4']},
+ {n:'POCO F6 Pro',u:22500,k:'sq3',c:['#1f2128','#f2f2f4']},
+ {n:'POCO F7',u:23500,k:'poco',c:['#1f2128','#d7dde8','#f2f2f4']},
+ {n:'POCO F7 Pro',u:29500,k:'sq3',c:['#1f2128','#8fb1d6','#d7dde8']},
+ {n:'POCO F8 Pro',u:36500,k:'sq3',c:['#1f2128','#7d8fae','#d7dde8']},
+ {n:'POCO F8 Ultra',u:46500,k:'sq3',c:['#1f2128','#3a63b8']},
+ {n:'realme GT Neo 6',u:18500,k:'vplate',c:['#8fd6b0','#c9b8e6','#d7dde8']},
+ {n:'realme GT 7 Pro',u:34500,k:'sq3',c:['#d9703a','#6d7079','#e8ecf2']},
+ {n:'realme C55',u:5200,k:'r4',c:['#1f2128','#e8d9a8']}];
+for(const m of NEW94){if(M.phone.some(x=>x.n===m.n))continue;const o={n:m.n,b:Math.round(m.u/condF(80)/100)*100,k:m.k,f:m.f||'punch',c:m.c};M.phone.push(o);PL[o.n]=o}
+/* --- новые поломки телефонов --- */
+const D94=[{k:'mtx',n:'Чёрное пятно на матрице',m:.62,v:1,f:.14,p:.045},{k:'lin',n:'Полосы на экране',m:.66,v:1,f:.14,p:.035},{k:'grn',n:'Экран горит зелёным',m:.7,v:1,f:.14,p:.02},
+ {k:'bck',n:'Разбита задняя крышка',m:.86,v:1,f:.05,p:.06},{k:'spk',n:'Хрипит динамик',m:.9,v:0,f:.03,p:.05},{k:'brk',n:'Висит на логотипе',m:.46,v:1,f:0,p:.025}];
+for(const d of D94){DEF.phone.push(d);DK.phone[d.k]=d}
+DK.phone.scr.p=.12;
+Object.assign(HINT,{mtx:'Экран с пятном, сенсор работает',lin:'Пошли полосы после падения',grn:'После обновления экран позеленел',bck:'Крышка сзади битая, на работу не влияет',spk:'Всё работает, динамик тихий',brk:'Завис на логотипе после обновления, нужна прошивка'});
+Object.assign(D2P.phone,{mtx:'scr',lin:'scr',grn:'scr'});Object.assign(FIXBY,{mtx:'scr',lin:'scr',grn:'scr',bck:'body',spk:'brd'});
+DIS.phone.kill.scr.push('mtx','lin','grn');DIS.phone.kill.body=[...(DIS.phone.kill.body||[]),'bck'];
+{const t=TESTS.phone.find(z=>z.k==='screen18');if(t){t.d.push('mtx','lin','grn');t.bad='С экраном беда — трещина, пятно или полосы'}
+ const u=TESTS.phone.find(z=>z.k==='unl');if(u){u.d.push('brk');u.bad='Не пускает в систему: пароль или завис на логотипе'}
+ TESTS.phone.push({k:'snd94',n:'Динамик и микрофон',ic:'🔊',d:['spk'],ok:'Звук чистый, собеседник слышит',bad:'Динамик хрипит на громкости'})}
+const SCR94=['scr','mtx','lin','grn'];
+const _gi94=genItem;genItem=function(cat,m,pf){const it=_gi94(cat,m,pf);if(cat==='phone'&&it.def.length>1){let s=0;it.def=it.def.filter(d=>{if(SCR94.includes(d.k))return !s++;return true});if(it.def.some(d=>d.k==='pwd'))it.def=it.def.filter(d=>d.k!=='brk')}return it};
+/* --- джейлбрейк и кастом чуть дороже --- */
+const _val94=val;val=function(it,k){const v=_val94(it,k);return it&&it.mod94?Math.round(v*1.06):v};
+/* --- машины --- */
+for(const z of [
+ ['g94a','Lada Vesta',1450000,'sedan',2022,'#8a2f2b'],['g94b','Geely Coolray',2350000,'suv',2023,'#c9302c'],['g94c','Belgee X50 (Geely)',2500000,'suv',2024,'#2f6fb5'],['g94d','Chery Tiggo 7 Pro',2700000,'suv',2024,'#e8e6e1'],
+ ['g94e','Geely Atlas',3300000,'suv',2024,'#4b5a4f'],['g94f','Geely Monjaro',4400000,'suv',2024,'#1f2f4a'],['g94g','Toyota Supra',7900000,'coupe',2022,'#e0b020'],['g94h','BMW X5',11500000,'suv',2024,'#20242c'],
+ ['g94i','Tesla Model S Plaid',12800000,'sedan',2023,'#d9dde3'],['g94j','Porsche Taycan',15200000,'sport',2024,'#7a8f7d'],['g94k','Porsche Cayenne',16500000,'suv',2024,'#6b1f2a'],['g94l','Range Rover',21500000,'suv',2024,'#23352c'],
+ ['g94m','Mercedes-AMG G 63',30500000,'suv',2024,'#17181c'],['g94n','Bentley Continental GT',34000000,'coupe',2024,'#1f4a3a'],['g94o','McLaren 720S',36500000,'coupe',2022,'#ef7a1a'],['g94p','Lamborghini Huracán',39500000,'coupe',2023,'#9fc42a'],
+ ['g94q','Ferrari 296 GTB',48000000,'coupe',2024,'#c4161c'],['g94r','Rolls-Royce Cullinan',63000000,'suv',2024,'#2a2140'],['g94s','Bugatti Chiron',320000000,'coupe',2022,'#1f5fd0']])
+ if(!used54.some(u=>u.k===z[0]))used54.push({k:z[0],n:z[1],e:'🚗',p:z[2],t:z[3],y:z[4],c:z[5]});
+}catch(e){console.error('v94 data',e)}
+/* --- гараж --- */
+const GAR94=[[3,900000,'Два бокса у дома'],[4,2500000,'Ангар в промзоне'],[5,6000000,'Подземный паркинг'],[8,15000000,'Охраняемый автоцентр'],[10,40000000,'Частный автопарк']];
+function garMore94(){const i=S.gl94||0,n=GAR94[i];return `<div class="card gar94">${n?`<b>🏗 ${n[2]}</b>`+bNote('Ещё '+n[0]+' мест для машин навсегда.')+betaButton('gar94','Расширить гараж · '+fm(n[1]),'','g',S.money<n[1]):bNote('Гараж расширен полностью.')}</div>`}
+const HARD94=/Кузов|Восстановлен|Капремонт|коробк|ГРМ/;
+const diyP94=f=>Math.round(100*Math.min(.96,(HARD94.test(faults54[f.id][0])?.55:.72)+(S.sk94||0)*.02));
+const diyC94=f=>rp((f.base==null?f.cost:f.base)*.4);
+const _mk94=market54;market54=function(){let h=_mk94.apply(this,arguments);try{
+ if(openMarket54()&&carTab54==='garage'){const g=garage54(),x=g.stock.find(a=>a.id===carPick54);
+  if(!x){const j=[h.indexOf('<div class="gc82">'),h.indexOf('<button class="ge82"')].filter(z=>z>=0).sort((p,q)=>p-q)[0];h=j==null?h+garMore94():h.slice(0,j)+garMore94()+h.slice(j)}
+  else for(const f of x.faults)h=h.replace(new RegExp('(<button[^>]*data-key="'+x.id+'\\|fix\\|'+f.id+'"[^>]*>)[^<]*(</button>)'),(m,a,b)=>a+'В сервисе · '+fm(f.cost)+b+betaButton('diy94','Сам · '+fm(diyC94(f))+' · шанс '+diyP94(f)+'%',x.id+'|'+f.id,'s diy94',S.money<diyC94(f)))}
+ }catch(e){}return h};
+Object.assign(plusActions,{
+ b_gar94(){const n=GAR94[S.gl94||0];if(!n||S.money<n[1])return;addMoney(-n[1],'Гараж · '+n[2],'🏗');S.gl94=(S.gl94||0)+1;S.gar94=(S.gar94||0)+n[0];betaDone('Гараж расширен: +'+n[0]+' мест',true)},
+ b_diy94(v){if(cur!=='cars54')return;const [id,fi]=v.split('|'),x=garage54().stock.find(a=>a.id===id),f=x&&x.faults.find(a=>a.id===+fi);if(!f)return;const c=diyC94(f);if(S.money<c)return;
+  if(S.min+150>TMAX)return betaErr('На свой ремонт нужно 2,5 часа');S.min+=150;const ok=R()*100<diyP94(f);x.bid=x.ask=x.pct=0;
+  if(ok){addMoney(-c,'Запчасти · '+faults54[f.id][0],'🔩');x.cost+=c;x.faults=x.faults.filter(a=>a!==f);S.sk94=Math.min(12,(S.sk94||0)+1);return betaDone('Починил сам! Навык вырос',true)}
+  const lost=rp(c*.4);addMoney(-lost,'Испорченные детали · '+faults54[f.id][0],'🔩');x.cost+=lost;S.sk94=Math.min(12,(S.sk94||0)+.5);hap('err');betaDone('Не вышло: часть деталей испорчена. Попробуй ещё раз или отдай в сервис')}});
+
+/* ================== умные переписки ================== */
+const SAID94=[];
+function once94(o,arr){const ls=o.talk||o.ls||[],mine=new Set(ls.filter(m=>m.f===0).map(m=>m.t));let f=arr.filter(t=>!mine.has(t)&&!SAID94.includes(t));if(!f.length)f=arr.filter(t=>!mine.has(t));const t=pick(f.length?f:arr);SAID94.push(t);if(SAID94.length>40)SAID94.shift();return t}
+/* цена из живого текста: 40к, 40 тыс, 1.2 млн, 40 000, «за 40» */
+function price94(t,ref){let s=String(t).toLowerCase().replace(/ё/g,'е').replace(/[\u00a0\u202f]/g,' ');
+ s=s.replace(/(iphone|айфон|galaxy|samsung|самсунг|rtx|gtx|rx|redmi|note|poco|поко|pixel|realme|ryzen|core)\s*[a-z]?\d+/g,' ').replace(/\d+\s*(гб|gb|тб|tb|%|процент|мин|час|дн|день|км|лет|год|шт|герц|гц)/g,' ').replace(/(\d)[ .](?=\d{3}(\D|$))/g,'$1');
+ let m=s.match(/(\d+(?:[.,]\d+)?)\s*(млн|миллион|лям|мульт)/);if(m)return Math.round(parseFloat(m[1].replace(',','.'))*1e6);
+ m=s.match(/(\d+(?:[.,]\d+)?)\s*(кк)(?![а-я])/);if(m)return Math.round(parseFloat(m[1].replace(',','.'))*1e6);
+ m=s.match(/(\d+(?:[.,]\d+)?)\s*(к|k|тыс|тыщ|т\.?р|тр|косар|штук)(?![а-я]{4})/);if(m)return Math.round(parseFloat(m[1].replace(',','.'))*1000);
+ m=s.match(/\d{3,}/);if(m){const n=+m[0];return ref>=20000&&n<ref*.02&&n*1000>=ref*.25&&n*1000<=ref*1.6?n*1000:n}
+ m=s.match(/(?:^|\s)(\d{1,3})(?!\d)/);if(m&&ref>=3000){for(const k of [1000,1e6])if(+m[1]*k>=ref*.25&&+m[1]*k<=ref*1.6)return +m[1]*k}
+ return 0}
+const tone94=o=>hs(String(o.id)+'t')%4;
+const fin94=(o,t)=>{const k=tone94(o);if(k===1)return t.replace(/[.]$/,'').replace(/^([А-ЯЁ])(?=[а-яё])/,c=>c.toLowerCase());if(k===2&&R()<.2&&!/[🙂😅🤝🙌😄]/u.test(t))return t.replace(/[.]$/,'')+' 🙂';return t};
+/* ---- продавец ---- */
+const KNOW94=/торг|дефект|брак|косяк|бит(?:ый|ая|о)|ремонт|скрыт|проблем|батар|аккум|где|адрес|посмотр|встрет|метро|актуал|прода|доставк|почему|зачем|короб|чек|документ|комплект|лет|год|месяц|давно|вскры|меняли|чинил|оригин|реплик|копи|подделк|обмен|поменя|фото|видео|покажи|icloud|айклауд|аккаунт|привяз|imei|имей|гарант|сегодня|сейчас|когда|во сколько|привет|здравств|добрый|спасиб|дурак|лох|развод|обман/;
+const _offer94=offer;
+offer=function(x,v,txt){
+ if(!x||!v||v<=0)return;if(x.scam)return _offer94(x,v,txt);v=Math.round(v);
+ if(S.money<Math.min(v,x.ask))return toast('Не хватает денег на сделку','bank');
+ x.chat=1;x.talk.push({f:1,t:txt||(v>=x.ask?`Беру за ${fm(x.ask)}`:pick([`Отдадите за ${fm(v)}?`,`Могу дать ${fm(v)}`,`${fm(v)} — и сразу забираю`]))});
+ const say=(...a)=>x.talk.push({f:0,t:fin94(x,once94(x,a))}),p=fm(x.ask),o=fm(v);
+ if(v>=x.ask){x.deal=x.ask;x.ctr=0;x.off=0;say('Отлично, договорились! Приезжайте',`По рукам, ${p}`,'Супер, жду вас','Хорошо, снимаю с публикации');hap('ok');return}
+ x.tries=(x.tries||0)+1;const mn=Math.round(x.ask*x.mood),r=v/x.ask,last=x.lo94||0;x.lo94=Math.max(last,v);
+ if(x.ctr&&v>=x.ctr){x.deal=x.ctr;x.ctr=0;say(`Да я же и сам ${fm(x.deal)} предлагал. По рукам`,`Договорились, ${fm(x.deal)}`);hap('ok');return}
+ if(v>=mn){x.deal=v;x.ctr=0;x.off=0;say(`Ладно, ${o} — забирайте`,`Уговорили, пусть будет ${o}`,`Эх… ${o}, но только сегодня`,`${o} меня устраивает, договорились`,`Хорошо, ${o}. Приезжайте с деньгами`);hap('ok');return}
+ if(x.off){say(`Я уже ответил. ${p} — и ни рублём меньше`,'Давайте не будем по кругу. Цена в объявлении','Нет. Есть другие желающие');hap('err');return}
+ x.pat94=(x.pat94||0)+(last&&v<=last?1.5:r<.55?1.6:r<.7?1.1:.7);
+ if(x.pat94>=3.6){x.off=1;x.ctr=0;say(`Мы топчемся на месте. ${p}, либо до свидания`,'Всё, устал торговаться. Только по цене из объявления',`Нет, за ${o} пусть кто-нибудь другой продаёт`,'Не договоримся. Удачи в поиске');hap('err');return}
+ if(last&&v<=last){say(v<last?`Подождите, вы только что ${fm(last)} предлагали, а теперь ${o}?`:`Вы это уже предлагали. ${o} мало`,'Цена у вас не растёт, а у меня не падает 🙂');hap();return}
+ if(r<.55){say(`${p} против ${o}? Это даже не торг`,`За ${o} я его лучше себе оставлю`,`${o}?! Вы цену в объявлении видели?`,`Да за ${o} мне перекупы сразу забирали, не отдал`,'Меньше половины цены… Давайте серьёзно');hap('err');return}
+ const k=[.35,.62,.85,1][Math.min(x.tries-1,3)],lim=x.ask-(x.ask>=20000?500:100);let c=rp(x.ask-(x.ask-mn)*k);if(x.ctr)c=Math.min(c,x.ctr);
+ if(c>=lim){x.ctr=0;say(`Ниже ${p} не отдам, цена и так нормальная`,`${o} мало. ${p} — честная цена за такое состояние`,`Посмотрите, почём такие продают. ${p} — уже недорого`);hap();return}
+ if(c<=v){x.deal=v;x.ctr=0;say(`Ну ${o} так ${o}, забирайте`);hap('ok');return}
+ x.ctr=c;const q=fm(c);
+ r<.7?say(`${o} — нет. Максимум, что могу скинуть: ${q}`,`Слишком низко. За ${q} готов подумать`,`Не, ${o} не разговор. ${q}, если заберёте сегодня`)
+  :x.tries>1?say(`Ладно, иду навстречу: ${q}. Дальше уже некуда`,`Вы добавили, и я уступлю: ${q}`,`${q} — и расходимся довольные`,`Почти договорились. ${q}?`)
+  :say(`${o} маловато. Давайте ${q}`,`Могу подвинуться до ${q}`,`Встретимся посередине? ${q}`,`За ${q} отдам, ${o} пока рано`,`Торг небольшой есть: ${q}`);hap()};
+function seller94(x,t){const s=t.toLowerCase().replace(/ё/g,'е'),v=price94(t,x.ask);
+ const me=()=>x.talk.push({f:1,t}),say=(...a)=>x.talk.push({f:0,t:fin94(x,once94(x,a))});x.chat=1;
+ if(v>=100){if(x.deal){me();return say(v<x.deal?`Так мы же на ${fm(x.deal)} договорились, не передумывайте`:'Мы уже договорились 🙂 Жду вас')}offer(x,v,t);const ex=s.split(/[?!.,;\n]+| и /).filter(z=>/дефект|батар|аккум|короб|чек|почему|ремонт|icloud|аккаунт|доставк|где|встрет/.test(z)&&!/\d{2}/.test(z))[0];if(ex&&!x.off){const a=sellerSays(x,ex.trim());if(a)x.talk.push({f:0,t:fin94(x,a)})}return}
+ if(x.deal){me();if(/еду|выезж|скоро|буду|подъ/.test(s))return say('Жду! Как подъедете — наберите','Хорошо, выйду встречу','Ок, я на месте');if(/передума|отмен|не возьму|не приеду/.test(s)){x.deal=0;x.pS=0;return say('Жаль. Тогда оставляю в продаже','Ну ладно, объявление снова активно')}
+  if(/скин|дешевле|уступ/.test(s))return say(`Договор есть договор: ${fm(x.deal)}`)}
+ else{
+  if(/^(нет|не)[ ,.!]|не интерес|дорого(?!й)/.test(s)&&!/дешевле|скин/.test(s)){me();if(/дорого/.test(s)&&x.mood<.95&&!x.off){x.ctr=rp(x.ask*(1-(1-x.mood)*.4));if(x.ctr<x.ask)return say(`Дорого? Могу сделать ${fm(x.ctr)}`,`А за ${fm(x.ctr)} возьмёте?`)}return say('Понял. Если надумаете — пишите','Хозяин — барин','Ок, предложений хватает')}
+  if(/(^|\s)(беру|забираю|по рукам|согласен|согласна|договорились|идет|ок|окей|давай|давайте|хорошо)([ ,.!)]|$)/.test(s)&&!/\?/.test(s)){
+   if(x.ctr){if(S.money<x.ctr)return toast('Не хватает денег на сделку','bank');me();x.deal=x.ctr;x.ctr=0;hap('ok');return say(`Договорились, ${fm(x.deal)} 🤝`,'По рукам, приезжайте')}
+   if(/беру|забираю/.test(s))return offer(x,x.ask,t)}
+  if(/еду|выезж|приеду|заеду/.test(s)&&!x.off){me();return x.ctr?say(`Так по ${fm(x.ctr)} договорились?`,`Приезжайте, если ${fm(x.ctr)} устраивает`):say(`Подождите, цену решим. ${fm(x.ask)} берёте?`,`Приезжайте, прошу ${fm(x.ask)}`)}
+  if(/последн|минимум|крайн|финальн|окончательн/.test(s)&&!x.off){me();if(x.mood>.96)return say(`${fm(x.ask)} и есть последняя`);x.aT=1;x.ctr=Math.min(x.ctr||Infinity,rp(x.ask*(x.mood+(1-x.mood)*.35)));if(x.ctr>=x.ask){x.ctr=0;return say(`${fm(x.ask)} — последняя цена`)}return say(`Крайняя — ${fm(x.ctr)}, ниже не пойду`,`${fm(x.ctr)}, это уже без запаса`)}
+  if(/скидк|скин|дешевле|уступ|подвин|сбрось/.test(s)&&!x.off){me();x.aT=1;if(x.mood>.95)return say('Цена и так ниже, чем у других','Скидывать уже некуда');x.ctr=Math.min(x.ctr||Infinity,rp(x.ask*(1-(1-x.mood)*.45)));if(x.ctr>=x.ask){x.ctr=0;return say('Нет, цена окончательная')}return say(`Если сегодня заберёте — ${fm(x.ctr)}`,`Скину до ${fm(x.ctr)}, не больше`,`А ваша цена какая? Могу за ${fm(x.ctr)}`)}}
+ if(x.deal){if(!KNOW94.test(s))return say('Договорились, жду вас','Всё в силе 👍','Да-да, товар за вами')}else me();const it=x.it;
+ if(/игр|фпс|fps|тянет|потянет/.test(s)&&['pc','gpu','laptop','console'].includes(it.cat))return say('Я на высоких играл, не жаловался','Танки, КС, Дота — летает. Новинки на средних','При встрече запустим что угодно');
+ if(/майн/.test(s))return say(hasD(it,'min')&&R()<.5?'Немного помайнила, не буду врать':'Нет, стояла в домашнем компьютере','Не майнил, только игры');
+ if(/цвет/.test(s)&&it.col)return say(colName(it.col)+', на фото как в жизни');
+ if(/сколько (стоит|хотите)|какая цена|почем(?!у)|цена\?/.test(s))return say(`${fm(x.ask)}, как в объявлении`,`Прошу ${fm(x.ask)}`);
+ if(/налич|перевод|карт|сбп|оплат/.test(s))return say('Наличка или перевод — как удобно, но при встрече','Перевод на месте, после проверки','Без разницы, лишь бы сразу');
+ if(/отлож|придерж|подожд|брон/.test(s))return say('До вечера придержу, дольше не обещаю','Кто первый приехал, того и товар','Могу подождать пару часов');
+ if(/провер|тест/.test(s))return say(x.nc?'Только осмотр, разбирать не дам':'Проверяйте сколько нужно, мне скрывать нечего','Конечно, при встрече всё посмотрите');
+ if(/номер|телефон ваш|позвон/.test(s))return say('Звоните через кнопку в объявлении, отвечу');
+ let parts=s.split(/[?!.,;\n]+| и /).map(z=>z.trim()).filter(z=>KNOW94.test(z));if(parts.length>1)parts=parts.filter(z=>!/^(привет|здравств|добрый)/.test(z));parts=parts.slice(0,3);
+ if(parts.length){const out=[];for(const q of parts){const a=sellerSays(x,q);if(a&&!out.includes(a))out.push(a)}for(const a of out)x.talk.push({f:0,t:fin94(x,a)});return}
+ if(/\?/.test(t))return say('Точно не скажу, спросите про состояние, торг или встречу','Не понял вопрос. Что именно интересует?',`Вы про ${it.m}? Спрашивайте конкретнее`,'Не знаю, врать не буду. Приезжайте — посмотрите сами');
+ if(/^[^а-яa-z]*$/i.test(s))return say('🙂','Так берёте или как?');
+ say('Понял. Так что, приедете смотреть?','Хорошо. Когда вам удобно?','Ясно. Предлагайте цену, если интересно','Угу. Объявление пока активно')}
+/* ---- покупатель ---- */
+const PER94=['нал','перекуп','студент','родитель','спешит','дотошный'];
+const B94={
+ full:{нал:['Здравствуйте! Беру за {p}, расчёт сразу наличными','{p} — нормальная цена. Когда можно забрать?'],перекуп:['Беру по объявлению, {p}. Давно продаёте?'],студент:['Привет! Копил как раз на такой, {p} есть 🙌'],родитель:['Здравствуйте, сыну на день рождения. {p} устраивает, надёжный?'],спешит:['Ещё в продаже? Могу через час забрать за {p}'],дотошный:['Добрый день. Описание прочитал, вопросов нет. Согласен на {p}']},
+ mid:{нал:['За {o} сразу заберу, наличка на руках','{o} наличными, без лишних вопросов?'],перекуп:['Слушай, {o} и прямо сейчас выезжаю','Видел такой же дешевле. {o} — и по рукам?'],студент:['Привет, у меня только {o}… отдадите?','{o} — это всё, что есть до стипендии 😅'],родитель:['Здравствуйте, уступите за {o}? Ребёнку берём','А за {o} не отдадите? В подарок хотим'],спешит:['{o} и через полчаса я у вас','Мне срочно. {o} — договорились?'],дотошный:['Добрый день. Сравнил рынок, готов предложить {o}','С учётом состояния вижу цену {o}. Обсудим?']},
+ low:{нал:['Скупаю технику, дам {o}. Деньги сразу'],перекуп:['{o}, заберу не глядя. Думай','Больше {o} никто не даст, я в теме'],студент:['Знаю, что наглею… {o}?'],родитель:['Простите, а за {o} никак?'],спешит:['{o} — и сделка за 10 минут'],дотошный:['По моим подсчётам {o} — потолок. Почему дороже?']}};
+const Q94={phone:[['bat','Сколько процентов ёмкость батареи?'],['def','Экран и камеры точно без проблем?'],['box','Коробка и чек остались?']],any:[['def','Есть нюансы, о которых мне знать?'],['why','А почему продаёте?'],['use','Долго пользовались?']]};
+function ans94(k,it){const kd=defs(it).filter(z=>z.d.kn);return k==='bat'?`Ёмкость ${it.bh||88}%`:k==='def'?(kd.length?'Честно: '+DK[kd[0].o.cat][kd[0].d.k].n.toLowerCase():'Проверил, всё исправно'):k==='box'?'Коробки нет, чек могу скинуть':k==='why'?'Взял себе новее':'Около года, аккуратно'}
+const _nb94=newBuyer;newBuyer=function(s){const old=S.chats[0];_nb94(s);try{const c=S.chats[0];if(!c||c===old||c.k!=='buy'||c.sid!==s.it.id||c.swap||!c.ls.length)return;
+ const V=val(s.it,true),o0=c.offer;c.per94=pick(PER94);
+ if(c.offer<s.price*.7&&s.price<=V*1.15&&R()<.75){c.offer=Math.min(s.price,rp(V*1.18),rp(s.price*rnd(.82,.93)));c.max=Math.min(s.price,Math.max(c.max,c.offer))}
+ const kind=c.offer>=s.price?'full':c.offer<s.price*.7?'low':'mid',f=t=>t.replace('{p}',fm(s.price)).replace('{o}',fm(c.offer));
+ c.ls=[{f:0,t:fin94(c,f(once94(c,B94[kind][c.per94])))}];
+ if(R()<.4){const q=pick(Q94[s.it.cat]&&R()<.8?Q94[s.it.cat]:Q94.any);c.q94={k:q[0]};c.ls.push({f:0,t:q[1]})}
+ if(o0!==c.offer&&S.ev)for(const e of S.ev.slice(0,3))if(e.ref===c.id)e.t=e.t.replace(fm(o0),fm(c.offer))}catch(e){}};
+function chips94(c,chips,sl){if(c.q94&&!c.q94.d&&sl)chips.push(['ans94',ans94(c.q94.k,sl.it)])}
+function buyer94(c,v,txt){const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity,say=(...a)=>c.ls.push({f:0,t:fin94(c,once94(c,a))}),q=fm(v);
+ if(!s){c.st='gone';c.ls.push({f:2,t:'Товар уже не продаётся'});return}
+ c.ls.push({f:1,t:txt||pick([`Давайте за ${q}`,`${q} — и договорились`])});
+ if(v>p){c.pt94=(c.pt94||0)+1;if(c.pt94>=4){c.st='gone';hap('err');return say('Цена на ходу растёт? Не, до свидания','С вами каши не сваришь. Пока')}return say(`В объявлении же ${fm(p)}. Откуда ${q}?`,`Стоп, в объявлении ${fm(p)}, а теперь ${q}? Моя цена — ${fm(c.offer)}`,`Дороже, чем в объявлении? Нет. ${fm(c.offer)}`,'Вы сами-то своё объявление видели? 🙂')}
+ if(v<c.offer*.6)return say(`${q}? Похоже, вы нолик потеряли. Я ${fm(c.offer)} предлагал 🙂`,`За ${q} я бы два взял. Давайте по-честному: ${fm(c.offer)}`);
+ if(v<=c.max){c.offer=v;return sellTo(c,v,true)}
+ const n=c.n94=(c.n94||0)+1,same=c.la94&&v>=c.la94;c.la94=v;c.pt94=(c.pt94||0)+(v>c.max*1.35?1.5:1)+(same?.6:0);
+ if(c.pt94>=4){c.st='gone';hap('err');return say('Не сходимся. Поищу другой','Ладно, не судьба. Удачи с продажей','Нет, за такие деньги возьму новее','Я пас')}
+ const nx=n>=3?c.max:Math.min(c.max,rp(c.offer+(c.max-c.offer)*(n===1?.5:.8)));
+ if(nx>c.offer){c.offer=nx;if(nx>=c.max)c.bump=1;const o=fm(nx);
+  same?say(`Вы не уступаете, но я добавлю: ${o}`,`Хорошо, ${o}. Теперь ваш шаг`)
+   :c.per94==='перекуп'?say(`${o}, и это я себе в минус`,`Мне ещё продать надо. ${o}`):c.per94==='студент'?say(`Займу у соседа, ${o}?`,`Наскрёб ${o} 😅`):c.per94==='дотошный'?say(`${q} выше рынка. Аргументированно могу ${o}`,`Готов поднять до ${o}`)
+   :say(`${q} дороговато. ${o}?`,`Давайте посередине — ${o}`,`Могу добавить до ${o}`,`${o}, больше жена не даст`);return hap('light')}
+ c.bump=1;say(`${fm(c.max)} — мой потолок, правда`,`Больше ${fm(c.max)} не дам, решайте`,`Нет столько. ${fm(c.max)} — всё, что есть`);hap('err')}
+function buyerTalk94(c,t){const s=t.toLowerCase().replace(/ё/g,'е'),sl=S.sale.find(z=>z.it.id===c.sid),v=price94(t,sl?sl.price:c.offer),say=(...a)=>c.ls.push({f:0,t:fin94(c,once94(c,a))});
+ if(v>=100)return buyer94(c,v,t);
+ if(!sl){c.st='gone';c.ls.push({f:2,t:'Товар уже не продаётся'});return}
+ if(/(^|\s)(продам|согласен|согласна|договорились|забирай|забирайте|отдаю|по рукам|идет|ок|окей|давай|давайте|хорошо|да)([ ,.!)]|$)/.test(s)&&!/\?|не /.test(s)){c.ls.push({f:1,t});return sellTo(c,c.offer,true)}
+ c.ls.push({f:1,t});
+ if(/^(нет|не|неа)([ ,.!]|$)|мало|дешево|не отдам/.test(s)){c.pt94=(c.pt94||0)+.7;const nx=Math.min(c.max,rp(c.offer+(c.max-c.offer)*.5));if(nx>c.offer){c.offer=nx;return say(`А если ${fm(nx)}?`,`Хорошо, ${fm(nx)}. Так лучше?`)}if(c.pt94>=3){c.st='gone';return say('Тогда пойду смотреть другие','Ну нет так нет')}return say('Назовите свою цену, подумаю','А сколько хотите?')}
+ if(/последн|потолок|максимум|сколько дад|ваша цена|предлагай/.test(s)){c.offer=Math.max(c.offer,rp(c.max*.985));return say(`Реально могу ${fm(c.offer)}`,`${fm(c.offer)}, это почти всё, что есть`)}
+ if(/работ|исправ|состоян|дефект|провер|батар|чист|целый|отлич/.test(s)){if(!c.tr94){c.tr94=1;c.max=Math.min(sl.price,rp(c.max*1.015));return say('Звучит хорошо. Тогда по цене договоримся?','Понял, спасибо за честность','Отлично, это важно')}return say('Да, вы говорили. Так что с ценой?')}
+ if(/когда|встреч|где|приезж|метро/.test(s))return say(`Сначала цену решим. ${fm(c.offer)} — ок?`,'Подъеду куда скажете, как договоримся');
+ if(/привет|здравств|добрый/.test(s))return say('Здравствуйте! Так отдадите?','Добрый день 🙂');
+ if(/актуал|в продаже|ещё есть|еще есть/.test(s))return say('Да, мне актуально');
+ if(/дурак|лох|иди/.test(s)){c.st='gone';return say('Всего доброго','Хамить не надо, до свидания')}
+ say(`Так что, ${fm(c.offer)} устроит?`,'Я по цене жду ответа 🙂','Понял. Называйте сумму')}
+const _act94=act;act=function(b,a,id,L,I,C){
+ if(a==='send'){const x=L(),inp=$('cm');if(x&&inp&&!x.scam){const t=inp.value.trim();if(!t)return;inp.value='';seller94(x,t.slice(0,200));return _act94(b,'noop94',id,L,I,C)}}
+ if(a==='alt94'){const x=L();if(!x||!x.off||x.alt94||(S.my94&&S.my94.sims||[]).length<2)return;x.alt94=1;x.off=0;x.pat94=1.5;x.tries=1;x.lo94=0;x.ctr=0;x.talk.push({f:2,t:'Ты пишешь с другой симки — продавец тебя не узнал'},{f:1,t:'Здравствуйте, ещё продаёте?'},{f:0,t:'Здравствуйте, да, актуально'});return}
+ if((a==='ctr'||a==='ans94')){const c=C();if(c&&c.k==='buy'&&!c.swap&&c.st==='open'){if(c.pend)return;
+  if(a==='ans94'){if(!c.q94||c.q94.d)return;const sl=S.sale.find(z=>z.it.id===c.sid);if(!sl)return;const bad=c.q94.k==='def'&&defs(sl.it).some(z=>z.d.kn);c.q94.d=1;c.ls.push({f:1,t:ans94(c.q94.k,sl.it)});c.max=Math.min(sl.price,rp(c.max*(bad?1:1.02)));c.ls.push({f:0,t:once94(c,bad?['Спасибо, что сказали. Цену я с этим и назвал','Понял, учёл']:['Отлично, мне подходит','Супер. Тогда только цена осталась','Хорошо, спасибо за ответ'])});return}
+  if(b.dataset.v)return buyer94(c,Math.round(+b.dataset.v));
+  const inp=$('cm'),t=inp?inp.value.trim():'';if(!t)return;inp.value='';return buyerTalk94(c,t.slice(0,200))}}
+ const x0=a==='call'?L():null,had=x0&&!x0.called;const r=_act94(b,a,id,L,I,C);
+ if(had&&x0.called&&!x0.scam&&S.my94&&S.my94.tar==='call'){const h=defs(x0.it).filter(z=>!z.d.kn);if(h.length&&R()<.35){const z=h[0];z.d.kn=1;x0.talk.push({f:0,t:'Раз уж разговорились… '+DK[z.o.cat][z.d.k].n.toLowerCase()+', имейте в виду'})}}
+ return r};
+
+/* ================== новые приложения ================== */
+const head94=(k,t,r)=>`<div class="av beta51 scr94 s94-${k}"><div class="bhead"><button data-plus="b_nav" data-key="home" aria-label="На главный экран">${bicon('home')}</button><h1>${t}</h1><span>${r==null?fm(S.money):r}</span></div>`;
+const app94=(k,n,c1,c2,g,v,page)=>{APPS[k]={n,bg:c1,svg:`<svg viewBox="0 0 60 60"><defs><linearGradient id="g94${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="60" height="60" fill="url(#g94${k})"/>${g}</svg>`};betaViews52[k]=v;
+ try{if(!PAGES55.some(p=>p.includes(k)))PAGES55[page].push(k)}catch(e){}if(!defaultGrid.includes(k))defaultGrid.splice(defaultGrid.length-4,0,k)};
+/* ---- слепой аукцион контейнеров ---- */
+const CT94=[['Гаражный бокс',['phone','kbd','mouse','other','hp','monitor'],[3,5],'#7a5a3a'],['Невостребованные посылки',['phone','hp','tablet','other','mic'],[4,6],'#3a6a8a'],['Списанная серверная',['cpu','ram','ssd','mb','gpu'],[5,8],'#3a4a5a'],
+ ['Геймерская кладовка',['gpu','console','monitor','kbd','mouse','laptop'],[3,5],'#5a3a8a'],['Морской контейнер',['phone','tablet','laptop','console','other'],[6,9],'#a4502a'],['Конфискат таможни',['phone','laptop','tablet','gpu'],[5,7],'#2a7a5a']];
+const EST94={};
+function cItem94(t){const c=pick(CT94[t][1].filter(k=>M[k]&&M[k].length));let m=pick(M[c]);if(t===5)for(let i=0;i<2;i++){const z=pick(M[c]);if(z.b>m.b)m=z}const it=genItem(c,m,.8);if(isLockOnly94(it))it.def=it.def.filter(d=>d.k!=='lck');return it}
+function isLockOnly94(it){return (it.def||[]).some(d=>d.k==='lck')}
+function est94(t){if(EST94[t])return EST94[t];let s=0;for(let i=0;i<40;i++)s+=val(cItem94(t),false);const [a,b]=CT94[t][2];return EST94[t]=s/40*(a+b)/2}
+function conts94(){const c=S.cont94||(S.cont94={day:-1,lots:[],won:0});if(c.day!==S.day){const keep=c.lots.filter(l=>l.sold==='me'&&l.items.length);c.day=S.day;c.lots=[...keep,...Array.from({length:6},(_,i)=>{const t=i<5?i:ri(0,5),n=ri(...CT94[t][2]),items=Array.from({length:n},()=>cItem94(t));
+  const real=items.reduce((s,x)=>s+val(x,false),0),e=est94(t),cats=[...new Set(items.slice().sort((a,b)=>b.b-a.b).map(x=>x.cat))].slice(0,3).map(k=>R()<.82?k:pick(CT94[t][1]));
+  const mx=rp((e*.55+real*.4)*rnd(.72,1.02)),st=rp(Math.max(1500,mx*rnd(.3,.45)));return {id:'ct'+S.day+i,t,items,hint:cats,now:st,start:st,mx,lead:'',log:[],sd:ri(1,1e9)}})]}return c}
+const SIL94={phone:'<rect x="-9" y="-19" width="18" height="38" rx="4"/>',tablet:'<rect x="-17" y="-22" width="34" height="44" rx="4"/>',laptop:'<path d="M-24-16h48v28h-48zM-30 14h60l-4 6h-52z"/>',gpu:'<path d="M-28-11h56v22h-56z"/><circle cx="-13" r="8" fill="#0008"/><circle cx="12" r="8" fill="#0008"/>',console:'<path d="M-22-9Q-30 14-20 16T-8 6H8Q14 18 20 16T22-9Q0-16-22-9z"/>',monitor:'<path d="M-28-20h56v34h-56zM-4 14h8v7h10v4h-28v-4h10z"/>',kbd:'<path d="M-30-8h60v17h-60z"/><path d="M-26-3h52M-26 3h52" stroke="#0008" stroke-width="2" stroke-dasharray="4 3"/>',mouse:'<rect x="-9" y="-14" width="18" height="29" rx="9"/>',hp:'<path d="M-17 8v-8a17 17 0 0 1 34 0v8" fill="none" stroke-width="5"/><rect x="-22" y="3" width="10" height="17" rx="4"/><rect x="12" y="3" width="10" height="17" rx="4"/>',mic:'<rect x="-7" y="-20" width="14" height="25" rx="7"/><path d="M-2 5h4v12h9v4h-22v-4h9z"/>',cpu:'<path d="M-14-14h28v28h-28z"/><path d="M-18-8h4M-18 0h4M-18 8h4M14-8h4M14 0h4M14 8h4" stroke-width="3"/>',ram:'<path d="M-28-7h56v14h-56z"/><path d="M-24 9h48" stroke-width="3" stroke-dasharray="3 2"/>',ssd:'<path d="M-20-7h40v14h-40z"/>',mb:'<path d="M-20-22h40v44h-40z"/><path d="M-12-14h14v14h-14z" fill="#0008"/>',other:'<path d="M-16-12h32v26h-32zM-16-12l8-8h32l-8 8M16 14l8-8v-26"/>'};
+function cPic94(l,open){const r=mb32(l.sd),T=CT94[l.t],col=T[3];let h='';l.hint.forEach((k,i)=>{const x=74+i*62+r()*14,y=112+r()*16,z=.95+r()*.45;h+=`<g transform="translate(${x},${y}) rotate(${(r()*36-18).toFixed(0)}) scale(${z.toFixed(2)})" fill="#0d1016" stroke="#ffe0a0" stroke-opacity=".55" stroke-width="1.3">${SIL94[k]||SIL94.other}</g>`});
+ for(let i=0;i<4;i++){const w=26+r()*30;h+=`<rect x="${(34+r()*200).toFixed(0)}" y="${(134-r()*14).toFixed(0)}" width="${w.toFixed(0)}" height="${(16+r()*16).toFixed(0)}" fill="#120f0d" opacity=".85"/>`}
+ let ribs='';for(let i=0;i<9;i++)ribs+=`<path d="M${i*5+3} 14v148" stroke="#0003" stroke-width="2"/><path d="M${320-i*5-3} 14v148" stroke="#0003" stroke-width="2"/>`;
+ return `<svg class="cp94" viewBox="0 0 320 176"><defs><radialGradient id="b${l.id}" cx="${(.35+r()*.3).toFixed(2)}" cy=".55" r=".55"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".45" stop-color="#b98a45" stop-opacity=".7"/><stop offset="1" stop-color="#14100c"/></radialGradient></defs><rect width="320" height="176" fill="${col}"/><rect x="26" y="14" width="268" height="150" fill="#0b0908"/><rect x="26" y="14" width="268" height="150" fill="url(#b${l.id})"/>${h}<path d="M26 150h268v14h-268z" fill="#0008"/><path d="M0 8l46 6v150l-46 8z" fill="${col}"/><path d="M320 8l-46 6v150l46 8z" fill="${col}"/>${ribs}<path d="M40 60v56M280 60v56" stroke="#d7d9de" stroke-width="4" stroke-linecap="round"/><rect y="0" width="320" height="14" fill="#0004"/><text x="160" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" opacity=".85">ЛОТ № ${String(l.sd).slice(-5)}</text></svg>`}
+let cPick94='';
+function cont94(){const c=conts94(),l=c.lots.find(x=>x.id===cPick94),H=head94('cont','Контейнеры');
+ if(!l)return H+`<div class="hero94"><small>СЛЕПОЙ АУКЦИОН</small><b>Что внутри — узнаешь после победы</b><span>Дверь приоткрыли на пару секунд: силуэты на фото подсказывают, но иногда обманывают.</span></div>${c.lots.map(v=>`<button class="ct94" data-plus="b_ctv94" data-key="${v.id}">${cPic94(v)}<div><b>${CT94[v.t][0]}</b><strong>${v.sold==='me'?(v.items.length?'Твой · разбери':'Разобран'):v.sold?'Ушёл другому':fm(v.now)}</strong><small>${v.sold?'':v.lead==='me'?'Твоя ставка лидирует':v.lead?'Лидирует '+v.lead:'Ставок ещё нет'}</small></div></button>`).join('')}${bNote('Новые лоты каждое утро. Неразобранный контейнер подождёт.')}</div>`;
+ let b=betaButton('ctv94','‹ Ко всем лотам','','s')+cPic94(l)+`<h2>${CT94[l.t][0]}</h2>`;
+ if(l.sold==='me'){b+=l.open?`<div class="card">${bStats([fm(l.paid),'Заплатил'],[l.items.length,'Осталось вещей'])}</div>`+(l.items.length?l.items.map(it=>`<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${cond(it)}%${defs(it).some(z=>z.d.kn)?' · '+esc(defs(it).filter(z=>z.d.kn).map(z=>DK[z.o.cat][z.d.k].n).join(', ')):''}</small></div>${betaButton('ctk94','На склад',l.id+'|'+it.id,'s',!cnFree())}</div>`).join('')+betaButton('cts94','Остальное скупщику · '+fm(l.items.reduce((s,it)=>s+rp(val(it,false)*.6),0)),l.id,'g')+bNote('Свободно мест на складе: '+cnFree()):bNote('Контейнер пуст. Всё разобрано.')):`<div class="card" style="text-align:center"><h2>Контейнер твой!</h2>${bNote('Срывай пломбу и смотри, что досталось.')}${betaButton('cto94','✂️ Сорвать пломбу',l.id,'g')}</div>`}
+ else if(l.sold)b+=bNote('Лот забрал другой участник.');
+ else b+=`<div class="card">${bStats([fm(l.now),'Текущая ставка'],[fm(l.start),'Старт'])}<div class="hs72">${l.log.slice(-4).map(z=>`<div class="${z[0]==='Ты'?'':'bad'}"><b>${z[0]}</b><span>${fm(z[1])}</span></div>`).join('')||bNote('Начни торги первым.')}</div><div class="rlb94">${[5,15,30].map(p=>{const s=rp(l.now*(1+p/100));return `<button data-plus="b_ctb94" data-key="${l.id}|${p}" ${S.money<s?'disabled':''}><small>+${p}%</small>${fm(s)}</button>`}).join('')}</div></div>`;
+ return H+b+'</div>'}
+const CB94=['Кладоискатель','Барахолыч','Тётя Зина','СкладВойна','Лёха_Контейнер','ОптПром'];
+Object.assign(plusActions,{
+ b_ctv94(id){cPick94=id;render(1)},
+ b_ctb94(v){const [id,p]=v.split('|'),l=conts94().lots.find(x=>x.id===id);if(!l||l.sold)return;const s=rp(l.now*(1+(+p)/100));if(S.money<s)return;l.log.push(['Ты',s]);l.now=s;
+  if(s<l.mx){const w=pick(CB94);l.now=Math.max(rp(s*1.02),rp(Math.min(l.mx,s*rnd(1.03,1.1))));l.lead=w;l.log.push([w,l.now]);hap('err');return betaDone('Тебя перебили: '+w)}
+  addMoney(-s,'Контейнер · '+CT94[l.t][0],'📦');l.sold='me';l.lead='me';l.paid=s;const W=l.items.map(it=>Math.max(1,val(it,false))),T=W.reduce((a,b)=>a+b,0);l.items.forEach((it,i)=>{it.paid=Math.round(s*W[i]/T);it.spent=0});S.cont94.won=(S.cont94.won||0)+1;betaDone('Лот твой! Срывай пломбу 📦',true)},
+ b_cto94(id){const l=conts94().lots.find(x=>x.id===id);if(!l||l.sold!=='me')return;l.open=1;hap('ok');save();render()},
+ b_ctk94(v){const [id,i]=v.split('|'),l=conts94().lots.find(x=>x.id===id),it=l&&l.open&&l.items.find(z=>z.id===i);if(!it)return;if(!cnFree())return betaErr('Склад забит');l.items=l.items.filter(z=>z!==it);S.inv.unshift(it);betaDone('На складе: '+it.m)},
+ b_cts94(id){const l=conts94().lots.find(x=>x.id===id);if(!l||!l.open||!l.items.length)return;let t=0;for(const it of l.items){const p=rp(val(it,false)*.6);t+=p;finish(it,p,true)}l.items=[];addMoney(t,'Скупщик · контейнер','♻️');betaDone('Скупщик забрал всё за '+fm(t))}});
+/* ---- блог ---- */
+const TP94=[['rev','🔍','Обзор находки',['Нашёл {m} за копейки','{m}: брать или нет в 2026','Честно про {m}']],['fix','🔧','Ремонт на камеру',['Оживляю мёртвый {m}','Меняю экран за 5 минут','Мастер сказал «на помойку»']],['scam','🚨','Разоблачение',['Меня хотели развести на Барахолке','Как не купить кирпич','Позвонил мошеннику']],['flip','💸','Перепродажа',['Купил утром — продал вечером','С 5000 до {m}','День перекупа целиком']],['mem','😂','Мем',['Продавец: «торга нет»','Когда скинули 100 рублей','Покупатель в 3 часа ночи']],['car','🚗','Про тачки',['Взял битую с аукциона','Сколько стоит содержать гараж','Продал ласточку']]];
+const HK94=[['q','Начать с вопроса'],['n','Сразу показать цену'],['s','Молча показать товар']],EQ94=[['cam','Камера',25000,'Чёткая картинка'],['mic','Микрофон',12000,'Слышно каждое слово'],['lig','Свет',9000,'Не как из подвала'],['ed','Монтажёр',60000,'Ролики держат до конца']];
+const CM94=['Реально так можно?','Где ты это находишь 😭','Я такой же за 3 рубля отдал…','Лайк за честность','Сними про {m}','Адрес скинь','Развод, не верьте','Уже третий раз пересматриваю','Батя грит малаца','Продай мне!','А гарантия?','Звук тихий','Ждём продолжение','Перекуп курильщика и перекуп здорового человека','Подписался из-за этого ролика','Мой бывший так же торговался'];
+const AD94=[['Чехлы «Панцирь»',1,'Обычная интеграция'],['VPN «Тоннель»',1.1,'Обычная интеграция'],['Наушники NoName',.9,'Обычная интеграция'],['Доставка «Миг»',1.05,'Обычная интеграция'],['Курс «Миллион за неделю»',2.1,'Мутная реклама — часть подписчиков уйдёт'],['Казино «Три семёрки»',2.4,'Мутная реклама — часть подписчиков уйдёт']];
+function blog94(){return S.blog94||(S.blog94={f:0,v:0,e:0,posts:[],eq:{},n:0,day:-1,made:0})}
+function blogDay94(){const b=blog94();if(b.day===S.day)return b;b.day=S.day;b.made=0;b.tr=ri(0,5);b.hk=pick(HK94)[0];b.pin=0;b.ad=null;if(b.f>=500&&R()<.6){const a=pick(AD94);b.ad={n:a[0],bad:a[1]>1.5?1:0,d:a[2],pay:rp(Math.min(900000,(900+Math.pow(b.f,.88)*2.2)*a[1]*rnd(.8,1.2)))}}return b}
+const nf94=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' млн':n>=1e4?Math.round(n/1e3)+' тыс.':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+' тыс.':String(Math.round(n));
+let bTab94='feed',bTop94=0;
+function camQ94(){const b=blog94();let q=1;for(const e of EQ94)if(b.eq[e[0]])q+=.22;const m=S.my94&&S.my94.it;if(m)q+=Math.min(.35,m.b/400000);return q}
+function vBlog94(){const b=blogDay94(),H=head94('blog','Клипы',nf94(b.f)+' подп.');
+ let h=`<div class="bp94"><div class="bav94">${esc((typeof myName==='function'&&myName()||'П')[0])}</div><div><b>@perekup_${String(S.d0||1).slice(-4)}</b><div class="bs94"><span><b>${nf94(b.f)}</b>подписчиков</span><span><b>${nf94(b.v)}</b>просмотров</span><span><b>${fm(b.e)}</b>заработано</span></div></div></div><div class="tb94">${[['feed','Мои ролики'],['new','Снять'],['biz','Реклама']].map(([k,n])=>`<button class="${bTab94===k?'on':''}" data-plus="b_btab94" data-key="${k}">${n}${k==='biz'&&b.ad?' •':''}</button>`).join('')}</div>`;
+ if(bTab94==='new'){h+=`<div class="card"><div class="row sb2"><b>Тема</b><span class="sub">сегодня снято ${b.made}/3</span></div><div class="tg94">${TP94.map((t,i)=>`<button class="${bTop94===i?'on':''}" data-plus="b_btop94" data-key="${i}"><i>${t[1]}</i>${t[2]}${b.tr===i?'<em>в тренде</em>':''}</button>`).join('')}</div><b>Как начать ролик?</b>${HK94.map(x=>betaButton('shot94',x[1],x[0],'s',b.made>=3)).join('')}${bNote('Съёмка — 45 минут. Удачное начало каждый день разное, а одна и та же тема подряд надоедает.')}</div><h2>Оборудование</h2>${EQ94.map(e=>`<div class="ci94 eq94"><div><b>${e[1]}</b><small>${e[3]}</small></div>${b.eq[e[0]]?'<span class="tag g">есть</span>':betaButton('beq94',fm(e[2]),e[0],'s',S.money<e[2])}</div>`).join('')}`}
+ else if(bTab94==='biz'){h+=b.ad?`<div class="card ad94"><small>ПРЕДЛОЖЕНИЕ ДНЯ</small><h2>${esc(b.ad.n)}</h2>${bNote(b.ad.d)}<div class="pr55">${fm(b.ad.pay)}</div>${betaButton('bad94','Снять рекламу',''+b.day,'g')}${betaButton('bno94','Отказаться','','s')}</div>`:`<div class="card"><h2>Рекламодатели</h2>${bNote(b.f<500?'Пишут блогерам от 500 подписчиков. Осталось '+nf94(500-b.f)+'.':'Сегодня предложений нет, загляни завтра.')}</div>`;
+  h+=`<div class="card"><h2>Прорекламировать себя</h2>${bNote('Покажи подписчикам свои объявления: сегодня покупатели будут писать чаще.')}${betaButton('bpin94',b.pin?'Уже показал сегодня':'Показать мои товары · '+S.sale.length,'','',b.pin||!S.sale.length||b.f<200)}${b.f<200?bNote('Нужно хотя бы 200 подписчиков.'):''}</div>${bNote('С 1 000 подписчиков просмотры приносят деньги.')}`}
+ else h+=b.posts.length?`<div class="pg94">${b.posts.map((p,i)=>`<button data-plus="b_bopen94" data-key="${i}" style="--h:${p.h}"><i>${TP94[p.t][1]}</i><b>${esc(p.n)}</b><span>▶ ${nf94(p.v)}</span>${p.hot?'<em>ХИТ</em>':''}</button>`).join('')}</div>`:`<div class="card" style="text-align:center"><div style="font-size:44px">🎬</div><h2>Здесь будут твои ролики</h2>${bNote('Снимай про находки, ремонт и сделки. Подписчики приведут покупателей и рекламу.')}${betaButton('btab94','Снять первый ролик','new','g')}</div>`;
+ return H+h+'</div>'}
+Object.assign(plusActions,{
+ b_btab94(k){bTab94=k;render(1)},b_btop94(i){bTop94=+i;render()},
+ b_beq94(k){const e=EQ94.find(z=>z[0]===k),b=blog94();if(!e||b.eq[k]||S.money<e[2])return;addMoney(-e[2],'Для блога · '+e[1],'🎥');b.eq[k]=1;betaDone(e[1]+' куплен')},
+ b_shot94(hk){const b=blogDay94(),t=TP94[bTop94];if(b.made>=3||!t)return;if(S.min+45>TMAX)return betaErr('Поздно, выспись и снимай завтра');S.min+=45;b.made++;
+  const it=pick([...S.inv,...S.sale.map(z=>z.it)])||{m:'iPhone 13 128 ГБ'},rep=b.posts.slice(0,3).filter(p=>p.t===bTop94).length;
+  let v=(900+b.f*rnd(.18,.6))*camQ94()*(b.tr===bTop94?1.7:1)*(b.hk===hk?1.5:rnd(.75,1.05))*Math.pow(.72,rep)*rnd(.6,1.5);const hot=R()<.05+(b.tr===bTop94&&b.hk===hk?.07:0);if(hot)v*=rnd(7,18);v=Math.round(v);
+  const nf=Math.round(v*rnd(.018,.042)/(1+b.f/900000)),pay=b.f>=1000?Math.round(v*.045):0,nm=pick(t[3]).replace('{m}',it.m.replace(/ \d+ (ГБ|ТБ)$/,''));
+  b.f+=nf;b.v+=v;b.posts.unshift({t:bTop94,n:nm,v,nf,l:Math.round(v*rnd(.04,.12)),h:ri(0,359),hot:hot?1:0,d:S.day,c:Array.from({length:4},()=>pick(CM94).replace('{m}',it.m)).filter((z,i,a)=>a.indexOf(z)===i)});b.posts.length=Math.min(24,b.posts.length);
+  if(pay){b.e+=pay;addMoney(pay,'Клипы · просмотры','🎬')}bTab94='feed';betaDone((hot?'Залетело! ':'Опубликовано: ')+nf94(v)+' просмотров, +'+nf94(nf)+' подписчиков',hot)},
+ b_bopen94(i){const p=blog94().posts[+i];if(!p)return;openSheet(()=>`<div class="vd94" style="--h:${p.h}"><i>${TP94[p.t][1]}</i><b>${esc(p.n)}</b></div><div class="bs94 w"><span><b>${nf94(p.v)}</b>просмотров</span><span><b>${nf94(p.l)}</b>лайков</span><span><b>+${nf94(p.nf)}</b>подписчиков</span></div><h2>Комментарии</h2>${p.c.map((t,j)=>`<div class="cm94"><i style="background:${avaBg(BUY[(p.v+j*3)%BUY.length])}">${BUY[(p.v+j*3)%BUY.length][0]}</i><div><small>${BUY[(p.v+j*3)%BUY.length]}</small>${esc(t)}</div></div>`).join('')}`)},
+ b_bad94(){const b=blogDay94(),a=b.ad;if(!a)return;if(S.min+45>TMAX)return betaErr('Сегодня уже поздно снимать');S.min+=45;b.ad=null;const lost=Math.round(b.f*(a.bad?rnd(.05,.1):rnd(.002,.008)));b.f-=lost;b.e+=a.pay;addMoney(a.pay,'Реклама · '+a.n,'🤝');betaDone('Реклама вышла: +'+fm(a.pay)+(a.bad?', ушло '+nf94(lost)+' подписчиков':''))},
+ b_bno94(){const b=blog94();b.ad=null;betaDone('Отказался')},
+ b_bpin94(){const b=blogDay94();if(b.pin||b.f<200||!S.sale.length)return;b.pin=1;for(const s of S.sale)s.pr=S.day;const n=Math.min(S.sale.length,1+Math.floor(Math.log10(b.f)));for(const s of S.sale.slice().sort(()=>R()-.5).slice(0,n))if(R()<.7)newBuyer(s);betaDone('Подписчики пошли смотреть твои товары')}});
+/* ---- личный телефон и симки ---- */
+const OP94=[['Волна','#2f7de1'],['ГородСим','#e2543a'],['Связь+','#2fae6a']],TR94=[['eco','Эконом',0,'Просто на связи'],['call','Безлимит',150,'Продавцы на звонке чаще признаются в скрытых дефектах'],['biz','Бизнес',450,'Каждое утро больше покупателей по твоим объявлениям']];
+function my94(){return S.my94||(S.my94={it:null,sims:[],tar:'eco'})}
+const num94=()=>'+7 9'+ri(10,99)+' '+ri(100,999)+'-'+ri(10,99)+'-'+ri(10,99);
+function sim94(){const m=my94(),it=m.it;return head94('sim','Мой телефон')+(it?`<div class="ph94"><img alt="" src="${photo(it,0,360)}"><div><small>ЛИЧНЫЙ ТЕЛЕФОН</small><b>${esc(it.m)}</b><span>${cond(it)}% · батарея ${it.bh||90}%</span>${betaButton('mb94','Вернуть на склад','','s',!cnFree())}</div></div>`:`<div class="hero94"><small>ЛИЧНЫЙ ТЕЛЕФОН</small><b>Оставь один себе</b><span>Звони с него, снимай клипы. Чем лучше телефон, тем красивее ролики.</span></div>${S.inv.filter(z=>z.cat==='phone'&&!(z.def||[]).some(d=>['pwd','brk','lck'].includes(d.k))).slice(0,12).map(z=>`<div class="ci94"><img alt="" src="${photo(z,0,200)}"><div><b>${esc(z.m)}</b><small>${cond(z)}%</small></div>${betaButton('mt94','Себе',z.id,'s')}</div>`).join('')||bNote('На складе нет рабочих телефонов. Купи любой на Барахолке.')}`)
+ +`<h2>Сим-карты · ${m.sims.length}/3</h2>${m.sims.map((s,i)=>`<div class="sm94" style="--c:${OP94[s.o][1]}"><i></i><div><small>${OP94[s.o][0]}</small><b>${s.n}</b></div>${i?'<span>запасная</span>':'<span>основная</span>'}</div>`).join('')||bNote('Без симки звонишь с рабочего номера.')}${m.sims.length<3?`<div class="rlb94">${OP94.map((o,i)=>`<button data-plus="b_ms94" data-key="${i}" ${S.money<500?'disabled':''}><small>${o[0]}</small>500 ₽</button>`).join('')}</div>`:''}${bNote('Со второй симкой можно ещё раз написать продавцу, который отказался торговаться.')}
+ <h2>Тариф</h2>${TR94.map(t=>`<button class="tr94 ${m.tar===t[0]?'on':''}" data-plus="b_mr94" data-key="${t[0]}" ${m.sims.length?'':'disabled'}><b>${t[1]}</b><span>${t[3]}</span><strong>${t[2]?fm(t[2])+'/день':'бесплатно'}</strong></button>`).join('')}</div>`}
+Object.assign(plusActions,{
+ b_mt94(id){const m=my94(),it=S.inv.find(z=>z.id===id);if(!it||m.it||it.cat!=='phone')return;S.inv=S.inv.filter(z=>z!==it);m.it=it;betaDone('Теперь это твой телефон')},
+ b_mb94(){const m=my94();if(!m.it)return;if(!cnFree())return betaErr('Склад забит');S.inv.unshift(m.it);m.it=null;betaDone('Телефон на складе')},
+ b_ms94(i){const m=my94();if(!OP94[i]||m.sims.length>=3||S.money<500)return;addMoney(-500,'Сим-карта · '+OP94[i][0],'📶');m.sims.push({o:+i,n:num94()});betaDone('Симка подключена')},
+ b_mr94(k){const m=my94();if(!m.sims.length||!TR94.some(t=>t[0]===k))return;m.tar=k;betaDone('Тариф подключён')}});
+/* ---- прошивки: джейлбрейк и кастом ---- */
+const canMod94=it=>it.cat==='phone'&&!it.mod94&&!(it.def||[]).some(d=>['pwd','brk','lck','fak'].includes(d.k))&&(!/iPhone/.test(it.m)||/iPhone (8|XR|11|12|13)( |$)/.test(it.m));
+const _lab94=vLab;vLab=function(){const h=_lab94.apply(this,arguments),L=S.inv.filter(canMod94),D=S.inv.filter(z=>z.mod94);return h.replace(/<\/div>\s*$/,`<h2>🧬 Джейлбрейк и кастом</h2>${L.length?L.slice(0,10).map(it=>`<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${isApple(it)?'Джейлбрейк':'Кастомная прошивка'} · +6% к цене</small></div>${betaButton('mod94','Прошить',it.id,'s')}</div>`).join(''):'<div class="card sub">Подойдут исправные Android и iPhone до 13-й серии.</div>'}${D.length?`<div class="card sub">Уже прошиты: ${D.map(z=>esc(z.m)).join(', ')}</div>`:''}<div class="sub" style="margin:4px">45 минут. Примерно один из десяти повисает на логотипе — его оживит обычная перепрошивка. Привязку к чужому аккаунту прошивка не снимает.</div></div>`)};
+plusActions.b_mod94=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!canMod94(it))return;if(S.min+45>TMAX)return betaErr('Сегодня уже не успеть');S.min+=45;if(R()<.1){it.def.push({k:'brk',kn:1});hap('err');return betaDone('Повис на логотипе. Перепрошей его выше')}it.mod94=1;betaDone('Готово: '+(isApple(it)?'джейлбрейк стоит':'кастомная прошивка стоит'),true)};
+/* ---- бренд ---- */
+const _bv94=brandView;brandView=function(){const br=S.brand51,h=_bv94();if(!br||designing)return h;const y=Math.round(br.hy94||0);return `<div class="card hy94"><div class="row sb2"><b>Узнаваемость бренда</b><b>${y}%</b></div><div class="track54"><i style="width:${y}%"></i></div>${bNote('Чем выше, тем больше телефонов покупают каждое утро. Без рекламы бренд забывают.')}<div class="rlb94">${[['Паблики',30000,12],['Блогеры',90000,30],['Щиты в городе',250000,60]].map((a,i)=>`<button data-plus="b_hy94" data-key="${i}" ${S.money<a[1]||y>=100?'disabled':''}><small>${a[0]} · +${a[2]}%</small>${fm(a[1])}</button>`).join('')}</div>${blog94().f>=300?betaButton('hyb94',br.hd94===S.day?'Сегодня уже показал в клипах':'Показать в своих клипах · бесплатно','','s',br.hd94===S.day):''}</div>`+h};
+const _bd94=brandDay;brandDay=function(){const br=S.brand51;_bd94.apply(this,arguments);if(!br)return;const y=br.hy94||0;if(y>=10)for(const p of br.models){if(!p.units)continue;const n=Math.min(p.units,ri(0,Math.max(1,Math.round(y/(p.pct===90?9:p.pct===100?14:24)))));if(!n)continue;const price=rp(p.market*p.pct/100),g=pricedSale(name51(p)+' × '+n,n*price,n*p.cost,'📱');p.gain+=g;p.units-=n;p.sold+=n;br.log.unshift('День '+S.day+' · по рекламе · '+p.model+' × '+n+' · +'+fm(g));br.log.length=Math.min(8,br.log.length)}br.hy94=Math.max(0,y-7)};
+Object.assign(plusActions,{b_hy94(i){const a=[[30000,12],[90000,30],[250000,60]][+i],br=S.brand51;if(!a||!br||S.money<a[0]||br.hy94>=100)return;addMoney(-a[0],'Реклама бренда','📣');br.hy94=Math.min(100,(br.hy94||0)+a[1]);betaDone('Реклама запущена')},
+ b_hyb94(){const br=S.brand51,f=blog94().f;if(!br||br.hd94===S.day||f<300)return;br.hd94=S.day;br.hy94=Math.min(100,(br.hy94||0)+Math.min(35,4+Math.log10(f)*4));betaDone('Подписчики увидели твой телефон')}});
+var F94;
+/* ---- квартира: продать ту, где живёшь ---- */
+const _hv94=betaViews52.home52;betaViews52.home52=function(){const h=_hv94(),k=F94.homeK77();if(!F94.own77(k)||/data-key="sell\|/.test(h)&&0)return h;const i=(S.flatInfo77||{})[k],p=rp(((i&&i.paid)||F94.MV77[k][1])*.9);const c=`<div class="card fl94"><small>ТЫ ЗДЕСЬ ЖИВЁШЬ</small><b>${esc(i&&(i.t||i.n)||'Своя квартира')} · ${F94.cname77(k)}</b>${bNote('Хочешь подороже — продай эту и выбери новую в разделе «Купить». Месяц после продажи можно жить в съёмной.')}${betaButton('fs94','Продать квартиру · '+fm(p),k,'s')}</div>`;const j=h.indexOf('</div>',h.indexOf('class="bhead"'));return j<0?h:h.slice(0,j+6)+c+h.slice(j+6)};
+Object.assign(plusActions,{b_fs94(k){if(!F94.own77(k)||k!==F94.homeK77())return;const i=(S.flatInfo77||{})[k],p=rp(((i&&i.paid)||F94.MV77[k][1])*.9);openSheet(()=>`<h2>Продать за ${fm(p)}?</h2>${bNote('Это 90% от цены покупки. Жить останешься в съёмной на 30 дней.')}${betaButton('fy94','Продать',k,'g')}${betaButton('close','Отмена','','s')}`)},
+ b_fy94(k){if(!sheetFn||!F94.own77(k)||k!==F94.homeK77())return;const i=(S.flatInfo77||{})[k],p=rp(((i&&i.paid)||F94.MV77[k][1])*.9);closeSheet();S.flats77=S.flats77.filter(z=>z!==k);if(S.flatInfo77)delete S.flatInfo77[k];S.rents77=S.rents77||{};S.rents77[k]=Math.max(S.rents77[k]||0,S.day+30);addMoney(p,'Продажа квартиры · '+F94.cname77(k),'🏠');betaDone('Квартира продана за '+fm(p),true)}});
+plusActions.b_proto=()=>{const p=S.brand51&&S.brand51.models[S.brand51.sel];if(!p||S.money<p.cost)return;if(!cnFree())return betaErr('Склад забит');const it=genItem('phone',{n:name51(p),b:p.market,c:[colors51[p.color][1]]},0);it.cond=97;it.bh=100;it.diag=1;it.paid=p.cost;addMoney(-p.cost,'Свой телефон · '+name51(p),'📱');S.inv.unshift(it);betaDone('Новый '+name51(p)+' на складе')};
+
+/* ---- компьютерный клуб: персонал и живой зал ---- */
+const ST94=[['adm','🧑‍💼','Администратор',2500,'Сам решает часть проблем, +10% к доходу'],['cln','🧹','Уборщица',1500,'Держит зал чистым'],['sec','🛡','Охранник',2200,'Крикунов почти не бывает']];
+const VN94=['Димон','Кирюха','Аня','Стас','Рустам','Лера','Витёк','Паша','Соня','Макс','Глеб','Ника','Тоха','Юля','Марк','Рома','Даша','Илюха','Женя','Саня'];
+const VS94={yell:['😡','кричит на весь зал',[['Спокойно поговорить',.8],['Предложить чай',.9],['Прикрикнуть в ответ',.35]]],lag:['😤','жалуется, что лагает',[['Перезагрузить ПК',.85],['Дать 15 минут бесплатно',.97],['«Это интернет такой»',.3]]],food:['🤤','ест шаурму над клавиатурой',[['Попросить убрать',.8],['Выдать салфетки',.9],['Забрать шаурму',.3]]],kid:['😭','проиграл катку и рыдает',[['Подбодрить',.9],['Показать пару фишек',.85],['Посмеяться',.2]]],sleep:['😴','уснул за компьютером',[['Аккуратно разбудить',.92],['Кофе за счёт клуба',.95],['Громко включить музыку',.4]]]};
+const SAY94=['ещё одну катку…','ГОООЛ','го мид','кто взял мою мышку','да он с читами!','тут кондей есть?','я в топ-1!','ща точно выиграю','пацаны, прикройте','мам, я у Серёги'];
+function hall94(){const c=club416(),h=c.h94||(c.h94={day:-1,ev:[],clean:80,mood:70,st:{}});if(h.day!==S.day&&c.pcs.length){h.day=S.day;h.sd=ri(1,1e9);const sec=h.st.sec,n=Math.min(c.pcs.length,ri(1,2)+(c.pcs.length>9?1:0)),ks=Object.keys(VS94).filter(k=>!sec||k!=='yell'||R()<.25),seats=c.pcs.map((_,i)=>i).sort(()=>R()-.5);h.ev=Array.from({length:n},(_,i)=>({s:seats[i],k:pick(ks),d:0}))}return h}
+const cMul94=h=>.82+.2*h.clean/100+.12*h.mood/100+(h.st.adm?.1:0);
+const _vc94=vClub417;vClub417=function(){const c=club416();if(!c.level)return _vc94();const h=hall94();let v=_vc94();
+ v=v.replace('<div class="club417amount">'+fm(clubNet416(c))+'</div>','<div class="club417amount">≈ '+fm(Math.round(clubNet416(c)*cMul94(h)-ST94.reduce((s,z)=>s+(h.st[z[0]]?z[3]:0),0)))+'</div>');
+ const r=mb32(h.sd||1),hr=Math.floor(S.min/60),seats=Array.from({length:c.capacity},(_,i)=>{const pc=c.pcs[i],e=h.ev.find(z=>z.s===i&&!z.d),b=r(),nm=VN94[Math.floor(r()*VN94.length)],busy=pc&&(e||((b*24+hr)%24)<17),say=busy&&!e&&r()<.22?SAY94[Math.floor(r()*SAY94.length)]:'';
+  return `<button class="se94 ${pc?'pc':''} ${e?'bad':''}" ${e?`data-plus="b_cev94" data-key="${i}"`:''}>${say?`<em>${say}</em>`:''}<u class="m${pc?pc.model:''}"></u><i>${e?VS94[e.k][0]:busy?['🧑','👦','👩','🧔','👧'][Math.floor(b*5)]:pc?'':'＋'}</i><small>${e?nm:busy?nm:pc?'свободно':'пусто'}</small></button>`}).join('');
+ const bar=(n,x,col)=>`<div class="br94"><span>${n}</span><div><i style="width:${Math.round(x)}%;background:${col}"></i></div><b>${Math.round(x)}%</b></div>`;
+ const bad=h.ev.filter(z=>!z.d).length,hallH=`<h2>Зал сейчас</h2><div class="hall94">${seats}</div>${bad?bNote('⚠️ Нужна твоя помощь: '+bad+'. Нажми на посетителя с красной рамкой.'):bNote('В зале порядок.')}<div class="card">${bar('Чистота',h.clean,'#35c3e8')}${bar('Настроение',h.mood,'#9be84a')}${betaButton('ccl94','Прибраться самому · 30 мин','','s',h.clean>=98)}</div><h2>Персонал</h2>${ST94.map(z=>`<div class="ci94 eq94"><div><b>${z[1]} ${z[2]}</b><small>${z[4]} · ${fm(z[3])}/день</small></div>${betaButton('cst94',h.st[z[0]]?'Уволить':'Нанять',z[0],h.st[z[0]]?'s':'')}</div>`).join('')}`;
+ return v.replace(/<h2>Мои компьютеры<\/h2><div class="club417slots">[\s\S]*?(?=<h2>Магазин компьютеров<\/h2>)/,hallH)};
+Object.assign(plusActions,{
+ b_cst94(k){const h=hall94();if(!ST94.some(z=>z[0]===k))return;h.st[k]=h.st[k]?0:1;betaDone(h.st[k]?'Теперь работает в клубе':'Уволен')},
+ b_ccl94(){const h=hall94();if(h.clean>=98)return;if(S.min+30>TMAX)return betaErr('Поздно, клуб уберёшь завтра');S.min+=30;h.clean=Math.min(100,h.clean+35);betaDone('В зале чисто')},
+ b_cev94(i){const h=hall94(),e=h.ev.find(z=>z.s===+i&&!z.d);if(!e)return;const V=VS94[e.k];openSheet(()=>`<div style="text-align:center;font-size:58px">${V[0]}</div><h2 style="text-align:center">Посетитель ${V[1]}</h2>${V[2].map((o,j)=>betaButton('cans94',o[0],i+'|'+j,'s')).join('')}`)},
+ b_cans94(v){const [i,j]=v.split('|'),h=hall94(),e=h.ev.find(z=>z.s===+i&&!z.d);if(!e||!sheetFn)return;const o=VS94[e.k][2][+j];closeSheet();e.d=1;if(R()<o[1]){h.mood=Math.min(100,h.mood+8);const t=ri(3,12)*100;addMoney(t,'Клуб · довольный посетитель','🎮');return betaDone('Проблема решена, чаевые '+fm(t))}h.mood=Math.max(0,h.mood-12);hap('err');betaDone('Стало хуже: посетитель ушёл со скандалом')}});
+/* ---- каждое утро ---- */
+const _nd94=newDay;newDay=function(){const c=S.club416,h=c&&c.level&&c.pcs&&c.pcs.length?hall94():null,base=h?clubNet416(c):0;const r=_nd94.apply(this,arguments);try{
+ if(h){const left=h.ev.filter(z=>!z.d).length,solved=h.st.adm?Math.ceil(left*.6):0;h.mood=Math.max(15,Math.min(100,h.mood-(left-solved)*7+(h.mood<70?4:0)));h.clean=Math.max(10,Math.min(100,h.clean+(h.st.cln?14:0)-11));
+  const wages=ST94.reduce((s,z)=>s+(h.st[z[0]]?z[3]:0),0),d=Math.round(base*(cMul94(h)-1))-wages;if(d)addMoney(d,'Клуб · персонал и атмосфера','🎮');c.total=(c.total||0)+d}
+ const m=S.my94;if(m&&m.sims&&m.sims.length){const t=TR94.find(z=>z[0]===m.tar);if(t&&t[2]){if(S.money>=t[2]){addMoney(-t[2],'Связь · '+t[1],'📶');if(t[0]==='biz')for(const s of S.sale)if(R()<.35&&S.chats.filter(q=>q.sid===s.it.id&&q.st==='open').length<3)newBuyer(s)}else m.tar='eco'}}
+ }catch(e){console.error('nd94',e)}return r};
+
+/* ---- значки ---- */
+try{
+app94('cont94','Контейнеры','#e07a2f','#8a3a12','<path d="M9 18h42v26H9z" fill="#fff"/><path d="M15 22v18M21 22v18M39 22v18M45 22v18" stroke="#b9561e" stroke-width="2.6"/><path d="M25 18h10v26H25z" fill="#3a1a0a"/><path d="M30 25a4 4 0 0 1 2 7.400V37h-4v-4.600A4 4 0 0 1 30 25z" fill="#ffd24a"/>',cont94,0);
+app94('blog94','Клипы','#ff2e63','#6a1fd0','<rect x="17" y="10" width="26" height="40" rx="6" fill="#fff"/><path d="M26 23l12 7-12 7z" fill="#ff2e63"/><circle cx="46" cy="15" r="6" fill="#2be0d0"/>',vBlog94,0);
+app94('sim94','Мой телефон','#22c1a4','#0d5f7a','<path d="M19 10h15l9 9v31H19a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="#fff"/><rect x="22" y="27" width="15" height="15" rx="3" fill="#ffc93c"/><path d="M22 34.500h15M29.500 27v15" stroke="#0d5f7a" stroke-width="1.8"/>',sim94,1);
+APPS.brand.n='Мой бренд';if(!PAGES55.some(p=>p.includes('brand')))PAGES55[1].push('brand');if(!defaultGrid.includes('brand'))defaultGrid.splice(defaultGrid.length-4,0,'brand');
+defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55);
+}catch(e){console.error('v94 reg',e)}
+/* --- разовая настройка старых сохранений --- */
+const _r94=render;render=function(){if(S&&!S.v594){S.v594=1;try{delete S.auc72;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова по идеям подписчиков: контейнеры вслепую, Клипы, свой бренд, симки, живой клуб, новые телефоны и машины'})}catch(e){}}return _r94.apply(this,arguments)};
+
+/* ================== новый вид второстепенных приложений (Барахолка, Сообщения, Банк, Склад, Карты, Авторынок не тронуты) ================== */
+const SK94={work:['255,170,40','#ffb52e','#ff7a18'],shop:['255,96,150','#ff6f9f','#e0317a'],biz:['255,190,60','#ffc83d','#d98a10'],stk:['30,220,150','#23e39c','#0a9e6c'],top:['255,205,70','#ffd34d','#f09a18'],tasks:['120,220,80','#8fe04f','#3fae3a'],news:['240,90,80','#ff7466','#d43a35'],cal:['255,110,90','#ff8068','#e2453a'],wth:['90,180,255','#6fc0ff','#2f7de8'],
+ home52:['80,200,190','#54d6c8','#1f8f94'],orders:['170,120,255','#b58cff','#7a46ea'],taxes:['110,150,255','#86a6ff','#3f62e0'],calc:['255,150,60','#ff9d42','#f2701c'],notes:['255,215,90','#ffdc62','#e6a91a'],lab:['60,240,150','#4df0a0','#12a866'],bench:['60,240,150','#4df0a0','#12a866'],club417:['140,110,255','#a28bff','#6a3df0'],rail:['60,210,170','#45dcb4','#129a86'],
+ dealer:['255,130,80','#ff935c','#dd5524'],imp:['255,100,80','#ff7a5e','#e03b2c'],carimp72:['70,180,240','#55bdf5','#1679b8'],case:['255,90,200','#ff70cf','#b32fd6'],me:['130,160,255','#93b0ff','#4e6df0'],shift:['255,190,60','#ffc64a','#e08d12'],cont94:['255,140,60','#ff9a4d','#d45f16'],blog94:['255,70,120','#ff5a88','#8a2be2'],sim94:['50,210,180','#3fdcc0','#0f8f9a'],brand:['150,110,255','#ab8bff','#6d3ff0']};
+{const E=encodeURIComponent,_oa94=openApp;const ICO=new Map();
+ const paint=()=>{const w=$('aw');if(!w||w.dataset.app===cur)return;w.dataset.app=cur||'';const t=SK94[cur];if(!t){w.classList.remove('n94');return}w.classList.add('n94');w.style.setProperty('--c',t[0]);w.style.setProperty('--a1',t[1]);w.style.setProperty('--a2',t[2]);
+  let u=ICO.get(cur);if(!u){let s=APPS[cur].svg||'';if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');u='url("data:image/svg+xml,'+E(s)+'")';ICO.set(cur,u)}w.style.setProperty('--ico',u)};
+ openApp=function(){const r=_oa94.apply(this,arguments);try{paint()}catch(e){}return r};
+ const _rp94=render;render=function(){const r=_rp94.apply(this,arguments);try{if(cur)paint()}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+.aw.n94{background:#0b0c11;--tx:var(--a1)}.aw.n94:not(.dk){--tx:var(--a2);background:#f3f4f8}
+.aw.n94 .av{background:radial-gradient(130% 260px at 50% -40px,rgba(var(--c),.34),rgba(var(--c),.08) 55%,transparent 78%),#0b0c11!important}
+.aw.n94:not(.dk) .av{background:radial-gradient(130% 260px at 50% -40px,rgba(var(--c),.42),rgba(var(--c),.1) 60%,transparent 80%),#f3f4f8!important}
+.n94 .av>.ah,.n94 .av>.bhead{align-items:center;gap:11px;margin-bottom:16px}
+.n94 .av>.ah h1,.n94 .av>.bhead h1{font-size:25px;font-weight:800;letter-spacing:-.6px;display:flex;align-items:center;gap:11px;min-width:0}
+.n94 .av>.ah h1::before{content:'';flex:none;width:40px;height:40px;border-radius:13px;background:var(--ico) center/cover;box-shadow:0 6px 18px rgba(var(--c),.45)}
+.n94 .av>.bhead h1::before{content:'';flex:none;width:34px;height:34px;border-radius:11px;background:var(--ico) center/cover;box-shadow:0 5px 16px rgba(var(--c),.45)}
+.n94 .av>.ah .sub,.n94 .av>.bhead>span{background:rgba(var(--c),.16);color:var(--tx);border-radius:99px;padding:6px 11px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.n94 .bhead>button{background:rgba(var(--c),.18)!important;color:var(--tx)!important;border-radius:13px!important}
+.n94 h2{font-size:18px;letter-spacing:-.3px}
+.n94 .av>h2{display:flex;align-items:center;gap:9px;margin-top:22px}.n94 .av>h2::before{content:'';width:4px;height:17px;border-radius:4px;background:linear-gradient(var(--a1),var(--a2))}
+.dk.n94 .av .card:not([style*=background]):not(.club417hero),.dk.n94 .av .li{background:linear-gradient(180deg,rgba(var(--c),.085),rgba(255,255,255,.035));border:1px solid rgba(var(--c),.2);border-radius:20px;box-shadow:none}
+.n94:not(.dk) .av .card,.n94:not(.dk) .av .li{border:1px solid rgba(var(--c),.28);border-radius:20px;box-shadow:0 6px 18px rgba(var(--c),.1)}
+.n94 .av .btn:not(.s):not(.g):not([style*=background]){background:linear-gradient(100deg,var(--a1),var(--a2));color:#14110c;font-weight:800;border-radius:15px;box-shadow:0 6px 16px rgba(var(--c),.22)}
+.n94[data-app=taxes] .btn:not(.s),.n94[data-app=blog94] .av .btn:not(.s):not(.g),.n94[data-app=club417] .av .btn:not(.s):not(.g),.n94[data-app=brand] .av .btn:not(.s):not(.g),.n94[data-app=orders] .av .btn:not(.s):not(.g),.n94[data-app=me] .av .btn:not(.s):not(.g){color:#fff!important}
+.n94 .av .btn.s:not([style*=background]){background:rgba(var(--c),.15);color:var(--tx);border:1px solid rgba(var(--c),.22);border-radius:15px;font-weight:700}
+.n94:not(.dk) .av .btn.s:not([style*=background]){color:var(--a2)}
+.n94 .av .btn.g:not([style*=background]){border-radius:15px;font-weight:800}
+.n94 .btn:disabled{opacity:.42;box-shadow:none!important}
+.n94 .capb,.n94 .track54{height:8px;border-radius:8px;background:rgba(var(--c),.16);overflow:hidden}.n94 .capb i,.n94 .track54 i{border-radius:8px;background:linear-gradient(90deg,var(--a2),var(--a1))!important}
+.n94 .tag:not([class*=" "]){background:rgba(var(--c),.18);color:var(--tx)}
+.n94 .chips55 .on,.n94 .boptions .sel51,.n94 .bscroll .sel51,.n94 .seg .on{background:linear-gradient(100deg,var(--a1),var(--a2))!important;color:#fff!important}
+/* свои черты */
+.n94 .av>.bhead h1{white-space:nowrap;font-size:22px}.n94[data-app=stk] .av>.ah .sub{white-space:normal;font-size:11px;line-height:1.25;border-radius:14px;max-width:46%;text-align:right}
+.n94[data-app=stk] .av .li{border-radius:0;margin:0;border-width:0 0 1px;background:none!important;padding:13px 4px;font-variant-numeric:tabular-nums}
+.n94[data-app=stk] .av{background:repeating-linear-gradient(0deg,rgba(var(--c),.05) 0 1px,transparent 1px 34px),radial-gradient(130% 300px at 50% -40px,rgba(var(--c),.3),transparent 78%),#07100d!important}
+.n94[data-app=news] .av>.card{border-width:0 0 0 3px!important;border-color:var(--tx)!important;border-radius:4px 18px 18px 4px!important}
+.n94[data-app=news] .av>.ah+.card{border-radius:24px!important;border:0!important;background:linear-gradient(140deg,var(--a1),#7c1f3a)!important;padding:22px 18px;font-size:18px;color:#fff}.n94[data-app=news] .av>.ah+.card .sub{color:#ffe1dc}
+.n94[data-app=tasks] .av>.card{position:relative;padding-left:22px}.n94[data-app=tasks] .av>.card::before{content:'';position:absolute;left:9px;top:16px;bottom:16px;width:4px;border-radius:4px;background:linear-gradient(var(--a1),var(--a2))}
+.n94[data-app=work] .av>.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat;padding-left:20px;padding-right:20px}
+.n94[data-app=shop] .av>.card{padding-top:26px;position:relative;overflow:hidden}.n94[data-app=shop] .av>.card::before{content:'';position:absolute;left:0;right:0;top:0;height:13px;background:repeating-linear-gradient(90deg,var(--a1) 0 18px,#fff 18px 36px);border-radius:0 0 8px 8px;opacity:.9}
+.n94[data-app=taxes] .av>.card:not([style]){border-style:dashed!important}
+.n94[data-app=wth] .wxbig{background:linear-gradient(150deg,#3f8ff0,#7cc6ff)!important;border:0!important;color:#fff}.n94[data-app=wth] .wxbig .sub{color:#e9f5ff}.n94[data-app=wth] .wxt{font-size:62px;letter-spacing:-3px}
+.n94[data-app=notes] .av .card,.n94[data-app=notes] .av .li{background:linear-gradient(160deg,#ffe98a,#ffd34d)!important;color:#3a2c05;border:0!important;border-radius:6px 20px 20px 20px!important}.n94[data-app=notes] .av .card .sub{color:#7a5f14}
+.n94[data-app=top] .av .li:nth-of-type(1),.n94[data-app=top] .av .li:nth-of-type(2){border-color:rgba(var(--c),.5)}
+/* новые экраны */
+.hero94{border-radius:26px;padding:20px 18px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2) 70%);display:flex;flex-direction:column;gap:6px}.hero94 small,.ph94 small,.fl94 small,.ad94 small{font-size:10.5px;font-weight:800;letter-spacing:1.4px;opacity:.85}.hero94 b{font-size:21px;line-height:1.15;letter-spacing:-.4px}.hero94 span{font-size:13.5px;line-height:1.4;opacity:.93}
+.ct94{display:block;width:100%;border:0;padding:0;margin:0 0 14px;border-radius:22px;overflow:hidden;background:#17130f;color:#fff;text-align:left;font:inherit}.cp94{display:block;width:100%;border-radius:18px;margin-bottom:2px}.ct94 .cp94{border-radius:0;margin:0}.ct94>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 15px 13px}.ct94 b{font-size:15.5px}.ct94 strong{font-size:16px;color:var(--a1)}.ct94 small{opacity:.6;grid-column:1/3}
+.rlb94{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.rlb94 button{border:1px solid rgba(var(--c),.3);background:rgba(var(--c),.14);color:var(--tx);border-radius:15px;padding:10px 4px;font:800 13.5px Inter,system-ui}.rlb94 small{display:block;font-weight:600;font-size:11px;opacity:.75;margin-bottom:2px}.rlb94 button:disabled{opacity:.4}
+.ci94{display:flex;align-items:center;gap:11px;padding:9px 10px;margin-bottom:8px;border-radius:18px;background:rgba(var(--c),.08)}.ci94 img{width:58px;height:44px;border-radius:11px;object-fit:cover;flex:none}.ci94>div{flex:1;min-width:0}.ci94 b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.ci94 small{font-size:12px;opacity:.65;line-height:1.3;display:block}.ci94 .bbtn{width:auto;margin:0;padding:9px 13px;min-height:0;flex:none;font-size:13px}.eq94{padding:12px 13px}
+.bp94{display:flex;gap:14px;align-items:center;margin-bottom:14px}.bav94{width:70px;height:70px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 0 0 3px #0b0c11,0 0 0 5px var(--a1)}.bs94{display:flex;gap:14px;margin-top:7px}.bs94 span{font-size:11px;opacity:.8}.bs94 b{display:block;font-size:15px;opacity:1}.bs94.w{justify-content:space-around;margin:14px 0}
+.tb94{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(var(--c),.12);margin-bottom:14px}.tb94 button{flex:1;border:0;background:none;color:inherit;font:700 13.5px Inter,system-ui;padding:10px 2px;border-radius:12px}.tb94 .on{background:linear-gradient(100deg,var(--a1),var(--a2));color:#fff}
+.tg94{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}.tg94 button{position:relative;border:1.5px solid transparent;border-radius:16px;padding:12px 4px 10px;background:rgba(var(--c),.1);color:inherit;font:700 11.5px Inter,system-ui}.tg94 i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}.tg94 .on{border-color:var(--tx);background:rgba(var(--c),.24)}.tg94 em{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font:800 9px Inter;background:#2be0d0;color:#06302c;border-radius:7px;padding:2px 6px;white-space:nowrap}
+.pg94{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pg94 button,.vd94{position:relative;aspect-ratio:9/14;border:0;border-radius:14px;overflow:hidden;padding:9px 8px;color:#fff;text-align:left;font:inherit;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(165deg,hsl(var(--h),62%,48%),hsl(calc(var(--h) + 60),58%,20%))}.pg94 i{position:absolute;top:24%;left:0;right:0;text-align:center;font-style:normal;font-size:34px}.pg94 b{font-size:11px;line-height:1.2;max-height:2.4em;overflow:hidden}.pg94 span{font-size:11px;font-weight:700;opacity:.9;margin-top:4px}.pg94 em{position:absolute;top:7px;left:7px;font:800 9.5px Inter;background:#ffdf3d;color:#2a2000;padding:3px 6px;border-radius:7px}
+.vd94{aspect-ratio:16/10;border-radius:20px;padding:16px}.vd94 i{position:absolute;top:18%;left:0;right:0;text-align:center;font-style:normal;font-size:64px}.vd94 b{font-size:18px}.cm94{display:flex;gap:10px;margin:11px 0}.cm94 i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}.cm94 small{display:block;opacity:.55;font-size:11.5px}
+.ph94{display:flex;gap:14px;align-items:center;padding:14px;border-radius:24px;background:linear-gradient(135deg,rgba(var(--c),.3),rgba(var(--c),.08));margin-bottom:14px}.ph94 img{width:44%;border-radius:18px;aspect-ratio:1;object-fit:cover}.ph94>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.ph94 b{font-size:17px;line-height:1.15}.ph94 span{font-size:12.5px;opacity:.7}
+.sm94{display:flex;align-items:center;gap:13px;padding:14px;border-radius:18px 6px 18px 18px;margin-bottom:9px;color:#fff;background:linear-gradient(120deg,var(--c),#0d1117 170%)}.sm94 i{width:36px;height:28px;border-radius:7px;background:repeating-linear-gradient(90deg,#f6cf63 0 10px,#b98d25 10px 12px)}.sm94 div{flex:1}.sm94 small{display:block;opacity:.8;font-weight:700}.sm94 span{font-size:11.5px;opacity:.8}
+.tr94{display:grid;grid-template-columns:1fr auto;gap:3px 10px;width:100%;text-align:left;border:1.5px solid rgba(var(--c),.18);background:rgba(var(--c),.07);color:inherit;border-radius:18px;padding:13px 15px;margin-bottom:8px;font:inherit}.tr94 span{grid-column:1/3;font-size:12.5px;opacity:.68}.tr94 strong{color:var(--tx);font-size:13px}.tr94.on{border-color:var(--tx);background:rgba(var(--c),.2)}.tr94:disabled{opacity:.5}
+.hall94{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 6px;padding:22px 10px 12px;border-radius:24px;background:radial-gradient(circle at 20% 0,#4a2fbf55,transparent 60%),radial-gradient(circle at 90% 100%,#0fd0c044,transparent 55%),#12101f;margin-bottom:8px}
+.se94{position:relative;border:0;background:none;color:#fff;padding:0;font:inherit;text-align:center;min-width:0}.se94 u{display:block;height:24px;margin:0 9px;border-radius:5px 5px 2px 2px;background:#26243a;text-decoration:none}.se94.pc u{background:linear-gradient(160deg,#6df,#36f);box-shadow:0 0 12px #39f9}.se94.pc u.m1{background:linear-gradient(160deg,#f7c,#a2f);box-shadow:0 0 12px #c3f9}.se94.pc u.m2{background:linear-gradient(160deg,#fe8,#f80);box-shadow:0 0 12px #fa39}.se94 i{display:block;font-style:normal;font-size:23px;line-height:27px;height:27px}.se94 small{display:block;font-size:9.5px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.se94.bad{outline:2px solid #ff4d5e;outline-offset:3px;border-radius:12px}.se94 em{position:absolute;z-index:2;top:-15px;left:50%;transform:translateX(-50%);font:600 9px Inter;white-space:nowrap;background:#fff;color:#15131f;border-radius:8px;padding:2px 6px}
+.br94{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13.5px}.br94 span{width:86px}.br94 div{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.br94 i{display:block;height:100%;border-radius:9px}.br94 b{width:42px;text-align:right}
+.fl94 b{display:block;font-size:17px;margin:4px 0}.diy94{margin-top:-2px!important}
+/* скорость: то, что за экраном, не рисуем */
+.av .lc,.av .lot55,.av .ct94,.lot54{content-visibility:auto;contain-intrinsic-size:auto 250px}
+.av>.card,.av>.li{content-visibility:auto;contain-intrinsic-size:auto 110px}
+`;document.head.appendChild(st)})();
+/* --- скорость: фоновое сохранение реже, если игрок ничего не трогал --- */
+{let act94=1,last94=0;for(const t of ['pointerdown','keydown'])document.addEventListener(t,()=>{act94=1},{passive:true,capture:true});
+ const _s94=save;save=function(){if(!act94&&Date.now()-last94<25000)return;act94=0;last94=Date.now();return _s94.apply(this,arguments)};save.now=_s94.now}
 
 try{render()}catch(e){}
 
