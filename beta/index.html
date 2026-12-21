@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <base href="../">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://perekup-bot.denis26999.workers.dev/beta-bank92">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Перекуп · Бета 5.4</title>
@@ -746,6 +746,7 @@ body.nb #home{--safe53:0px}
 .pick91{display:flex;gap:12px;align-items:center;margin-bottom:12px}.pick91 img{width:66px;height:60px;border-radius:11px;object-fit:cover}
 [data-act=store91]{margin:5px 0}
 </style>
+<style>.field92{display:block;font-weight:600;margin-top:14px}.field92 input{display:block;box-sizing:border-box;width:100%;border:1px solid #8793a966;background:#8899bb16;color:inherit;padding:14px;font-size:16px;border-radius:14px;margin-top:6px}</style>
 </head>
 <body>
 <div id="scr">
@@ -795,7 +796,7 @@ body.nb #home{--safe53:0px}
 <script>
 (function(){
 /* ================== Telegram ================== */
-/* The beta only talks to Telegram's shell, never cloud, payments, or analytics. */
+/* Beta uses the Telegram shell and a separate test transfer endpoint. */
 const nativeShell=window.Telegram&&window.Telegram.WebApp;
 const W=nativeShell&&Object.freeze({
  ...Object.fromEntries(['ready','expand','setHeaderColor','setBackgroundColor','setBottomBarColor','disableVerticalSwipes','openTelegramLink'].filter(k=>typeof nativeShell[k]==='function').map(k=>[k,nativeShell[k].bind(nativeShell)])),
@@ -1840,6 +1841,7 @@ $('shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cm'){
 $('shB').onclick=e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id;
+ if(a==='wire92'){wire92(id);return}
  if(tired(a)){noEnergy();return}hap();
  const L=()=>S.market.find(x=>x.id===id),I=()=>S.inv.find(x=>x.id===id),C=()=>S.chats.find(x=>x.id===id);
  const tx=['offer','qoffer','takectr','call','ask','offer1','send'].includes(a)?L():null,tc=['ctr','acc','dec','refund','deny','csend'].includes(a)?C():null,n0=tx?tx.talk.length:tc?tc.ls.length:0;
@@ -2219,6 +2221,7 @@ function vInv(){const dl=S.deliv,b=bizStats();let inv=0,pot=0;for(const it of S.
 function vBank(){const t=dayStats(S.day),fin=S.fin||{inc:0,exp:0},hist=(S.dh||[]).map(h=>h.bal).concat(S.money);let lastD=-1;
  return `<div class="av"><div class="ah"><h1>Банк</h1><span class="sub">Перекуп Банк</span></div>
  <div class="bcard"><div class="row sb2"><b style="font-size:15px">Перекуп Банк</b><span style="opacity:.85">•••• ${String(4000+hs(myName())%6000)}</span></div><div><div style="opacity:.75;font-size:13px">Баланс</div><div class="bal">${fm(S.money)}</div></div><div class="row sb2" style="opacity:.85;font-size:13px"><span>${esc(myName().toUpperCase())}</span><b>DEBIT</b></div></div>
+ <button class="btn w" data-a="transfer92" style="margin:0 0 12px">Перевод игроку по @username</button>
  <div class="card"><div class="row sb2"><span class="ttl2">Баланс по дням</span><span class="sub">${hist.length} ${plur(hist.length,'день','дня','дней')}</span></div><div style="margin-top:8px">${lineChart(hist,300,80,'#54a9ff')}</div></div>
  <div class="st4"><div><span>Доходы сегодня</span><b class="pos">+${fm(t.inc)}</b></div><div><span>Расходы сегодня</span><b class="${t.exp?'neg':''}">${t.exp?'−':''}${fm(t.exp)}</b></div><div><span>Доходы всего</span><b>${fm(fin.inc)}</b></div><div><span>Расходы всего</span><b>${fm(fin.exp)}</b></div></div>
  ${uiBtn('taxes','Налоги · '+fm(iosGet(S.fiscal,'sum')||0),'','s w')}<div class="card row sb2"><span>Прибыль со сделок</span><b class="${S.st.p>=0?'pos':'neg'}">${S.st.p>=0?'+':''}${fm(S.st.p)}</b></div>
@@ -2996,7 +2999,7 @@ APPS.cal={n:'Календарь',bg:'#fff',light:1,get svg(){const d=new Date((S
 /* ---------- 3. Свой павильон ---------- */
 const SHOPL=[null,{n:'Павильон на рынке',pl:'Савёловский рынок',slots:4,rent:1500,tr:1},{n:'Точка в ТЦ',pl:'ТЦ «Горбушкин двор»',slots:8,rent:3500,tr:1.35},{n:'Магазин у метро',pl:'м. Октябрьская',slots:12,rent:6500,tr:1.75}];
 const SH=()=>S.shop||{lvl:0,items:[],log:[]};
-const team91=[{n:'Лера',pay:600,boost:1.2},{n:'Марк',pay:1100,boost:1.35},{n:'Саша',pay:1700,boost:1.5}];
+const team91=[{n:'Лера',pay:600,boost:1.02},{n:'Марк',pay:1100,boost:1.03},{n:'Саша',pay:1700,boost:1.05}];
 const ads91=[{n:'Листовки у входа',cost:900,days:2,boost:1.25},{n:'Районный чат',cost:2600,days:3,boost:1.55},{n:'Городской блогер',cost:6500,days:4,boost:1.9}];
 let tab91=0,move91='';
 function rack91(sh){
@@ -9943,6 +9946,88 @@ for(const n in BK90){const m=PL[n];if(m){m.k=BK90[n];delete m.ar}}
 const _rp90=R57.phone;R57.phone=(c,it,i,U,r,e)=>{const st=SM90[it.m];if(st&&i===0){fold90(c,it,U*.95,(e.pq?0:e.rot*.4)+(r()-.5)*.3,r,st);return}return _rp90(c,it,i,U,r,e)};
 }catch(e){console.error('v90',e)}
 
+// The beta bank is independent from production saves, purchases and leaderboards.
+const endpoint92='https://perekup-bot.denis26999.workers.dev/beta-bank92';
+let busy92=false,ready92=false,quote92=null,status92='',live92=false,username92='',amount92='';
+const errors92={auth:'Открой бету заново через /beta в Telegram.',missing:'Игрок не найден. Получателю нужно открыть переводы в бете с актуальным @username.',self:'Это твой аккаунт.',amount:'Введи целую сумму от 1 до 25 000 ₽.',changed:'Данные изменились. Обнови баланс и проверь получателя.',offline:'Сервер переводов пока недоступен.',account:'Это сохранение связано с другим аккаунтом Telegram.'};
+const limit92=()=>Math.max(0,Math.min(25000,Math.floor(S.money),25000+(S.bank92?.net||0)));
+function panel92(){
+ const d=S.bank92,q=quote92,p=d?.pending;
+ const button=(op,t,alt=false)=>`<button class="btn w ${alt?'s':''}" style="margin-top:10px" data-act="wire92" data-id="${op}" ${busy92?'disabled':''}>${t}</button>`;
+ if(!nativeShell?.initData)return '<h2>Перевод игроку</h2><p>Открой бету через команду /beta в Telegram-боте. В браузере переводы отключены.</p>';
+ return `<h2>Перевод игроку</h2><div class="sub">Игровые ₽ · только между игроками беты</div>
+ ${status92?'<p role="status">'+esc(status92)+'</p>':''}
+ ${p?'<p>Проверяем перевод '+fm(p.amount)+' для @'+esc(p.handle)+'</p>'+button('retry','Проверить операцию'):!live92?button('sync','Обновить баланс'):q?
+ `<div class="card"><b>${esc(q.label)}</b><p>@${esc(q.handle)}</p><h2>${fm(q.amount)}</h2><div class="sub">Без комиссии · отменить перевод нельзя</div></div>${button('send','Подтвердить перевод')}${button('edit','Изменить',true)}`:
+ `<p>Доступно для перевода <b>${fm(limit92())}</b></p>
+ <div class="sub">Лимит беты — стартовые 25 000 ₽ плюс входящие минус отправленные. До 25 000 ₽ за раз. Получателю нужно открыть этот раздел.</div>
+ <label class="field92">Получатель<input id="name92" placeholder="@username" autocomplete="off" autocapitalize="off" maxlength="33" value="${esc(username92)}"></label>
+ <label class="field92">Сумма в ₽<input id="sum92" placeholder="1 000" inputmode="numeric" maxlength="7" value="${esc(amount92)}"></label>
+ ${button('lookup','Проверить получателя')}${button('sync','Обновить',true)}`}
+ ${live92&&d?.history?.length?'<h2>Последние переводы</h2>'+d.history.map(x=>`<div class="wpr"><span>${x.value>0?'От':'Кому'} ${x.other?'@'+esc(x.other):'игрок без имени'}<small style="display:block" class="sub">${new Date(x.ts).toLocaleString('ru-RU')}</small></span><b class="${x.value>0?'pos':'neg'}">${x.value>0?'+':''}${fm(x.value)}</b></div>`).join(''):''}`
+}
+async function request92(op,data={}){
+ async function ask(options){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
+  try{return await (await fetch(endpoint92,{...options,signal:c.signal,redirect:'error',cache:'no-store',credentials:'omit'})).json()}finally{clearTimeout(timer)}
+ }
+ if(!ready92){if((await ask({})).betaBank!==1)throw Error('offline');ready92=true}
+ const j=await ask({method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...data,op,initData:nativeShell.initData})});
+ if(!j.ok)throw Error(j.error||'offline');return j
+}
+function settle92(j){
+ const d=S.bank92||(S.bank92={net:0,rev:0});
+ if(d.ref&&d.ref!==j.ref)throw Error('account');
+ if(!Number.isSafeInteger(j.net)||!Number.isSafeInteger(j.rev)||j.rev<d.rev||!Array.isArray(j.history))throw Error('offline');
+ const delta=j.net-d.net;
+ if(delta)addMoney(delta,'Переводы игроков · Бета','🏦');
+ S.bank92={ref:j.ref,net:j.net,rev:j.rev,history:j.history};
+ save();live92=true
+}
+async function wire92(op){
+ if(busy92||!nativeShell?.initData)return;
+ if(op==='edit'){quote92=null;status92='';drawSheet();return}
+ let d=S.bank92;
+ if(op==='lookup'){
+  username92=$('name92').value.trim().replace(/^@/,'').toLowerCase();amount92=$('sum92').value.replace(/\s/g,'');
+  if(!/^[a-z0-9_]{1,32}$/.test(username92)){status92='Введи @username получателя.';drawSheet();return}
+  if(!/^\d+$/.test(amount92)||+amount92<1||+amount92>limit92()){status92='Проверь сумму и доступный лимит.';drawSheet();return}
+ }
+ if(op==='send'){
+  if(!quote92||!live92||d.pending)return;
+  if(quote92.amount>limit92()){quote92=null;status92='Недостаточно денег';drawSheet();return}
+  d.pending={...quote92,owner:d.ref,rev:d.rev,key:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')};
+  quote92=null;save()
+ }
+ busy92=true;status92='Проверяем…';if(sheetFn===panel92)drawSheet();
+ try{
+  if(op==='lookup'){
+   const j=await request92('lookup',{handle:username92});
+   quote92={ref:j.ref,label:j.label,amount:+amount92,handle:username92};status92=''
+  }else if(d?.pending){
+   if(op!=='send'&&op!=='retry'){status92='Проверь статус предыдущего перевода.';return}
+   const p=d.pending;
+   let j;
+   if(op==='retry'){
+    try{j=await request92('status',p)}catch(err){
+     if(err.message!=='unknown')throw err;
+     delete d.pending;save();live92=false;status92='Операция пока не найдена. Обнови баланс перед новой отправкой.';return
+    }
+   }else j=await request92('send',p);settle92(j);
+   status92='Отправлено '+fm(p.amount)+' для @'+p.handle;username92=amount92='';toast(status92,'bank')
+  }else{
+   const j=await request92('sync');settle92(j);status92=''
+  }
+ }catch(e){
+  const code=e.message;
+  if(d?.pending&&['changed','missing','amount','self'].includes(code)){delete d.pending;save()}
+  if(op!=='lookup')live92=false;
+  status92=errors92[code]||errors92.offline
+ }finally{busy92=false;if(sheetFn===panel92)drawSheet();render()}
+}
+A.transfer92=()=>{if(!busy92){quote92=null;status92='';live92=false}openSheet(panel92);wire92('sync')};
+const openBank92=openApp;
+openApp=function(k,el){const v=openBank92(k,el);if(k==='bank'&&S.bank92&&!S.bank92.pending)wire92('sync');return v};
 try{render()}catch(e){}
 
 })();
