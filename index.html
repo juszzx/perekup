@@ -3077,6 +3077,13 @@ APPS.work={n:'Подработка',bg:'#ff9f0a',light:1,svg:IB('#ff9f0a','<path
 
 /* ---------- 5. Рейтинг игроков ---------- */
 let TOPD=null,TOPT=0;
+function rank93(){
+ const d=S.sal51,g=S.cars54;
+ const dealerSales=Math.max(0,Math.round(d?.count||0)),marketSales=Math.max(0,Math.round(g?.sales93??g?.history?.length??0));
+ return {profit:Math.round(S.st.p||0),sold:Math.max(0,Math.round(S.st.s||0))+marketSales,
+ dealerSales,dealerProfit:Math.round(d?.gain||0),marketSales,marketProfit:Math.round(g?.net||0)}
+}
+function noteMarket93(g){g.sales93=(g.sales93??g.history.length)+1}
 async function topSend(){}
 let activityLast=0,activityAttempt=0,activityBusy=false,rankLast=0,rankSignature='';
 async function topPing(){
@@ -3086,7 +3093,7 @@ async function topPing(){
  activityAttempt=now;activityBusy=true;
  try{
   const payload={initData:tg.initData,quiet:true};
-  const rank={profit:Math.round(S.st.p||0),sold:Math.max(0,Math.round(S.st.s||0))},sig=JSON.stringify(rank);
+  const rank=rank93(),sig=JSON.stringify(rank);
   if(restoreFinished&&now-rankLast>=1800000&&sig!==rankSignature)payload.rank=rank;
   const res=await fetch(BOTAPI+'/ping',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
   if(res.ok){const j=await res.json();if(j.ok){activityLast=now;if(payload.rank&&j.rank){rankLast=now;if(j.rank==='saved')rankSignature=sig}}}
@@ -3104,7 +3111,7 @@ async function loadTopEconomy(){
  if(!W||!W.initData){topError='Открой игру через Telegram';if(cur==='top')render();return}
  if(!restoreFinished){topError='Дождись загрузки сохранения и открой рейтинг снова';if(cur==='top')render();return}
  topBusy=true;topAt=Date.now();topError='';if(cur==='top')render();
- try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({initData:W.initData,profit:Math.round(S.st.p||0),sold:Math.max(0,Math.round(S.st.s||0))})});const j=await r.json();if(!j.ok||j.disabled||!Array.isArray(j.top))throw Error('top');topRows=j.top;if(j.status==='invalid')topError='Результат не прошёл проверку статистики.'}catch(e){topError='Рейтинг временно недоступен. Попробуй через 5 минут.'}
+ try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({initData:W.initData,...rank93()})});const j=await r.json();if(!j.ok||j.disabled||!Array.isArray(j.top))throw Error('top');topRows=j.top;if(j.status==='invalid'&&rank93().sold>0)topError='Не удалось подтвердить статистику продаж. Отправь в поддержку прибыль и число продаж техники, салона и авторынка.'}catch(e){topError='Рейтинг временно недоступен. Попробуй через 5 минут.'}
  finally{topBusy=false;if(cur==='top')render()}
 }
 function vTop(){return '<div class="av"><div class="ah"><h1>Рейтинг</h1></div><div class="card"><b>🏆 Топ-20 по прибыли</b><div class="sub">Результаты активных игроков синхронизируются автоматически. Твоя прибыль: '+fm(S.st.p||0)+'</div></div>'+(topBusy?'<div class="sub">Загрузка…</div>':'')+(topError?'<div class="empty">'+esc(topError)+'</div>':'')+(topRows?topRows.map(x=>'<div class="card row sb2"><div><b>'+x.rank+'. '+esc(x.name||'Игрок')+(x.me?' · Ты':'')+'</b><div class="sub">Продано: '+Number(x.sold)+'</div></div><b class="pos">'+fm(Number(x.profit))+'</b></div>').join('')||'<div class="empty">Пока нет участников</div>':'')+'</div>'}
@@ -6496,8 +6503,9 @@ function market54(){
  (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Загляни завтра за предложением.'):'')+'</div>'
 }
 function sell54(g,x,value){
+ if(!g.stock.includes(x))return;
  const z=vehicle54(x),net=pricedSale('Авторынок · '+z.n,value,x.cost,'🚙');
- g.stock.splice(g.stock.indexOf(x),1);S.st.p+=net;g.net+=net;S.st.best=Math.max(S.st.best||0,net);
+ noteMarket93(g);g.stock.splice(g.stock.indexOf(x),1);S.st.p+=net;g.net+=net;S.st.best=Math.max(S.st.best||0,net);
  if(net>0){qp('profit',net);gainXp(Math.min(5000,Math.ceil(net*.05)))}
  g.history.unshift({n:z.n,day:S.day,cost:x.cost,bid:value,net,tax:levy(value-x.cost)});g.history.length=Math.min(24,g.history.length);
  carTab54='history';carPick54='';betaDone('Сделка закрыта · '+fm(net),true)
@@ -8949,7 +8957,7 @@ Object.assign(plusActions,{
  b_reqTake72(id){const q=req72().find(a=>a.id===id);if(!q||q.taken)return;q.taken=1;const dep=rp(q.budget*.15);q.dep=dep;addMoney(dep,'Предоплата от клиента · '+q.cl,'🤝');betaDone('Заказ взят. Привези машину до дня '+q.dl)},
  b_reqGive72(v){const [qid,xid]=v.split('|'),q=req72().find(a=>a.id===qid),g=garage54(),x=g.stock.find(a=>a.id===xid);if(!q||!x||q.done)return;
   const pay=q.budget-(q.dep||0);addMoney(pay,'Клиент забрал машину · '+q.cl,'🤝');q.done=1;g.stock=g.stock.filter(a=>a!==x);const net=q.budget-x.cost;
-  g.net+=net;g.history.unshift({n:vehicle54(x).n,day:S.day,cost:x.cost,bid:q.budget,net:net-levy(net),tax:levy(net)});if(net>0)addMoney(-levy(net),'Налог с продажи','🧾');betaDone('Клиент доволен! Чистыми '+fm(net-levy(net)),true)}
+  noteMarket93(g);S.st.p+=net-levy(net);S.st.best=Math.max(S.st.best||0,net-levy(net));g.net+=net-levy(net);g.history.unshift({n:vehicle54(x).n,day:S.day,cost:x.cost,bid:q.budget,net:net-levy(net),tax:levy(net)});if(net>0)addMoney(-levy(net),'Налог с продажи','🧾');betaDone('Клиент доволен! Чистыми '+fm(net-levy(net)),true)}
 });
 function reqDay72(){const m=S.imp72;if(!m||!m.req)return;for(const q of m.req.list)if(q.taken&&!q.done&&S.day>q.dl){q.done=1;const pen=(q.dep||0)*2;addMoney(-pen,'Сорван заказ клиента · '+q.cl,'⚠️');ev('Не успел привезти машину клиенту '+q.cl+' — вернул предоплату и штраф '+fm(pen),'carimp72')}}
 betaViews52.carimp72=impApp72;
