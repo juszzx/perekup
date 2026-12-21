@@ -727,6 +727,25 @@ body.nb #home{--safe53:0px}
 .film54 input{background:linear-gradient(90deg,#97a5bc 91%,#12d798 91%);min-width:0;flex:1;height:14px;accent-color:#42d7ac;touch-action:none;border-radius:10px}
 
 </style>
+<style>
+.store91 .row,.bar91{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.store91 .row>*{flex:1;min-width:0}
+.bar91{margin:9px 0}.bar91 button{width:auto!important}
+.tabs91{display:flex;gap:3px;padding:4px;background:#8194ae24;border-radius:14px;margin:12px 0}
+.tabs91 button{flex:1;padding:11px 1px;font-size:clamp(10px,3vw,13px);color:inherit;font-weight:650;border:0;background:transparent;border-radius:10px}
+.tabs91 [aria-pressed=true]{background:#2469db;color:white}
+.rack91{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:7px solid #513728;border-top:10px solid #aa7954;border-radius:12px;overflow:hidden;background:#241d1c;box-shadow:0 6px 12px #0003}
+.place91{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0;padding:16px 5px 10px;color:#fff;background:linear-gradient(180deg,#ffe6bc66,#aa816312 36%,#211b19 86%,#a87a55 87%,#604029);border:0;border-bottom:10px solid #805236;box-shadow:inset 0 2px 6px #0009;min-height:145px}
+.place91:before{content:'';position:absolute;top:3px;width:75%;height:2px;background:#fff2cf;box-shadow:0 2px 10px #ffd6a4}
+.place91 img{width:82px;height:68px;object-fit:cover;border-radius:6px;box-shadow:0 4px 6px #0007}
+.place91 span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.place91 strong{background:#fff5da;color:#312211;padding:3px 9px;border-radius:3px;box-shadow:0 2px 5px #0006;font-size:13px}
+.place91 i{font:26px sans-serif;border:1px dashed #fff8;border-radius:10px;padding:5px 10px;margin-bottom:8px}
+.place91 i+span{margin-bottom:20px;color:#efdbc2}
+.selected91{outline:3px solid #6affd7;outline-offset:-4px}
+.pick91{display:flex;gap:12px;align-items:center;margin-bottom:12px}.pick91 img{width:66px;height:60px;border-radius:11px;object-fit:cover}
+[data-act=store91]{margin:5px 0}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -1763,7 +1782,7 @@ function openChat(id){
   const head=c.k==='info'?`<div class="chh"><div class="ava" style="width:38px;height:38px;font-size:16px;background:#ff9500">${esc(c.who[0])}</div><div style="flex:1"><b>${esc(c.who)}</b><div class="sub" style="font-size:12px">${c.it?esc(c.it):'системное сообщение'}</div></div></div>`
    :chatHead(item?photo(item,0,200):'',sl?fm(sl.price):c.k==='ret'?'Возврат':'Продано',c.it||'',c.who,c.st==='open'?c.seen||'онлайн':'был(а) недавно',null,0);
   return `${head}<div class="chat">${bubbles(c.ls,c.pend)}</div>
-  ${c.booking?`<div class="cmpw"><button class="btn w" style="background:#0787f6;color:white;min-height:50px;border-radius:13px;font-size:16px" data-plus="shift411" data-key="${c.id}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18M7 14h2m2 0h2m2 0h2M7 17h2m2 0h2"/></svg>Выбрать дату и время</button><div style="color:#36c993;font-weight:700;margin-top:16px;padding:14px 0 5px;border-top:1px solid #8884">Сделка согласована — переходите к встрече</div></div>`:c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+  ${c.reg91&&c.st==="open"?customer91(clients91().find(u=>u.req&&u.req.id===c.id)||{}):c.booking?`<div class="cmpw"><button class="btn w" style="background:#0787f6;color:white;min-height:50px;border-radius:13px;font-size:16px" data-plus="shift411" data-key="${c.id}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18M7 14h2m2 0h2m2 0h2M7 17h2m2 0h2"/></svg>Выбрать дату и время</button><div style="color:#36c993;font-weight:700;margin-top:16px;padding:14px 0 5px;border-top:1px solid #8884">Сделка согласована — переходите к встрече</div></div>`:c.st==='meet'&&chips.length?`<div class="cmpw"><div class="qch"><button data-plus="shift411" data-key="${c.id}">Изменить время</button>${chips.map(([x,t])=>`<button data-act="${x}" data-id="${c.id}">${esc(t)}</button>`).join('')}</div></div>`:c.st!=='open'?(c.k==='info'?'':`<div class="msys">${c.st==='gone'?'Диалог закрыт':'Сделка завершена'}</div>`):`<div class="cmpw"><div class="qch">${chips.map(([a,t,v])=>`<button data-act="${a}" data-id="${c.id}" ${v?`data-v="${v}"`:''} ${a==='refund'&&S.money<c.price-(c.tax||0)?'disabled':''}>${esc(t)}</button>`).join('')}</div>
   ${c.k==='buy'?`<div class="cmp"><input id="cm" type="text" inputmode="numeric" placeholder="Своя цена, ₽" autocomplete="off"><button class="snd" data-act="ctr" data-id="${c.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div>`:''}</div>`}`;
  });
  setTimeout(()=>{const b=$('shB');b.scrollTop=b.scrollHeight},30);
@@ -1920,7 +1939,7 @@ function closeChats(sid,why){for(const c of S.chats)if(c.sid===sid&&c.st==='open
 function sellTo(c,price,said){
  const s=S.sale.find(y=>y.it.id===c.sid);if(!s){c.st='gone';c.ls.push({f:2,t:'Товар уже не продаётся'});return}
  if(!said)c.ls.push({f:1,t:'Договорились, приезжайте'});c.ls.push({f:0,t:pick(['Отлично, выезжаю!','Перевёл, спасибо!','Забрал, всё супер 👍'])});
- c.st='done';S.sale=S.sale.filter(y=>y!==s);addMoney(price,'Продажа: '+s.it.m,'💰');qp('sell');closeChats(s.it.id,'Уже продано');finish(s.it,price,false,c.who);S.st.maxSale=Math.max(S.st.maxSale||0,price);ev(`Продано: ${s.it.m} за ${fm(price)}`,'bank');hap('ok');toast(`Продано за ${fm(price)}`,'market');
+ c.st='done';S.sale=S.sale.filter(y=>y!==s);addMoney(price,'Продажа: '+s.it.m,'💰');qp('sell');closeChats(s.it.id,'Уже продано');finish(s.it,price,false,c.who);if(!S.rets.some(r=>r.item===s.it))remember91(s.it,c.who);S.st.maxSale=Math.max(S.st.maxSale||0,price);ev(`Продано: ${s.it.m} за ${fm(price)}`,'bank');hap('ok');toast(`Продано за ${fm(price)}`,'market');
 }
 function finish(it,price,scrap,who){
  const cost=it.paid+it.spent,tax=levy(price-cost),pr=price-cost-tax;
@@ -2977,60 +2996,168 @@ APPS.cal={n:'Календарь',bg:'#fff',light:1,get svg(){const d=new Date((S
 /* ---------- 3. Свой павильон ---------- */
 const SHOPL=[null,{n:'Павильон на рынке',pl:'Савёловский рынок',slots:4,rent:1500,tr:1},{n:'Точка в ТЦ',pl:'ТЦ «Горбушкин двор»',slots:8,rent:3500,tr:1.35},{n:'Магазин у метро',pl:'м. Октябрьская',slots:12,rent:6500,tr:1.75}];
 const SH=()=>S.shop||{lvl:0,items:[],log:[]};
-function shopSell(){const sh=S.shop;if(!sh||!sh.lvl||!sh.items.length)return;if(S.min<600||S.min>1260)return;const L=SHOPL[sh.lvl];
- for(const x of [...sh.items]){const V=val(x.it,true),r=x.price/V,p=.026*L.tr*Math.pow(Math.max(0,1.6-r),2)*(x.it.pq?1.2:1);
-  if(R()<p){sh.items=sh.items.filter(z=>z!==x);addMoney(x.price,'Павильон: '+x.it.m,'🏪');finish(x.it,x.price,false,pick(BUY));sh.today=(sh.today||0)+x.price;sh.log.unshift({t:x.it.m,p:x.price,d:S.day,m:S.min});if(sh.log.length>30)sh.log.length=30;
-   toast(`🏪 В павильоне купили ${x.it.m} за ${fm(x.price)}`,'shop');hap('ok')}}}
+const team91=[{n:'Лера',pay:600,boost:1.2},{n:'Марк',pay:1100,boost:1.35},{n:'Саша',pay:1700,boost:1.5}];
+const ads91=[{n:'Листовки у входа',cost:900,days:2,boost:1.25},{n:'Районный чат',cost:2600,days:3,boost:1.55},{n:'Городской блогер',cost:6500,days:4,boost:1.9}];
+let tab91=0,move91='';
+function rack91(sh){
+ const a=Array(SHOPL[sh.lvl].slots).fill(null),loose=[];
+ for(const x of sh.items)if(a[x.pos]===null)a[x.pos]=x;else loose.push(x);
+ for(const x of loose){x.pos=a.indexOf(null);if(x.pos>=0)a[x.pos]=x}
+ return a
+}
+const clients91=()=>S.regular91||(S.regular91=[]);
+function remember91(it,who){
+ const a=clients91();
+ if(a.length>=40){const i=a.findIndex(u=>!u.req&&u.count===1&&u.next>S.day);if(i<0)return;a.splice(i,1)}
+ a.push({id:uid(),who,m:it.m,cat:it.cat,v:val(it,true),day:S.day,next:S.day+ri(3,8),count:1})
+}
+function end91(u,t){
+ const c=S.chats.find(z=>z.id===u.req.id);
+ if(c){c.st='done';c.un=0;c.ls.push({f:2,t})}
+ delete u.req;u.next=S.day+ri(10,20)
+}
+function morning91(){
+ const sh=SH();
+ if(sh.lvl){
+  if(sh.ad&&sh.ad.end<=S.day)delete sh.ad;
+  for(const i of [...(sh.staff||[])]){
+   const e=team91[i];
+   if(S.money>=e.pay)addMoney(-e.pay,'Смена · '+e.n,'🏪');
+   else{sh.staff=sh.staff.filter(j=>j!==i);toast(e.n+' больше не работает у тебя. Не хватило на смену.','shop')}
+  }
+ }
+ const a=clients91();
+ for(const u of a)if(u.req&&u.req.until<S.day)end91(u,'Срок заказа истёк');
+ if(a.filter(u=>u.req).length>=4)return;
+ const u=a.filter(u=>!u.req&&u.next<=S.day).sort((a,b)=>a.next-b.next)[0];if(!u)return;
+ const age=S.day-u.day,when=age>=28&&age<=32?'месяц назад':age===1?'вчера':age+' дн. назад';
+ const q=u.req={id:uid(),budget:Math.ceil(u.v*ri(115,125)/100/100)*100,until:S.day+4};
+ const female=/^(Света|Аня|Ольга|Наташа|Лера)$/.test(u.who);
+ const t='Привет! Я у тебя '+when+' покупал'+(female?'а':'')+' '+(u.cat==='pc'?'компьютер ('+u.m+')':u.m)+'. Всё отлично работает! '+(u.cat==='pc'?'Теперь брату нужен такой же.':pick(['Теперь брату нужно то же самое.','Друг попросил найти такой же вариант.','Хочу взять ещё и в подарок.']))+' Бюджет '+fm(q.budget)+'. Сможешь найти?';
+ S.chats.unshift({id:q.id,k:'info',who:u.who,it:'Повторный заказ · '+u.m,ls:[{f:0,t}],un:1,st:'open',reg91:u.id});
+ toast(u.who+' · повторный заказ на '+fm(q.budget),'msg');ev(t,'chat',q.id)
+}
+function options91(u){
+ return [...S.inv,...SH().items.map(x=>x.it)].filter(it=>it.cat===u.cat&&it.m===u.m&&cond(it)>=65&&!defs(it).some(z=>z.d.kn)&&val(it,true)>=u.v*.75&&val(it,true)<u.req.budget)
+}
+function trade91(u,id){
+ if(!u||!u.req||u.req.until<S.day)return;
+ const it=options91(u).find(z=>z.id===id);if(!it)return;
+ const sh=SH(),p=u.req.budget;
+ if(S.inv.includes(it))S.inv.splice(S.inv.indexOf(it),1);
+ else sh.items=sh.items.filter(x=>x.it!==it);
+ end91(u,'Заказ выполнен · '+fm(p));
+ addMoney(p,'Постоянный клиент · '+u.who,'🏪');finish(it,p,false,u.who);qp('sell');
+ S.st.maxSale=Math.max(S.st.maxSale||0,p);
+ if(sh.lvl)log91(sh,it,p,u.who);
+ if(S.rets.some(r=>r.item===it))S.regular91=clients91().filter(z=>z!==u);
+ else{u.count++;u.day=S.day;u.v=val(it,true)}
+ toast(u.who+' · '+fm(p),'bank');closeSheet()
+}
+function log91(sh,it,p,who){
+ sh.today=(sh.today||0)+p;sh.log.unshift({t:it.m,p,d:S.day,m:S.min,who});if(sh.log.length>30)sh.log.length=30
+}
+function boost91(sh){return (1+(sh.staff||[]).reduce((s,i)=>s+team91[i].boost-1,0))*(sh.ad?ads91[sh.ad.i].boost:1)}
+function shopSell(){
+ const sh=SH();if(!sh.lvl||!sh.items.length||S.min<600||S.min>1260)return;
+ const mult=.026*SHOPL[sh.lvl].tr*boost91(sh);
+ for(const x of [...sh.items]){
+  const p=mult*Math.pow(Math.max(0,1.6-x.price/val(x.it,true)),2)*(x.it.pq?1.2:1);
+  if(!(R()<p))continue;
+  const who=pick(BUY);sh.items.splice(sh.items.indexOf(x),1);addMoney(x.price,'Магазин · '+x.it.m,'🏪');finish(x.it,x.price,false,who);
+  if(!S.rets.some(r=>r.item===x.it))remember91(x.it,who);
+  log91(sh,x.it,x.price,who);qp('sell');S.st.maxSale=Math.max(S.st.maxSale||0,x.price);
+  toast(who+' · '+x.it.m+' за '+fm(x.price),'shop');hap('ok');save();
+  if(cur==='shop'){render();if(sheetFn)drawSheet()}
+ }
+}
+const btn91=(a,id,label,off=false,alt=false)=>`<button class="btn sm w ${alt?'s':''}" data-a="${a}" data-v="${id}" ${off?'disabled':''}>${label}</button>`;
+const sheet91=(a,id,label,alt=false)=>`<button class="btn sm w ${alt?'s':''}" data-act="store91" data-id="${id}" data-op="${a}">${label}</button>`;
+function customer91(u){
+ const q=u.req;
+ if(!q)return '';
+ return `<div class="card"><b>${esc(u.who)} · ${fm(q.budget)}</b><p>${esc(u.m)} · до конца дня №${q.until}</p>
+ <div class="sub">На складе или в магазине · от 65% · без известных дефектов · оценка от ${fm(Math.ceil(u.v*.75))} до ${fm(q.budget-1)}</div>
+ ${options91(u).map(it=>`<p>${S.inv.includes(it)?'Склад':'Витрина'} · ${cond(it)}% · рынок ${fm(val(it,true))}</p>${sheet91('trade',q.id+'_'+it.id,'Продать за '+fm(q.budget))}`).join('')||'<p>Пока нет подходящего товара</p>'}
+ ${sheet91('skip',q.id,'Отказаться',true)}</div>`
+}
+function front91(sh){
+ const L=SHOPL[sh.lvl],a=rack91(sh),move=sh.items.find(x=>x.it.id===move91);
+ return `<div class="bar91"><b>${move?'Выбери новое место':'Витрина'}</b>${move?btn91('cancel91','','Отмена',false,true):'<span>'+sh.items.length+' из '+L.slots+'</span>'}</div>
+ <div class="rack91">${a.map((x,i)=>`<button class="place91 ${move&&x===move?'selected91':''}" data-a="slot91" data-v="${i}">${x?`<img src="${photo(x.it,0,200)}" alt=""><span>${esc(x.it.m)}</span><strong>${fm(x.price)}</strong>`:`<i>＋</i><span>Место ${i+1}</span>`}</button>`).join('')}</div>
+ <p class="sub">Нажми на свободное место, чтобы выставить товар. Нажми на товар, чтобы изменить цену или переставить его.</p>
+ <div class="row">${btn91('fill91','','Заполнить всё',!S.inv.length||!a.includes(null))}${btn91('clear91','','Снять всё',!sh.items.length,true)}</div>
+ <h2>Продажи</h2>${sh.log.slice(0,8).map(l=>`<div class="wpr"><span>${esc(l.t)}<small class="sub" style="display:block">День ${l.d} · ${esc(l.who||'Покупатель')}</small></span><b class="pos">+${fm(l.p)}</b></div>`).join('')||'<p class="sub">Продаж пока нет</p>'}
+ ${btn91('confirm91','','Закрыть точку',false,true)}`
+}
+function manage91(sh){
+ const staff=sh.staff||[];
+ if(tab91===1)return `<h2>Продавцы · ${staff.length}/${sh.lvl}</h2><p class="sub">Первая смена оплачивается сразу, следующие — утром. Без денег на смену продавец уходит. Снять сотрудника можно в любой момент без возврата оплаты.</p>${team91.map((e,i)=>`<div class="card"><b>${e.n} · +${Math.round((e.boost-1)*100)}% к шансу продажи</b><p>${fm(e.pay)} за смену</p>${staff.includes(i)?btn91('fire91',i,'Уволить',false,true):btn91('hire91',i,'Нанять за '+fm(e.pay),staff.length>=sh.lvl||S.money<e.pay)}</div>`).join('')}`;
+ if(tab91===2)return `<h2>Реклама</h2><p class="sub">Одна кампания за раз. Оплата однократная. После закрытия реклама стартует завтра.</p>${ads91.map((e,i)=>`<div class="card"><b>${e.n}</b><p>Шанс продажи ×${e.boost} · ${e.days} дн.</p>${sh.ad&&sh.ad.i===i?'<b class="pos">До конца дня '+(sh.ad.end-1)+'</b>':btn91('ad91',i,'Запустить за '+fm(e.cost),!!sh.ad||S.money<e.cost)}</div>`).join('')}`;
+ const a=clients91().slice().sort((x,y)=>!!y.req-!!x.req||y.day-x.day);
+ return `<h2>Постоянные клиенты</h2><p class="sub">После удачной покупки клиент может вернуться за той же моделью. Предложение придёт в сообщения.</p>${a.map(u=>`<div class="card"><b>${esc(u.who)} · покупок ${u.count}</b><p class="sub">День ${u.day} · ${esc(u.m)}</p>${u.req?btn91('client91',u.req.id,'Заказ · '+fm(u.req.budget)):''}</div>`).join('')||'Здесь появятся твои покупатели.'}`
+}
+function view91(sh){
+ const L=SHOPL[sh.lvl],staff=sh.staff||[],n=clients91().filter(u=>u.req).length;
+ return `<div class="av store91"><div class="ah"><h1>Мой магазин</h1><span class="tag">${S.min>=600&&S.min<=1260?'Открыто':'Закрыто'}</span></div>
+ <div class="card"><div class="bar91"><b>${L.n}</b><b class="pos">${fm(sh.today||0)}</b></div><div class="bar91 sub"><span>10:00–21:00</span>Выручка сегодня</div>
+ <p class="sub">Аренда и смены · ${fm(L.rent+staff.reduce((s,i)=>s+team91[i].pay,0))}/день<br>Шанс продажи ×${boost91(sh).toFixed(2)}${sh.ad?' · '+ads91[sh.ad.i].n:''}</p>
+ ${sh.lvl<3?btn91('shopup','','Расширить до '+SHOPL[sh.lvl+1].slots+' мест · '+fm(SHOPL[sh.lvl+1].rent*2),false,true):''}</div>
+ <div class="tabs91">${['Витрина','Продавцы','Реклама','Клиенты'+(n?' '+n:'')].map((t,i)=>`<button data-a="tab91" data-v="${i}" aria-pressed="${tab91===i}">${t}</button>`).join('')}</div>
+ ${tab91?manage91(sh):front91(sh)}</div>`
+}
+function put91(it,pos){
+ const sh=SH();if(!it||!S.inv.includes(it)||rack91(sh)[pos]!==null)return;
+ S.inv.splice(S.inv.indexOf(it),1);sh.items.push({it,pos,price:rp(val(it,true)*1.08)})
+}
+function slot91(i){
+ const sh=SH(),x=rack91(sh)[i],m=sh.items.find(y=>y.it.id===move91);
+ move91='';
+ if(m){if(x)x.pos=m.pos;m.pos=i;save();render();return}
+ if(!x)return openSheet(()=>`<h2>Место ${i+1} · со склада</h2>${S.inv.map(it=>`<div class="card"><div class="pick91"><img src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><div class="sub">${cond(it)}% · рынок ${fm(val(it,true))}</div></div></div>${sheet91('put',i+'_'+it.id,'Выставить за '+fm(rp(val(it,true)*1.08)))}</div>`).join('')||'<p>Склад пуст. Купи товар на Барахолке или в Импорте.</p>'}`);
+ openSheet(()=>{
+  if(!sh.items.includes(x))return '<h2>Товар уже продан</h2>';
+  const id=x.it.id,v=val(x.it,true);
+  return `<h2>${esc(x.it.m)}</h2><p>Место ${i+1} · ${cond(x.it)}% · рынок ${fm(v)}</p>
+  <div class="bar91">${sheet91('down',id,'−5%',true)}<b style="white-space:nowrap">${fm(x.price)}</b>${sheet91('up',id,'+5%',true)}</div>
+  <p class="sub">Вложено ${fm(x.it.paid+x.it.spent)} · ${x.price>=v*1.6?'Слишком дорого, продаж не будет':x.price>v*1.15?'Продажа может затянуться':'Хорошая цена'}</p>
+  ${sheet91('move',id,'Переставить')}${sheet91('take',id,'Снять на склад',true)}`
+ })
+}
+function handle91(op,id){
+ const sh=SH(),[k,itid]=id.split('_'),u=clients91().find(z=>z.req&&z.req.id===k);
+ if(op==='trade')return trade91(u,itid);
+ if(op==='skip'){if(u)end91(u,'Заказ отклонён');closeSheet();return}
+ if(!sh.lvl)return;
+ if(op==='close'){tab91=0;move91='';A.shopclose();closeSheet();return}
+ if(op==='put'){put91(S.inv.find(it=>it.id===itid),+k);closeSheet();return}
+ const x=sh.items.find(z=>z.it.id===id);if(!x)return;
+ if(op==='up'||op==='down'){
+ const sign=op==='up'?1:-1;
+ x.price=Math.max(100,x.price+sign*Math.max(1,Math.round(x.price*.05)));return}
+ if(op==='move')move91=id;
+ if(op==='take'){sh.items.splice(sh.items.indexOf(x),1);S.inv.unshift(x.it)}
+ closeSheet()
+}
+Object.assign(A,{
+ tab91(v){tab91=+v;move91='';render(1)},cancel91(){move91='';render()},slot91(v){slot91(+v)},client91(id){const u=clients91().find(z=>z.req&&z.req.id===id);if(!u)return;if(S.chats.some(c=>c.id===id))openChat(id);else openSheet(()=>customer91(u))},
+ confirm91(){openSheet(()=>'<h2>Закрыть магазин?</h2><p>Товар вернётся на склад. Сотрудники уйдут, реклама прекратится.</p>'+sheet91('close','','Закрыть магазин'))},
+ fill91(){const sh=SH();rack91(sh).forEach((x,i)=>{if(!x)put91(S.inv[0],i)});save();render()},
+ clear91(){const sh=SH();for(const x of sh.items)S.inv.unshift(x.it);sh.items=[];move91='';save();render()},
+ hire91(v){const sh=SH(),s=sh.staff||(sh.staff=[]),e=team91[v];if(!e||s.includes(+v)||s.length>=sh.lvl||S.money<e.pay)return;
+ s.push(+v);addMoney(-e.pay,'Первая смена · '+e.n,'🏪');save();render()},
+ fire91(v){const sh=SH();sh.staff=(sh.staff||[]).filter(i=>i!==+v);save();render()},
+ ad91(v){const sh=SH(),e=ads91[v];if(!e||sh.ad||S.money<e.cost)return;
+ sh.ad={i:+v,end:S.day+e.days+(S.min>1260?1:0)};addMoney(-e.cost,'Реклама · '+e.n,'🏪');save();render()}
+});
 function vShop(){const sh=SH();
  if(!sh.lvl)return `<div class="av"><div class="ah"><h1>Мой магазин</h1></div><div class="card" style="line-height:1.5">Арендуй торговую точку — и товар будет продаваться сам, пока ты катаешься по городу. Покупатели приходят с 10:00 до 21:00. Чем ближе цена к рыночной — тем быстрее покупают. Аренда списывается каждое утро.</div>
   ${SHOPL.slice(1).map((L,i)=>`<div class="card"><div class="row sb2"><b>${L.n}</b><span class="tag">${L.slots} полок</span></div><div class="sub" style="margin:4px 0 10px">📍 ${L.pl} · проходимость ×${L.tr} · аренда ${fm(L.rent)}/день</div><button class="btn w sm" data-a="shoprent" data-v="${i+1}" ${S.money<L.rent*3?'disabled':''}>${S.money<L.rent*3?`Нужно ${fm(L.rent*3)} (залог + аренда)`:`Арендовать · ${fm(L.rent*3)}`}</button></div>`).join('')}</div>`;
- const L=SHOPL[sh.lvl],open=S.min>=600&&S.min<=1260,free=L.slots-sh.items.length;
- return `<div class="av"><div class="ah"><h1>Мой магазин</h1><span class="tag ${open?'g':''}">${open?'Открыто':'Закрыто'}</span></div>
- <div class="card shopc"><div><b style="font-size:18px">${L.n}</b><div class="sub">📍 ${L.pl} · 10:00–21:00</div></div><div style="text-align:right"><div class="sub">Сегодня</div><b class="pos">${fm(sh.today||0)}</b></div></div>
- <div class="row sb2" style="margin:10px 4px"><span class="sub">Аренда ${fm(L.rent)}/день · полок ${sh.items.length}/${L.slots}</span>${sh.lvl<3?`<button class="btn s sm" data-a="shopup">Улучшить → ${SHOPL[sh.lvl+1].n}</button>`:''}</div>
- <button class="btn w sm" data-a="shopadd" style="margin:0 0 12px">🧺 Расставить товар${free?` · свободно ${free}`:''}</button>
- <div class="shelf">${sh.items.map(x=>{const V=val(x.it,true),r=x.price/V;return `<div class="slot"><img alt="" src="${photo(x.it,0,200)}"><div class="t1">${esc(x.it.m)}</div><b>${fm(x.price)}</b><div class="sub" style="font-size:11.5px">${r<.95?'🔥 быстро уйдёт':r<1.1?'👍 нормально':r<1.3?'🐢 медленно':'🥶 дорого'}</div><div class="row" style="gap:4px;margin-top:6px"><button class="btn s sm" data-a="shpd" data-v="${x.it.id}">−5%</button><button class="btn s sm" data-a="shpu" data-v="${x.it.id}">+5%</button><button class="btn s sm" data-a="shpx" data-v="${x.it.id}">✕</button></div></div>`}).join('')}
- ${Array.from({length:free},()=>`<button class="slot add" data-a="shopadd">＋<span>Выставить</span></button>`).join('')}</div>
- ${sh.log.length?`<h2>Продажи</h2>${sh.log.slice(0,8).map(l=>`<div class="wpr"><span>${esc(l.t)}</span><b class="pos">+${fm(l.p)}</b></div>`).join('')}`:''}
- <button class="btn s w" style="margin-top:14px;color:var(--red)" data-a="shopclose">Закрыть точку</button></div>`}
-let SPO=[];
-function spGroups(){const sh=S.shop,g={};
- for(const x of sh.items){const k=x.it.m;(g[k]=g[k]||{k,it:x.it,shelf:[],inv:[]}).shelf.push(x)}
- for(const it of S.inv){const k=it.m;(g[k]=g[k]||{k,it,shelf:[],inv:[]}).inv.push(it)}
- for(const k in g)if(!SPO.includes(k))SPO.push(k);
- return SPO.filter(k=>g[k]).map(k=>g[k])}
-function shopPick(){SPO=[];const sh=S.shop;
- // сначала то, что уже стоит, потом склад
- for(const x of sh.items)if(!SPO.includes(x.it.m))SPO.push(x.it.m);
- openSheet(vSPick)}
-function spAdd(k){const sh=S.shop,L=SHOPL[sh.lvl];if(sh.items.length>=L.slots){toast('Все полки заняты','shop');return}
- const c=S.inv.filter(i=>i.m===k).sort((a,b)=>val(b,true)-val(a,true))[0];if(!c)return;
- S.inv=S.inv.filter(i=>i!==c);sh.items.push({it:c,price:rp(val(c,true)*1.08)});hap()}
-function spDel(k){const sh=S.shop;const x=[...sh.items].reverse().find(z=>z.it.m===k);if(!x)return;
- sh.items=sh.items.filter(z=>z!==x);S.inv.unshift(x.it);hap()}
-function vSPick(){const sh=S.shop,L=SHOPL[sh.lvl],used=sh.items.length,free=L.slots-used,G=spGroups();
- const bar=Array.from({length:L.slots},(_,i)=>`<i class="${i<used?'on':''}"></i>`).join('');
- return `<div style="font-size:20px;font-weight:800;margin:4px 2px 8px">Расставить товар</div>
- <div class="spbar">${bar}</div>
- <div class="row sb2" style="margin:6px 2px 14px"><span class="sub">На полках <b style="color:var(--tx)">${used}</b> из ${L.slots}</span><span class="sub">${free?`свободно <b class="pos">${free}</b>`:'<b style="color:var(--red)">всё занято</b>'}</span></div>
- <div class="sub" style="margin:-6px 2px 12px;font-size:13px">Жми <b>«На полку»</b> — вещь уходит со склада на продажу. <b>«Снять»</b> — возвращается на склад.</div>
- ${G.length?G.map((g,i)=>{const a=g.shelf.length,b=g.inv.length;return `<div class="card sprow ${a?'act':''}">
-  <div class="row" style="gap:12px;align-items:center"><div class="ti"><img alt="" src="${photo(g.it,0,200)}"></div>
-   <div style="min-width:0;flex:1"><div class="t1" style="font-weight:700">${esc(g.k)}</div><div class="sub" style="font-size:12.5px">рынок ≈${fm(val(g.it,true))}</div>
-   <div class="spst"><span class="${a?'on':''}">🛒 на полке: <b>${a}</b></span><span>📦 на складе: <b>${b}</b></span></div></div></div>
-  <div class="row" style="gap:8px;margin-top:10px"><button class="btn s sm" style="flex:1" data-act="spdel" data-id="${i}" ${a?'':'disabled'}>− Снять</button><button class="btn sm" style="flex:1" data-act="spadd" data-id="${i}" ${b&&free?'':'disabled'}>+ На полку</button></div></div>`}).join('')
- :'<div class="empty">На складе пусто. Купи что-нибудь на Барахолке или в Импорте.</div>'}
- ${G.length?`<div class="row" style="gap:8px;margin-top:4px"><button class="btn s sm" data-act="spall" style="flex:1" ${free&&S.inv.length?'':'disabled'}>Заполнить всё</button><button class="btn s sm" data-act="spnone" style="flex:1" ${used?'':'disabled'}>Снять всё</button></div>`:''}
- <button class="btn w" data-act="close" style="margin-top:10px">Готово</button>`}
+ return view91(sh)}
 Object.assign(A,{
- shoprent(v){const L=SHOPL[+v];if(S.money<L.rent*3)return;addMoney(-L.rent*3,'Аренда и залог: '+L.n,'🏪');S.shop={lvl:+v,items:[],log:[],today:0};toast(`${L.n} — твоя! Выставляй товар`,'shop');hap('ok');save();render(1)},
+ shoprent(v){const L=SHOPL[+v];if(S.money<L.rent*3)return;addMoney(-L.rent*3,'Аренда и залог: '+L.n,'🏪');tab91=0;move91="";S.shop={lvl:+v,items:[],log:[],today:0};toast(`${L.n} — твоя! Выставляй товар`,'shop');hap('ok');save();render(1)},
  shopup(){const sh=S.shop,L=SHOPL[sh.lvl+1];if(!L)return;const c=L.rent*2;if(S.money<c){toast(`Нужно ${fm(c)}`,'bank');return}addMoney(-c,'Переезд: '+L.n,'🏪');sh.lvl++;toast(`Переехал: ${L.n}`,'shop');save();render(1)},
  shopclose(){const sh=S.shop;if(!sh)return;for(const x of sh.items)S.inv.unshift(x.it);S.shop={lvl:0,items:[],log:sh.log||[]};toast('Точка закрыта, товар вернулся на склад','shop');save();render(1)},
- shopadd(){shopPick()},
- shopput(v){const sh=S.shop,L=SHOPL[sh.lvl];if(sh.items.length>=L.slots)return;const it=S.inv.find(i=>i.id===v);if(!it)return;S.inv=S.inv.filter(i=>i!==it);sh.items.push({it,price:rp(val(it,true)*1.08)});closeSheet();toast('Выставлено на полку','shop');save();render()},
- shpd(v){const x=S.shop.items.find(z=>z.it.id===v);if(x){x.price=rp(x.price*.95);save();render()}},
- shpu(v){const x=S.shop.items.find(z=>z.it.id===v);if(x){x.price=rp(x.price*1.05);save();render()}},
- shpx(v){const sh=S.shop,x=sh.items.find(z=>z.it.id===v);if(!x)return;sh.items=sh.items.filter(z=>z!==x);S.inv.unshift(x.it);save();render()},
 });
 APPS.shop={n:'Магазин',bg:'#7b4dff',light:1,svg:IB('#7b4dff','<path d="M13 24l4-9h26l4 9z" fill="#fff"/><path d="M13 24h34v3a5 5 0 0 1-8.5 3.5 5 5 0 0 1-8.5 0 5 5 0 0 1-8.5 0A5 5 0 0 1 13 27z" fill="#ffd34d"/><rect x="16" y="31" width="28" height="15" rx="2" fill="#fff"/><rect x="26" y="36" width="8" height="10" fill="#7b4dff"/>')};
 
@@ -3097,15 +3224,12 @@ APPS.top={n:'Рейтинг',bg:'#ffcc00',light:1,svg:IB('#ffcc00','<path d="M20
 
 /* ---------- общая обвязка ---------- */
 const _openApp42=openApp;openApp=function(k,el){const r=_openApp42(k,el);if(k==='top'){TOPD=null;topLoad()}if(k==='work'&&WG&&!WG.raf)WG.raf=requestAnimationFrame(wgLoop);return r};
-const _act42=act;act=function(b,a,id,L,I,C){if(a==='shopput'){A.shopput(id);return}
- if(a==='spadd'||a==='spdel'){const G=spGroups(),g=G[+id];if(!g)return;if(a==='spadd')spAdd(g.k);else spDel(g.k);save();return}
- if(a==='spall'){const G=spGroups();const sh=S.shop,L0=SHOPL[sh.lvl];let ok=true;while(ok&&sh.items.length<L0.slots){ok=false;for(const g of G){if(sh.items.length>=L0.slots)break;if(S.inv.some(x=>x.m===g.k)){spAdd(g.k);ok=true}}}save();return}
- if(a==='spnone'){for(const x of S.shop.items)S.inv.unshift(x.it);S.shop.items=[];save();return}
+const _act42=act;act=function(b,a,id,L,I,C){if(a==="store91")return handle91(b.dataset.op,id);
  return _act42(b,a,id,L,I,C)};
 const _tick42=tick;tick=function(){if(S.sale.some(z=>!z||!z.it||!z.it.cat))S.sale=S.sale.filter(z=>z&&z.it&&z.it.cat);_tick42();meetCheck();shopSell()};
 const _newDay42=newDay;newDay=function(){
  const sh=S.shop;if(sh&&sh.lvl){const L=SHOPL[sh.lvl];if(S.money>=L.rent){addMoney(-L.rent,'Аренда: '+L.n,'🏪')}else{for(const x of sh.items)S.inv.unshift(x.it);S.shop={lvl:0,items:[],log:sh.log||[]};ev('Не хватило денег на аренду — точку закрыли, товар вернулся на склад','shop');toast('Нечем платить аренду — точка закрыта','shop')}if(S.shop)S.shop.today=0}
- _newDay42();S.wk=0;S.wkm=0;meetCheck();topSend()};
+ _newDay42();morning91();S.wk=0;S.wkm=0;meetCheck();topSend()};
 const _finish42=finish;finish=function(it,price,scrap,who){_finish42(it,price,scrap,who);setTimeout(topSend,500)};
 
 /* ================== v4.3: цены по рынку, встречи с дорогой, погода и пробки, кейсы, донат ================== */
