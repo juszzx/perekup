@@ -725,7 +725,22 @@ body.nb #home{--safe53:0px}
 .film54 input{background:linear-gradient(90deg,#97a5bc 91%,#12d798 91%);min-width:0;flex:1;height:14px;accent-color:#42d7ac;touch-action:none;border-radius:10px}
 
 </style>
-</head>
+<style>
+.aw:not(.noanim){animation-duration:.21s!important}
+.aw.out{animation-duration:.16s!important;pointer-events:none}
+.home{transition:transform .19s ease-out,opacity .16s ease-out!important}
+.home.behind{filter:none!important}
+.sh{transition:transform .22s ease-out!important}
+@supports(content-visibility:auto){.feed>.lc,.grid55>.lot55,.fl78{content-visibility:auto;contain-intrinsic-size:auto 205px}}
+</style><style>
+#gate98{position:fixed;inset:0;display:grid;place-items:center;z-index:2147483647;padding:18px;background:#0d1017ed;color:#f5f8ff;text-align:left;overflow:auto;touch-action:pan-y}
+#gate98 section{background:#1b202c;border:1px solid #ffffff17;width:100%;max-width:400px;border-radius:26px;padding:24px}
+#gate98 small{color:#56e4b7;letter-spacing:1.6px;font-size:11px;font-weight:800}
+#gate98 h2{margin:12px 0 8px;line-height:1.15;font-size:26px}
+#gate98 p,#pkStatus98{font-size:15px;line-height:1.5;opacity:.8;margin:10px 0 17px}
+#gate98 button{display:block;width:100%;padding:14px;border:0;border-radius:15px;margin-top:9px;font:inherit;font-weight:650;font-size:15px;background:#ffffff0d;color:inherit}
+#gate98 button:first-of-type{background:#46deb2;color:#09241e}
+</style></head>
 <body>
 <div id="scr">
  <div class="wall"><i></i><i></i><i></i><i></i></div>
@@ -1043,6 +1058,68 @@ function drawItem(c,it,i,W,H,r){const k=it.cat;
  else if(k==='case')dCase(c,it,W,H,r,i,false);else if(k==='pc')i===0?dCase(c,it,W,H,r,1,true):dCase(c,it,W,H,r,0,false);
 }
 const nPh=it=>it.cat==='phone'?3:2;
+// One viewport queue across all tabs. Only mounted, visible images get painted.
+const preview98=(()=>{
+ const pending=new Map(),jobs=new Map(),cache=new Map(),todo=new Set();
+ const marker='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=#pk';
+ let seq=0,frame=0,drawing=false;
+ function compact(src){
+  if(!src||!src.startsWith('data:image/')||!src.includes(';base64,'))return src;
+  try{
+   const bytes=atob(src.slice(src.indexOf(',')+1)),b=new Uint8Array(bytes.length);
+   for(let i=0;i<b.length;i++)b[i]=bytes.charCodeAt(i);
+   return URL.createObjectURL(new Blob([b],{type:src.slice(5,src.indexOf(';'))}))
+  }catch{return src}
+ }
+ function schedule(){if(!frame&&todo.size)frame=requestAnimationFrame(run)}
+ function run(){
+  frame=0;const end=performance.now()+4;
+  for(const im of todo){
+   todo.delete(im);const id=im.getAttribute('src'),j=jobs.get(id);
+   if(!im.isConnected||!j||im.closest('.aw.out'))continue;
+   let src=cache.get(j.k);
+   if(!src){
+    drawing=true;try{src=compact(j.paint())}catch(e){src=PHB}finally{drawing=false}
+    if(src&&src!==PHB){
+     cache.set(j.k,src);
+     if(cache.size>240){const k=cache.keys().next().value,u=cache.get(k);cache.delete(k);if(u.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(u),15000)}
+    }
+   }
+   observer.unobserve(im);im.decoding='async';im.src=src||PHB;
+   if(performance.now()>=end)break
+  }
+  schedule()
+ }
+ const observer=new IntersectionObserver(entries=>{
+  for(const e of entries){if(e.isIntersecting)todo.add(e.target);else todo.delete(e.target)}
+  schedule()
+ },{rootMargin:'240px 80px'});
+ function track(im){
+  if(jobs.has(im.getAttribute('src'))){observer.unobserve(im);observer.observe(im)}
+  else{observer.unobserve(im);todo.delete(im)}
+ }
+ function visit(n,add){
+  if(n.nodeType!==1)return;
+  const fn=add?track:im=>{observer.unobserve(im);todo.delete(im)};
+  if(n.tagName==='IMG')fn(n);else if(n.firstElementChild)for(const im of n.querySelectorAll('img'))fn(im)
+ }
+ new MutationObserver(list=>{
+  for(const r of list){
+   if(r.type==='attributes'){if(r.target.tagName==='IMG')track(r.target);continue}
+   for(const n of r.removedNodes)visit(n,false);
+   for(const n of r.addedNodes)visit(n,true)
+  }
+ }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+ return (k,paint)=>{
+  if(drawing)return paint();
+  if(cache.has(k)){const src=cache.get(k);cache.delete(k);cache.set(k,src);return src}
+  if(pending.has(k))return pending.get(k);
+  const id=marker+(++seq);pending.set(k,id);jobs.set(id,{k,paint});
+  if(jobs.size>2500){const a=jobs.keys().next().value;pending.delete(jobs.get(a).k);jobs.delete(a)}
+  return id
+ }
+})();
+
 const PHC=new Map();
 function photo(it,i,w){
  w=w||480;const s=sdOf(it),k=[it.id,i,w,it.pq?1:0,it.cond,it.bh||0,(it.def||[]).map(d=>d.k).join(''),it.cat==='pc'?it.parts.map(p=>(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|');
@@ -1136,6 +1213,7 @@ function genListing(){
 }
 
 /* ================== сохранение ================== */
+let keepStamp98=false;
 let cloudT=0,cloudOK=false,restoreFinished=false,localAtBoot=false,localChanged=false;
 const saveDB=()=>new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('IndexedDB'));const q=indexedDB.open('perekup_backup_v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('saves');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);q.onblocked=()=>reject(Error('blocked'))});
 async function idbSave(value){const db=await saveDB();try{await new Promise((ok,no)=>{const tx=db.transaction('saves','readwrite'),st=tx.objectStore('saves'),q=st.get(KEY);q.onsuccess=()=>{const old=parseCloud(q.result),next=parseCloud(value);if(next&&(!old||(next.ts||0)>=(old.ts||0)))st.put(value,KEY)};tx.oncomplete=ok;tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error)})}finally{db.close()}}
@@ -1285,7 +1363,7 @@ async function readCloudSave(){
 function save(){
  if(S?.st?.p>=1000000)S.autoUnlocked54=1;
  if(!restoreFinished&&!localAtBoot&&!localChanged)return;
- if(!S.fresh)S.ts=Math.max(Date.now(),(S.ts||0)+1);
+ if(!S.fresh&&!keepStamp98)S.ts=Math.max(Date.now(),(S.ts||0)+1);
  const s=JSON.stringify(S);
  try{localStorage.setItem(KEY,s);localOK=true}catch(e){localOK=false}
  if(!S.fresh&&Date.now()-(window.__bk68||0)>60000){window.__bk68=Date.now();try{localStorage.setItem(KEY+'_bk',s)}catch(e){}}
@@ -1308,7 +1386,7 @@ function load(){
     const backup=await Promise.race([idbLoad().catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),2000))]);
     if(backup&&(!localAtBoot||(backup.ts||0)>localStamp)&&!localChanged){const prev=S;try{S=backup;delete S.fresh;fullMig();applyTheme();setWall();render();localAtBoot=true}catch{S=prev}}
    }
-   if(!hasCloud()){migrate52();restoreFinished=true;delete S.fresh;save();return;}
+   if(!hasCloud()){migrate52();restoreFinished=true;delete S.fresh;keepStamp98=!!S.ts;try{save()}finally{keepStamp98=false}return;}
    let result;
    try{result=await readCloudSave()}catch{
     cloudNotice('чтение недоступно, повтор через минуту');
@@ -1328,7 +1406,7 @@ function load(){
     catch{S=prev;cloudNotice('не удалось применить сохранение');return}
     if(was)setTimeout(()=>toast('Прогресс восстановлен из облака ☁️'),900)
    }
-   restoreFinished=true;delete S.fresh;cloudOK=true;cloudT=0;save()
+   restoreFinished=true;delete S.fresh;cloudOK=true;cloudT=0;keepStamp98=!!S.ts;try{save()}finally{keepStamp98=false}
   };
   restore();
  }
@@ -1384,7 +1462,8 @@ const TRI={walk:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" str
 
 /* ================== вырезанные фото для категорий ================== */
 const CSAMP={};
-function catImg(c){if(!CSAMP[c]){const m=c==='phone'?M.phone[5]:c==='pc'?null:M[c][Math.min(3,M[c].length-1)];const it=c==='pc'?genPC():genItem(c,m);it.def=[];it.cond=95;it.sd=777;if(it.parts)it.parts.forEach(p=>{p.def=[];p.cond=95});it.id='cat_'+c;it.col=c==='phone'?'#2f3a4a':it.col;CSAMP[c]=cutPhoto(it)}return CSAMP[c]}
+function catImg(c){return preview98("cat|"+c,()=>catRaw98(c))}
+function catRaw98(c){if(!CSAMP[c]){const m=c==='phone'?M.phone[5]:c==='pc'?null:M[c][Math.min(3,M[c].length-1)];const it=c==='pc'?genPC():genItem(c,m);it.def=[];it.cond=95;it.sd=777;if(it.parts)it.parts.forEach(p=>{p.def=[];p.cond=95});it.id='cat_'+c;it.col=c==='phone'?'#2f3a4a':it.col;CSAMP[c]=cutPhoto(it)}return CSAMP[c]}
 function cutPhoto(it){const w=240,H=180,cv=document.createElement('canvas');cv.width=w;cv.height=H;const c=cv.getContext('2d'),r=mb32(5);
  if(it.cat==='phone')drawPhone(c,it,'back',w*.5,H*.52,H*.92,.35,r,0);else if(it.cat==='case'||it.cat==='pc')dCase(c,it,w,H,r,it.cat==='pc'?1:0,it.cat==='pc');else drawItem(c,it,0,w,H,r);
  try{return cv.toDataURL('image/png')}catch(e){return ''}}
@@ -1503,12 +1582,13 @@ function openApp(k,el){if(k==='cal'&&!resuming53)CALD=null;
  $('apps').appendChild(w);$('home').classList.add('behind');render(1);hap();
  if(W)tgTry(()=>W.BackButton.show());
 }
-function goHome(){if(sheetFn)closeSheet();const w=$('aw');cur=null;if(w){w.classList.add('out');w.id='';setTimeout(()=>w.remove(),340)}$('home').classList.remove('behind');if(W)tgTry(()=>W.BackButton.hide());render()}
+function goHome(){if(sheetFn)closeSheet();const w=$('aw');cur=null;if(w){w.classList.add('out');w.id='';setTimeout(()=>w.remove(),185)}$('home').classList.remove('behind');if(W)tgTry(()=>W.BackButton.hide());render()}
 function openSheet(fn){sheetFn=fn;const dark=S.theme!=='light';$('sh').classList.toggle('dk',dark);drawSheet();$('ov').classList.add('on');$('sh').classList.add('on');$('shB').scrollTop=0;if(tg)tgTry(()=>tg.BackButton.show())}
 /* ---------- обновление без мерцания: меняем только то, что изменилось ---------- */
 const KEYA=['data-l','data-i','data-s','data-c','data-o','data-mt','data-f','data-sort'];
 const keyOf=n=>{if(n.nodeType!==1)return null;for(const a of KEYA){const v=n.getAttribute(a);if(v!=null)return a+'='+v}return null};
 function patch(a,b){
+ if(!a.firstChild&&!b.firstChild)return;
  const bn=[...b.childNodes],keyed=new Map();
  for(const n of a.childNodes){const k=keyOf(n);if(k&&!keyed.has(k))keyed.set(k,n)}
  let i=0;
@@ -2734,12 +2814,12 @@ function drainPQ(){pqT=0;const t0=performance.now();let n=0;while(PQ.length&&per
 const PKM=new Map();
 function PHC_HAS(it,i,w){const k=[it.id,i,w,it.pq?1:0,it.cond,it.bh||0,(it.def||[]).map(d=>d.k).join(''),it.cat==='pc'?it.parts.map(p=>(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|');return PHC.has(k)}
 const _card36=card;
-card=function(x){PEEK=1;let h;try{h=_card36(x)}finally{PEEK=0}PKM.set(x.id,[x.it,0,360]);return h.replace('<img alt="" loading="lazy" src=','<img alt="" data-pk="'+x.id+'" src=')};
+card=function(x){PEEK=1;let h;try{h=_card36(x)}finally{PEEK=0}return h.replace('<img alt="" loading="lazy" src=','<img alt="" data-pk="'+x.id+'" src=')};
 function v36mig(){if(S.v37)return;S.v36=1;S.v37=1;const need=160-S.market.length;if(need>0)topUpMarket(need)}
 
 /* ================== v3.9: обратная связь и канал ================== */
 const BOTAPI='https://perekup-bot.denis26999.workers.dev',CHAN='https://t.me/perekup_tech_news',BOTLINK='https://t.me/perekup_tech_bot';
-const openTg=u=>{try{if(W&&W.openTelegramLink){W.openTelegramLink(u);return}}catch(e){}window.open(u,'_blank')};
+const openTg=u=>{try{if(W&&W.openTelegramLink){W.openTelegramLink(u);return}}catch(e){}if(/PerekupAPK/.test(navigator.userAgent))location.href=u;else window.open(u,'_blank')};
 const _vSet38=vSet;
 vSet=function(){const h=_vSet38(),i=h.lastIndexOf('</div>');
  return h.slice(0,i)+`<div class="sub" style="margin:16px 4px 8px;font-weight:600">СВЯЗЬ</div>
@@ -3390,7 +3470,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.1.12';
+const BUILD='5.1.13';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6866,14 +6946,14 @@ safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.pu
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
 
 if(!S.beta){S.beta=1}
-migrate52();safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
+migrate52();safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);keepStamp98=!!S.ts;safe('save',save);keepStamp98=false;safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home'),l=$('lock');if(locked&&l&&!l.firstElementChild&&h&&h.firstElementChild){try{showLock()}catch(e){if(window.__perekupBoot)window.__perekupBoot.note(e.message)}if(!l.firstElementChild){locked=0;l.classList.add('off')}}if(h&&!h.firstElementChild)safe('retry-render',render);if(BOOTERR.length&&window.__perekupBoot)window.__perekupBoot.note(BOOTERR.join(' ;; '))},3500);
-setInterval(tick,6000);
+setInterval(()=>{if(!document.hidden&&!window.pkWaiting98&&!locked)tick()},6000);
 $('lock').onclick=()=>{locked=0;$('lock').classList.add('off')};
-window.addEventListener('pagehide',()=>{if(S)save()});
+window.addEventListener('pagehide',()=>{if(S&&!save.now)save()});
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){save();clearTimeout(cloudTimer);return}
+ if(document.hidden){if(!save.now)save();clearTimeout(cloudTimer);return}
  if(cloudPending)cloudQueue(cloudPending);
  if(cur==='tasks')render();
  let last;try{last=sessionStorage.getItem('maskedBackground');sessionStorage.removeItem('maskedBackground')}catch{}
@@ -7335,7 +7415,8 @@ batch54=function(){const r=mb32(hsh('cars55'+S.day)),lots=[];const cheap=used54.
 function risk55(x){let m=1;if(x.roll)m*=.86;if(x.dtp)m*=1-.08*x.dtp;if(x.lien)m*=.78;if(x.dup)m*=.95;return m}
 
 /* ---------- фото машин ---------- */
-const CPH55=new Map();
+class Photos98 extends Map{set(k,v){if(this.size>=90)this.delete(this.keys().next().value);return super.set(k,v)}}
+const CPH55=new Photos98();
 function sceneCar55(c,W,H,kind,r){
  const sky=c.createLinearGradient(0,0,0,H*.6);
  if(kind==='garage'){c.fillStyle='#3a3430';c.fillRect(0,0,W,H);for(let y=0;y<H*.62;y+=14)for(let x=(y/14%2)*18;x<W;x+=36){c.fillStyle=`rgb(${120+r()*30|0},${62+r()*14|0},${48+r()*10|0})`;c.fillRect(x+1,y+1,34,12)}
@@ -7409,7 +7490,7 @@ function carPhoto55(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+(x.checked?1:0)+'|
  let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}CPH55.set(key,d);return d}
 /* старые рисунки машин в салоне/гараже тоже заменяем фото */
 carSvg=function(z,h){const x={id:'cs_'+z.k,col:z.c,seed:hsh(z.k+'s'),faults:[],km:parseInt(String(z.km||'0').replace(/\D/g,''))||0,k:z.k};const zz=used54.find(u=>u.k===z.k)||z;
- const src=(()=>{const key='cs|'+z.k+'|'+z.c;if(CPH55.has(key))return CPH55.get(key);const cv=document.createElement('canvas');cv.width=600;cv.height=330;const c=cv.getContext('2d'),r=mb32(hsh(z.k));const bg=document.createElement('canvas');bg.width=600;bg.height=330;sceneCar55(bg.getContext('2d'),600,330,'mall',r);c.filter='blur(1.4px)';c.drawImage(bg,0,0);c.filter='none';const w=490,hh=w*.42;drawCar55(c,55,330*.64-hh*.7,w,hh,zz,x,r,0);try{fx(c,600,330,r,.3)}catch(e){}const d=cv.toDataURL('image/jpeg',.8);CPH55.set(key,d);return d})();
+ const src=preview98('salon|'+z.k+'|'+z.c,()=>{const key='cs|'+z.k+'|'+z.c;if(CPH55.has(key))return CPH55.get(key);const cv=document.createElement('canvas');cv.width=600;cv.height=330;const c=cv.getContext('2d'),r=mb32(hsh(z.k));const bg=document.createElement('canvas');bg.width=600;bg.height=330;sceneCar55(bg.getContext('2d'),600,330,'mall',r);c.filter='blur(1.4px)';c.drawImage(bg,0,0);c.filter='none';const w=490,hh=w*.42;drawCar55(c,55,330*.64-hh*.7,w,hh,zz,x,r,0);try{fx(c,600,330,r,.3)}catch(e){}const d=cv.toDataURL('image/jpeg',.8);CPH55.set(key,d);return d});
  return `<img alt="" src="${src}" style="display:block;width:100%;height:${h||130}px;object-fit:cover;border-radius:14px">`};
 
 let carF55={price:'all',body:'all',sort:'cheap'},carPh55=0;
@@ -8211,7 +8292,7 @@ vMap=function(){const town=S.visit;if(!town||!CMAP58[town])return vMap57();const
  <h2>Ближе всего</h2>${near.slice(0,6).map(x=>`<div class="li" data-l="${x.id}"><div class="ti"><img alt="" src="${photo(x.it,0,200)}"></div><div class="bx"><div class="t1">${esc(x.it.m)}</div><div class="t2">📍 ${esc(x.d58)} · ${x.km58} км от вокзала · ${meet(x)}</div></div><div class="pr">${fm(x.deal||x.ask)}</div></div>`).join('')}
  <h2>Все объявления · ${offers.length}</h2>${near.slice(6).map(x=>`<button class="row54" data-l="${x.id}"><span>${esc(x.it.m)}<small>${esc(x.d58)} · ${x.km58} км · ${meet(x)}</small></span><b>${fm(x.deal||x.ask)}</b></button>`).join('')}</div>`};
 A.mme=()=>{if(!S.visit||!CMAP58[S.visit])return center54();const C=CMAP58[S.visit];MV={x:C.st[0],y:C.st[1],w:Math.min(MV.w,8)};mapApply()};
-try{cityFill();save()}catch(e){}
+try{cityFill()}catch(e){}
 /* ================== промокоды: подарки техникой ================== */
 if(!M.phone.some(m=>m.n==='iPhone 16 Pro Max 256 ГБ')){const pm={n:'iPhone 16 Pro Max 256 ГБ',b:88000,k:'i3',f:'island',c:['#c9c3b8','#2b2b2d','#e9e6e1','#b8aa96']};M.phone.push(pm);try{PL[pm.n]=pm}catch(e){}}
 const _grantGift60=grantPack;grantPack=function(pid,charge){S.paidC=S.paidC||[];const pr=typeof charge==='string'&&charge.startsWith('promo:'),code=pr?charge.split(':')[1]:'';
@@ -8384,17 +8465,13 @@ picPC=function(c,i){const m=M[c][i];return cut65(it65(c,m),260)};
 /* Импорт: вырезанные фото на светлом фоне, как на маркетплейсе */
 cnPhoto=function(p){const m=(M[p.c]||[]).find(z=>z.n===p.n);if(!m)return PHB;const it=it65(p.c,m);if(p.col)it.col=p.col;return cut65(it,240)};
 /* ---------- 5.9.4: быстрые экраны — картинки дорисовываются в фоне ---------- */
-{const _cut=cut65,Q66=[],PH66=new Map();let n66=0,run66=0;
- const ph=k=>{if(!PH66.has(k))PH66.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-n='${++n66}'/%3E`);return PH66.get(k)};
- const pump=()=>{const t0=performance.now();
-  while(Q66.length&&performance.now()-t0<10){const [it,w,k]=Q66.shift();if(CUT65.has(k))continue;const u=_cut(it,w),p=PH66.get(k);
-   if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}
-  if(Q66.length)setTimeout(pump,16);else run66=0};
- cut65=function(it,w){w=w||300;const k=[it.cat,it.m,it.col||'',w].join('|');if(CUT65.has(k))return CUT65.get(k);
-  if(!Q66.some(q=>q[2]===k))Q66.push([it,w,k]);if(!run66){run66=1;setTimeout(pump,30)}return ph(k)};
- /* заранее, пока игрок на рабочем столе, рисуем первые карточки ТехноБокса, Импорта и кейсов */
- const warm=()=>{try{for(const cs of CASES)casePool(cs);for(const c of ['gpu','cpu'])pcOffers(c).slice(0,6);cnCatalog().slice(0,12).forEach(cnPhoto);for(const cs of CASES)if(!cs.until||Date.now()<cs.until)casePic65(cs)}catch(e){}};
- (window.requestIdleCallback||(f=>setTimeout(f,2500)))(warm,{timeout:4000})}
+{
+ const raw=cut65;
+ cut65=function(it,w=300){
+  const k=['cut',it.cat,it.m,it.col||'',w].join('|');
+  const snapshot={...it};return preview98(k,()=>raw(snapshot,w))
+ }
+}
 /* рабочий стол: главные приложения на первом экране, без разделов */
 PAGES55.splice(0,PAGES55.length,
  ['tasks','box16','lab','orders','case','map','cal','news','imp','shop','work','don','stk','biz','auto','top'],
@@ -8523,24 +8600,14 @@ vLab=(f=>function(){const h=f.apply(this,arguments),b=S.bench51;
  addEventListener('pagehide',flush);addEventListener('beforeunload',flush);
  try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.onEvent)W.onEvent('viewportChanged',e=>{if(e&&e.isStateStable===false)flush()})}catch(e){}}
 /* 2. фото в списках рисуются в фоне, экран открывается сразу */
-{const _ph=photo,DONE=new Set(),PH=new Map(),Q=[];let lazy=0,run=0,n=0;
+{const raw=photo;
  const key=(it,i,w)=>[it.id,it.m,i,w,it.pq?1:0,it.cond,it.col||'',it.bh||0,(it.def||[]).map(d=>d.k+(d.kn?1:0)).join(''),it.cat==='pc'?(it.parts||[]).map(p=>p.m+(p.def||[]).map(d=>d.k).join('')).join('/'):''].join('|');
- const pump=()=>{const t0=performance.now();
-  while(Q.length&&performance.now()-t0<9){const [it,i,w,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_ph(it,i,w)}catch(e){u=PHB}DONE.add(k);const p=PH.get(k);
-   if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}
-  if(Q.length)setTimeout(pump,24);else run=0};
- photo=function(it,i,w){if(!it||!lazy)return _ph(it,i,w);const k=key(it,i,w);if(DONE.has(k))return _ph(it,i,w);
-  if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-p='${++n}'%3E%3Crect width='4' height='3' fill='%23262a33'/%3E%3C/svg%3E`);
-  if(!Q.some(q=>q[3]===k))Q.push([it,i,w,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)};
- for(const f of ['render','drawSheet']){const o=window[f]===undefined?null:null}
- const _r=render;render=function(){lazy++;try{return _r.apply(this,arguments)}finally{lazy--}};
- const _d=drawSheet;drawSheet=function(){lazy++;try{return _d.apply(this,arguments)}finally{lazy--}}}
+ photo=function(it,i,w){if(!it)return PHB;return preview98('p|'+key(it,i,w),()=>raw(it,i,w))}
+}
 /* 3. на Android размытие «стекла» легче — меньше нагрузка на видеочип */
 if(/Android/i.test(navigator.userAgent)){try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
  for(const r of rs){const st=r.style;if(!st)continue;for(const p of ['backdrop-filter','-webkit-backdrop-filter']){const v=st.getPropertyValue(p);if(v&&/blur\(/.test(v))st.setProperty(p,'blur(8px)',st.getPropertyPriority(p))}}}}catch(e){}}
-{const _p=pic19,DONE=new Set(),PH=new Map(),Q=[];let run=0,n=0;
- const pump=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<9){const [a,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_p(...a)}catch(e){u=PHB}DONE.add(k);const p=PH.get(k);if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}if(Q.length)setTimeout(pump,24);else run=0};
- pic19=function(...a){const k=a.join('|');if(DONE.has(k))return _p(...a);if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-q='${++n}'/%3E`);if(!Q.some(q=>q[1]===k))Q.push([a,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)}}
+{const raw=pic19;pic19=(...a)=>preview98('part|'+a.join('|'),()=>raw(...a))}
 /* ---------- 5.9.7: машины в ракурсе 3/4, как на фото из объявлений ---------- */
 const CARP70={
  classic:{zs:.2,zr:.2,zh:.19,xc:.25,xr2:.31,xr1:.57,xa:.65,zt:.31,h0:.06,rw:.068,W:.38,box:1},
@@ -8688,11 +8755,9 @@ const PHOTO70=`<defs><radialGradient id="lamp70" cx=".3" cy=".18" r=".95"><stop 
 benchSvg=function(t){let h;if(t.cat==='pc'){h=`<svg id="benchMat" class="${bTarget(t)==='dust'?'wipe51':''}" viewBox="0 0 340 288" style="display:block;width:100%;border-radius:16px">${pcArt70(t)}</svg>`}else h=_bs70(t);
  const i=h.indexOf('<g data-plus="b_spot"');return i>=0?h.slice(0,i)+PHOTO70+h.slice(i):h.replace('</svg>',PHOTO70+'</svg>')}}
 /* фото машин на Авторынке — тоже в фоне */
-{const _p=carPhoto55,DONE=new Set(),PH=new Map(),Q=[];let run=0,n=0,lz=0;
- const pump=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<9){const [a,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_p(...a)}catch(e){u=PHB}DONE.add(k);const p=PH.get(k);if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}if(Q.length)setTimeout(pump,24);else run=0};
- carPhoto55=function(x,...rest){const a=[x,...rest],k=[x.id,x.checked?1:0,x.col||'',...rest].join('|');if(DONE.has(k)||!lz)return DONE.add(k),_p(...a);
-  if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2' data-c='${++n}'%3E%3Crect width='3' height='2' fill='%23262a33'/%3E%3C/svg%3E`);if(!Q.some(q=>q[1]===k))Q.push([a,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)};
- const _r=render;render=function(){lz++;try{return _r.apply(this,arguments)}finally{lz--}}}
+{const raw=carPhoto55;
+ carPhoto55=(x,...a)=>preview98(['car',x.id,x.checked?1:0,x.col,...a].join('|'),()=>raw(x,...a))
+}
 /* ---------- 5.9.8: главный экран как в основной игре ---------- */
 try{
 PAGES55.splice(0,PAGES55.length,
@@ -9306,9 +9371,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pk75]');if
  toast(k==='msk'?'Добро пожаловать в Москву!':'Добро пожаловать в '+CITYK[k].n.replace(/^Санкт-/,'')+'!','me');hap('ok')},true);
 const old75=()=>S.day>1||(S.inv||[]).length||(S.sale||[]).length||(S.st&&(S.st.b||S.st.s));const need75=()=>S&&!S.city72&&!old75();
 let ck75=0;
-const tick75=()=>{try{if(!S)return;if(!S.city72&&old75()){S.city72='msk';return}if(need75()&&(typeof restoreFinished==='undefined'||restoreFinished||localAtBoot!==undefined))show75();if(home75()&&(!S.visit||!S.trip52))setHome75()}catch(e){}};
+const tick75=()=>{try{if(!S||window.pkWaiting98)return;if(!S.city72&&old75()){S.city72='msk';return}if(need75()&&(typeof restoreFinished==='undefined'||restoreFinished||localAtBoot!==undefined))show75();if(home75()&&(!S.visit||!S.trip52))setHome75()}catch(e){}};
 setTimeout(tick75,1600);setInterval(()=>{if(++ck75<40)tick75()},1500);
-const _r75=render;render=function(){const r=_r75.apply(this,arguments);try{if(need75()&&!document.getElementById('pick75'))setTimeout(tick75,50)}catch(e){}return r};
+const _r75=render;render=function(){const r=_r75.apply(this,arguments);try{if(!window.pkWaiting98&&need75()&&!document.getElementById('pick75'))setTimeout(tick75,50)}catch(e){}return r};
 /* ===== переезд без сброса: аренда на год или своя квартира ===== */
 const MV77={msk:[70000,14000000],spb:[52000,9500000],nn:[28000,5200000],kzn:[32000,6500000],rnd:[30000,5600000],krd:[33000,6000000],ekb:[33000,6200000],nsk:[30000,5800000]};
 const cname77=k=>k==='msk'?'Москва':CITYK[k].n;
@@ -9383,7 +9448,7 @@ const title78=x=>rname78(x)+', '+x.area+' м², '+x.fl+'/'+x.floors+' эт.';
 const priceS78=x=>x.sale?fm(x.price):fm(x.price)+' в мес.';
 const taken78=id=>Object.values(S.flatInfo77||{}).some(f=>f&&f.id===id);
 /* ---------- фото ---------- */
-const FPH78=new Map();
+const FPH78=new Photos98();
 function shade78(hex,k){return shade55(hex,k)}
 function exterior78(c,W,H,x,r){const snow=r()<.55;const sky=c.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,snow?'#9fb2c6':'#6ea6dc');sky.addColorStop(1,snow?'#dfe5ec':'#cfe3f3');c.fillStyle=sky;c.fillRect(0,0,W,H);
  if(!snow){c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<4;i++){c.beginPath();c.ellipse(r()*W,H*(.08+r()*.2),40+r()*60,10+r()*12,0,0,7);c.fill()}}
@@ -9460,10 +9525,9 @@ function flatPhoto78(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+W;if(FPH78.has(ke
  try{c.filter='blur(.5px)';c.drawImage(cv,0,0);c.filter='none'}catch(e){}
  try{fx(c,W,H,r,.45+r()*.3)}catch(e){}
  let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}FPH78.set(key,d);return d}
-{const _p=flatPhoto78,DONE=new Set(),PH=new Map(),Q=[];let run=0,n=0;
- const pump=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<10){const [a,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_p(...a)}catch(e){u=''}DONE.add(k);const p=PH.get(k);if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}if(Q.length)setTimeout(pump,20);else run=0};
- flatPhoto78=function(x,...rest){const a=[x,...rest],k=[x.id,...rest].join('|');if(DONE.has(k))return _p(...a);
-  if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2' data-f='${++n}'%3E%3Crect width='3' height='2' fill='%23262a33'/%3E%3C/svg%3E`);if(!Q.some(q=>q[1]===k))Q.push([a,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)}}
+{const raw=flatPhoto78;
+ flatPhoto78=(x,...a)=>preview98(['flat',x.id,...a].join('|'),()=>raw(x,...a))
+}
 /* ---------- карта ---------- */
 function map78(k,list,sel,vb){const pins=list.map(x=>{const [a,b]=x.pin,on=x.id===sel,lbl=x.sale?(x.price>=1e6?(x.price/1e6).toFixed(1).replace('.0','')+' млн':Math.round(x.price/1000)+'к'):Math.round(x.price/1000)+'к';
   return `<g class="fp78 ${on?'on':''} ${x.sale?'s':''}" data-plus="b_flat78" data-key="${x.id}" transform="translate(${a} ${b}) scale(${vb>14?.027:.034})"><rect x="${-lbl.length*4.6-8}" y="-25" width="${lbl.length*9.2+16}" height="22" rx="9"/><path d="M-5 -3.5L0 3L5 -3.5Z"/><text y="-9.5">${lbl}</text></g>`}).join('');
@@ -9980,78 +10044,181 @@ Object.assign(plusActions,{b_cm93(id){buy93(id)},b_cm93ok(){CM93=null;render(1)}
 (function(){const st=document.createElement('style');st.textContent='.cse.cart93{font-size:0;width:104px;flex:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px #0006)}';document.head.appendChild(st)})();
 }catch(e){console.error('v93',e)}
 
-/* ---------- APK: покупки через бота ---------- */
-try{if(/PerekupAPK/.test(navigator.userAgent)){
- const K='perekup_apk_id';let id='';try{id=localStorage.getItem(K)||''}catch(e){}
- if(!/^[a-z0-9]{16}$/.test(id)){id='';const a=new Uint8Array(16);crypto.getRandomValues(a);for(const x of a)id+='abcdefghijklmnopqrstuvwxyz0123456789'[x%36];try{localStorage.setItem(K,id)}catch(e){}}
- let busy=0,tmr=0;
- async function apkClaim(tries){if(busy)return;busy=1;try{const r=await fetch(BOTAPI+'/apk-claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({apk:id})});const j=await r.json();if(j&&j.ok&&j.items&&j.items.length){for(const x of j.items)grantPack(x.pack,x.charge);save.now?save.now():save();busy=0;return}}catch(e){}busy=0;
-  if(tries>0){clearTimeout(tmr);tmr=setTimeout(()=>apkClaim(tries-1),4000)}}
- donBuy=function(pid){if(!/^[A-Za-z0-9_]{1,40}$/.test(pid))return;toast('Открываю Telegram… Оплати счёт в боте и вернись сюда','don');try{save.now?save.now():save()}catch(e){}
-  setTimeout(()=>{location.href=BOTLINK+'?start=apk_'+id+'_'+pid},400);setTimeout(()=>apkClaim(30),3000)};
- bundleBuy=function(){toast('Наборы пока покупаются только в Telegram-версии игры','don')};
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')apkClaim(8)});
- const vDonA=vDon;vDon=function(){return vDonA().replace('Оплата звёздами Telegram прямо в игре','Оплата звёздами Telegram через нашего бота: нажми покупку, оплати счёт и вернись в приложение')};
- setTimeout(()=>apkClaim(2),2500);
-}}catch(e){}
-
-/* ---------- 5.0.24: общее облако (Telegram + APK) ---------- */
-try{(function(){
- const isAPK=/PerekupAPK/.test(navigator.userAgent);
- const apkId=()=>{try{return localStorage.getItem('perekup_apk_id')||''}catch(e){return ''}};
- const auth=()=>W&&W.initData?{initData:W.initData}:isAPK&&apkId()?{apk:apkId()}:null;
- if(!auth())return;
- const FK='perekup_sync_v1',LK='perekup_link_later';
- let ready=false,dirty=false,upT=0,lastUp=0,upBusy=false,linked=null,checking=false,askedLink=false,pend=null;
- const post=(path,body)=>fetch(BOTAPI+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({},auth(),body))}).then(r=>r.json());
- const seen=()=>{try{return localStorage.getItem(FK)==='1'}catch(e){return false}};
- const setSeen=()=>{try{localStorage.setItem(FK,'1')}catch(e){}};
- async function upload(force){
-  if(!ready||upBusy||(!dirty&&!force)||S.fresh)return;
-  upBusy=true;dirty=false;lastUp=Date.now();clearTimeout(upT);upT=0;
-  try{const data=await cloudPack(JSON.stringify(S));const j=await post('/sync-save',{ts:S.ts,day:S.day,data});if(!j||!j.ok)dirty=true}catch(e){dirty=true}
-  upBusy=false;if(dirty)sched()}
- function sched(){clearTimeout(upT);upT=setTimeout(()=>{upT=0;upload()},Math.max(4000,lastUp+120000-Date.now()))}
- const _sv=save;
- save=function(){const r=_sv.apply(this,arguments);if(ready&&!S.fresh){dirty=true;if(!upT)sched()}return r};if(_sv.now)save.now=_sv.now;
- function apply(c){const prev=S;try{S=c;delete S.fresh;fullMig();applyTheme();setWall();_sv();render();return true}catch(e){S=prev;return false}}
- const whenOpen=(f,still)=>{let mine=null;const go=n=>{if(still&&!still())return;if(!locked&&!travelling&&!sheetFn){f();mine=sheetFn;setTimeout(()=>{if(sheetFn!==mine&&(!still||still()))go(n-1)},2500);return}if(n>0)setTimeout(()=>go(n-1),800)};go(400)};
- const info=c=>`день ${c.day} · ${fm(c.money)}`;
- function askLink(){
-  if(askedLink)return;askedLink=true;
-  try{if(Date.now()-(+localStorage.getItem(LK)||0)<3*864e5)return}catch(e){}
-  setTimeout(()=>whenOpen(()=>openSheet(()=>`<h2>🔗 Общий прогресс с Telegram</h2><p style="line-height:1.5">Привяжи приложение к своему Telegram — прогресс, деньги и покупки будут одни и те же здесь и в игре в Telegram.</p><button class="btn w" style="margin-top:14px" data-plus="synclink">Привязать через Telegram</button><button class="btn w" style="margin-top:10px;background:#ffffff1a" data-plus="synclater">Не сейчас</button>`),()=>linked===false),1500)}
- function askPick(c){
-  pend=c;ready=false;whenOpen(()=>openSheet(()=>`<h2>☁️ Какой прогресс оставить?</h2><p style="line-height:1.5">В облаке уже есть игра. Выбери, с чем продолжить — другой вариант пропадёт.</p><button class="btn w" style="margin-top:14px" data-plus="syncpick" data-key="cloud">☁️ Из облака: ${info(c)}</button><button class="btn w" style="margin-top:10px;background:#ffffff1a" data-plus="syncpick" data-key="local">📱 С этого устройства: ${info(S)}</button>`),()=>pend===c)}
- plusActions.synclink=()=>{closeSheet();toast('Открываю Telegram… Нажми «Старт» в боте и вернись сюда','set');setTimeout(()=>{location.href=BOTLINK+'?start=apk_'+apkId()+'_link'},400)};
- plusActions.synclater=()=>{try{localStorage.setItem(LK,Date.now())}catch(e){}closeSheet()};
- plusActions.syncpick=k=>{const c=pend;if(!c)return closeSheet();pend=null;closeSheet();setSeen();
-  if(k==='cloud'){apply(c);toast('Прогресс из облака загружен ☁️','set')}else{S.ts=Math.max(S.ts||0,(c.ts||0)+1);_sv()}
-  ready=true;dirty=true;upload(true)};
- async function check(){
-  if(checking||!restoreFinished||pend)return;checking=true;
+/* Shared game saves. Server identifies Telegram by signed initData, APK by its paired installation. */
+(()=>{
+ const apk=/PerekupAPK/.test(navigator.userAgent);
+ if(!apk&&!tg)return;
+ const get=k=>{try{return localStorage.getItem(k)||''}catch{return ''}};
+ const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+ const key='perekup_apk_id',marker='perekup_base98';
+ let id=get(key);
+ if(apk&&!/^[a-z0-9]{16}$/.test(id)){
+  const a=crypto.getRandomValues(new Uint8Array(16));
+  id=Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
+  if(!put(key,id))id=''
+ }
+ const auth=()=>apk?{apk:id}:{initData:tg.initData};
+ let lastRead=0,base=+get(marker)||0,ready=false,linked=false,dirty=false,checking=false,writing=null,conflict=null,uploadTimer=0,claimTimer=0,claiming=false,first=true,lastPush=0,status='Подключение…',version=0;
+ const old=save,now=()=>old.now?old.now():old();
+ let flushed=-1;
+ function flush(){if(flushed!==version){now();flushed=version}}
+ const meaningful=s=>!!(progressed(s)||s.deliv?.length||s.st?.p||s.cap>18||s.biz&&Object.keys(s.biz).length||s.paidC?.length||s.caseWin||s.sal51||s.cars54?.stock?.length||s.fcase&&Object.values(s.fcase).some(Boolean));
+ const post=async(path,data={})=>{
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
   try{
-   const j=await post('/sync-load',{have:seen()?(S.ts||0):0});
-   if(!j||!j.ok)return;
+   const body=JSON.stringify({...auth(),...data});
+   const r=await fetch(BOTAPI+path,{method:'POST',headers:{'content-type':'application/json'},body,signal:ctrl.signal,keepalive:body.length<55000});
+   const j=await r.json();if(!r.ok||!j?.ok)throw Error(path);return j
+  }finally{clearTimeout(timer)}
+ };
+ const mark=ts=>{base=Number(ts)||0;put(marker,String(base));put('perekup_sync_v1','1')};
+ const info=s=>'День '+s.day+' · '+fm(s.money)+' · склад '+s.inv.length+' шт.';
+ function update(t){status=t;const e=$('pkStatus98');if(e)e.textContent=t}
+ function dismiss(){window.pkWaiting98=false;if($('gate98')){$('gate98').remove();if(!S.city72)setTimeout(()=>render(),0)}}
+ function panel(title,body,actions){
+  window.pkWaiting98=true;
+  let el=$('gate98');if(!el){el=document.createElement('div');el.id='gate98';document.body.appendChild(el)}
+  el.innerHTML='<section><small>ПЕРЕКУП · ТЕХНИКА</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></section>';
+  for(const [text,fn] of actions){
+   const b=document.createElement('button');b.textContent=text;b.onclick=ev=>{ev.stopPropagation();fn()};el.firstChild.appendChild(b)
+  }
+ }
+ function link(){
+  if(!id)return toast('Хранилище приложения недоступно');
+  panel('Подтверди вход','В боте нажми «Старт», затем вернись сюда. Не пересылай ссылку другим людям.',[['Проверить привязку',()=>check(true)],['Открыть Telegram',link],['Позже',dismiss]]);
+  location.href=BOTLINK+'?start=apk_'+id+'_link'
+ }
+ function intro(){
+  panel('Прогресс из Telegram','Открой игру в Telegram и сохрани прогресс в настройках. Затем привяжи тот же аккаунт здесь. Игровые покупки и сохранение будут общими.',[['Привязать Telegram',link],['Я уже привязал',()=>check(true)],['Играть локально',()=>{put('pkLocal98','1');dismiss()}]])
+ }
+ function schedule(){
+  if(!ready||!dirty||uploadTimer||conflict)return;
+  uploadTimer=setTimeout(()=>{uploadTimer=0;send()},Math.max(3000,lastPush+120000-Date.now()))
+ }
+ function changed(){dirty=true;version++;schedule()}
+ save=function(){if(keepStamp98)return now();const r=old();if(restoreFinished&&!S.fresh)changed();return r};
+ save.now=()=>{now();if(restoreFinished&&!S.fresh){changed();flushed=version}};
+ async function send(){
+  if(writing){await writing;if(dirty&&ready&&!checking&&!conflict)schedule();return !dirty}
+  if(!ready||checking||conflict||!restoreFinished||S.fresh||!dirty)return false;
+  if(Date.now()-lastRead>20000){await check(true);return !dirty&&ready&&!conflict}
+  clearTimeout(uploadTimer);uploadTimer=0;lastPush=Date.now();
+  flush();const stamp=S.ts,day=S.day,json=JSON.stringify(S),v=version;
+  writing=(async()=>{
+   try{
+    const data=await cloudPack(json);
+    const j=await post('/sync-save',{ts:stamp,day,data});
+    if(j.stale||j.newer||j.ts>stamp){ready=false;update('В облаке новая копия');setTimeout(()=>check(true),100);return false}
+    lastRead=Date.now();mark(stamp);dirty=version!==v;update('Сохранено в облаке · день '+day);return true
+   }catch{update('Нет связи. Копия на устройстве');return false}
+  })();
+  const ok=await writing;writing=null;schedule();return ok
+ }
+ function apply(c){
+  const prev=S;
+  try{
+   if(meaningful(prev)&&!put(KEY+'_before_sync',JSON.stringify(prev)))return false;
+   S=c;if(S.city72)$('pick75')?.remove();delete S.fresh;fullMig();migrate52();applyTheme();setWall();CS=null;
+   if(sheetFn)closeSheet();if(cur)goHome();render();caseRestore();
+   keepStamp98=true;try{now()}finally{keepStamp98=false}
+   mark(S.ts);dirty=false;return true
+  }catch{S=prev;return false}
+ }
+ function choose(c){
+  ready=false;conflict=c;
+  panel('Две версии прогресса','Выбери сохранение для продолжения. Копия другого варианта останется на устройстве.',[
+   ['Облако · '+info(c),()=>{if(!apply(c))return toast('Не удалось загрузить сохранение');conflict=null;ready=true;dismiss();update('Загружено из облака');if(apk)claim(2)}],
+   ['Устройство · '+info(S),()=>{if(!put(KEY+'_before_sync',JSON.stringify(c)))return toast('Не хватает места для резервной копии');S.ts=Math.max(S.ts||0,c.ts||0);conflict=null;ready=true;dismiss();save.now();send().then(ok=>{if(ok&&apk)claim(2)})}]
+  ])
+ }
+ async function check(manual=false){
+  if(checking||conflict||!restoreFinished)return;
+  checking=true;
+  let push=false,ok=false;
+  try{
+   if(writing)await writing;
+   if(apk&&!id)throw Error('storage');
+   if(!S.ts||S.ts<base)base=0;
+   const j=await post('/sync-load',{have:base});lastRead=Date.now();
    linked=j.linked!==false;
-   if(!linked){ready=false;if(isAPK)askLink();return}
-   if(j.none){setSeen();ready=true;upload(true);return}
-   if(!j.data){setSeen();ready=true;if((S.ts||0)>j.ts){dirty=true;sched()}return}
-   const c=parseCloud(await cloudUnpack(j.data));if(!c)return;
-   if(!seen()){
-    if(!progressed(S)||(c.day===S.day&&c.money===S.money&&(c.ts||0)>=(S.ts||0))){apply(c);setSeen();ready=true;if(progressed(c))toast('Прогресс синхронизирован ☁️','set');return}
-    if(c.day===S.day&&c.money===S.money){setSeen();ready=true;dirty=true;upload(true);return}
-    return askPick(c)}
-   if((c.ts||0)>(S.ts||0)){apply(c);toast('Прогресс подтянут с другого устройства ☁️','set')}
-   ready=true
-  }catch(e){}finally{checking=false}}
- const boot=n=>{if(restoreFinished)return check();if(n>0)setTimeout(()=>boot(n-1),700)};boot(90);
- document.addEventListener('visibilitychange',()=>{if(dirty)upload(true);if(document.visibilityState==='visible')setTimeout(check,1200)});
- addEventListener('pagehide',()=>{if(dirty)upload(true)});
- setInterval(()=>{if(!document.hidden)check()},180000);
- if(isAPK){const _vs=vSet;vSet=function(){const h=_vs(),i=h.lastIndexOf('</div>');const card=`<div class="card"><b>🔗 Синхронизация с Telegram</b><p class="sub" style="line-height:1.45">${linked?'Привязано: прогресс и покупки общие с игрой в Telegram ✅':'Привяжи приложение к Telegram, чтобы прогресс был общий'}</p>${linked?'':'<button class="btn w" style="margin-top:10px" data-plus="synclink">Привязать</button>'}</div>`;return i<0?h+card:h.slice(0,i)+card+h.slice(i)}}
-})()}catch(e){}
-
+   if(!linked){
+    ready=false;update('Нет привязки');
+    if(apk&&(manual||first&&!get('pkLocal98')||$('gate98')))intro();else if(apk)dismiss();
+    return
+   }
+   if(j.data){
+    const c=parseCloud(await cloudUnpack(j.data));if(!c)throw Error('invalid');
+    const remote=Number(c.ts||j.ts);if(!remote)throw Error('timestamp');c.ts=remote;
+    if(remote>base&&remote!==S.ts){
+     if(meaningful(S)&&((!base&&(!get('perekup_sync_v1')||S.ts>remote))||(base&&(dirty||S.ts>base))))return choose(c);
+     if(!apply(c))throw Error('apply');
+     toast('Прогресс загружен из облака','set')
+    }else if(remote===S.ts){mark(remote);if(flushed===version)dirty=false}
+   }else if(!j.none&&Number(j.ts)>base)throw Error('missing');
+   if(j.none&&apk&&!meaningful(S)){
+    ready=false;update('Пока нет облачной копии');
+    panel('Аккаунт привязан','Сохранение ещё не поступило. Открой настройки игры в Telegram и нажми «Синхронизировать».',[
+     ['Проверить снова',()=>check(true)],['Начать новую игру',()=>{ready=true;dismiss();save.now();send()}]
+    ]);return
+   }
+   ready=true;ok=true;dismiss();update('Прогресс общий с Telegram');
+   if(j.none||S.ts>base||dirty){dirty=true;push=true}
+  }catch{
+   ready=false;update('Нет связи с облаком');
+   if(apk&&(first||$('gate98')))panel('Облако недоступно','Не удалось проверить сохранение. Можно повторить запрос или продолжить локально.',[['Повторить',()=>check(true)],['Продолжить локально',dismiss]])
+  }finally{
+   checking=false;first=false;
+   if(ok){
+    if(push){if(manual||!base)await send();else schedule()}
+    if(apk)claim(get('pkPayment98')?25:0);
+    if(manual)toast(status,'set')
+   }else if(manual&&!conflict)toast(status,'set')
+  }
+ }
+ async function claim(tries){
+  if(!apk||!id||!linked||!ready||conflict||claiming||document.hidden)return;
+  clearTimeout(claimTimer);claiming=true;
+  try{
+   const j=await post('/apk-claim');
+   if(j.items?.some(x=>x.charge&&x.pack&&!S.paidC?.includes(x.charge))){
+    for(const x of j.items)if(x.charge&&x.pack)grantPack(x.pack,x.charge);
+    save.now();put('pkPayment98','');await send();return
+   }
+  }catch{}finally{claiming=false}
+  if(!tries&&get('pkPayment98'))put('pkPayment98','');
+  if(tries>0)claimTimer=setTimeout(()=>claim(tries-1),3500)
+ }
+ if(apk){
+  donBuy=async pid=>{
+   if(DONB||!PACKS.some(p=>p.id===pid)||!/^[a-zA-Z0-9_]{1,39}$/.test(pid))return;
+   if(!linked||!ready){if(conflict)return choose(conflict);if(!linked)return intro();return check(true)}
+   DONB=1;
+   try{
+    if(dirty&&!(await send()))return toast('Сначала синхронизируй прогресс в настройках','set');
+    put('pkPayment98',pid);toast('Оплати счёт в Telegram и вернись в игру','don');
+    location.href=BOTLINK+'?start=apk_'+id+'_'+pid
+   }finally{setTimeout(()=>{DONB=0;if(cur==='case'||cur==='don')render()},1200)}
+  };
+  bundleBuy=()=>toast('Наборы доступны в Telegram-версии','don');
+  window.apkBack98=()=>{if($('gate98'))return false;if(sheetFn||cur){goBack();return true}return false};
+  panel('Проверяем сохранение','Загружаем прогресс…',[])
+ }
+ const settings=vSet;
+ vSet=function(){
+  const h=settings(),pos=h.indexOf('<div class="card');
+  const card='<div class="card"><b>Общее сохранение</b><p id="pkStatus98">'+esc(status)+'</p><button class="btn w" data-plus="sync98">Синхронизировать</button>'+(apk&&!linked?'<button class="btn s w" style="margin-top:8px" data-plus="synclink">Привязать Telegram</button>':'')+'</div>';
+  return pos<0?h+card:h.slice(0,pos)+card+h.slice(pos)
+ };
+ plusActions.synclink=link;plusActions.sync98=()=>check(true);
+ let timer=0;
+ const resume=()=>{if(apk&&linked&&!conflict&&!first&&!$('gate98'))panel('Проверяем прогресс','Сверяем сохранение с Telegram…',[]);clearTimeout(timer);timer=setTimeout(()=>{if(!document.hidden)check()},450)};
+ const pause=()=>{clearTimeout(timer);if(dirty){flush();send()}};
+ if(apk){window.apkPause98=pause;window.apkResume98=resume}
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+ addEventListener('pagehide',pause);addEventListener('online',resume);
+ setInterval(()=>{if(!document.hidden&&!conflict)check()},120000);
+ const boot=()=>restoreFinished?check():setTimeout(boot,350);boot()
+})();
 
 /* ---------- релиз 5.1: включение того, что отключено в бете ---------- */
 try{
