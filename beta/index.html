@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.43-beta';
+const BUILD='5.9.44-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9041,25 +9041,27 @@ Object.assign(plusActions,{
 
 /* ===== ИМПОРТ ===== */
 const CTR72={de:['🇩🇪 Германия',18,.8,180000,.04,'Европейские машины, честная история'],jp:['🇯🇵 Япония',24,.72,150000,.03,'Аукционы Японии, ухоженные, но правый руль у части'],kr:['🇰🇷 Корея',20,.77,140000,.04,'Kia, Hyundai, Genesis — быстро и недорого'],
- ae:['🇦🇪 ОАЭ',16,.82,160000,.06,'Свежие машины без пробега по РФ'],cn:['🇨🇳 Китай',12,.84,110000,.05,'Быстрая доставка, новые и почти новые'],us:['🇺🇸 США · страховые аукционы',35,.52,260000,.32,'Очень дёшево, но часто приходят битыми']};
+ ae:['🇦🇪 ОАЭ',16,.82,160000,.06,'Свежие машины без пробега по РФ'],cn:['🇨🇳 Китай',12,.84,110000,.05,'Быстрая доставка, новые и почти новые'],us:['🇺🇸 США · страховые аукционы',35,.6,260000,.36,'Очень дёшево, но часто приходят битыми']};
 let impC72='de';
 function imp72(){const m=S.imp72||(S.imp72={day:-1,offers:{},orders:[]});if(m.day!==S.day){m.day=S.day;m.offers={}}
  if(!m.offers[impC72]){const r=mb32(hsh('imp72'+S.day+impC72)),pool=used54.filter(z=>z.p>=700000),c=CTR72[impC72],list=[];
   for(let i=0;i<6;i++){const z=pool[~~(r()*pool.length)],x=lot55(z,i,r);x.id='imp'+S.day+impC72+i;x.year=Math.max(2016,2026-~~(r()*7));x.km=(2026-x.year)*(9+~~(r()*11))*1000;x.realKm=x.km;x.roll=0;x.dtp=0;x.lien=0;x.dup=0;x.urgent=0;x.owner=1+~~(r()*2);
    x.ref=rp(z.p*Math.max(.5,1-(z.y-x.year>0?z.y-x.year:0)*.05-x.km/1500000)*(1.02+r()*.08));x.faults=x.faults.filter(()=>r()<.4);
-   const age=2026-x.year,abroad=rp(x.ref*c[2]*(.9+r()*.18)),duty=rp(abroad*(age<3?.48:age<=5?.3:.6)),util=age<=3?90000:age<=5?160000:300000;
+   const age=2026-x.year,abroad=rp(x.ref*c[2]*(.9+r()*.18)),duty=rp(abroad*(age<3?.48:age<=5?.36:.6)),util=age<=3?90000:age<=5?160000:300000;
    x.abroad=abroad;x.duty=duty;x.util=util;x.ship=c[3];x.broker=50000;x.total=abroad+duty+util+c[3]+50000;list.push(x)}
   m.offers[impC72]=list}
  return m}
 function impView72(){const m=imp72(),c=CTR72[impC72],act=m.orders.filter(o=>!o.done);
- let h=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.');
+ let h=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Срок идёт, только пока ты в своём городе: в поездке машина ждёт на таможне. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.');
  if(act.length)h+=`<div class="card"><h2>В пути · ${act.length}/3</h2>${act.map(o=>`<div class="hs72"><div><b>${o.arrive<=S.day?'Пришла':'День '+o.arrive}</b><span>${esc(vehicle54(o.x).n)} · ${CTR72[o.c][0]}${o.arrive<=S.day?' · ждёт места в гараже':''}</span></div></div>`).join('')}</div>`;
  h+=m.offers[impC72].map(x=>{const z=vehicle54(x),gain=x.ref-x.total,taken=m.orders.some(o=>o.x.id===x.id);return `<div class="card imp72"><img alt="" src="${carPhoto55(x,0,480,320)}"><h2 style="margin:8px 0 2px">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км'+(x.spec?' · '+x.spec.eng+' л, '+x.spec.kpp:''))}
   <div class="tbl55">${[['Цена в '+c[0].replace(/^\S+ /,'').split(' ·')[0],fm(x.abroad)],['Доставка',fm(x.ship)],['Растаможка',fm(x.duty)],['Утильсбор',fm(x.util)],['Брокер и СБКТС',fm(x.broker)],['Итого под ключ',fm(x.total)],['Такая же в Москве',fm(x.ref)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
   <p class="bnote" style="color:${gain>0?'#30d158':'#ff6b5e'};font-weight:700">${gain>0?'Выгода ≈ '+fm(gain):'Дороже, чем в Москве, на '+fm(-gain)}${c[4]>.1?' · риск прийти битой':''}</p>
   ${taken?bNote('Заказано ✓'):betaButton('imp72','Заказать за '+fm(x.total),x.id,'g',S.money<x.total||act.length>=3)}</div>`}).join('');
  return h}
-function impDeliver72(){const m=S.imp72;if(!m)return;const g=garage54();
+function impDeliver72(){const m=S.imp72;if(!m)return;try{if((riding97||S.away84||(S.trip52&&!S.trip52.home)))return}catch(e){}
+ for(const o of m.orders)if(o.held94&&!o.hn94&&!o.done){o.hn94=1;ev('Пока ты был в поездке, '+vehicle54(o.x).n+' ждала на таможне: +'+o.held94+' дн. к доставке','cars54')}
+ const g=garage54();
  for(const o of m.orders)if(!o.done&&o.arrive<=S.day&&g.stock.length<gcap71()){o.done=1;const x={...o.x,id:'own'+uid(),cost:o.x.total,price:o.x.total,check:0};
   if(o.bad){const j=~~(Math.random()*3),dc=rp(x.ref*DMG72[j][2]*(o.ship==='cont'?.25:.6));if(!o.ins)x.faults.push({id:DID72[j],cost:dc,known:1});else ev('Страховая оплатила ремонт после перевозки','cars54');x.dtp=Math.max(1,x.dtp||0);}
   if(o.fee){x.cost+=25000;addMoney(-25000,'Доп. экспертиза на таможне','📑')}
@@ -9136,7 +9138,7 @@ function impApp72(){
     ${q.taken?(fit.length?fit.map(x=>betaButton('reqGive72','Отдать '+esc(z.n)+' '+x.year+' · вложено '+fm(x.cost),q.id+'|'+x.id,'g')).join(''):bNote('Заказ взят. Привези такую машину — она появится в гараже, и её можно будет отдать здесь.')):betaButton('reqTake72','Взять заказ',q.id,'',req72().filter(t=>t.taken&&!t.done).length>=3)}</div>`}).join('');
  }else{
   const c=CTR72[impC72];
-  body=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.')+
+  body=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Срок идёт, только пока ты в своём городе: в поездке машина ждёт на таможне. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.')+
   m.offers[impC72].map(x=>{const z=vehicle54(x),gain=x.ref-x.total,taken=m.orders.some(o=>o.x.id===x.id);return `<div class="card imp72"><img alt="" src="${carPhoto55(x,0,480,320)}"><h2 style="margin:8px 0 2px">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км'+(x.spec?' · '+x.spec.eng+' л, '+x.spec.kpp:''))}
    ${bStats([fm(x.total),'Под ключ'],[fm(x.abroad),'Цена машины'])}
    ${c[4]>.1?'<p class="bnote" style="color:#ff9f0a;font-weight:700">⚠️ Риск прийти битой</p>':''}
@@ -9179,7 +9181,7 @@ plusActions.b_prep72=v=>{const [id,k]=v.split('|'),g=garage54(),x=g.stock.find(a
  const cost=k==='tyre'?rp(Math.max(16000,Math.min(90000,x.ref*.03))):P[3];if(S.money<cost||S.min+20>TMAX)return betaErr('Проверь деньги и время');
  addMoney(-cost,P[1].slice(2),'🧽');x.cost+=cost;x.ref+=Math.min(rp(x.ref*P[4]),cost*2);x.prep72[k]=1;S.min+=20;x.bid=x.ask=x.pct=0;betaDone(P[1].slice(2)+' — готово')};
 
-const _d72=day54;day54=function(){_d72.apply(this,arguments);try{stoDay72()}catch(e){}try{impDeliver72()}catch(e){}try{reqDay72()}catch(e){}};
+const _d72=day54;day54=function(){try{if(S.imp72&&(riding97||S.away84||(S.trip52&&!S.trip52.home)))for(const o of S.imp72.orders)if(!o.done){o.arrive++;o.held94=(o.held94||0)+1}}catch(e){}_d72.apply(this,arguments);try{stoDay72()}catch(e){}try{impDeliver72()}catch(e){}try{reqDay72()}catch(e){}};
 
 /* ===== авторынок: сборка экрана ===== */
 const _m72=market54;market54=function(){
