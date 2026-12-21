@@ -1973,7 +1973,7 @@ function tick(){
  if(sheetFn){if(!typing)drawSheet();$('sbT').textContent=hhmm(S.min)}else if(!typing)render();else $('sbT').textContent=hhmm(S.min);
 }
 function newDay(){
- CALD=null;pushDayHist();S.day++;S.min=540;if(iosGet(iosGet(S.site17,'job'),'until')<S.day){delete S.site17.job;toast('Срок сборки истёк','orders')}studioTick17();for(const s of S.sale){s.vh=s.vh||[];s.vh.push(0);if(s.vh.length>14)s.vh.shift()}
+ CALD=null;S.lastTravelPlay97=S.arrival97?.day===S.day?S.min-S.arrival97.min:1440;pushDayHist();S.day++;S.min=540;if(iosGet(iosGet(S.site17,'job'),'until')<S.day){delete S.site17.job;toast('Срок сборки истёк','orders')}studioTick17();for(const s of S.sale){s.vh=s.vh||[];s.vh.push(0);if(s.vh.length>14)s.vh.shift()}
  const old=S.mkt;S.mkt=cl(S.mkt*rnd(.97,1.035),.92,1.1);
  const ch=Math.round((S.mkt/old-1)*100);
  S.news=ch>=3?pick([`Курс вырос — техника подорожала на ${ch}%`,`Ажиотаж перед праздниками: цены +${ch}%`]):ch<=-3?pick([`Завезли партию с Китая — цены упали на ${-ch}%`,`Затишье на рынке, цены −${-ch}%`]):pick(['Рынок спокойный, цены стоят','Обычный день на барахолке','Новые объявления уже ждут']);
@@ -3390,7 +3390,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.1.11';
+const BUILD='5.1.12';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -3475,6 +3475,39 @@ const CITIES=[
  {k:'krd',n:'Краснодар',s:'Краснодар',km:1350,dd:3,f:.88},
  {k:'ekb',n:'Екатеринбург',s:'Екб',km:1790,dd:3,f:.86},
  {k:'nsk',n:'Новосибирск',s:'Новосиб',km:3300,dd:4,f:.83}];
+// Approximate intercity route lengths for game time, in km. Order follows CITIES.
+const railKm97=[[0],[710,0],[420,1130,0],[820,1530,400,0],[1070,1780,1260,1470,0],[1350,2060,1540,1750,280,0],[1790,2300,1370,970,2250,2530,0],[3300,3810,2880,2480,3760,4040,1510,0]];
+const cities97=['msk',...CITIES.map(c=>c.k)];
+let riding97=false;
+function route97(a,b){
+ const i=cities97.indexOf(a),j=cities97.indexOf(b);
+ if(i<0||j<0)throw Error('Unknown rail route');
+ const km=railKm97[Math.max(i,j)][Math.min(i,j)],mins=15*Math.ceil(km*4/65);
+ // The existing game clock runs from 06:00 to 05:59.
+ const days=Math.floor((S.min+mins-360)/1440),min=S.min+mins-days*1440;
+ return {km,mins,days,min,day:S.day+days}
+}
+function eta97(a,b){
+ const t=route97(a,b);
+ return t.km+' км · '+Math.floor(t.mins/60)+' ч'+(t.mins%60?' '+t.mins%60+' мин':'')+' · прибытие в '+hhmm(t.min)+' (день '+t.day+')'
+}
+function ride97(t){
+ if(!t.mins)return;
+ riding97=true;
+ try{
+  for(let n=0;n<t.days;n++)newDay();
+  S.min=t.min;S.arrival97={day:S.day,min:S.min};
+ }finally{riding97=false}
+}
+function canMove97(k){
+ if(onTrip52()||S.away84){betaErr('Сначала вернись из поездки');return false}
+ if(S.pass||sleeping416||travelling){betaErr('Сейчас уехать нельзя');return false}
+ if(k!==S.city72&&S.rents77?.[k]&&!own97(k)&&S.rents77[k]<=route97(S.city72||'msk',k).day){
+  betaErr('Аренда закончится в пути. Сначала продли её');return false
+ }
+ return true
+}
+function own97(k){return (S.flats77||[]).includes(k)}
 const CITYK={};for(const c of CITIES)CITYK[c.k]=c;
 const CITYPER=40;
 let city='msk';
@@ -5009,7 +5042,7 @@ const biz416=vBiz;vBiz=function(){return biz416().replace(/<\/div>\s*$/,clubPane
 const day416=newDay;newDay=function(){day416();const c=club416(),income=clubNet416(c);if(c.level&&income){c.total=(c.total||0)+income;c.lastIncome=income;addMoney(income,'Доход компьютерного клуба','🎮');save()}};
 const ask416=askSleep, sleep416=doSleep;let sleeping416=false;
 askSleep=function(){if(S.min<1200)return toast('Спать можно после 20:00','sleep');if(!sleeping416)ask416()};
-doSleep=function(){if(S.min<1200||sleeping416)return;sleeping416=true;sleep416();setTimeout(()=>{S.min=540;save();render();sleeping416=false},2700)};
+doSleep=function(){if(S.min<1200||sleeping416)return;sleeping416=true;sleep416();setTimeout(()=>{save();render();sleeping416=false},2700)};
 const lock416=vLock;vLock=function(){return lock416().replace('Нажми, чтобы открыть','Нажми или смахни вверх')};
 let lockY416=null;const el416=$('lock');el416.style.touchAction='none';el416.onclick=null;
 el416.addEventListener('pointerdown',e=>{lockY416=e.clientY;try{el416.setPointerCapture(e.pointerId)}catch{}});
@@ -5358,7 +5391,23 @@ const cars51=[
 CARS.push(...cars51.map(([n,p,sp,fuel,t,c,y,km,d],i)=>({k:'z51'+i,n,p:p*1000,sp,fuel,t,c,y,km:km+' 000',d,e:'🚗'})));
 CARS.sort((a,b)=>a.p-b.p);
 const car51=k=>CARS.find(v=>v.k===k);
-const buy51=z=>rp(z.p*(z.p>=5000000?.965:.94));
+const buy51=z=>z.p-Math.min(550000,rp(z.p*(z.p>=5000000?.016:.045)));
+const wait97=z=>z.p>=15000000?ri(4,8):z.p>=5000000?ri(2,5):ri(1,3);
+function price97(v){
+ const z=car51(v.k),cost=v.base97??v.cost;
+ return Math.min(cost+800000,v.pct===94?cost+rp((z.p-cost)*.3):v.pct===105?rp(z.p*1.05):z.p)
+}
+const upkeep97=(p,salon)=>Math.max(50,Math.min(salon?10000:4000,Math.round(p*(salon?.00035:.0002)/50)*50));
+function hold97(x,fee){
+ x.cost+=fee;x.fees97=(x.fees97||0)+fee;
+ addMoney(-fee,'Содержание · '+(car51(x.k)||vehicle54(x)).n,'🅿️')
+}
+function demand97(value,pct){
+ const rep=Math.min(100,Math.max(0,S.rep??50));
+ return (.55+.004*rep)*(value>=15000000?.64:value>=5000000?.8:1)*(pct>100?.72:pct<100?1.12:1)
+}
+function pauseCars97(){return riding97||S.arrival97?.day===S.day-1&&S.lastTravelPlay97<360}
+
 const salonCost=850000;
 function pricedSale(name,value,cost,ic){
  const profit=value-cost,tax=levy(profit);
@@ -5369,16 +5418,19 @@ function dealershipDay(){
  const d=S.sal51;if(!d)return;
  for(const v of [...d.stock]){
   const z=car51(v.k);
-  v.bid=0;
+  v.base97??=v.cost;v.ask=price97(v);v.bid=0;
+  hold97(v,upkeep97(z.p,true));
+  if(pauseCars97()){v.nextOffer=Math.max(S.day+1,(v.nextOffer||S.day)+1);continue}
   if(S.day<(v.nextOffer||0))continue;
-  v.nextOffer=S.day+(z.p>=5000000?ri(2,7):ri(1,3));
-  v.bid=rp(z.p*rnd(.91,1.06));
+  if(R()>demand97(z.p,v.pct)){v.nextOffer=S.day+1;continue}
+  v.nextOffer=S.day+wait97(z);
+  v.bid=rp(z.p*rnd(.975,1.015));
   if(v.bid>=v.ask){v.bid=v.ask;sell51(d,v)}
  }
 }
 function sell51(d,v){
  if(!d.stock.includes(v)||!v.bid)return;
- const z=car51(v.k),gain=pricedSale('Салон · '+z.n,v.bid,v.cost,'🚘');
+ v.bid=Math.min(v.bid,(v.base97??v.cost)+800000);const z=car51(v.k),gain=pricedSale('Салон · '+z.n,v.bid,v.cost,'🚘');
  d.stock=d.stock.filter(l=>l!==v);
  d.gain+=gain;d.count++;d.history.unshift([S.day,z.n,v.bid,gain]);d.history.length=Math.min(8,d.history.length);
  ev('Салон продал '+z.n+' · '+fm(gain)+' прибыли','beta')
@@ -5389,18 +5441,19 @@ function bOpts(act,opts,sel,prefix=''){
 let dealerTab='buy';
 function dealerView(){
  const d=S.sal51;
- if(!d)return `<div class="card bvehicle">${carSvg(car51('z5110'),135)}<h2>Салон на три места</h2>${bNote('Закупай машины оптом и назначай цену. Предложения приходят каждые 1–3 дня, на машины от 5 млн — каждые 2–7 дней. Цена может быть ниже закупки. Личный гараж хранится отдельно.')}${betaButton('dealerOpen','Открыть за '+fm(salonCost),'','',S.money<salonCost)}</div>${bLink('auto','Личный гараж','Купить машину для поездок')}`;
+ if(!d)return `<div class="card bvehicle">${carSvg(car51('z5110'),135)}<h2>Салон на три места</h2>${bNote('Закупай машины оптом и назначай цену. Спрос зависит от цены и репутации. На машины от 15 млн первое предложение возможно через 4–8 дней. За каждый день на витрине платишь за содержание. Личный гараж хранится отдельно.')}${betaButton('dealerOpen','Открыть за '+fm(salonCost),'','',S.money<salonCost)}</div>${bLink('auto','Личный гараж','Купить машину для поездок')}`;
  return `<div class="card"><b>${esc(d.name)}</b>${bStats([d.stock.length+' / '+d.cap,'На витрине'],[d.count,'Продано'],[fm(d.gain),'Прибыль с продаж'])}
+ ${bNote('Чем выше цена, тем дольше ждать. Репутация повышает спрос. Наценка до 800 000 ₽. В дороге продажи на паузе.')}
  ${d.cap===3?betaButton('expand','Добавить 3 места · 600 000 ₽','','s',S.money<600000):''}
  </div>${bOpts('dealerTab',[['buy','Закупки'],['shop','Витрина'],['log','История']],dealerTab)}
- ${dealerTab==='buy'?CARS.map(z=>`<div class="card bvehicle">${carSvg(z,112)}<b>${z.n}</b>${bNote('Рынок '+fm(z.p)+' · '+z.y+' г.')}${betaButton('supply',d.stock.length>=d.cap?'Витрина заполнена':'Закупить · '+fm(buy51(z)),z.k,'',d.stock.length>=d.cap||S.money<buy51(z))}</div>`).join(''):
+ ${dealerTab==='buy'?CARS.map(z=>`<div class="card bvehicle">${carSvg(z,112)}<b>${z.n}</b>${bNote('Рынок '+fm(z.p)+' · '+z.y+' г. · содержание '+fm(upkeep97(z.p,true))+'/день')}${betaButton('supply',d.stock.length>=d.cap?'Витрина заполнена':'Закупить · '+fm(buy51(z)),z.k,'',d.stock.length>=d.cap||S.money<buy51(z))}</div>`).join(''):
  dealerTab==='shop'?d.stock.map(v=>{
- const z=car51(v.k);
+ const z=car51(v.k);v={...v,ask:price97(v),bid:Math.min(v.bid||0,(v.base97??v.cost)+800000)};
  return `<div class="card bvehicle">${carSvg({...z,k:v.id},112)}<b>${z.n}</b>
- ${bStats([fm(v.cost),'Закупка'],[fm(v.ask),'Цена продажи'])}${bOpts('markup',[[94,'Быстро'],[100,'Рынок'],[105,'Дороже']],v.pct,v.id+'|')}
- ${v.bid?betaButton('acceptBid','Принять предложение · '+fm(v.bid),v.id,'g'):bNote('Следующий покупатель утром, день '+(v.nextOffer||S.day+1)+'.')}</div>`}).join('')||bNote('Витрина пуста. Закупи автомобиль у поставщика.'):
+ ${bStats([fm(v.cost),'С расходами'],[fm(v.ask),'Цена продажи'])}${bNote('Содержание '+fm(upkeep97(z.p,true))+'/день · потрачено '+fm(v.fees97||0))}${bOpts('markup',[[94,'Быстро'],[100,'Рынок'],[105,'Дороже']],v.pct,v.id+'|')}
+ ${v.bid?betaButton('acceptBid','Принять предложение · '+fm(v.bid),v.id,'g'):bNote('Предложения возможны с утра дня '+(v.nextOffer||S.day+1)+'.')}</div>`}).join('')||bNote('Витрина пуста. Закупи автомобиль у поставщика.'):
  d.history.map(([day,n,p,g])=>`<div class="bfeed"><b>${n} · ${fm(p)}</b>День ${day} · прибыль после налога ${fm(g)}</div>`).join('')||bNote('Здесь появятся сделки салона.')}
- ${dealerTab==='shop'?betaButton('day','До следующего утра','','s'):''}`
+ ${dealerTab==='shop'?bNote('Для новых предложений проведи 6 часов вне поезда после прибытия и ложись спать после 20:00.'):''}`
 }
 Object.assign(plusActions,{
  b_dealerOpen(){if(S.sal51||S.money<salonCost)return;
@@ -5408,9 +5461,9 @@ Object.assign(plusActions,{
  b_dealerTab(k){dealerTab=k;render(1)},
  b_expand(){const d=S.sal51;if(!d||d.cap!==3||S.money<600000)return;addMoney(-600000,'Расширение салона','🚘');d.cap=6;betaDone()},
  b_supply(k){const z=car51(k),d=S.sal51;if(!z||!d||d.stock.length>=d.cap||S.money<buy51(z))return;
-  const cost=buy51(z);addMoney(-cost,'Салон · '+z.n,'🚘');d.stock.unshift({id:uid(),k,cost,pct:100,ask:z.p,bid:0,nextOffer:S.day+(z.p>=5000000?ri(2,7):ri(1,3))});dealerTab='shop';betaDone('Машина на витрине',true)},
+  const cost=buy51(z);addMoney(-cost,'Салон · '+z.n,'🚘');d.stock.unshift({id:uid(),k,cost,base97:cost,pct:100,ask:z.p,bid:0,nextOffer:S.day+wait97(z)});dealerTab='shop';betaDone('Машина на витрине',true)},
  b_markup(arg){const [id,pct]=arg.split('|'),v=S.sal51?.stock.find(x=>x.id===id);
-  if(!v||![94,100,105].includes(+pct))return;v.pct=+pct;v.ask=rp(car51(v.k).p*v.pct/100);betaDone()},
+  if(!v||![94,100,105].includes(+pct))return;v.pct=+pct;v.ask=price97(v);betaDone()},
  b_acceptBid(id){const d=S.sal51,v=d?.stock.find(x=>x.id===id);if(!v||!v.bid)return;sell51(d,v);betaDone('Машина продана')}
 });
 /* Phone studio. A prototype can be assembled by hand, or a batch sold at retail. */
@@ -6061,7 +6114,7 @@ function railAction(x){
   return betaButton('nav','Вернуться через вокзал','rail','s')
  }
  const c=CITIES.find(c=>c.n===x.city);
- return c?`<div class="tripbox52"><b>За товаром и обратно</b>${bNote('Один игровой день, без аренды. Можно проверить товар и отказаться от покупки.')}${betaButton('railAsk','Поезд туда и обратно · '+fm(railFare(c)),c.k+'|'+x.id,'g')}${betaButton('rentCity','Снять жильё для нескольких встреч',c.k,'s')}</div>`:''
+ return c?`<div class="tripbox52"><b>За товаром и обратно</b>${bNote(eta97('msk',c.k)+' в одну сторону. Без аренды.')}${betaButton('railAsk','Поезд туда и обратно · '+fm(railFare(c)),c.k+'|'+x.id,'g')}${betaButton('rentCity','Снять жильё для нескольких встреч',c.k,'s')}</div>`:''
 }
 const railCityBar=cityBar;
 cityBar=function(){
@@ -6087,7 +6140,7 @@ function railView(){
  <svg viewBox="0 0 100 90"><path d="M5 89L34 54h32l29 35M17 81h66M22 73h56" stroke="#90dbc9" stroke-width="4" fill="none"/><rect x="19" y="3" width="62" height="65" rx="14" fill="#e1fff5"/><rect x="23" y="16" width="54" height="27" rx="5" fill="#124650"/><path d="M50 16v26M30 33l12-12M59 33l12-12" stroke="#99e2dd" stroke-width="2"/><rect x="41" y="8" width="18" height="4" rx="2" fill="#29ad98"/><path d="M19 48h62v6c0 20-62 20-62 0" fill="#13a593"/><circle cx="31" cy="55" r="4" fill="#fff"/><circle cx="69" cy="55" r="4" fill="#fff"/></svg></div>
  ${ct?stayPanel52():`<div class="card"><b>За одной покупкой</b>${bNote('Выбери объявление из другого города и нажми «Поезд туда и обратно». Платишь только за дорогу.')}${betaButton('regional','Найти товар в другом городе','','s')}</div>
  <h2>Поездка с проживанием</h2>${bNote('Сними квартиру, чтобы осмотреть несколько товаров. Цена поезда указана за оба билета.')}
- ${CITIES.map(c=>`<div class="card"><div class="row sb2"><b>${c.n}</b><span class="bmoney">${fm(railFare(c))}</span></div><div class="brail">${c.km} км · туда и обратно</div>${betaButton('rentCity','Квартиры от '+fm(rentPrices52[c.k])+' в сутки',c.k,'s')}</div>`).join('')}`}`
+ ${CITIES.map(c=>`<div class="card"><div class="row sb2"><b>${c.n}</b><span class="bmoney">${fm(railFare(c))}</span></div><div class="brail">${eta97('msk',c.k)} · билет в обе стороны</div>${betaButton('rentCity','Квартиры от '+fm(rentPrices52[c.k])+' в сутки',c.k,'s')}</div>`).join('')}`}`
 }
 function rentView52(){
  const t=onTrip52(),k=t?.city||rentCity52,c=CITYK[k];
@@ -6099,7 +6152,7 @@ function rentView52(){
  <div class="card">${ext?'':flatArt52(idx)}<b>${f[0]} · ${f[4]}</b>${bNote(f[3]+' · '+f[2]+' мин до продавца')}
  ${bOpts('rentDays',[[1,'Сутки'],[3,'3 дня −10%'],[7,'7 дней −20%']],d)}
  ${bStats([fm(rate),'Жильё'],[fare?fm(fare):'Оплачен','Поезд'],[fm(rate+fare),'Итого'])}
- ${bNote((t?'':'Прибытие утром в день '+(S.day+1)+'. ')+'Выезд в день '+((ext?t.until:t?S.day:S.day+1)+d)+'. Без автопродления.')}
+ ${bNote((t?'':eta97('msk',k)+'. ')+'Выезд в день '+((ext?t.until:t?S.day:route97('msk',k).day)+d)+'. Без автопродления.')}
  ${betaButton('bookFlat',S.money<rate+fare?'Не хватает '+fm(rate+fare-S.money):(ext?'Продлить':t?'Заселиться':'Забронировать и поехать')+' · '+fm(rate+fare),k,'',S.money<rate+fare)}
  </div>${t?'':betaButton('findCity','Съездить за одной покупкой без аренды',k,'s')}`
 }
@@ -6114,14 +6167,14 @@ function askTrip52(k,id,flat,days){
  if(ext&&t.flat!==flat)return;
  const fare=from?0:railFare(to),rent=back||x?0:rentPrice52(k,flat,days),cost=fare+rent;
  const quote=booking52={nonce:uid(),k,id,flat,days,ext:!!ext,day:S.day,origin:S.visit,back,fare,rent,cost};
- const title=back?from.n+' — Москва':from?(ext?'Продлить аренду':'Остаться в городе'):'Москва — '+to.n;
+ const title=back?from.n+' — '+(CITYK[S.city72]?.n||'Москва'):from?(ext?'Продлить аренду':'Остаться в городе'):'Москва — '+to.n;
  openSheet(()=>{
   const price=x?(x.deal||x.ask):0,need=cost+price-S.money;
   return `<h2>${title}</h2>
    ${x?`<div class="card"><b>${esc(x.it.m)}</b>${bNote('Цена продавца '+fm(price)+'. Оплатишь на месте, если товар подойдёт.')}<b>Поезд · ${fm(fare)}</b>${bNote('Жильё не требуется. После покупки или отказа ты вернёшься домой. Стоимость билета не возвращается.')}</div>`:''}
    ${rent?`<div class="card"><b>${flats52[flat][0]} · ${dayText52(days)}</b>${bStats([fm(rent),'Аренда'],[fare?fm(fare):'Оплачен','Оба билета'])}${bNote('Аренда оплачивается сразу. При раннем выезде остаток не возвращается.')}</div>`:''}
-   ${back?bNote(t.target?'Поезд отправится сразу. Покупка не обязательна.':'Завтра утром ты будешь дома. Остаток аренды не возвращается.'):''}
-   ${!from||back&&!t.target?bNote('Пройдёт игровой день. Обновятся объявления и ежедневные платежи. Проверь назначенные встречи.'):''}
+   ${back?bNote(t.target?'Поезд отправится сразу. Покупка не обязательна.':'Остаток аренды не возвращается.'):''}
+   ${!from||back?bNote((back?eta97(S.visit,S.city72||'msk'):eta97('msk',k))+'. Проверь назначенные встречи. В пути ежедневные расходы сохраняются.'):''}
    ${need>0&&!back?bNote('Не хватает '+fm(need)+(price?' на билет и покупку.':' для бронирования.')):''}
    ${betaButton('railGo',back?'Вернуться бесплатно':(ext?'Продлить':from?'Заселиться':'Поехать')+' · '+fm(cost),quote.nonce,'',need>0&&!back)}
    ${betaButton('close','Отмена','','s')}`
@@ -6144,8 +6197,7 @@ function noticeReturn52(t){
 function returnNow52(){
  const t=clearTrip52();if(!t)return;
  if(sheetFn)closeSheet();
- if(!t.target)newDay();
- else S.min=Math.min(S.min+90,TMAX);
+ ride97(route97(t.city,S.city72||'msk'));
  save();betaGo('market');railRide(CITYK[t.city].n,'Москва')
 }
 function travel52(qt){
@@ -6159,11 +6211,11 @@ function travel52(qt){
  if(ext){t.until+=days;delete t.legacy;rentDays52=1;return betaDone('Аренда до утра '+t.until+'-го дня',true)}
  if(!t)for(const y of S.market)y.here=0;
  S.visit=city=k;
- const arrival=S.day+(t?0:1);
+ const journey=t?null:route97(S.city72||'msk',k),arrival=t?S.day:journey.day;
  S.trip52={city:k,flat,target:id||null,until:arrival+(x?1:days),fare:t?.fare||fare};
- if(!t)newDay();
+ if(!t)ride97(journey);
  if(x){
-  x.here=1;x.area=x.city+' · вокзал';x.chat=1;x.tc=fare;S.min+=20;
+  x.here=1;x.area=x.city+' · вокзал';x.chat=1;x.tc=fare;S.min=Math.min(S.min+20,TMAX);
   x.talk.push({f:2,t:'Встреча у вокзала · билет туда и обратно '+fm(fare)})
  }
  save();betaGo('market');
@@ -6493,9 +6545,12 @@ function day54(){
  delete S.job54;carPick54='';
  if(!S.cars54)return;
  for(const x of garage54().stock){
-  x.bid=0;if(!x.ask)continue;
+  x.bid=0;hold97(x,upkeep97(x.ref,false));
+  if(!x.ask||pauseCars97())continue;
+  x.published=(x.published||0)+1;
+  if((x.ref>=15000000&&x.published<3)||(x.ref>=5000000&&x.published<2)||R()>demand97(x.ref,x.pct))continue;
   const offer=rp(retail54(x)*rnd(.89,1.065));
-  x.bid=Math.min(offer,x.ask);x.published++;
+  x.bid=Math.min(offer,x.ask);
   ev(vehicle54(x).n+' · покупатель предлагает '+fm(x.bid),'cars54')
  }
 }
@@ -6507,7 +6562,7 @@ function market54(){
  const tabs=bOpts('carTab54',[['lots','Объявления'],['garage','Гараж '+g.stock.length+'/'+gcap71()],['history','Сделки']],carTab54);
  if(carTab54==='history')return tabs+`<h2>Итог · ${fm(g.net)}</h2>`+(g.history.map(x=>`<div class="card"><b>${x.n}</b> · День ${x.day}${bStats([fm(x.cost),'Вложено'],[fm(x.bid),'Продажа'],[fm(x.net),'Чистыми'])}${bNote('Налог '+fm(x.tax))}</div>`).join('')||bNote('Здесь появятся проданные автомобили.'));
  const x=list.find(z=>z.id===carPick54);
- if(!x)return hero+tabs+bNote(own?'Машины на перепродажу. Предложения покупателей поступают утром.':'Новые объявления каждое утро. Продавцы могут скрывать дефекты.')+(list.map(v=>`<button class="lot54" data-plus="b_carView54" data-key="${v.id}"><span>${carArt54(v)}</span><div><b>${vehicle54(v).n}</b><small>${v.year} г. · ${v.km.toLocaleString('ru-RU')} км</small><strong>${own?(v.bid?'Предложили '+fm(v.bid):v.ask?'В продаже · '+fm(v.ask):'Вложено '+fm(v.cost)):fm(v.price)}</strong></div></button>`).join('')||bNote('Здесь пока нет машин.'));
+ if(!x)return hero+tabs+bNote(own?'Спрос зависит от цены и репутации. За содержание машины в гараже списывается до 4 000 ₽ в день.':'Новые объявления каждое утро. Продавцы могут скрывать дефекты.')+(list.map(v=>`<button class="lot54" data-plus="b_carView54" data-key="${v.id}"><span>${carArt54(v)}</span><div><b>${vehicle54(v).n}</b><small>${v.year} г. · ${v.km.toLocaleString('ru-RU')} км</small><strong>${own?(v.bid?'Предложили '+fm(v.bid):v.ask?'В продаже · '+fm(v.ask):'Вложено '+fm(v.cost)):fm(v.price)}</strong></div></button>`).join('')||bNote('Здесь пока нет машин.'));
  const report=x.faults.filter(f=>own||x.checked||f.known);
  const info=`<div class="card bvehicle">${carArt54(x)}<h2>${vehicle54(x).n}</h2>${bNote(x.year+' г. · '+x.km.toLocaleString('ru-RU')+' км · Владельцев '+x.owner)}${bStats([fm(x.ref),'В хорошем состоянии'],[fm(own?x.cost:x.price),own?'Вложено':'Цена продавца'])}
  <h2>${own||x.checked?'Диагностика':'Со слов владельца'}</h2>${report.map(f=>`<div class="fault54">${faults54[f.id][0]}${own?betaButton('carAct54','Починить · '+fm(f.cost),x.id+'|fix|'+f.id,'s',S.money<f.cost):' · '+fm(f.cost)}</div>`).join('')||bNote(own||x.checked?'Неисправностей нет':'Проблем не указано')}
@@ -6521,7 +6576,7 @@ function market54(){
  btn('quick','Быстрый выкуп · '+fm(quick96(x)))+
  `<h2>Выставить на продажу</h2>${bOpts('carAct54',[[92,'Быстрее'],[100,'По рынку'],[109,'Дороже']],x.pct,x.id+'|list|')}`+
  (x.ask?bNote('Объявление · '+fm(x.ask)+' · Дней в продаже '+x.published):'')+
- (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Загляни завтра за предложением.'):'')+'</div>'
+ (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Чем ниже цена, тем больше шанс получить предложение.'):'')+'</div>'
 }
 function sell54(g,x,value){
  if(!g.stock.includes(x)||!Number.isFinite(value)||value<=0)return;
@@ -7371,7 +7426,7 @@ market54=function(){
  const x=list.find(z=>z.id===carPick54);
  if(!x){let l=list;if(!own){l=l.filter(v=>okPrice55(v,carF55.price)&&(carF55.body==='all'||(BODY55[vehicle54(v).t]||'')===carF55.body));
    l=l.slice().sort((a,b)=>carF55.sort==='cheap'?a.price-b.price:carF55.sort==='exp'?b.price-a.price:carF55.sort==='new'?b.year-a.year:(a.price/a.ref)-(b.price/b.ref))}
-  return hero+tabs+(own?bNote('Машины на перепродажу. Предложения покупателей поступают утром.'):chips55('price',PRF55)+chips55('body',[['all','Любой кузов'],['Седан','Седан'],['Хэтчбек','Хэтчбек'],['Внедорожник','Внедорожник'],['Купе','Купе']])+chips55('sort',[['cheap','Дешевле'],['exp','Дороже'],['new','Новее'],['deal','Ниже рынка']])+`<div class="cnt55">${l.length} объявлений · новые каждое утро</div>`)+
+  return hero+tabs+(own?bNote('Спрос зависит от цены и репутации. За содержание машины в гараже списывается до 4 000 ₽ в день.'):chips55('price',PRF55)+chips55('body',[['all','Любой кузов'],['Седан','Седан'],['Хэтчбек','Хэтчбек'],['Внедорожник','Внедорожник'],['Купе','Купе']])+chips55('sort',[['cheap','Дешевле'],['exp','Дороже'],['new','Новее'],['deal','Ниже рынка']])+`<div class="cnt55">${l.length} объявлений · новые каждое утро</div>`)+
   `<div class="grid55">${l.map(v=>card55(v,own)).join('')}</div>`+(l.length?'':bNote(own?'В гараже пусто — купи машину на вкладке «Объявления».':'Под фильтр ничего не нашлось.'))}
  const z=vehicle54(x),ph=[0,1,2].concat(x.faults.some(f=>f.known||x.checked||own)?[3]:[]);
  const report=x.faults.filter(f=>own||x.checked||f.known);
@@ -7379,6 +7434,7 @@ market54=function(){
  const rows=[['Год выпуска',x.year],['Пробег',x.km.toLocaleString('ru-RU')+' км'],['Кузов',BODY55[z.t]||'—'],['Цвет',COLN55[x.col]||'серый'],['Двигатель',x.spec?x.spec.eng+' л / '+x.spec.hp+' л.с. / '+x.spec.fuel:'—'],['Коробка',x.spec?x.spec.kpp:'—'],['Привод',x.spec?x.spec.drv:'—'],['Руль','Левый'],['Владельцев по ПТС',x.owner],['ПТС',vin?(x.dup?'Дубликат':'Оригинал'):'со слов: оригинал']];
  const info=`<div class="gal55">${ph.map(i=>`<img alt="" src="${carPhoto55(x,i)}">`).join('')}</div><div class="phc55">${ph.length} фото · листай</div>
  <div class="card"><div class="pr55">${fm(own?x.cost:x.price)}</div><h2 style="margin:2px 0">${esc(z.n)}, ${x.year}</h2>${bNote((x.dist||'Москва')+' · '+(x.seller||'Частник')+(x.urgent?' · срочная продажа':''))}
+ ${bNote('Содержание '+fm(upkeep97(x.ref,false))+'/день'+(own?' · потрачено '+fm(x.fees97||0):''))}
  ${bStats([fm(x.ref),'Средняя цена на рынке'],[fm(own||x.checked||vin?retail54(x):Math.max(5000,rp(x.ref-x.faults.filter(f=>f.known).reduce((p,d)=>p+(d.base??d.cost)*1.35,0)))),own||x.checked||vin?'Оценка с проверкой':'Оценка по объявлению'])}
  <div class="tbl55">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  ${own?'':`<p class="sub" style="line-height:1.5;margin:10px 0 0">${desc55(x,z)}</p>`}</div>
@@ -7391,7 +7447,7 @@ market54=function(){
  const margin=x.bid-x.cost;
  return nav+info+`<div class="card">`+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+btn('quick','Быстрый выкуп · '+fm(quick96(x)))+
  `<h2>Выставить на продажу</h2>${bOpts('carAct54',[[92,'Быстрее'],[100,'По рынку'],[109,'Дороже']],x.pct,x.id+'|list|')}`+(x.ask?bNote('Объявление · '+fm(x.ask)+' · Дней в продаже '+x.published):'')+
- (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Загляни завтра за предложением.'):'')+'</div>'};
+ (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Чем ниже цена, тем больше шанс получить предложение.'):'')+'</div>'};
 function desc55(x,z){const r=mb32(x.seed||1),k=x.faults.filter(f=>f.known);const a=[pick(['Продаю','Продам','Срочно продаю','Продаётся'])+' '+z.n+'.',x.owner===1?' Один хозяин, ':' ',pick(['обслуживалась у официалов','масло менял вовремя','зимой в гараже','вложений не требует','в такси не работала','резина зима+лето']),'.'];
  if(k.length)a.push(' Из минусов: '+k.map(f=>faults54[f.id][0].toLowerCase()).join(', ')+'.');if(x.urgent)a.push(' Нужны деньги, отдам быстро.');if(x.discount>6)a.push(' Торг у капота.');return a.join('')}
 Object.assign(plusActions,{
@@ -9225,6 +9281,7 @@ const DESC75={msk:['🏙','Больше всего объявлений и по�
 const home75=()=>S&&S.city72&&S.city72!=='msk'&&CITYK[S.city72]?S.city72:'';
 function setHome75(){const k=home75();if(!k)return;if(S.visit&&S.visit!==k&&S.trip52&&!S.trip52.home)return;
  S.visit=k;city=k;S.trip52={city:k,flat:0,target:null,until:1e12,home:1};fillHome75()}
+plusActions._home97=()=>{if(home75())setHome75();here76()};
 function fillHome75(){const k=home75();if(!k)return;const ct=CITYK[k];let n=S.market.filter(x=>x.city===ct.n).length;while(n<HOMEPER75){S.market.push(genCity(ct));n++}}
 /* поездки: по окончании возвращаемся домой, а не в Москву */
 const _ct75=clearTrip52;clearTrip52=function(){const r=_ct75.apply(this,arguments);if(r&&home75())setHome75();try{here76()}catch(e){}return r};
@@ -9259,25 +9316,27 @@ const homeK77=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
 const own77=k=>(S.flats77||[]).includes(k);
 const rentOk77=k=>!!(S.rents77&&S.rents77[k]>S.day);
 function moveTo77(k){
+ const t=route97(homeK77(),k);
  if(S.trip52&&!S.trip52.home){delete S.trip52;delete S.visit}
  if(S.trip52&&S.trip52.home){delete S.trip52;delete S.visit}
  S.city72=k;city='msk';
  if(k!=='msk')setHome75();
  try{here76()}catch(e){}
- newDay();
+ ride97(t);here76();
  const msg='Ты переехал: теперь живёшь в '+(k==='msk'?'Москве':cname77(k))+'.';
  S.newsLog.unshift({d:S.day,t:msg});ev(msg,'home52');
 }
 function moveView77(){const cur=homeK77();
- return `<h2>Переезд</h2>${bNote('Сменить город, где живёшь, без сброса прогресса. Деньги, склад и машины переедут с тобой. Переезд занимает день.')}
+ return `<h2>Переезд</h2>${bNote('Сменить город, где живёшь, без сброса прогресса. Деньги, склад и машины переедут с тобой. Время в пути зависит от расстояния.')}
  ${['msk',...CITIES.map(c=>c.k)].map(k=>{const [m,buy]=MV77[k],year=m*12,here=k===cur,own=own77(k),rent=rentOk77(k);
   const st=!here&&rentOk77(k)&&!own?'Аренда до дня '+S.rents77[k]:here?(own?'Ты здесь живёшь · своя квартира':rent?'Ты здесь живёшь · аренда до дня '+S.rents77[k]:'Ты здесь живёшь'):own?'Своя квартира':'';
   return `<div class="card mv77"><div class="row sb2"><b>${cname77(k)}</b>${st?`<span class="sub">${st}</span>`:''}</div>
+  ${here?'':bNote(eta97(cur,k))}
   ${here&&!own?betaButton('mv77',(rent?'Продлить аренду на год':'Снять на год')+' · '+fm(year),'rent|'+k,'s',S.money<year)+betaButton('mv77','Купить квартиру · '+fm(buy),'buy|'+k,'s',S.money<buy):''}
   ${!here&&(own||rentOk77(k))?betaButton('mv77',own?'Переехать в свою квартиру':'Переехать (аренда оплачена)','go|'+k,''):''}
   ${!here&&!own&&!rentOk77(k)?bStats([fm(m),'Аренда в месяц'],[fm(buy),'Квартира'])+`<div class="bpair">${betaButton('mv77','Снять на год · '+fm(year),'rent|'+k,'s',S.money<year)}${betaButton('mv77','Купить',' buy|'+k,'',S.money<buy)}</div>`:''}
   ${own&&!here?betaButton('mv77','Продать квартиру · '+fm(rp(buy*.9)),'sell|'+k,'s'):''}</div>`}).join('')}`}
-plusActions.b_mv77=v=>{const [a,k]=String(v).trim().split('|');if(!MV77[k])return;const [m,buy]=MV77[k],year=m*12,cur=homeK77();
+plusActions.b_mv77=v=>{const [a,k]=String(v).trim().split('|');if(!MV77[k]||a!=='sell'&&k!==homeK77()&&(onTrip52()||S.away84||a==='go'&&!canMove97(k)))return;const [m,buy]=MV77[k],year=m*12,cur=homeK77();
  if(a==='rent'){if(S.money<year)return;addMoney(-year,'Аренда на год · '+cname77(k),'🏠');S.rents77=S.rents77||{};const base=rentOk77(k)?S.rents77[k]:S.day;S.rents77[k]=base+365;if(k!==cur)moveTo77(k);return betaDone(k===cur?'Аренда продлена до дня '+S.rents77[k]:'Переезд! Аренда до дня '+S.rents77[k],true)}
  if(a==='buy'){if(S.money<buy||own77(k))return;addMoney(-buy,'Квартира · '+cname77(k),'🏠');S.flats77=(S.flats77||[]).concat(k);if(S.rents77)delete S.rents77[k];if(k!==cur)moveTo77(k);return betaDone('Квартира твоя! Живёшь в городе '+cname77(k)+' 🏠',true)}
  if(a==='go'){if(!(own77(k)||rentOk77(k))||k===cur)return;moveTo77(k);return betaDone('Переезд завершён',true)}
@@ -9421,6 +9480,7 @@ function realty78(){const home=homeK77();if(!fc78)fc78=home;const k=fc78,cn=cnam
  const mine=myFlat78();
  let h=`<div class="chips55 cty78">${['msk',...CITIES.map(c=>c.k)].map(c=>`<button class="${c===k?'on':''}" data-plus="b_fcity78" data-key="${c}">${c==='msk'?'Москва':CITYK[c].s}${c===home?' 🏠':''}</button>`).join('')}</div>`;
  if(mine.length)h+=`<div class="my78">${mine.map(m=>{const i=m.info;return `<div class="card myc78">${i?`<img alt="" src="${flatPhoto78(i,1,360,240)}">`:''}<div><b>${m.own?'Своя квартира':'Аренда до дня '+S.rents77[m.k]} · ${cname77(m.k)}</b><small>${i?esc(title78(i))+' · '+esc(i.st):''}</small>
+   ${m.k!==home?bNote(eta97(home,m.k)):''}
    <div class="row" style="gap:6px;margin-top:6px">${m.k!==home?betaButton('my78','Переехать','go|'+m.k,'s'):'<span class="sub">Ты здесь живёшь</span>'}${m.own&&m.k!==home?betaButton('my78','Продать · '+fm(rp((i?i.paid:MV77[m.k][1])*.9)),'sell|'+m.k,'s'):''}${m.rent&&!m.own?betaButton('my78','Продлить · '+fm(((i&&i.price)||MV77[m.k][0])*12),'ext|'+m.k,'s',S.money<((i&&i.price)||MV77[m.k][0])*12):''}</div></div></div>`}).join('')}</div>`;
  h+=`<div class="srch72"><label><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="fq78" type="search" autocomplete="off" placeholder="Улица, район, ремонт" value="${esc(fq78)}">${fq78?'<button data-plus="b_fq78" aria-label="Очистить">✕</button>':''}</label><button class="fb72 ${fv78==='map'?'on':''}" data-plus="b_fv78" aria-label="Карта">${fv78==='map'?'☰':'🗺'}</button></div>
  ${bOpts('fm78',[['rent','Снять на год'],['sale','Купить']],fm78)}
@@ -9444,8 +9504,8 @@ function detail78(x){const home=homeK77(),k=x.k,year=x.price*12,cost=x.sale?x.pr
  ${x.sale?'':bStats([fm(x.price),'В месяц'],[fm(year),'За год сразу'])}
  <div class="tbl55">${rows.map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div><p class="sub" style="line-height:1.5;margin:10px 0 0">${desc78(x)}</p></div>
  <div class="card"><h2>На карте</h2>${map78(k,[x],x.id,13)}</div>
- <div class="card">${btn}${k!==home?bNote('Переезд займёт день. Деньги, склад и машины переедут с тобой.'):''}</div>`}
-function take78(x){const k=x.k,home=homeK77();S.flatInfo77=S.flatInfo77||{};
+ <div class="card">${btn}${k!==home?bNote(eta97(home,k)):''}</div>`}
+function take78(x){const k=x.k,home=homeK77();if(k!==home&&(S.away84||onTrip52()))return betaErr('Сначала вернись домой');S.flatInfo77=S.flatInfo77||{};
  if(x.sale){if(own77(k)||S.money<x.price)return;addMoney(-x.price,'Квартира · '+cname77(k),'🏠');S.flats77=(S.flats77||[]).concat(k);if(S.rents77)delete S.rents77[k];S.flatInfo77[k]={...x,paid:x.price}}
  else{const y=x.price*12;if(S.money<y)return;addMoney(-y,'Аренда на год · '+cname77(k),'🏠');S.rents77=S.rents77||{};const base=rentOk77(k)?S.rents77[k]:S.day;S.rents77[k]=base+365;if(!own77(k))S.flatInfo77[k]={...x}}
  fp78='';if(k!==home)moveTo77(k);betaDone(x.sale?'Квартира твоя! 🏠':'Договор аренды подписан до дня '+S.rents77[k]+' 🏠',true)}
@@ -9455,7 +9515,7 @@ Object.assign(plusActions,{
  b_flat78(id){fp78=id;render(1)},b_fback78(){fp78='';render(1)},b_fq78(){fq78='';render()},
  b_take78(id){const x=flats78(fc78||homeK77()).find(z=>z.id===id);if(x&&!taken78(id))take78(x)},
  b_my78(v){const [a,k]=v.split('|'),i=(S.flatInfo77||{})[k],home=homeK77();
-  if(a==='go'&&k!==home&&(own77(k)||rentOk77(k))){moveTo77(k);return betaDone('Переезд завершён 🏠',true)}
+  if(a==='go'&&k!==home&&(own77(k)||rentOk77(k))&&canMove97(k)){moveTo77(k);return betaDone('Переезд завершён 🏠',true)}
   if(a==='sell'&&own77(k)&&k!==home){const p=rp(((i&&i.paid)||MV77[k][1])*.9);S.flats77=S.flats77.filter(z=>z!==k);if(S.flatInfo77)delete S.flatInfo77[k];addMoney(p,'Продажа квартиры · '+cname77(k),'🏠');return betaDone('Квартира продана за '+fm(p))}
   if(a==='ext'&&rentOk77(k)){const y=((i&&i.price)||MV77[k][0])*12;if(S.money<y)return;addMoney(-y,'Продление аренды · '+cname77(k),'🏠');S.rents77[k]+=365;return betaDone('Аренда продлена до дня '+S.rents77[k])}}
 });
@@ -9537,7 +9597,7 @@ const _tr82=trips;trips=function(x){let o=_tr82(x);const d=drv82();
 const tabs72=()=>{const g=garage54();return `<div class="chips55 ctab72">${[['lots','Объявления'],['auction','Аукцион битых'],['import','Автоимпорт ↗'],['garage','Гараж '+g.stock.length+'/'+gcap71()],['sto','Моё СТО'],['history','Сделки']].map(([k,n])=>`<button class="${carTab54===k?'on':''}" data-plus="b_carTab72" data-key="${k}">${n}</button>`).join('')}</div>`};
 const st82=x=>{const n=x.faults.length,fix=x.faults.reduce((s,f)=>s+f.cost,0);
  if(x.bid)return {c:'g',t:'Покупатель предлагает '+fm(x.bid),step:3};
- if(x.ask)return {c:'b',t:'В продаже за '+fm(x.ask)+' · ждём покупателя утром',step:3};
+ if(x.ask)return {c:'b',t:'В продаже за '+fm(x.ask)+' · ищем покупателя',step:3};
  if(n)return {c:'o',t:'Нужен ремонт: '+n+' '+(n===1?'поломка':n<5?'поломки':'поломок')+' · ≈'+fm(fix),step:1};
  return {c:'g',t:'Готова к продаже · выставь объявление',step:2}};
 const steps82=x=>{const s=st82(x).step,pp=x.prep72&&Object.keys(x.prep72).length;
@@ -9551,7 +9611,7 @@ function garage82(){const g=garage54(),cap=gcap71(),n=g.stock.length,sum=g.stock
  const own=CARS.filter(z=>(S.cars||[]).includes(z.k));
  let h=`<div class="card gs82"><div class="row sb2"><b>Места в гараже</b><b>${n} из ${cap}</b></div><div class="sl82">${Array.from({length:cap},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
  ${bStats([fm(sum),'Вложено в машины'],[String(bids),bids===1?'Предложение':'Предложений'])}
- ${bNote('Как заработать: купи машину → почини → выставь на продажу → утром придёт предложение покупателя.'+(S.sto72?'':' Больше мест даёт своё СТО.'))}</div>`;
+ ${bNote('Содержание до 4 000 ₽ в день за машину. Покупатель может не прийти. Дорогие авто продаются дольше. В дороге спрос на паузе.'+(S.sto72?'':' Больше мест даёт своё СТО.'))}</div>`;
  h+=g.stock.map(card82).join('');
  if(n<cap)h+=`<button class="ge82" data-plus="b_carTab72" data-key="lots"><b>＋ Свободное место</b><small>Купи машину в «Объявлениях» или на аукционе</small></button>`;
  if(own.length)h+=`<h2 style="margin:16px 2px 8px">Личные машины</h2>`+own.map(z=>`<div class="card gp82"><div class="row sb2"><b>${esc(z.n)}</b><span class="sub">${S.car===z.k&&!drv82()?'🚗 ездишь на ней':''}</span></div><div class="gb82"><button class="btn s" data-plus="b_drOld82" data-key="${z.k}">Ездить</button><button class="btn s" data-a="quote18" data-v="${z.k}">Продать</button></div></div>`).join('');
@@ -9562,7 +9622,7 @@ const _m82=market54;market54=function(){
  try{stoPrice72()}catch(e){}
  if(!carPick54)return tabs72()+garage82();
  const g=garage54(),x=g.stock.find(a=>a.id===carPick54);let h=_m82();
- if(x){const s=st82(x);const top=`<div class="card nx82">${steps82(x)}<i class="sb82 ${s.c}">${s.t}</i>${bNote(s.step===1?'Почини поломки ниже — каждая занимает час. Свои СТО чинят дешевле.':s.step===2?'Сделай предпродажку, если хочешь подороже, и выставь объявление внизу.':x.bid?'Жми «Продать» внизу или подожди ещё день — цена может вырасти.':'Покупатели пишут по утрам. Ложись спать, чтобы наступило утро.')}</div>`;
+ if(x){const s=st82(x);const top=`<div class="card nx82">${steps82(x)}<i class="sb82 ${s.c}">${s.t}</i>${bNote(s.step===1?'Почини поломки ниже — каждая занимает час. Свои СТО чинят дешевле.':s.step===2?'Сделай предпродажку, если хочешь подороже, и выставь объявление внизу.':x.bid?'Жми «Продать» внизу или подожди ещё день — цена может вырасти.':'Высокая цена снижает спрос. Хорошая репутация помогает продать быстрее.')}</div>`;
   h=h.replace(/(<div class="gal55">)/,top+'$1')}
  return h};
 
@@ -9605,20 +9665,20 @@ const PERM83=1e9;
 function start83(){if(!S||!S.city72)return;if(!S.start83){const h=home83(),R=S.rents77||{};S.start83=(R[h]>S.day||own83(h))?'msk':h}
  S.rents77=S.rents77||{};if(!own83(S.start83)&&!(S.rents77[S.start83]>=PERM83))S.rents77[S.start83]=PERM83}
 const rent83=k=>S.rents77&&S.rents77[k]>S.day?S.rents77[k]:0;
-const fare83=(a,b)=>{const c1=CITYK[a],c2=CITYK[b];const km=Math.max(c1?c1.km:0,c2?c2.km:0,300);return rp((650+1.6*km)/2)};
+const fare83=(a,b)=>{const km=route97(a,b).km;return rp((650+1.6*km)/2)};
 let mvo83='';
 function moveList83(){start83();const cur=home83();
- return `<h2 style="margin:16px 2px 8px">Переехать в другой город</h2>${bNote('Деньги, склад, гараж и прогресс переезжают с тобой. Дорога занимает день.')}`+
+ return `<h2 style="margin:16px 2px 8px">Переехать в другой город</h2>${bNote('Деньги, склад, гараж и прогресс переезжают с тобой. Поезд идёт в среднем 65 км/ч. В пути расходы сохраняются. Чтобы снова получать предложения на авто, проведи после прибытия 6 игровых часов вне поезда до сна.')}`+
  ['msk',...CITIES.map(c=>c.k)].filter(k=>k!==cur).map(k=>{const [m]=MV83[k],free=own83(k)||rent83(k),f=fare83(cur,k),open=mvo83===k;
   const st=own83(k)?'Своя квартира':k===S.start83?'Твой родной город':rent83(k)?'Аренда до дня '+rent83(k):'Нужно жильё · от '+fm(m)+' в месяц';
-  return `<div class="card mc83 ${open?'on':''}"><button class="mt83" data-plus="b_mvo83" data-key="${k}"><i>${EM83[k]}</i><div><b>${cn83(k)}</b><small>${st}</small></div><em>${free?'билет '+fm(f):'›'}</em></button>
+  return `<div class="card mc83 ${open?'on':''}"><button class="mt83" data-plus="b_mvo83" data-key="${k}"><i>${EM83[k]}</i><div><b>${cn83(k)}</b><small>${st}</small><small>${eta97(cur,k)}</small></div><em>${free?'билет '+fm(f):'›'}</em></button>
   ${open?(plusActions._tripBtns84?plusActions._tripBtns84(k)+'<b class="tl84">Переехать насовсем</b>':'')+(free?betaButton('mvgo83','🚆 Уехать · билет '+fm(f),k,'g',S.money<f)+(S.money<f?bNote('Не хватает на билет.'):''):
    betaButton('mvm83','Снять на месяц и уехать · '+fm(m+f),k,'g',S.money<m+f)+(S.money<m+f?bNote('Нужно '+fm(m+f)+' — пока не хватает.'):'')+betaButton('mvq83','Посмотреть квартиры в городе',k,'s')):''}</div>`}).join('')}
 const go83=k=>{if(S.trip52&&!S.trip52.home)return betaErr('Сначала закончи текущую поездку');mvo83='';plusActions.b_mv77('go|'+k)};
 Object.assign(plusActions,{
  b_mvo83(k){mvo83=mvo83===k?'':k;hap();render()},
- b_mvgo83(k){start83();if(k===home83()||!(own83(k)||rent83(k)))return;const f=fare83(home83(),k);if(S.money<f)return betaErr('Не хватает на билет');addMoney(-f,'Билет на поезд · '+cn83(k),'🚆');go83(k)},
- b_mvm83(k){start83();if(k===home83()||!MV83[k])return;const m=MV83[k][0],f=fare83(home83(),k);if(S.money<m+f)return betaErr('Не хватает денег');
+ b_mvgo83(k){start83();if(!MV83[k]||!canMove97(k)||k===home83()||!(own83(k)||rent83(k)))return;const f=fare83(home83(),k);if(S.money<f)return betaErr('Не хватает на билет');addMoney(-f,'Билет на поезд · '+cn83(k),'🚆');go83(k)},
+ b_mvm83(k){start83();if(k===home83()||!MV83[k])return;if(onTrip52()||S.away84||S.pass||sleeping416||travelling)return betaErr('Сейчас уехать нельзя');const m=MV83[k][0],f=fare83(home83(),k);if(S.money<m+f)return betaErr('Не хватает денег');
   addMoney(-m,'Аренда на месяц · '+cn83(k),'🏠');addMoney(-f,'Билет на поезд · '+cn83(k),'🚆');S.rents77=S.rents77||{};S.rents77[k]=Math.max(S.rents77[k]||0,S.day)+30;go83(k)},
  b_mvq83(k){mvo83='';betaGo('home52');try{plusActions.b_fcity78(k)}catch(e){}}
 });
@@ -9675,33 +9735,40 @@ document.addEventListener('change',e=>{if(!e.target.matches('[data-location84]')
 const _act84=act;act=function(b,a,id,L,I,C){if(a==='acc'){try{const c=C();if(c&&c.offer&&c.st!=='gone')c.ls.push({f:1,t:pick(['Да, отдам за '+fm(c.offer),'Договорились, '+fm(c.offer)+' устроит','Хорошо, за '+fm(c.offer)+' отдам'])})}catch(e){}}return _act84.apply(this,arguments)};
 /* ===== поездки на несколько дней из любого города в любой ===== */
 const DAYP84={msk:3500};
-const fareRT84=(a,b)=>{const c1=CITYK[a],c2=CITYK[b];const km=Math.max(c1?c1.km:0,c2?c2.km:0,300);return rp(650+1.6*km)};
+const fareRT84=(a,b)=>{const km=route97(a,b).km;return rp(650+1.6*km)};
 const rent84=(k,d)=>k==='msk'?50*Math.round(DAYP84.msk*d*(d===7?.8:d===3?.9:1)/50):rentPrice52(k,0,d);
 const homeK84=()=>S.city72&&(S.city72==='msk'||CITYK[S.city72])?S.city72:'msk';
 const busy84=()=>!!(S.away84||(S.trip52&&!S.trip52.home));
 function tripBtns84(k){const h=homeK84(),f=fareRT84(h,k);
- return `<b class="tl84">Съездить на время</b><div class="mo84">${[1,3,7].map(d=>{const p=rent84(k,d)+f;return `<button data-plus="b_trip84" data-key="${k}|${d}" ${S.money<p||busy84()?'disabled':''}><b>${d===1?'1 день':d+' дня'.replace('7 дня','7 дней')}</b><small>${fm(p)}</small></button>`}).join('')}</div>${bNote('Цена: жильё + билеты туда и обратно. Все местные продавцы и покупатели доступны, потом вернёшься домой.')}`}
+ return `<b class="tl84">Съездить на время</b><div class="mo84">${[1,3,7].map(d=>{const p=rent84(k,d)+f;return `<button data-plus="b_trip84" data-key="${k}|${d}" ${S.money<p||busy84()?'disabled':''}><b>${d===1?'1 день':dayText52(d)}</b><small>${fm(p)}</small></button>`}).join('')}</div>${bNote('Цена: жильё + билеты туда и обратно. Все местные продавцы и покупатели доступны, потом вернёшься домой.')}`}
 Object.assign(plusActions,{
  b_trip84(v){const [k,ds]=String(v).split('|'),d=+ds,h=homeK84();if(![1,3,7].includes(d)||k===h||(k!=='msk'&&!CITYK[k]))return;
-  if(busy84())return betaErr('Сначала закончи текущую поездку');
+  if(busy84()||sleeping416||travelling||S.pass)return betaErr('Сначала закончи текущую поездку');
+  const journey=route97(h,k);
   const f=fareRT84(h,k),rent=rent84(k,d);if(S.money<f+rent)return betaErr('Не хватает денег');
   if(sheetFn)closeSheet();
   addMoney(-f,'Поезд · '+cn84(k)+' и обратно','🚆');addMoney(-rent,'Жильё · '+cn84(k)+' · '+d+' дн.','🏠');
-  if(k==='msk'){S.away84={home:h,until:S.day+1+d};delete S.trip52;delete S.visit;S.city72='msk';city='msk';for(const y of S.market)y.here=0}
-  else{if(S.trip52&&S.trip52.home){delete S.trip52;delete S.visit}for(const y of S.market)y.here=0;S.visit=city=k;S.trip52={city:k,flat:0,target:null,until:S.day+1+d,fare:f}}
-  newDay();try{here76()}catch(e){}
+  if(k==='msk'){S.away84={home:h,until:journey.day+d};delete S.trip52;delete S.visit;S.city72='msk';city='msk';for(const y of S.market)y.here=0}
+  else{if(S.trip52&&S.trip52.home){delete S.trip52;delete S.visit}for(const y of S.market)y.here=0;S.visit=city=k;S.trip52={city:k,flat:0,target:null,until:journey.day+d,fare:f}}
+  ride97(journey);try{here76()}catch(e){}
   save();betaGo('market');try{railRide(cn84(h),cn84(k))}catch(e){}
   toast('Ты в городе '+cn84(k)+' на '+d+' дн. · все встречи доступны','rail')},
- b_tripBack84(){const a=S.away84;if(!a)return;if(sheetFn)closeSheet();S.away84.until=S.day+1;newDay();save();betaGo('market');toast('Ты снова дома','rail')}
+ b_tripBack84(){const a=S.away84;if(!a)return;if(sheetFn)closeSheet();delete S.away84;S.city72=a.home;city='msk';delete S.visit;delete S.trip52;
+  const journey=route97('msk',a.home);plusActions._home97();ride97(journey);here76();save();betaGo('market');toast('Ты снова дома','rail')}
 });
 /* возвращение из Москвы домой */
-const _nd84=newDay;newDay=function(){const a=S.away84;if(a&&S.day+1>=a.until){delete S.away84;S.city72=a.home;delete S.visit;delete S.trip52;city='msk';
+const _nd84=newDay;newDay=function(){
+ const t=onTrip52(),a=S.away84;
+ const from=!riding97&&(a&&S.day+1>=a.until?'msk':t&&S.day+1>=t.until?t.city:null);
+ if(a&&S.day+1>=a.until){delete S.away84;S.city72=a.home;delete S.visit;delete S.trip52;city='msk';
   const msg='Поездка в Москву закончилась. Ты снова дома — '+cn84(a.home)+'.';S.newsLog.unshift({d:S.day+1,t:msg});ev(msg,'rail')}
- return _nd84.apply(this,arguments)};
+ const result=_nd84.apply(this,arguments);
+ if(from&&from!==homeK84()){ride97(route97(from,homeK84()));save();render()}
+ return result};
 /* вокзал: поездки в списке городов, правильный «домой» */
 const _rv84=railView;railView=function(){let h=_rv84();const hk=homeK84();
  if(S.away84)return `<div class="bhero btrain"><div><div class="bcap">ПОЕЗДКА</div><strong>Москва</strong><span>До утра ${S.away84.until}-го дня · потом домой</span></div></div>
-  <div class="card"><b>Ты в Москве на время</b>${bNote('Все московские продавцы и покупатели доступны. Дом — '+cn84(S.away84.home)+', билет обратно оплачен.')}${betaButton('nav','Барахолка','market')}${betaButton('tripBack84','Вернуться домой сейчас','','s')}</div>`;
+  <div class="card"><b>Ты в Москве на время</b>${bNote('Все московские продавцы и покупатели доступны. Дом — '+cn84(S.away84.home)+', билет обратно оплачен. '+eta97('msk',S.away84.home))}${betaButton('nav','Барахолка','market')}${betaButton('tripBack84','Вернуться домой сейчас','','s')}</div>`;
  if(hk!=='msk')h=h.replace(/Вернуться в Москву · оплачено/g,'Вернуться домой · оплачено').replace(/ты вернёшься в Москву/g,'ты вернёшься домой');
  return h};
 plusActions._tripBtns84=tripBtns84;
