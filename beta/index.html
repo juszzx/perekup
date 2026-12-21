@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.46-beta';
+const BUILD='5.9.47-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6616,7 +6616,7 @@ marketInvite54.then(valid=>{
  try{localStorage.setItem(passKey54,'yes')}catch{}
  if(cur==='cars54'||cur==='auto')render()
 });
-const openMarket54=()=>!!S.autoUnlocked54||(S.st.p||0)>=1000000;
+const FREE54=true,openMarket54=()=>FREE54||!!S.autoUnlocked54||(S.st.p||0)>=1000000; /* временно открыт всем */
 const used54=[{k:'old9',n:'ВАЗ 2109',y:2003,p:235000,c:'#477d76',t:'hatch'},{k:'old10',n:'ВАЗ 2110',y:2006,p:290000,c:'#b7bac2',t:'classic'},...CARS];
 const vehicle54=x=>used54.find(z=>z.k===x.k);
 const faults54=[['Коррозия порогов',.081],['Стук в подвеске',.054],['Течь масла',.045],['Пробуксовка коробки',.18],['Трещина стекла',.038],['Пропуски зажигания',.04],['Шум цепи ГРМ',.095],['Износ тормозов',.03]];
