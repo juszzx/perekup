@@ -3361,7 +3361,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.31-beta';
+const BUILD='5.9.32-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9676,6 +9676,85 @@ try{(function(){const home=$('home');let P=null;
    if(p.k&&APPS[p.k]!==undefined||p.k==='sleep'||p.k==='msg'){try{openApp(p.k,p.el.querySelector('.ic')||p.el)}catch(e){}}},260)},true);
  window.addEventListener('pointercancel',()=>{P=null;clear()},true);
  const st=document.createElement('style');st.textContent='#home .ai.pr88 .ic{transform:scale(.9);filter:brightness(.85);transition:transform .08s,filter .08s}';document.head.appendChild(st)})()}catch(e){console.error('v88',e)}
+
+/* ---------- 5.9.32: новые телефоны — складные, Xiaomi 18, Huawei Pura/nova, POCO, OnePlus, vivo, Infinix, OPPO, LG, Motorola ---------- */
+try{
+const NEW89=[
+ /* Samsung складные */
+ {n:'Samsung Galaxy Z Flip 5',u:24000,k:'flip',c:['#c9d8ec','#2a2c31','#e3d7f0','#cfe3c9']},
+ {n:'Samsung Galaxy Z Flip 6',u:33000,k:'flip',c:['#9fc0e8','#f0e9c0','#2a2c31','#c9e3c9']},
+ {n:'Samsung Galaxy Z Fold 5',u:42000,k:'duo',ar:.72,c:['#cfd6e3','#25282e','#ece5d6']},
+ {n:'Samsung Galaxy Z Fold 6',u:57000,k:'duo',ar:.72,c:['#2a2c31','#e8c9cf','#d7dde8']},
+ /* Xiaomi */
+ {n:'Xiaomi 18',u:42000,k:'sq3',c:['#1c1d21','#f2f2f4','#a9c6e8','#c9e0c9']},
+ {n:'Xiaomi 18 Pro',u:51000,k:'sq3',c:['#1c1d21','#e9e4da','#6f8fb5']},
+ {n:'Xiaomi 18 Pro Max',u:60000,k:'sq3',c:['#1c1d21','#e9e4da','#3d5a43']},
+ {n:'Xiaomi 13 Lite 5G',u:10800,k:'vplate',c:['#1f2128','#b9d3ec','#f0c9d6']},
+ {n:'Xiaomi Mi Mix Alpha',u:90000,k:'r4',c:['#2a2c31','#c9a86a']},
+ /* Huawei */
+ {n:'Huawei Mate XT (тройное сложение)',u:120000,k:'duo',ar:.72,c:['#2a2c31','#b8343a']},
+ {n:'Huawei Pura 70',u:21000,k:'rcirc',c:['#1c1d21','#f2f1ee','#9fc8e0']},
+ {n:'Huawei Pura 70 Pro',u:30000,k:'rcirc',c:['#1c1d21','#f2f1ee','#e3d0b0']},
+ {n:'Huawei Pura 70 Ultra',u:42000,k:'rcirc',c:['#1c1d21','#2e5a43','#e3d0b0']},
+ {n:'Huawei Pura 80 Pro',u:45000,k:'rcirc',c:['#1c1d21','#e9e4da','#c9a86a']},
+ {n:'Huawei Pura 80 Ultra',u:60000,k:'rcirc',c:['#1c1d21','#c9a86a']},
+ {n:'Huawei P60 Pro',u:21000,k:'rcirc',c:['#f2efe8','#1c1d21']},
+ {n:'Huawei nova Y72',u:6000,k:'r4',c:['#1f2128','#c9d8ec']},
+ {n:'Huawei nova 11',u:9000,k:'vpill',c:['#1f2128','#b8e0c9','#f2f1ee']},
+ {n:'Huawei nova 12',u:12000,k:'vpill',c:['#1f2128','#f2f1ee','#c9b8e6']},
+ {n:'Huawei nova 13',u:15600,k:'vpill',c:['#1f2128','#e8c9cf','#f2f1ee']},
+ {n:'Huawei nova 13 Pro',u:19800,k:'vring',c:['#1f2128','#c9b8e6','#f2f1ee']},
+ /* POCO */
+ {n:'POCO C65',u:4200,k:'r4',c:['#1f2128','#b8d0ec']},
+ {n:'POCO M6 Pro',u:7800,k:'poco',c:['#1f2128','#6f8fb5']},
+ {n:'POCO X5 5G',u:8400,k:'hon',c:['#1f2128','#2e7d5e','#2b5ea8']},
+ {n:'POCO F6',u:18000,k:'hon',c:['#1f2128','#e8e6e1']},
+ {n:'POCO X7 Pro',u:17000,k:'poco',c:['#1f2128','#f0c43a']},
+ /* OnePlus */
+ {n:'OnePlus 10 Pro',u:15000,k:'op12',c:['#1b1d22','#3e7d5e']},
+ {n:'OnePlus 12R',u:18000,k:'op12',c:['#1b1d22','#8fb4d9']},
+ {n:'OnePlus 13',u:33000,k:'op12',c:['#1b1d22','#e8e6e1','#2b3f5c']},
+ {n:'OnePlus Nord CE 4',u:10800,k:'vpill',c:['#1e2024','#9fd3b8']},
+ {n:'OnePlus Open',u:48000,k:'duo',ar:.72,c:['#2a3a33','#1b1d22']},
+ /* vivo */
+ {n:'vivo Y28',u:5400,k:'vpill',c:['#1d1f24','#cfe6f2']},
+ {n:'vivo V40',u:15000,k:'vpill',c:['#1c1d22','#c9b8e6','#e8e6e1']},
+ {n:'vivo X200',u:30000,k:'vring',c:['#1c1d21','#e9e4da','#38506b']},
+ {n:'vivo X Fold 3 Pro',u:54000,k:'duo',ar:.72,c:['#1c1d21','#e9e4da']},
+ /* Infinix */
+ {n:'Infinix Hot 40',u:4800,k:'vplate',c:['#1f2128','#c9a86a','#9fc8e0']},
+ {n:'Infinix Note 40 Pro',u:9000,k:'vplate',c:['#1f2128','#3e7d5e','#e8c870']},
+ {n:'Infinix GT 20 Pro',u:12000,k:'r4',c:['#1f2128','#c0c3c9']},
+ {n:'Infinix Zero 40',u:15000,k:'vplate',c:['#1f2128','#e8e6e1','#6f8f6a']},
+ /* OPPO */
+ {n:'OPPO A98',u:9000,k:'r4',c:['#1f2128','#9ec7e6']},
+ {n:'OPPO Reno 12',u:15000,k:'vpill',c:['#22252c','#e7ddd0','#c9b8e6']},
+ {n:'OPPO Find N3 Flip',u:27000,k:'flip',c:['#e9c9a8','#1c1d21','#e8c9cf']},
+ {n:'OPPO Find N3',u:48000,k:'duo',ar:.72,c:['#2a3a33','#e9e4da','#1c1d21']},
+ /* LG */
+ {n:'LG K61',u:2400,k:'r4',c:['#1f2128','#e8e6e1']},
+ {n:'LG G8 ThinQ',u:5400,k:'s21',c:['#1f2128','#c9302c','#2b4f8a']},
+ {n:'LG Velvet',u:6000,k:'vplate',c:['#e8e6e1','#3a5f4c','#c9b8e6']},
+ {n:'LG V60 ThinQ',u:7200,k:'s21',c:['#2b4f8a','#e8e6e1']},
+ {n:'LG Wing',u:15000,k:'r4',c:['#1f2128','#e8e6e1']},
+ /* Motorola */
+ {n:'Motorola Moto G54',u:5400,k:'r4',c:['#1f2128','#9ec7e6','#b8d6b0']},
+ {n:'Motorola Moto G84',u:7800,k:'r4',c:['#1f2128','#c9302c','#9ec7e6']},
+ {n:'Motorola Edge 40',u:10800,k:'vpill',c:['#1f2128','#e0b2a8','#7fa88f']},
+ {n:'Motorola Edge 50 Pro',u:15000,k:'vpill',c:['#1f2128','#e8e6e1','#c9b8e6']},
+ {n:'Motorola Razr 50',u:21000,k:'flip',c:['#e7d6b8','#2a2c31','#9ec7e6']},
+ {n:'Motorola Razr 50 Ultra',u:33000,k:'flip',c:['#2e5a43','#e0a6b4','#e9c9a8']}];
+for(const m of NEW89){if(M.phone.some(x=>x.n===m.n))continue;const o={n:m.n,b:Math.round(m.u/condF(80)/100)*100,k:m.k,f:'punch',c:m.c};if(m.ar)o.ar=m.ar;M.phone.push(o);PL[o.n]=o}
+/* раскладушка: внешний экран сверху и петля посередине */
+const _cams89=cams56;cams56=function(c,k,col,w,h,o){if(k!=='flip')return _cams89(c,k,col,w,h,o);
+ const ox=-w/2,oy=-h/2,r=o.r,L=(x,y,R)=>lens56(c,x,y,R,{crack:o.crack&&r()<.7,r,ring:dk(col,.15)});
+ const px=ox+w*.05,py=oy+h*.025,pw=w*.9,ph=h*.42;
+ c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=w*.04;c.fillStyle='#0b0c0f';rr57(c,px,py,pw,ph,w*.09);c.fill();c.restore();
+ c.save();rr57(c,px+w*.02,py+w*.02,pw-w*.04,ph-w*.04,w*.075);c.clip();c.fillStyle=lg57(c,px,py,px+pw,py+ph,[[0,'#1c2533'],[1,'#0d1118']]);c.fillRect(px,py,pw,ph);
+ t57(c,'12:30',px+pw*.62,py+ph*.62,ph*.13,'rgba(255,255,255,.85)',{al:'center'});c.restore();
+ L(ox+w*.22,py+ph*.2,w*.1);L(ox+w*.22,py+ph*.5,w*.1);flash56(c,ox+w*.38,py+ph*.2,w*.03);
+ const hy=oy+h*.5;c.fillStyle=lg57(c,0,hy-h*.012,0,hy+h*.012,[[0,'rgba(0,0,0,0)'],[.4,hx57(dk(col,.35),.8)],[.5,'rgba(255,255,255,.35)'],[.6,hx57(dk(col,.35),.8)],[1,'rgba(0,0,0,0)']]);c.fillRect(ox,hy-h*.012,w,h*.024)};
+}catch(e){console.error('v89',e)}
 
 try{render()}catch(e){}
 
