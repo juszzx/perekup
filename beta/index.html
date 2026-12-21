@@ -1101,10 +1101,11 @@ function genItem(cat,mdl,pf){
  if(cat==='phone'){it.col=pick(m.c||['#1c1c1e']);it.bh=it.def.some(d=>d.k==='bat')?ri(71,79):cl(Math.round(80+it.cond/5+rnd(-3,3)),81,100)}
  return it;
 }
+function clean96(p,inc,limit=97){if(p.clean)return;p.cond=Math.max(p.cond,Math.min(limit,p.cond+inc));p.clean=1}
 function mkPC(parts){
  const c=parts.find(p=>p.cat==='cpu'),g=parts.find(p=>p.cat==='gpu');
  const sh=n=>n.replace(/^(Intel|Ryzen) /,'').replace(/ \d+ ГБ$/,'');
- return {id:uid(),cat:'pc',m:`ПК ${c.m.startsWith('Ryzen')?'R'+sh(c.m):sh(c.m)} + ${sh(g.m)}`,parts,paid:0,spent:0,def:[]};
+ return {id:uid(),cat:'pc',clean:+parts.every(p=>p.clean),m:`ПК ${c.m.startsWith('Ryzen')?'R'+sh(c.m):sh(c.m)} + ${sh(g.m)}`,parts,paid:0,spent:0,def:[]};
 }
 function genPC(){
  const cpu=genItem('cpu',null,.5),mb=genItem('mb',pick(M.mb.filter(x=>x.s===cpu.s)),.5);
@@ -1892,12 +1893,17 @@ function act(b,a,id,L,I,C){
   addMoney(-c,'Ремонт: '+DK[o.cat][b.dataset.k].n.toLowerCase(),'🔧');it.spent+=c;o.def=o.def.filter(d=>d.k!==b.dataset.k);if(b.dataset.k==='bat')o.bh=100;const tm=ri(90,180);S.min=Math.min(S.min+tm,TMAX);qp('fix');toast(`Сервис починил за ${Math.round(tm/60*10)/10} ч`,'inv');hap('ok')}
  if(a==='diag'){const it=I();const c=diagCost(it);if(S.money<c)return;addMoney(-c,'Диагностика','🔬');it.spent+=c;it.diag=1;S.min=Math.min(S.min+25,TMAX);let f=0;for(const z of defs(it))if(!z.d.kn){z.d.kn=1;f++}
   toast(f?`Найдено скрытых дефектов: ${f}`:'Скрытых дефектов нет ✅','inv');hap(f?'warn':'ok')}
- if(a==='clean'){const it=I();const c=cleanCost(it);if(S.money<c)return;addMoney(-c,'Чистка','✨');it.spent+=c;it.clean=1;S.min=Math.min(S.min+20,TMAX);
-  if(it.cat==='pc')it.parts.forEach(p=>p.cond=Math.min(97,p.cond+ri(4,8)));else it.cond=Math.min(97,it.cond+ri(6,14));toast('Как новенький ✨','inv')}
+ if(a==='clean'){const it=I();if(!it||it.clean)return;const c=cleanCost(it);if(S.money<c)return;addMoney(-c,'Чистка','✨');it.spent+=c;it.clean=1;S.min=Math.min(S.min+20,TMAX);
+  if(it.cat==='pc')it.parts.forEach(p=>clean96(p,ri(4,8)));else it.cond=Math.max(it.cond,Math.min(97,it.cond+ri(6,14)));toast('Как новенький ✨','inv')}
  if(a==='list'){const it=I();if(!it){closeSheet();return}const p=Math.round(+$('sp').value);if(!p||p<100){toast('Укажи цену','market');return}
   if((S.eq||{}).light)it.pq=1;S.inv=S.inv.filter(y=>y!==it);S.sale.unshift({it,price:p,day:S.day,v:0,f:0,vh:[0]});toast('Объявление опубликовано','market');save();closeSheet();return}
  if(a==='scrap'){const it=I();if(!it){closeSheet();return}const p=rp(val(it,false)*.6);S.inv=S.inv.filter(y=>y!==it);addMoney(p,'Скупщик: '+it.m,'♻️');finish(it,p,true);toast(`Скупщик забрал за ${fm(p)}`,'inv');save();closeSheet();return}
- if(a==='disasm'){const it=I();S.inv=S.inv.filter(y=>y!==it);const share=(it.paid+it.spent)/it.parts.length;it.parts.forEach(p=>{p.paid=Math.round(share);p.spent=0;p.diag=it.diag;S.inv.unshift(p)});toast('Разобрано на детали','inv');save();closeSheet();return}
+ if(a==='disasm'){const it=I();if(!it||!S.inv.includes(it)||!it.parts?.length)return;
+  if(cnFree()<it.parts.length-1)return toast('Для разборки нужно ещё мест: '+(it.parts.length-1-cnFree()),'inv');
+  S.inv=S.inv.filter(y=>y!==it);
+  const weights=it.parts.map(p=>Math.max(1,val(p,false))),sum=weights.reduce((a,b)=>a+b),cost=it.paid+it.spent;
+  let acc=0,assigned=0;
+  it.parts.forEach((p,i)=>{acc+=weights[i];const total=Math.round(cost*acc/sum);p.paid=total-assigned;assigned=total;p.spent=0;if(it.clean)p.clean=1;if(it.diag)p.diag=1;S.inv.unshift(p)});toast('Разобрано на детали','inv');save();closeSheet();return}
  if(a==='reprice'){const s=S.sale.find(y=>y.it.id===id);const p=Math.round(+$('np').value);if(s&&p>=100){s.price=p;toast('Цена обновлена','market')}}
  if(a==='unlist'){const s=S.sale.find(y=>y.it.id===id);if(iosGet(s,'res'))return toast('Сначала отмени встречу в календаре');if(s){S.sale=S.sale.filter(y=>y!==s);S.inv.unshift(s.it);closeChats(s.it.id,'Объявление снято');toast('Снято с публикации','market')}save();closeSheet();return}
  if(a==='acc'){const c=C();sellTo(c,c.offer)}
@@ -3034,14 +3040,14 @@ function morning91(){
  if(a.filter(u=>u.req).length>=4)return;
  const u=a.filter(u=>!u.req&&u.next<=S.day).sort((a,b)=>a.next-b.next)[0];if(!u)return;
  const age=S.day-u.day,when=age>=28&&age<=32?'месяц назад':age===1?'вчера':age+' дн. назад';
- const q=u.req={id:uid(),budget:Math.ceil(u.v*ri(115,125)/100/100)*100,until:S.day+4};
+ const q=u.req={id:uid(),budget:Math.floor(u.v*ri(115,125)/100),until:S.day+4};
  const female=/^(Света|Аня|Ольга|Наташа|Лера)$/.test(u.who);
  const t='Привет! Я у тебя '+when+' покупал'+(female?'а':'')+' '+(u.cat==='pc'?'компьютер ('+u.m+')':u.m)+'. Всё отлично работает! '+(u.cat==='pc'?'Теперь брату нужен такой же.':pick(['Теперь брату нужно то же самое.','Друг попросил найти такой же вариант.','Хочу взять ещё и в подарок.']))+' Бюджет '+fm(q.budget)+'. Сможешь найти?';
  S.chats.unshift({id:q.id,k:'info',who:u.who,it:'Повторный заказ · '+u.m,ls:[{f:0,t}],un:1,st:'open',reg91:u.id});
  toast(u.who+' · повторный заказ на '+fm(q.budget),'msg');ev(t,'chat',q.id)
 }
 function options91(u){
- return [...S.inv,...SH().items.map(x=>x.it)].filter(it=>it.cat===u.cat&&it.m===u.m&&cond(it)>=65&&!defs(it).some(z=>z.d.kn)&&val(it,true)>=u.v*.75&&val(it,true)<u.req.budget)
+ return [...S.inv,...SH().items.map(x=>x.it)].filter(it=>it.cat===u.cat&&it.m===u.m&&cond(it)>=65&&!defs(it).some(z=>z.d.kn)&&val(it,true)>=Math.ceil(u.req.budget/1.25)&&val(it,true)<u.req.budget)
 }
 function trade91(u,id){
  if(!u||!u.req||u.req.until<S.day)return;
@@ -3080,7 +3086,7 @@ function customer91(u){
  const q=u.req;
  if(!q)return '';
  return `<div class="card"><b>${esc(u.who)} · ${fm(q.budget)}</b><p>${esc(u.m)} · до конца дня №${q.until}</p>
- <div class="sub">На складе или в магазине · от 65% · без известных дефектов · оценка от ${fm(Math.ceil(u.v*.75))} до ${fm(q.budget-1)}</div>
+ <div class="sub">На складе или в магазине · от 65% · без известных дефектов · оценка от ${fm(Math.ceil(q.budget/1.25))} до ${fm(q.budget-1)}</div>
  ${options91(u).map(it=>`<p>${S.inv.includes(it)?'Склад':'Витрина'} · ${cond(it)}% · рынок ${fm(val(it,true))}</p>${sheet91('trade',q.id+'_'+it.id,'Продать за '+fm(q.budget))}`).join('')||'<p>Пока нет подходящего товара</p>'}
  ${sheet91('skip',q.id,'Отказаться',true)}</div>`
 }
@@ -3338,7 +3344,7 @@ function meetTravel(id,mode){const m=(S.meet||[]).find(z=>z.id===id);if(!m)retur
   if(late>45){const s=S.sale.find(y=>y.it.id===m.sid);if(s)delete s.res;S.rep=Math.max(0,S.rep-3);c.ls.push({f:2,t:`Ты на месте · ${hhmm(S.min)}, опоздал на ${late} мин`},{f:0,t:pick(['Я тебя час ждал, уже уехал. Не пиши больше','Ты серьёзно? Я ушёл давно'])});c.st='gone';
    ev(`Опоздал на встречу с ${m.who} на ${late} мин — сделка сорвалась, −3 репутации`,'cal');toast('Опоздал — покупатель ушёл, −3 репутации','cal');hap('err');save();render();return}
   let price=m.price;
-  if(late>15){price=rp(price*.95);c.ls.push({f:2,t:`Ты на месте · ${hhmm(S.min)}, опоздал на ${late} мин`},{f:0,t:`Ну наконец-то. Я ${late} минут на морозе стоял — скинь 5%, и забираю за ${fm(price)}`})}
+  if(late>15&&!c.swapOk){price=rp(price*.95);c.ls.push({f:2,t:`Ты на месте · ${hhmm(S.min)}, опоздал на ${late} мин`},{f:0,t:`Ну наконец-то. Я ${late} минут на морозе стоял — скинь 5%, и забираю за ${fm(price)}`})}
   else c.ls.push({f:2,t:late>0?`Ты на месте · ${hhmm(S.min)}, почти вовремя`:`Ты на месте вовремя · ${hhmm(S.min)}`});
   c._go=1;c.st='open';sellTo(c,price,true);delete c._go;save();render(1)},dur)}
 
@@ -3488,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.41-beta';
+const BUILD='5.9.42-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -4620,8 +4626,8 @@ const _newBuyer413=newBuyer;newBuyer=function(s){_newBuyer413(s);try{const c=S.c
   const open=catsOpen(),cs=(SWAPC[s.it.cat]||[s.it.cat]).filter(z=>open.includes(z)&&M[z]);const cat=cs.length?pick(cs):s.it.cat;if(!M[cat])return;
   const cand=(M[cat]||[]).filter(m=>m.b*S.mkt>s.price*.45&&m.b*S.mkt<s.price*1.4);const mdl=cand.length?pick(cand):null;const it=cat==='pc'?genPC():genItem(cat,mdl,1.1);
   for(const d of defs(it))if(DK[d.o.cat][d.d.k].v===0)d.d.kn=0;
-  const F=fairV(it);let add=rp(s.price*rnd413(.86,1.02)-F);if(Math.abs(add)<s.price*.04)add=0;
-  c.swap={it,add,vid:0};c.ls=[{f:0,t:add>0?`Привет! Давай меняться: мой ${it.m} + доплачу ${fm(add)}`:add<0?`Предлагаю обмен на мой ${it.m}. Он дороже, так что с тебя ${fm(-add)}`:`Махнёмся на мой ${it.m}? Без доплат`}];
+  const basis=Math.min(s.price,val(s.it,false)),F=fairV(it);let add=Math.round((basis*rnd413(.86,1.02)-F)/100)*100;if(Math.abs(add)<basis*.04)add=0;
+  c.swap={it,add,vid:0,priced96:1};c.ls=[{f:0,t:add>0?`Привет! Давай меняться: мой ${it.m} + доплачу ${fm(add)}`:add<0?`Предлагаю обмен на мой ${it.m}. Он дороже, так что с тебя ${fm(-add)}`:`Махнёмся на мой ${it.m}? Без доплат`}];
   c.offer=rp(c.offer*rnd413(.85,.95));c.max=Math.max(c.offer,rp(c.max*.95))}catch(e){}};
 const _openChat413=openChat;openChat=function(id){_openChat413(id);if(!sheetFn)return;const f=sheetFn;sheetFn=()=>decoChat(id,f());drawSheet()};
 function decoChat(id,h){const c=S.chats.find(y=>y.id===id);if(!c||!c.swap||typeof h!=='string')return h;const w=c.swap,it=w.it,kd=defs(it).filter(z=>z.d.kn);
@@ -4636,12 +4642,20 @@ Object.assign(plusActions,{
   c.ls.push({f:0,t:'🎥 Видео: '+(got.length?pick(['вот, смотри','лови'])+'. ':'смотри, всё работает 👌')},...(got.length?[{f:2,t:'На видео видно: '+got.join(', ')}]:[]));hap(got.length?'warn':'light');save();drawSheet()},
  swweb(id){const c=S.chats.find(y=>y.id===id);if(!c||!c.swap)return;const it=c.swap.it,v=val(it,true);const lo=rp(v*rnd413(.85,.95)),hi=rp(v*rnd413(1.05,1.2));toast(`${it.m}: на Барахолке от ${fm(lo)} до ${fm(hi)}`,'market')},
  swok(id){const c=S.chats.find(y=>y.id===id);if(!c||!c.swap||c.st!=='open')return;const w=c.swap;if(w.add<0&&S.money<-w.add){toast('Не хватает на доплату','bank');return}
-  c.swapOk=1;c.ls.push({f:1,t:'Давай меняться'});sellTo(c,Math.max(0,w.add),true);save();drawSheet();render()}
+  if(!S.sale.some(s=>s.it.id===c.sid&&!s.res))return;c.swapOk=1;c.ls.push({f:1,t:'Давай меняться'});sellTo(c,Math.max(0,w.add),true);save();drawSheet();render()}
 });
 const _sellTo413=sellTo;sellTo=function(c,price,said){if(!c.swapOk||!c._go)return _sellTo413(c,price,said);
- const s=S.sale.find(y=>y.it.id===c.sid);const w=c.swap,mine=s?s.it:null;_sellTo413(c,price,said);
- if(c.st==='done'&&mine){const it=w.it;if(w.add<0)addMoney(w.add,'Доплата за обмен','🔁');const base=mine.paid+mine.spent;it.paid=Math.max(0,base-Math.max(0,w.add)+Math.max(0,-w.add));it.spent=0;it.diag=0;S.inv.unshift(it);
-  c.ls.push({f:2,t:`Обмен: ${it.m} теперь у тебя на складе`});toast(`Обменял на ${it.m}`,'inv');ev(`Обмен: ${mine.m} → ${it.m}${w.add?(w.add>0?' + '+fm(w.add):' − '+fm(-w.add)):''}`,'inv')}};
+ const s=S.sale.find(y=>y.it.id===c.sid);const w=c.swap;if(!s||!w||c.st!=='open')return;
+ const mine=s.it,it=w.it;
+ if((w.add<0&&S.money<-w.add)||(!w.priced96&&fairV(it)+w.add>val(mine,false)*1.06+100)){
+  delete s.res;delete c.booking;delete c.swapOk;c.st='gone';const msg=w.add<0&&S.money<-w.add?'Не хватает денег на доплату':'Условия старого обмена устарели';c.ls.push({f:2,t:msg});return toast(msg,'bank')
+ }
+ c.st='done';S.sale=S.sale.filter(y=>y!==s);closeChats(c.sid,'Уже обменяли');
+ if(w.add)addMoney(w.add,'Доплата за обмен','🔁');
+ const base=mine.paid+mine.spent,received=Math.max(0,w.add);
+ it.paid=Math.max(0,base-w.add);it.spent=0;it.diag=0;S.inv.unshift(it);
+ finish({...mine,paid:Math.min(base,received),spent:0},received,true,c.who);
+ {  c.ls.push({f:2,t:`Обмен: ${it.m} теперь у тебя на складе`});toast(`Обменял на ${it.m}`,'inv');ev(`Обмен: ${mine.m} → ${it.m}${w.add?(w.add>0?' + '+fm(w.add):' − '+fm(-w.add)):''}`,'inv')}};
 
 function v413mig(){if(!S.nolg){S.nolg=1;S.lgl=0;if(S.wp==='liquid'){S.wp='graphite';try{setWall()}catch(e){}}}if(S.v413)return;S.v413=1;S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Обнова: обмены с доплатой, комплекты, разбор на запчасти и самопроверка на встречах'});S.news=S.newsLog[0].t;S.nun=1}
 
@@ -5449,7 +5463,7 @@ const cars51=[
 CARS.push(...cars51.map(([n,p,sp,fuel,t,c,y,km,d],i)=>({k:'z51'+i,n,p:p*1000,sp,fuel,t,c,y,km:km+' 000',d,e:'🚗'})));
 CARS.sort((a,b)=>a.p-b.p);
 const car51=k=>CARS.find(v=>v.k===k);
-const buy51=z=>rp(z.p*.86);
+const buy51=z=>rp(z.p*(z.p>=5000000?.965:.94));
 const salonCost=850000;
 function pricedSale(name,value,cost,ic){
  const profit=value-cost,tax=levy(profit);
@@ -5458,8 +5472,11 @@ function pricedSale(name,value,cost,ic){
 }
 function dealershipDay(){
  const d=S.sal51;if(!d)return;
- for(const v of d.stock){
+ for(const v of [...d.stock]){
   const z=car51(v.k);
+  v.bid=0;
+  if(S.day<(v.nextOffer||0))continue;
+  v.nextOffer=S.day+(z.p>=5000000?ri(2,7):ri(1,3));
   v.bid=rp(z.p*rnd(.91,1.06));
   if(v.bid>=v.ask){v.bid=v.ask;sell51(d,v)}
  }
@@ -5477,7 +5494,7 @@ function bOpts(act,opts,sel,prefix=''){
 let dealerTab='buy';
 function dealerView(){
  const d=S.sal51;
- if(!d)return `<div class="card bvehicle">${carSvg(car51('z5110'),135)}<h2>Салон на три места</h2>${bNote('Закупай машины оптом и назначай цену. Утром покупатель заберёт машину или предложит свою цену. Личный гараж хранится отдельно.')}${betaButton('dealerOpen','Открыть за '+fm(salonCost),'','',S.money<salonCost)}</div>${bLink('auto','Личный гараж','Купить машину для поездок')}`;
+ if(!d)return `<div class="card bvehicle">${carSvg(car51('z5110'),135)}<h2>Салон на три места</h2>${bNote('Закупай машины оптом и назначай цену. Предложения приходят каждые 1–3 дня, на машины от 5 млн — каждые 2–7 дней. Цена может быть ниже закупки. Личный гараж хранится отдельно.')}${betaButton('dealerOpen','Открыть за '+fm(salonCost),'','',S.money<salonCost)}</div>${bLink('auto','Личный гараж','Купить машину для поездок')}`;
  return `<div class="card"><b>${esc(d.name)}</b>${bStats([d.stock.length+' / '+d.cap,'На витрине'],[d.count,'Продано'],[fm(d.gain),'Прибыль с продаж'])}
  ${d.cap===3?betaButton('expand','Добавить 3 места · 600 000 ₽','','s',S.money<600000):''}
  </div>${bOpts('dealerTab',[['buy','Закупки'],['shop','Витрина'],['log','История']],dealerTab)}
@@ -5486,7 +5503,7 @@ function dealerView(){
  const z=car51(v.k);
  return `<div class="card bvehicle">${carSvg({...z,k:v.id},112)}<b>${z.n}</b>
  ${bStats([fm(v.cost),'Закупка'],[fm(v.ask),'Цена продажи'])}${bOpts('markup',[[94,'Быстро'],[100,'Рынок'],[105,'Дороже']],v.pct,v.id+'|')}
- ${v.bid?betaButton('acceptBid','Принять предложение · '+fm(v.bid),v.id,'g'):bNote('Первые предложения поступят утром.')}</div>`}).join('')||bNote('Витрина пуста. Закупи автомобиль у поставщика.'):
+ ${v.bid?betaButton('acceptBid','Принять предложение · '+fm(v.bid),v.id,'g'):bNote('Следующий покупатель утром, день '+(v.nextOffer||S.day+1)+'.')}</div>`}).join('')||bNote('Витрина пуста. Закупи автомобиль у поставщика.'):
  d.history.map(([day,n,p,g])=>`<div class="bfeed"><b>${n} · ${fm(p)}</b>День ${day} · прибыль после налога ${fm(g)}</div>`).join('')||bNote('Здесь появятся сделки салона.')}
  ${dealerTab==='shop'?betaButton('day','До следующего утра','','s'):''}`
 }
@@ -5496,7 +5513,7 @@ Object.assign(plusActions,{
  b_dealerTab(k){dealerTab=k;render(1)},
  b_expand(){const d=S.sal51;if(!d||d.cap!==3||S.money<600000)return;addMoney(-600000,'Расширение салона','🚘');d.cap=6;betaDone()},
  b_supply(k){const z=car51(k),d=S.sal51;if(!z||!d||d.stock.length>=d.cap||S.money<buy51(z))return;
-  const cost=buy51(z);addMoney(-cost,'Салон · '+z.n,'🚘');d.stock.unshift({id:uid(),k,cost,pct:100,ask:z.p,bid:0});dealerTab='shop';betaDone('Машина на витрине',true)},
+  const cost=buy51(z);addMoney(-cost,'Салон · '+z.n,'🚘');d.stock.unshift({id:uid(),k,cost,pct:100,ask:z.p,bid:0,nextOffer:S.day+(z.p>=5000000?ri(2,7):ri(1,3))});dealerTab='shop';betaDone('Машина на витрине',true)},
  b_markup(arg){const [id,pct]=arg.split('|'),v=S.sal51?.stock.find(x=>x.id===id);
   if(!v||![94,100,105].includes(+pct))return;v.pct=+pct;v.ask=rp(car51(v.k).p*v.pct/100);betaDone()},
  b_acceptBid(id){const d=S.sal51,v=d?.stock.find(x=>x.id===id);if(!v||!v.bid)return;sell51(d,v);betaDone('Машина продана')}
@@ -5695,7 +5712,7 @@ function finishBench(t){
   S.inv=S.inv.filter(i=>!parts.includes(i));S.inv.unshift(it)
  }else if(t.mode==='clean'){
   if(it.clean)return betaErr('Техника уже почищена');
-  for(const p of it.parts||[it])p.cond=Math.min(100,p.cond+8);
+  for(const p of it.parts||[it])clean96(p,8,100);
   it.clean=1
  }else{
   const a=defs(it).find(z=>z.d.k===t.defect&&z.o.id===t.oid);
@@ -6572,7 +6589,11 @@ function garage54(){
  if(g.day!==S.day){g.lots=batch54();g.day=S.day}
  return g
 }
-const retail54=x=>Math.max(5000,rp((x.ref-x.faults.reduce((p,d)=>p+d.cost*1.35,0))*risk55(x)));
+function quick96(x){
+ const offer=rp(retail54(x)*.79);
+ return x.dmg72&&x.faults.length?Math.min(offer,Math.floor(x.price*.95)):offer
+}
+const retail54=x=>Math.max(5000,rp((x.ref-x.faults.reduce((p,d)=>p+(d.base??d.cost)*1.35,0))*risk55(x)));
 function day54(){
  delete S.job54;carPick54='';
  if(!S.cars54)return;
@@ -6602,12 +6623,13 @@ function market54(){
  (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=gcap71()?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=gcap71()||S.money<x.price)+'</div>';
  const margin=x.bid-x.cost;
  return nav+info+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+
- btn('quick','Быстрый выкуп · '+fm(rp(retail54(x)*.79)))+
+ btn('quick','Быстрый выкуп · '+fm(quick96(x)))+
  `<h2>Выставить на продажу</h2>${bOpts('carAct54',[[92,'Быстрее'],[100,'По рынку'],[109,'Дороже']],x.pct,x.id+'|list|')}`+
  (x.ask?bNote('Объявление · '+fm(x.ask)+' · Дней в продаже '+x.published):'')+
  (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Загляни завтра за предложением.'):'')+'</div>'
 }
 function sell54(g,x,value){
+ if(!g.stock.includes(x)||!Number.isFinite(value)||value<=0)return;
  const z=vehicle54(x),net=pricedSale('Авторынок · '+z.n,value,x.cost,'🚙');
  g.stock.splice(g.stock.indexOf(x),1);S.st.p+=net;g.net+=net;S.st.best=Math.max(S.st.best||0,net);
  if(net>0){qp('profit',net);gainXp(Math.min(5000,Math.ceil(net*.05)))}
@@ -6622,10 +6644,10 @@ Object.assign(plusActions,{
   const [id,act,n]=value.split('|'),g=garage54(),own=carTab54==='garage',list=own?g.stock:g.lots,x=list.find(o=>o.id===id);
   if(!x||id!==carPick54)return;
   if(!own){
-   if(act==='inspect'&&!x.checked&&S.money>=2000&&S.min+30<=TMAX){addMoney(-2000,'Осмотр на СТО','🔧');x.check=2000;x.checked=1;S.min+=30}
+   if(act==='inspect'&&!x.checked&&S.money>=2000&&S.min+30<=TMAX){addMoney(-2000,'Осмотр на СТО','🔧');x.check=(x.check||0)+2000;x.checked=1;S.min+=30}
    else if(act==='bargain'&&!x.haggled&&[3,6,10].includes(+n)){
     if(x.discount+(x.checked?Math.min(3,x.faults.length):0)>=+n){x.price=rp(x.price*(1-n/100));x.haggled='Продавец согласен на скидку '+n+'%'}else x.haggled='Продавец отказался от скидки';
-   }else if(act==='buy'&&S.money>=x.price&&g.stock.length<3){
+   }else if(act==='buy'&&S.money>=x.price&&g.stock.length<gcap71()){
     addMoney(-x.price,'Авторынок · '+vehicle54(x).n,'🚘');x.cost=x.price+x.check;g.stock.push(x);list.splice(list.indexOf(x),1);carTab54='garage';return betaDone('Автомобиль в гараже',true)
    }else return
   }else if(act==='fix'){
@@ -6636,12 +6658,12 @@ Object.assign(plusActions,{
    x.pct=+n;x.ask=rp(retail54(x)*n/100);x.bid=0;x.published=0
   }else if(act==='accept'&&x.bid)return sell54(g,x,x.bid);
   else if(act==='quick'){
-   const sum=rp(retail54(x)*.79),net=sum-x.cost-levy(sum-x.cost);
+   const sum=quick96(x),net=sum-x.cost-levy(sum-x.cost);
    return openSheet(()=>`<h2>Продать за ${fm(sum)}?</h2>${bNote('Итог с учётом затрат и налога · '+fm(net))}${betaButton('quick54','Подтвердить продажу',x.id,'g')}${betaButton('close','Отмена','','s')}`)
   }else return;
   betaDone()
  },
- b_quick54(id){if(!sheetFn||cur!=='cars54'||!openMarket54()||carPick54!==id)return;const g=garage54(),x=g.stock.find(a=>a.id===id);if(!x)return;closeSheet();sell54(g,x,rp(retail54(x)*.79))}
+ b_quick54(id){if(!sheetFn||cur!=='cars54'||!openMarket54()||carPick54!==id)return;const g=garage54(),x=g.stock.find(a=>a.id===id);if(!x)return;closeSheet();sell54(g,x,quick96(x))}
 });
 const auto54=vAuto;vAuto=function(){return auto54().replace(/(<div class="ah">.*?<\/div>)/,m=>m+betaButton('nav',openMarket54()?'Авторынок · с пробегом':'Авторынок · от 1 млн ₽ прибыли','cars54','s'))};
 
@@ -7135,8 +7157,8 @@ function clMount(){const cv=document.getElementById('cl19');if(!cv||!CL||CL.done
 function clPaint(){const cv=document.getElementById('cl19');if(!cv||!CL)return;const x=cv.getContext('2d');x.clearRect(0,0,560,420);if(CL.img)x.drawImage(CL.img,0,0,560,420);if(CL.dirt)x.drawImage(CL.dirt,0,0)}
 function clMeasure(){if(!CL||!CL.dirt)return;const d=CL.dirt.getContext('2d').getImageData(0,0,560,420).data;let s=0,n=0;for(let i=3;i<d.length;i+=4*37){s+=d[i];n++}
  if(CL.a0==null)CL.a0=s/n||1;CL.pct=Math.max(0,Math.min(1,1-(s/n)/CL.a0));const b=document.getElementById('cl19bar'),t=document.getElementById('cl19t');if(b)b.style.width=Math.round(CL.pct*100)+'%';if(t)t.textContent=`Чисто на ${Math.round(CL.pct*100)}%`}
-function clFinish(){const it=S.inv.find(y=>y.id===CL.id);if(!it)return;clMeasure();const mx={phone:10,tablet:10,laptop:9,console:8}[it.cat]||7,p=Math.min(1,CL.pct/.9);
- const before=cond(it);if(it.cat==='pc')it.parts.forEach(q=>q.cond=Math.min(97,q.cond+Math.round(6*p)));else it.cond=Math.min(97,it.cond+Math.round(mx*p));
+function clFinish(){const it=S.inv.find(y=>y.id===CL.id);if(!it||it.clean)return;clMeasure();const mx={phone:10,tablet:10,laptop:9,console:8}[it.cat]||7,p=Math.min(1,CL.pct/.9);
+ const before=cond(it);for(const q of it.parts||[it])clean96(q,Math.round((it.parts?6:mx)*p));
  it.clean=1;CL.gain=cond(it)-before;CL.done=1;S.min=Math.min(S.min+ri(15,30),TMAX);qp('clean');hap('ok');save();drawSheet()}
 const _ds19=drawSheet;drawSheet=function(){_ds19.apply(this,arguments);if(CL&&sheetFn===vClean19)requestAnimationFrame(clMount)};
 const _cs19=closeSheet;closeSheet=function(){RP=null;CL=null;clearInterval(RPI);return _cs19.apply(this,arguments)};
@@ -7462,7 +7484,7 @@ market54=function(){
  const rows=[['Год выпуска',x.year],['Пробег',x.km.toLocaleString('ru-RU')+' км'],['Кузов',BODY55[z.t]||'—'],['Цвет',COLN55[x.col]||'серый'],['Двигатель',x.spec?x.spec.eng+' л / '+x.spec.hp+' л.с. / '+x.spec.fuel:'—'],['Коробка',x.spec?x.spec.kpp:'—'],['Привод',x.spec?x.spec.drv:'—'],['Руль','Левый'],['Владельцев по ПТС',x.owner],['ПТС',vin?(x.dup?'Дубликат':'Оригинал'):'со слов: оригинал']];
  const info=`<div class="gal55">${ph.map(i=>`<img alt="" src="${carPhoto55(x,i)}">`).join('')}</div><div class="phc55">${ph.length} фото · листай</div>
  <div class="card"><div class="pr55">${fm(own?x.cost:x.price)}</div><h2 style="margin:2px 0">${esc(z.n)}, ${x.year}</h2>${bNote((x.dist||'Москва')+' · '+(x.seller||'Частник')+(x.urgent?' · срочная продажа':''))}
- ${bStats([fm(x.ref),'Средняя цена на рынке'],[fm(own||x.checked||vin?retail54(x):Math.max(5000,rp(x.ref-x.faults.filter(f=>f.known).reduce((p,d)=>p+d.cost*1.35,0)))),own||x.checked||vin?'Оценка с проверкой':'Оценка по объявлению'])}
+ ${bStats([fm(x.ref),'Средняя цена на рынке'],[fm(own||x.checked||vin?retail54(x):Math.max(5000,rp(x.ref-x.faults.filter(f=>f.known).reduce((p,d)=>p+(d.base??d.cost)*1.35,0)))),own||x.checked||vin?'Оценка с проверкой':'Оценка по объявлению'])}
  <div class="tbl55">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  ${own?'':`<p class="sub" style="line-height:1.5;margin:10px 0 0">${desc55(x,z)}</p>`}</div>
  ${vin?`<div class="card"><h2>Отчёт по VIN</h2>${[['ДТП',x.dtp?x.dtp+' ДТП в истории':'Не найдено',x.dtp],['Пробег',x.roll?'Скручен! Реально ~'+x.realKm.toLocaleString('ru-RU')+' км':'Совпадает с историей',x.roll],['Ограничения',x.lien?'В залоге у банка':'Нет',x.lien],['ПТС',x.dup?'Дубликат':'Оригинал',x.dup]].map(([a,b,bad])=>`<div class="vin55 ${bad?'bad':''}"><span>${a}</span><b>${bad?'⚠️ ':'✓ '}${b}</b></div>`).join('')}</div>`:''}
@@ -7472,7 +7494,7 @@ market54=function(){
  if(!own)return nav+info+`<div class="card">`+(x.vin55?'':betaButton('vin55','Проверить по VIN · 990 ₽',x.id,'s',S.money<990))+(x.checked?bNote('Осмотр на СТО пройден · '+fm(x.check)):btn('inspect','Осмотр на СТО · 2 000 ₽ · 30 мин','s',S.money<2000||S.min+30>TMAX))+
  (x.haggled?bNote(x.haggled):`<h2>Торг · одна попытка</h2>${bOpts('carAct54',[[3,'−3%'],[6,'−6%'],[10,'−10%']],0,x.id+'|bargain|')}`)+btn('buy',g.stock.length>=gcap71()?'Гараж заполнен':S.money<x.price?'Не хватает '+fm(x.price-S.money):'Купить за '+fm(x.price),'g',g.stock.length>=gcap71()||S.money<x.price)+'</div>';
  const margin=x.bid-x.cost;
- return nav+info+`<div class="card">`+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+btn('quick','Быстрый выкуп · '+fm(rp(retail54(x)*.79)))+
+ return nav+info+`<div class="card">`+bNote('Быстрый выкуп сегодня или продажа по объявлению. Ремонт снимает объявление.')+btn('quick','Быстрый выкуп · '+fm(quick96(x)))+
  `<h2>Выставить на продажу</h2>${bOpts('carAct54',[[92,'Быстрее'],[100,'По рынку'],[109,'Дороже']],x.pct,x.id+'|list|')}`+(x.ask?bNote('Объявление · '+fm(x.ask)+' · Дней в продаже '+x.published):'')+
  (x.bid?bNote('Результат после налога · '+fm(margin-levy(margin)))+btn('accept','Продать за '+fm(x.bid),'g'):x.ask?bNote('Загляни завтра за предложением.'):'')+'</div>'};
 function desc55(x,z){const r=mb32(x.seed||1),k=x.faults.filter(f=>f.known);const a=[pick(['Продаю','Продам','Срочно продаю','Продаётся'])+' '+z.n+'.',x.owner===1?' Один хозяин, ':' ',pick(['обслуживалась у официалов','масло менял вовремя','зимой в гараже','вложений не требует','в такси не работала','резина зима+лето']),'.'];
@@ -8923,13 +8945,13 @@ function auc72(){const a=S.auc72||(S.auc72={day:-1,lots:[]});
    if(r()<.35){const j=(di+1+~~(r()*(DMG72.length-1)))%DMG72.length;x.faults.push({id:DID72[j],cost:rp(Math.min(900000,x.ref*DMG72[j][2]*.5*(.6+r()*.5))),known:0})}
    x.dmg72=dmg[0];x.urgent=0;x.dtp=Math.max(x.dtp||0,dmg[3]);
    const all=x.faults.reduce((s,f)=>s+f.cost,0);
-   x.start=rp(Math.max(30000,x.ref*(.1+r()*.08)));x.botMax=rp(Math.max(x.start*1.3,(x.ref*.86-all*1.25)*(.55+r()*.3)));x.now=x.start;x.lead='';x.buyNow=rp(x.botMax*1.22);x.price=x.now;x.log=[];
+   x.start=rp(Math.max(30000,x.ref*(.1+r()*.08)));x.botMax=rp(Math.max(x.start*1.3,(x.ref*.86-all*1.25)*(.55+r()*.3)));x.botMax=Math.max(x.botMax,rp(retail54(x)*.81),rp(x.ref*risk55(x)*.88-all*.65));x.now=x.start;x.lead='';x.buyNow=rp(x.botMax*1.08);x.price=x.now;x.log=[];
    a.lots.push(x)}}
  return a}
 function aucView72(){const a=auc72(),x=a.lots.find(l=>l.id===aucPick72);
- if(!x)return bNote('Битые машины со страховых аукционов. Стартовая цена копеечная, но торгуются перекупы. Комиссия площадки 5%. Новые лоты каждое утро.')+
+ if(!x)return bNote('Битые машины со страховых аукционов. До полного ремонта скупщик даст максимум 95% цены покупки. Комиссия площадки 5%. Новые лоты каждое утро.')+
   `<div class="grid55">${a.lots.map(v=>`<button class="lot55" data-plus="b_aucView72" data-key="${v.id}"><div class="ap72"><img alt="" src="${carPhoto55(v,0,480,320)}">${dent72()}<i>${esc(v.dmg72)}</i></div><div class="lb55"><b>${v.sold?'Продано':fm(v.now)}</b><span class="nm55">${esc(vehicle54(v).n)}, ${v.year}</span><small>${v.sold?(v.sold==='me'?'Ты выиграл':'Ушла другому'):v.lead==='me'?'Твоя ставка лидирует':'Ставка · '+(v.lead||'нет ставок')}</small></div></button>`).join('')}</div>`;
- const z=vehicle54(x),known=x.faults.filter(f=>f.known||x.insp72),fee=s=>rp(s*.05),g=garage54(),full=g.stock.length>=gcap71();
+ const z=vehicle54(x),known=x.faults.filter(f=>f.known||x.insp72),fee=s=>rp(s*.05)+tow96(x),g=garage54(),full=g.stock.length>=gcap71();
  let h=betaButton('aucBack72','‹ К лотам','','s')+`<div class="ap72 big"><img alt="" src="${carPhoto55(x,0)}">${dent72()}<i>${esc(x.dmg72)}</i></div>
  <div class="card"><div class="pr55">${fm(x.now)}</div><h2 style="margin:2px 0">${esc(z.n)}, ${x.year}</h2>${bNote(x.km.toLocaleString('ru-RU')+' км · '+(x.spec?x.spec.eng+' л, '+x.spec.kpp:''))}
  ${bStats([fm(x.ref),'Целая стоит'],[fm(known.reduce((s,f)=>s+f.cost,0)),x.insp72?'Ремонт (осмотр)':'Ремонт по фото'])}
@@ -8943,7 +8965,10 @@ function aucView72(){const a=auc72(),x=a.lots.find(l=>l.id===aucPick72);
   ${betaButton('bid72','Купить сейчас · '+fm(x.buyNow)+' + 5%',x.id+'|now','g',full||S.money<x.buyNow+fee(x.buyNow))}</div>`;
  return h}
 function dent72(){return `<svg class="dn72" viewBox="0 0 100 66" preserveAspectRatio="none"><path d="M70 30l6 4-3 5 7 3-5 6 8 2" stroke="rgba(255,255,255,.75)" stroke-width=".8" fill="none"/><path d="M62 36q6-4 12 0t10 6" stroke="rgba(0,0,0,.55)" stroke-width="2.4" fill="none"/><ellipse cx="74" cy="44" rx="9" ry="4" fill="rgba(0,0,0,.28)"/></svg>`}
-function winAuc72(x,sum){const g=garage54(),f=rp(sum*.05),evac=/Утопленник|пожара|заводится/.test(x.dmg72||'')?7500:0;addMoney(-(sum+f),'Аукцион битых · '+vehicle54(x).n,'🔨');if(evac)addMoney(-evac,'Эвакуатор с площадки аукциона','🚚');
+function tow96(x){return /Утопленник|пожара|заводится/.test(x.dmg72||'')?7500:0}
+function winAuc72(x,sum){const g=garage54(),f=rp(sum*.05),evac=tow96(x);
+ if(x.sold||g.stock.length>=gcap71()||!(sum>0&&S.money>=sum+f+evac))return;
+ addMoney(-(sum+f),'Аукцион битых · '+vehicle54(x).n,'🔨');if(evac)addMoney(-evac,'Эвакуатор с площадки аукциона','🚚');
  const c={...x,price:sum,cost:sum+f+evac+(x.insp72?3000:0),check:0,faults:x.faults.map(q=>({...q,known:1})),id:'own'+uid()};delete c.botMax;delete c.log;delete c.now;
  g.stock.push(c);x.sold='me';x.lead='me';ev(vehicle54(x).n+' · выиграна на аукционе за '+fm(sum),'cars54')}
 Object.assign(plusActions,{
@@ -8952,8 +8977,8 @@ Object.assign(plusActions,{
  b_aucInsp72(id){const x=auc72().lots.find(l=>l.id===id);if(!x||x.insp72||S.money<3000||S.min+40>TMAX)return;addMoney(-3000,'Осмотр лота','🔍');x.insp72=1;S.min+=40;
   const hid=x.faults.filter(f=>!f.known).length;betaDone(hid?'Нашёл скрытые повреждения: '+hid:'Скрытых повреждений нет')},
  b_bid72(v){if(cur!=='cars54')return;const [id,p]=v.split('|'),x=auc72().lots.find(l=>l.id===id),g=garage54();if(!x||x.sold||g.stock.length>=gcap71())return;
-  if(p==='now'){if(S.money<x.buyNow*1.05)return;winAuc72(x,x.buyNow);return betaDone('Выкупил без торгов! Машина в гараже 🔨',true)}
-  const s=rp(x.now*(1+(+p)/100));if(S.money<s*1.05)return;x.log.push(['Ты',s]);x.now=s;x.lead='me';
+  if(p==='now'){if(S.money<x.buyNow+rp(x.buyNow*.05)+tow96(x))return;winAuc72(x,x.buyNow);return betaDone('Выкупил без торгов! Машина в гараже 🔨',true)}
+  const s=rp(x.now*(1+(+p)/100));if(S.money<s+rp(s*.05)+tow96(x))return;x.log.push(['Ты',s]);x.now=s;x.lead='me';
   if(s<x.botMax){const bot=pick(BID72),c=rp(Math.min(x.botMax,s*(1.03+Math.random()*.07)));x.now=Math.max(c,rp(s*1.02));x.lead=bot;x.log.push([bot,x.now]);hap('err');return betaDone('Тебя перебили: '+bot)}
   winAuc72(x,s);betaDone('Торги закрыты — ты победил! Машина в гараже 🔨',true)}
 });
@@ -8980,8 +9005,8 @@ function impView72(){const m=imp72(),c=CTR72[impC72],act=m.orders.filter(o=>!o.d
  return h}
 function impDeliver72(){const m=S.imp72;if(!m)return;const g=garage54();
  for(const o of m.orders)if(!o.done&&o.arrive<=S.day&&g.stock.length<gcap71()){o.done=1;const x={...o.x,id:'own'+uid(),cost:o.x.total,price:o.x.total,check:0};
-  if(o.bad){const j=~~(Math.random()*3),dc=rp(x.ref*DMG72[j][2]*(o.ship==='cont'?.25:.6));x.faults.push({id:DID72[j],cost:dc,known:1});x.dtp=1;if(o.ins){addMoney(dc,'Страховая выплата за повреждение при перевозке','🛡');}}
-  if(o.fee){addMoney(-25000,'Доп. экспертиза на таможне','📑')}
+  if(o.bad){const j=~~(Math.random()*3),dc=rp(x.ref*DMG72[j][2]*(o.ship==='cont'?.25:.6));if(!o.ins)x.faults.push({id:DID72[j],cost:dc,known:1});else ev('Страховая оплатила ремонт после перевозки','cars54');x.dtp=Math.max(1,x.dtp||0);}
+  if(o.fee){x.cost+=25000;addMoney(-25000,'Доп. экспертиза на таможне','📑')}
   x.faults.forEach(f=>f.known=1);g.stock.push(x);ev(vehicle54(x).n+' пришла из-за границы'+(o.bad?' — с повреждениями после перевозки':'')+' · в гараже','cars54')}
  m.orders=m.orders.filter(o=>!o.done||o.arrive>S.day-3)}
 Object.assign(plusActions,{
@@ -9030,6 +9055,7 @@ const STG72=[['Выкуп у продавца',.1],['Доставка до по�
 const SHIP72={auto:['🚛 Автовоз',0,0,.06,'Быстрее, но можно поймать царапины и сколы'],cont:['📦 Контейнер',5,70000,-1,'Дольше и дороже, зато машина в сохранности']};
 let ordPick72='',ordShip72='auto',ordIns72=0;
 const CL72=['Артём','Олег Петрович','Ирина','Руслан','Максим (таксопарк)','Дмитрий','Алина','Вадим','Сергей Иваныч','Нурлан'];
+function fits96(q,x){return x.k===q.k&&x.year>=q.year&&!x.faults.length&&!x.lien&&!x.roll}
 function req72(){const m=imp72();if(!m.req||m.req.day!==S.day){const old=(m.req&&m.req.list||[]).filter(q=>q.taken&&!q.done);const r=mb32(hsh('req72'+S.day)),pool=used54.filter(z=>z.p>=700000),list=[...old];
   for(let i=0;i<3;i++){const z=pool[~~(r()*pool.length)],yr=2017+~~(r()*6),ref=rp(z.p*Math.max(.55,1-(z.y-yr>0?z.y-yr:0)*.05));list.push({id:'rq'+S.day+i,cl:CL72[~~(r()*CL72.length)],k:z.k,year:yr,budget:rp(ref*(1.04+r()*.14)),dl:S.day+28+~~(r()*14),taken:0,done:0})}
   m.req={day:S.day,list}}return m.req.list}
@@ -9048,10 +9074,10 @@ function impApp72(){
   const done=m.orders.filter(o=>o.done);if(done.length)body+=`<div class="card"><h2>Недавно пришли</h2><div class="hs72">${done.slice(-5).map(o=>`<div><b>✓</b><span>${esc(vehicle54(o.x).n)} · ${CTR72[o.c][0]}</span></div>`).join('')}</div></div>`;
  }else if(impTab72==='req'){
   const g=garage54();
-  body=bNote('Клиенты просят привезти конкретную машину. Берёшь заказ — получаешь предоплату 15%, остальное при передаче. Не успел к сроку — вернёшь предоплату и штраф столько же.')+
-  req72().filter(q=>!q.done).map(q=>{const z=used54.find(u=>u.k===q.k)||{n:q.k},fit=g.stock.filter(x=>x.k===q.k&&x.year>=q.year),dep=rp(q.budget*.15);
+  body=bNote('Клиенты просят привезти конкретную машину. До 3 заказов одновременно. Нужна исправная машина без залога и скрученного пробега. Аванс 15% зарезервирован до передачи. За просрочку штраф 15%.')+
+  req72().filter(q=>!q.done).map(q=>{const z=used54.find(u=>u.k===q.k)||{n:q.k},fit=g.stock.filter(x=>fits96(q,x)),dep=rp(q.budget*.15);
    return `<div class="card"><div class="row sb2"><b>${esc(q.cl)}</b><span class="sub">до дня ${q.dl}</span></div><h2 style="margin:6px 0 2px">${esc(z.n)} · не старше ${q.year}</h2>${bStats([fm(q.budget),'Бюджет клиента'],[fm(dep),'Предоплата'])}
-    ${q.taken?(fit.length?fit.map(x=>betaButton('reqGive72','Отдать '+esc(z.n)+' '+x.year+' · вложено '+fm(x.cost),q.id+'|'+x.id,'g')).join(''):bNote('Заказ взят. Привези такую машину — она появится в гараже, и её можно будет отдать здесь.')):betaButton('reqTake72','Взять заказ · +'+fm(dep)+' сразу',q.id)}</div>`}).join('');
+    ${q.taken?(fit.length?fit.map(x=>betaButton('reqGive72','Отдать '+esc(z.n)+' '+x.year+' · вложено '+fm(x.cost),q.id+'|'+x.id,'g')).join(''):bNote('Заказ взят. Привези такую машину — она появится в гараже, и её можно будет отдать здесь.')):betaButton('reqTake72','Взять заказ',q.id,'',req72().filter(t=>t.taken&&!t.done).length>=3)}</div>`}).join('');
  }else{
   const c=CTR72[impC72];
   body=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.')+
@@ -9077,20 +9103,25 @@ Object.assign(plusActions,{
   addMoney(-total,'Автоимпорт · '+vehicle54(x).n,'🚢');const xx=JSON.parse(JSON.stringify(x));xx.total=total;
   m.orders.push({x:xx,c:impC72,ship:ordShip72,ins:ordIns72,start:S.day,arrive:S.day+c[1]+sh[1]+ri(-2,2)+delay,bad:Math.random()<risk,note:delay?'Задержка на таможне: +'+delay+' дн.':'',fee:Math.random()<.08});
   closeSheet();impTab72='way';betaDone('Оплачено! Машина в пути 🚢',true)},
- b_reqTake72(id){const q=req72().find(a=>a.id===id);if(!q||q.taken)return;q.taken=1;const dep=rp(q.budget*.15);q.dep=dep;addMoney(dep,'Предоплата от клиента · '+q.cl,'🤝');betaDone('Заказ взят. Привези машину до дня '+q.dl)},
- b_reqGive72(v){const [qid,xid]=v.split('|'),q=req72().find(a=>a.id===qid),g=garage54(),x=g.stock.find(a=>a.id===xid);if(!q||!x||q.done)return;
-  const pay=q.budget-(q.dep||0);addMoney(pay,'Клиент забрал машину · '+q.cl,'🤝');q.done=1;g.stock=g.stock.filter(a=>a!==x);const net=q.budget-x.cost;
-  g.net+=net;g.history.unshift({n:vehicle54(x).n,day:S.day,cost:x.cost,bid:q.budget,net:net-levy(net),tax:levy(net)});if(net>0)addMoney(-levy(net),'Налог с продажи','🧾');betaDone('Клиент доволен! Чистыми '+fm(net-levy(net)),true)}
+ b_reqTake72(id){const q=req72().find(a=>a.id===id);if(!q||q.taken||q.done||q.dl<S.day||req72().filter(t=>t.taken&&!t.done).length>=3)return;
+ q.taken=1;q.dep=0;q.reserve96=rp(q.budget*.15);betaDone('Заказ взят. Привези машину до дня '+q.dl)},
+ b_reqGive72(v){const [qid,xid]=v.split('|'),q=req72().find(a=>a.id===qid),g=garage54(),x=g.stock.find(a=>a.id===xid);if(!q||!q.taken||!x||q.done||q.dl<S.day||!fits96(q,x))return;
+  const pay=q.budget-(q.dep||0),net=q.budget-x.cost,tax=levy(net),profit=net-tax;
+  q.done=1;g.stock=g.stock.filter(a=>a!==x);
+  addMoney(pay,'Клиент забрал машину · '+q.cl,'🤝');taxRecord(vehicle54(x).n,tax,net);
+  S.st.p+=profit;S.st.best=Math.max(S.st.best||0,profit);g.net+=profit;
+  g.history.unshift({n:vehicle54(x).n,day:S.day,cost:x.cost,bid:q.budget,net:profit,tax});g.history.length=Math.min(24,g.history.length);
+  betaDone('Клиент доволен! Чистыми '+fm(net-levy(net)),true)}
 });
-function reqDay72(){const m=S.imp72;if(!m||!m.req)return;for(const q of m.req.list)if(q.taken&&!q.done&&S.day>q.dl){q.done=1;const pen=(q.dep||0)*2;addMoney(-pen,'Сорван заказ клиента · '+q.cl,'⚠️');ev('Не успел привезти машину клиенту '+q.cl+' — вернул предоплату и штраф '+fm(pen),'carimp72')}}
+function reqDay72(){const m=S.imp72;if(!m||!m.req)return;for(const q of m.req.list)if(q.taken&&!q.done&&S.day>q.dl){q.done=1;const pen=q.reserve96??((q.dep||0)*2);addMoney(-pen,'Сорван заказ клиента · '+q.cl,'⚠️');ev('Не успел привезти машину клиенту '+q.cl+' — списано '+fm(pen),'carimp72')}}
 betaViews52.carimp72=impApp72;
 /* предпродажка (идея из старого Перекупа) */
 const PREP72=[['wash','🧽 Мойка','1 500',1500,.01],['pol','✨ Полировка кузова','12 000',12000,.03],['chem','🧼 Химчистка салона','8 000',8000,.02],['tyre','🛞 Новые шины','',0,.025]];
 function prep72(x){const done=x.prep72||{};return `<div class="card"><h2>Предпродажная подготовка</h2>${bNote('Чистая и ухоженная машина продаётся дороже. Каждую услугу можно сделать один раз.')}
- ${PREP72.map(([k,n,_,p,b])=>{const cost=k==='tyre'?rp(Math.max(16000,Math.min(90000,x.ref*.03))):p;return done[k]?bNote('✓ '+n+' · +'+Math.round(b*100)+'% к цене'):betaButton('prep72',n+' · '+fm(cost)+' · +'+Math.round(b*100)+'%',x.id+'|'+k,'s',S.money<cost)}).join('')}</div>`}
+ ${PREP72.map(([k,n,_,p,b])=>{const cost=k==='tyre'?rp(Math.max(16000,Math.min(90000,x.ref*.03))):p;return done[k]?bNote('✓ '+n):betaButton('prep72',n+' · '+fm(cost)+' · +'+fm(Math.min(rp(x.ref*b),cost*2)),x.id+'|'+k,'s',S.money<cost)}).join('')}</div>`}
 plusActions.b_prep72=v=>{const [id,k]=v.split('|'),g=garage54(),x=g.stock.find(a=>a.id===id),P=PREP72.find(p=>p[0]===k);if(!x||!P)return;x.prep72=x.prep72||{};if(x.prep72[k])return;
  const cost=k==='tyre'?rp(Math.max(16000,Math.min(90000,x.ref*.03))):P[3];if(S.money<cost||S.min+20>TMAX)return betaErr('Проверь деньги и время');
- addMoney(-cost,P[1].slice(2),'🧽');x.cost+=cost;x.ref=rp(x.ref*(1+P[4]));x.prep72[k]=1;S.min+=20;x.bid=x.ask=x.pct=0;betaDone(P[1].slice(2)+' — готово')};
+ addMoney(-cost,P[1].slice(2),'🧽');x.cost+=cost;x.ref+=Math.min(rp(x.ref*P[4]),cost*2);x.prep72[k]=1;S.min+=20;x.bid=x.ask=x.pct=0;betaDone(P[1].slice(2)+' — готово')};
 
 const _d72=day54;day54=function(){_d72.apply(this,arguments);try{stoDay72()}catch(e){}try{impDeliver72()}catch(e){}try{reqDay72()}catch(e){}};
 
