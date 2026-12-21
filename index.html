@@ -3107,11 +3107,11 @@ setInterval(newsTick,180000);setTimeout(newsTick,3000);document.addEventListener
 async function topLoad(){}
 let topRows=null,topAt=0,topBusy=false,topError='';
 async function loadTopEconomy(){
- if(topBusy||Date.now()-topAt<300000)return;
+ if(topBusy||Date.now()-topAt<60000)return;
  if(!W||!W.initData){topError='Открой игру через Telegram';if(cur==='top')render();return}
  if(!restoreFinished){topError='Дождись загрузки сохранения и открой рейтинг снова';if(cur==='top')render();return}
  topBusy=true;topAt=Date.now();topError='';if(cur==='top')render();
- try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({initData:W.initData,...rank93()})});const j=await r.json();if(!j.ok||j.disabled||!Array.isArray(j.top))throw Error('top');topRows=j.top;if(j.status==='invalid'&&rank93().sold>0)topError='Не удалось подтвердить статистику продаж. Отправь в поддержку прибыль и число продаж техники, салона и авторынка.'}catch(e){topError='Рейтинг временно недоступен. Попробуй через 5 минут.'}
+ try{const r=await fetch(BOTAPI+'/top',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({initData:W.initData,...rank93()})});const j=await r.json();if(!j.ok||j.disabled||!Array.isArray(j.top))throw Error('top');topRows=j.top;if(j.status==='invalid'&&rank93().sold>0)topError='Не удалось подтвердить статистику продаж. Отправь в поддержку прибыль и число продаж техники, салона и авторынка.'}catch(e){topError='Рейтинг временно недоступен. Попробуй через минуту.'}
  finally{topBusy=false;if(cur==='top')render()}
 }
 function vTop(){return '<div class="av"><div class="ah"><h1>Рейтинг</h1></div><div class="card"><b>🏆 Топ-20 по прибыли</b><div class="sub">Результаты активных игроков синхронизируются автоматически. Твоя прибыль: '+fm(S.st.p||0)+'</div></div>'+(topBusy?'<div class="sub">Загрузка…</div>':'')+(topError?'<div class="empty">'+esc(topError)+'</div>':'')+(topRows?topRows.map(x=>'<div class="card row sb2"><div><b>'+x.rank+'. '+esc(x.name||'Игрок')+(x.me?' · Ты':'')+'</b><div class="sub">Продано: '+Number(x.sold)+'</div></div><b class="pos">'+fm(Number(x.profit))+'</b></div>').join('')||'<div class="empty">Пока нет участников</div>':'')+'</div>'}
@@ -3384,7 +3384,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.1.9';
+const BUILD='5.1.10';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
