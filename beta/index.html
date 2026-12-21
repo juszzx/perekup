@@ -3488,7 +3488,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.40-beta';
+const BUILD='5.9.41-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -10061,7 +10061,7 @@ const _v93=vCase;vCase=function(){
  let h=_v93.apply(this,arguments);if(CS)return h;
  const sec=`<h2>💰 Для богатых</h2><div class="card sub" style="line-height:1.5">Денежные кейсы: выпадает множитель от ×0.2 до ×10 к цене кейса. Может вернуться меньше, а может — в разы больше.</div>`+CC93.map(c=>`<div class="card csc" style="background:linear-gradient(135deg,${c.c[0]},${c.c[1]})"><div class="cse cart93">${ART93[c.id]||c.e}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${c.n}</b><div style="color:#ffffffcc;font-size:13px">до ${fm(c.price*10)}</div></div><button class="btn sm" style="background:#fff;color:#111" data-plus="b_cm93" data-key="${c.id}" ${S.money<c.price?'disabled':''}>${fm(c.price)}</button></div>`).join('');
  const nR=(S.fcase||{}).rich||0;
- const paid=`<div class="card csc" style="background:linear-gradient(135deg,${RICH93.c[0]},${RICH93.c[1]})"><div class="cse cart93">${ART93.rich}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${RICH93.n} ⭐</b><div style="color:#ffffffcc;font-size:13px">от ${fm(RB93)} до ${fm(RB93*40)} на баланс</div></div>${nR?`<button class="btn sm" style="background:#ffd60a;color:#111" data-plus="b_cm93" data-key="rich">Открыть${nR>1?' · '+nR:''}</button>`:`<button class="btn sm" style="background:#fff;color:#111" data-a="don" data-v="c_rich">49 ⭐</button>`}</div>`;
+ const paid=`<div class="card csc" style="background:linear-gradient(135deg,${RICH93.c[0]},${RICH93.c[1]})"><div class="cse cart93">${ART93.rich}</div><div style="flex:1"><b style="font-size:19px;color:#fff">${RICH93.n} ⭐</b><div style="color:#ffffffcc;font-size:13px">от ${fm(RB93)} до ${fm(RB93*40)} на баланс</div></div>${nR?`<button class="btn sm" style="background:#ffd60a;color:#111" data-plus="b_cm93" data-key="rich">Открыть${nR>1?' · '+nR:''}</button>`:`<button class="btn sm dnb" data-a="don" data-v="c_rich" ${typeof DONB!=="undefined"&&DONB?"disabled":""}>⭐ 49</button>`}</div>`;
  if(!rich93()){h=h.replace(/(<button class="btn sm"[^>]*data-a="cbuy" data-v="elite")/,'$1 disabled');}
  const body=rich93()?sec+paid:`<h2>💰 Для богатых</h2>`+lock93();
  const i=h.indexOf('<h2>⭐ Донат-кейсы</h2>');return i>=0?h.slice(0,i)+body+h.slice(i):h};
