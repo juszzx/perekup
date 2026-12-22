@@ -1778,7 +1778,7 @@ function openChat(id){
  openSheet(()=>{
   const c=S.chats.find(y=>y.id===id);if(!c)return '';
   const sl=c.sid&&S.sale.find(y=>y.it.id===c.sid),item=sl?sl.it:c.item,chips=[];
-  if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);chips94(c,chips,sl);if(!c.bump&&c.offer<salePrice(c)){const cv=Math.min(rp(c.offer*1.08),salePrice(c));if(cv>c.offer)chips.push(['ctr',`Давайте за ${fm(cv)}`,cv])}chips.push(['dec','Нет, спасибо'])}
+  if(c.st==='open'&&c.k==='buy'&&!c.pend){chips.push(['acc',`Продать за ${fm(c.offer)}`]);chips94(c,chips,sl);if(!c.bump&&c.offer<salePrice(c)){const cv=c.la94&&c.la94<=salePrice(c)?rp((c.offer+c.la94)/2):Math.min(rp(c.offer*1.08),salePrice(c));if(cv>c.offer)chips.push(['ctr',`Давайте за ${fm(cv)}`,cv])}chips.push(['dec','Нет, спасибо'])}
   if(c.st==='meet'&&c.k==='buy'){const mm=(S.meet||[]).find(z=>z.cid===c.id);if(mm){if(mm.day===S.day)chips.push(['mgo',`🚗 Поехать на встречу · ${hhmm(mm.at)}`]);else chips.push(['mcal',`📅 Встреча ${dateOf(mm.day)} в ${hhmm(mm.at)}`])}}
   if(c.st==='open'&&c.k==='ret'&&!c.pend){if(!c.checked16)chips.push(['inspect16','Проверка · 300 ₽']);chips.push(['partial16','Компенсация '+fm(partial16(c))]);chips.push(['refund',`Вернуть ${fm(c.price)}`]);chips.push(['deny','Отказать (−15 репутации)'])}
   const head=c.k==='info'?`<div class="chh"><div class="ava" style="width:38px;height:38px;font-size:16px;background:#ff9500">${esc(c.who[0])}</div><div style="flex:1"><b>${esc(c.who)}</b><div class="sub" style="font-size:12px">${c.it?esc(c.it):'системное сообщение'}</div></div></div>`
@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.61-beta';
+const BUILD='5.9.62-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -10335,20 +10335,20 @@ const _nb94=newBuyer;newBuyer=function(s){const old=S.chats[0];_nb94(s);try{cons
 function chips94(c,chips,sl){if(c.q94&&!c.q94.d&&sl)chips.push(['ans94',ans94(c.q94.k,sl.it)])}
 function buyer94(c,v,txt){const s=S.sale.find(z=>z.it.id===c.sid),p=s?s.price:Infinity,say=(...a)=>c.ls.push({f:0,t:fin94(c,once94(c,a))}),q=fm(v);
  if(!s){c.st='gone';c.ls.push({f:2,t:'Товар уже не продаётся'});return}
- word98(c);c.ls.push({f:1,t:txt||pick([`Давайте за ${q}`,`${q} — и договорились`])});
+ word98(c);room113(c);c.ls.push({f:1,t:txt||pick([`Давайте за ${q}`,`${q} — и договорились`])});
  if(v>p){c.pt94=(c.pt94||0)+1;if(c.pt94>=4){c.st='gone';hap('err');return say('Цена на ходу растёт? Не, до свидания','С вами каши не сваришь. Пока')}return say(`В объявлении же ${fm(p)}. Откуда ${q}?`,`Стоп, в объявлении ${fm(p)}, а теперь ${q}? Моя цена — ${fm(c.offer)}`,`Дороже, чем в объявлении? Нет. ${fm(c.offer)}`,'Вы сами-то своё объявление видели? 🙂')}
  if(v<c.offer*.6)return say(`${q}? Похоже, вы нолик потеряли. Я ${fm(c.offer)} предлагал 🙂`,`За ${q} я бы два взял. Давайте по-честному: ${fm(c.offer)}`);
  if(v<=c.max&&v>c.offer*1.3&&!c.jm98){c.jm98=1;c.offer=rp(c.offer+(v-c.offer)*.6);const o=fm(c.offer);return say(`${q}? Это сильно больше, чем я говорил. ${o}`,`Ого скачок. Могу ${o}`,`До ${q} я не готов. ${o}?`)}
- if(v<=c.max){c.offer=v;return sellTo(c,v,true)}
+ if(v<=c.max||!c.fin113&&(c.n94||0)>0&&v<=c.max*1.025&&R()<.6){c.offer=v;return sellTo(c,v,true)}
  const n=c.n94=(c.n94||0)+1,same=c.la94&&v>=c.la94;c.la94=v;c.pt94=(c.pt94||0)+(v>c.max*1.35?1.5:1)+(same?.6:0);
  if(c.pt94>=4){c.st='gone';hap('err');return say('Не сходимся. Поищу другой','Ладно, не судьба. Удачи с продажей','Нет, за такие деньги возьму новее','Я пас')}
- const nx=n>=3?c.max:Math.min(c.max,rp(c.offer+(c.max-c.offer)*(n===1?.5:.8)));
+ const nx=n>=3?c.max:Math.min(c.max,Math.max(rp(c.offer+(c.max-c.offer)*(n===1?.55:.8)),c.max-c.offer<c.offer*.025?c.max:rp(c.offer*1.02)));
  if(nx>c.offer){c.offer=nx;if(nx>=c.max)c.bump=1;const o=fm(nx);
   same?say(`Вы не уступаете, но я добавлю: ${o}`,`Хорошо, ${o}. Теперь ваш шаг`)
-   :c.per94==='перекуп'?say(`${o}, и это я себе в минус`,`Мне ещё продать надо. ${o}`):c.per94==='студент'?say(`Займу у соседа, ${o}?`,`Наскрёб ${o} 😅`):c.per94==='дотошный'?say(`${q} выше рынка. Аргументированно могу ${o}`,`Готов поднять до ${o}`)
+   :c.per94==='перекуп'?say(`${o}, и это я себе в минус`,`Мне это ещё перепродавать. ${o}`):c.per94==='студент'?say(`Займу у соседа, ${o}?`,`Наскрёб ${o} 😅`):c.per94==='дотошный'?say(`${q} выше рынка. Аргументированно могу ${o}`,`Готов поднять до ${o}`)
    :say(`${q} дороговато. ${o}?`,`Давайте посередине — ${o}`,`Могу добавить до ${o}`,`${o}, больше жена не даст`);return hap('light')}
  c.bump=1;say(`${fm(c.max)} — мой потолок, правда`,`Больше ${fm(c.max)} не дам, решайте`,`Нет столько. ${fm(c.max)} — всё, что есть`);hap('err')}
-function buyerTalk94(c,t){word98(c);const s=t.toLowerCase().replace(/ё/g,'е'),sl=S.sale.find(z=>z.it.id===c.sid),v=price94(t,sl?sl.price:c.offer),say=(...a)=>c.ls.push({f:0,t:fin94(c,once94(c,a))});
+function buyerTalk94(c,t){word98(c);room113(c);const s=t.toLowerCase().replace(/ё/g,'е'),sl=S.sale.find(z=>z.it.id===c.sid),v=price94(t,sl?sl.price:c.offer),say=(...a)=>c.ls.push({f:0,t:fin94(c,once94(c,a))});
  if(v>=100)return buyer94(c,v,t);
  if(!sl){c.st='gone';c.ls.push({f:2,t:'Товар уже не продаётся'});return}
  if(/(^|\s)(продам|согласен|согласна|договорились|забирай|забирайте|отдаю|по рукам|идет|ок|окей|давай|давайте|хорошо|да)([ ,.!)]|$)/.test(s)&&!/\?|не /.test(s)){c.ls.push({f:1,t});return sellTo(c,c.offer,true)}
@@ -10365,7 +10365,7 @@ const _act94=act;act=function(b,a,id,L,I,C){
  if(a==='send'){const x=L(),inp=$('cm');if(x&&inp&&!x.scam){const t=inp.value.trim();if(!t)return;inp.value='';seller94(x,t.slice(0,200));return _act94(b,'noop94',id,L,I,C)}}
  if(a==='alt94'){const x=L();if(!x||!x.off||x.alt94||(S.my94&&S.my94.sims||[]).length<2)return;x.alt94=1;x.off=0;x.pat94=1.5;x.tries=1;x.lo94=0;x.ctr=0;x.talk.push({f:2,t:'Ты пишешь с другой симки — продавец тебя не узнал'},{f:1,t:'Здравствуйте, ещё продаёте?'},{f:0,t:'Здравствуйте, да, актуально'});return}
  if((a==='ctr'||a==='ans94')){const c=C();if(c&&c.k==='buy'&&!c.swap&&c.st==='open'){if(c.pend)return;
-  if(a==='ans94'){if(!c.q94||c.q94.d)return;const sl=S.sale.find(z=>z.it.id===c.sid);if(!sl)return;const bad=c.q94.k==='def'&&defs(sl.it).some(z=>z.d.kn);c.q94.d=1;c.ls.push({f:1,t:ans94(c.q94.k,sl.it)});c.max=Math.min(sl.price,rp(c.max*(bad?1:1.02)));c.ls.push({f:0,t:once94(c,bad?['Спасибо, что сказали. Цену я с этим и назвал','Понял, учёл']:['Отлично, мне подходит','Супер. Тогда только цена осталась','Хорошо, спасибо за ответ'])});return}
+  if(a==='ans94'){if(!c.q94||c.q94.d)return;const sl=S.sale.find(z=>z.it.id===c.sid);if(!sl)return;const bad=c.q94.k==='def'&&defs(sl.it).some(z=>z.d.kn);c.q94.d=1;c.ls.push({f:1,t:ans94(c.q94.k,sl.it)});c.max=Math.min(sl.price,rp(c.max*(bad?1:1.02)));c.ls.push({f:0,t:once94(c,bad?['Спасибо, что сказали. Цену я с этим и назвал','Понял, учёл']:['Отлично, спасибо','Супер. Тогда только цена осталась','Хорошо, спасибо за ответ'])});return}
   if(b.dataset.v)return buyer94(c,Math.round(+b.dataset.v));
   const inp=$('cm'),t=inp?inp.value.trim():'';if(!t)return;inp.value='';return buyerTalk94(c,t.slice(0,200))}}
  const x0=a==='call'?L():null,had=x0&&!x0.called;const r=_act94(b,a,id,L,I,C);
@@ -10818,7 +10818,8 @@ function shelf95(it){try{return cut65(it,240)}catch(e){return photo(it,0,200)}}
 /* ---------- 5.9.49: контейнеры с машинами, красивые номера, покупатель держит слово ---------- */
 /* если покупатель написал «больше не дам» — это и есть его потолок */
 function word98(c){if(!c||c.k&&c.k!=='buy'||!c.ls||!(c.offer>0))return;let m='';for(let i=c.ls.length-1;i>=0;i--)if(c.ls[i].f===0&&/₽/.test(c.ls[i].t||'')){m=c.ls[i].t;break}
- if(!/не дам|потолок|предел|последнее слово|всё, что есть|больше жена|больше нет|максимум/i.test(m)||/поч?ти всё/i.test(m))return;const a=(m.match(/\d[\d\s\u00a0\u202f]*(?=\s*₽)/g)||[]).map(s=>+s.replace(/\D/g,'')).filter(n=>n>0),v=Math.max(c.offer,...a.filter(n=>n<=c.offer*1.02),0);c.max=Math.min(c.max==null?v:c.max,v)}
+ if(!/не дам|потолок|предел|последнее слово|всё, что есть|больше жена|больше нет|максимум/i.test(m)||/поч?ти всё/i.test(m))return;const a=(m.match(/\d[\d\s\u00a0\u202f]*(?=\s*₽)/g)||[]).map(s=>+s.replace(/\D/g,'')).filter(n=>n>0),v=Math.max(c.offer,...a.filter(n=>n<=c.offer*1.02),0);c.max=Math.min(c.max==null?v:c.max,v);c.fin113=1}
+function room113(c){if(!c||c.r113||c.fin113||c.bump||!(c.offer>0))return;c.r113=1;const s=S.sale.find(z=>z.it.id===c.sid);if(!s||R()<.12)return;const hi=rp(Math.min(s.price,val(s.it,true)*1.12,c.offer*(1.06+R()*.08)));if(hi>(c.max||0))c.max=hi}
 /* === НОМЕРА === */
 const PL98='АВЕКМНОРСТУХ',PREG98=['77','99','97','177','199','777','50','150','78','98','178','23','16','116','66','54','152','161'];
 function plStr98(r){const L=()=>PL98[~~(r()*12)],n=1+~~(r()*999);return L()+String(n).padStart(3,'0')+L()+L()+' '+PREG98[~~(r()*PREG98.length)]}
