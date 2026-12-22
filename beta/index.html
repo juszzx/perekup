@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.60-beta';
+const BUILD='5.9.61-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9033,13 +9033,14 @@ const CTR72={de:['🇩🇪 Германия',18,.8,180000,.04,'Европейс�
  ae:['🇦🇪 ОАЭ',16,.82,160000,.06,'Свежие машины без пробега по РФ'],cn:['🇨🇳 Китай',12,.84,110000,.05,'Быстрая доставка, новые и почти новые'],us:['🇺🇸 США · страховые аукционы',35,.6,260000,.36,'Очень дёшево, но часто приходят битыми']};
 let impC72='de';
 function imp72(){const m=S.imp72||(S.imp72={day:-1,offers:{},orders:[]});if(m.day!==S.day){m.day=S.day;m.offers={}}
- if(!m.offers[impC72]){const r=mb32(hsh('imp72'+S.day+impC72)),pool=used54.filter(z=>z.p>=700000),c=CTR72[impC72],list=[];
+ if(!m.offers[impC72]){const r=mb32(hsh('imp72'+S.day+impC72)),pool=used54.filter(z=>z.p>=700000&&!z.yr&&!z.cl),c=CTR72[impC72],list=[];
   for(let i=0;i<6;i++){const z=pool[~~(r()*pool.length)],x=lot55(z,i,r);x.id='imp'+S.day+impC72+i;x.year=Math.max(2016,2026-~~(r()*7));x.km=(2026-x.year)*(9+~~(r()*11))*1000;x.realKm=x.km;x.roll=0;x.dtp=0;x.lien=0;x.dup=0;x.urgent=0;x.owner=1+~~(r()*2);
    x.ref=rp(z.p*Math.max(.5,1-(z.y-x.year>0?z.y-x.year:0)*.05-x.km/1500000)*(1.02+r()*.08));x.faults=x.faults.filter(()=>r()<.4);
    const age=2026-x.year,abroad=rp(x.ref*c[2]*(.9+r()*.18)),duty=rp(abroad*(age<3?.48:age<=5?.36:.6)),util=age<=3?90000:age<=5?160000:300000;
    x.abroad=abroad;x.duty=duty;x.util=util;x.ship=c[3];x.broker=50000;x.total=abroad+duty+util+c[3]+50000;list.push(x)}
   m.offers[impC72]=list}
  return m}
+const rqBad111=q=>{const z=used54.find(u=>u.k===q.k);return !z||z.cl||z.yr&&z.yr[1]<q.year};
 function impView72(){const m=imp72(),c=CTR72[impC72],act=m.orders.filter(o=>!o.done);
  let h=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Срок идёт, только пока ты в своём городе: в поездке машина ждёт на таможне. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.');
  if(act.length)h+=`<div class="card"><h2>В пути · ${act.length}/3</h2>${act.map(o=>`<div class="hs72"><div><b>${o.arrive<=S.day?'Пришла':'День '+o.arrive}</b><span>${esc(vehicle54(o.x).n)} · ${CTR72[o.c][0]}${o.arrive<=S.day?' · ждёт места в гараже':''}</span></div></div>`).join('')}</div>`;
@@ -9096,16 +9097,16 @@ Object.assign(plusActions,{
 });
 
 /* ===== АВТОИМПОРТ: отдельное приложение ===== */
-let impTab72='cat';
+let impTab72='cat',reqDrop111='';
 APPS.carimp72={n:'Автоимпорт',bg:'#0b4f7a',svg:IB('#0b4f7a','<path d="M6 38h48l-6 10H12z" fill="#e8f1f8"/><path d="M12 38V27h10v-6h14v6h12v11" fill="#ffb340"/><path d="M14 30h6v5h-6zM24 24h4v4h-4zM30 24h4v4h-4zM38 30h8v5h-8z" fill="#0b4f7a"/><path d="M4 52q6-4 12 0t12 0 12 0 12 0 4 0" stroke="#6cc4ff" stroke-width="2.5" fill="none"/><path d="M29 10v11M29 10l8 4-8 4" fill="#ff5a4f" stroke="#ff5a4f" stroke-width="2"/>')};
 const STG72=[['Выкуп у продавца',.1],['Доставка до порта',.3],['В пути',.75],['Таможня',.92],['СВХ и выдача',1]];
 const SHIP72={auto:['🚛 Автовоз',0,0,.06,'Быстрее, но можно поймать царапины и сколы'],cont:['📦 Контейнер',5,70000,-1,'Дольше и дороже, зато машина в сохранности']};
 let ordPick72='',ordShip72='auto',ordIns72=0;
 const CL72=['Артём','Олег Петрович','Ирина','Руслан','Максим (таксопарк)','Дмитрий','Алина','Вадим','Сергей Иваныч','Нурлан'];
 function fits96(q,x){return x.k===q.k&&x.year>=q.year&&!x.faults.length&&!x.lien&&!x.roll}
-function req72(){const m=imp72();if(!m.req||m.req.day!==S.day){const old=(m.req&&m.req.list||[]).filter(q=>q.taken&&!q.done);const r=mb32(hsh('req72'+S.day)),pool=used54.filter(z=>z.p>=700000),list=[...old];
+function req72(){const m=imp72();if(!m.req||m.req.day!==S.day){const old=(m.req&&m.req.list||[]).filter(q=>q.taken&&!q.done);const r=mb32(hsh('req72'+S.day)),pool=used54.filter(z=>z.p>=700000&&!z.yr&&!z.cl),list=[...old];
   for(let i=0;i<3;i++){const z=pool[~~(r()*pool.length)],yr=2017+~~(r()*6),ref=rp(z.p*Math.max(.55,1-(z.y-yr>0?z.y-yr:0)*.05));list.push({id:'rq'+S.day+i,cl:CL72[~~(r()*CL72.length)],k:z.k,year:yr,budget:rp(ref*(1.04+r()*.14)),dl:S.day+28+~~(r()*14),taken:0,done:0})}
-  m.req={day:S.day,list}}return m.req.list}
+  m.req={day:S.day,list}}if(m.req.list.some(q=>!q.done&&rqBad111(q)))m.req.list=m.req.list.filter(q=>q.done||!rqBad111(q));return m.req.list}
 function impApp72(){
  const head=`<div class="av beta51 screen52-carimp72"><div class="bhead"><button data-plus="b_nav" data-key="home" aria-label="На главный экран">${bicon('home')}</button><h1>Автоимпорт</h1><span>${fm(S.money)}</span></div>`;
  if(!openMarket54())return head+`<div class="card"><h2>🚢 Импорт машин</h2>${bNote('Привози машины из Европы, Японии, Кореи, ОАЭ, Китая и США. Откроется вместе с Авторынком — после 1 млн ₽ прибыли от сделок.')}${betaButton('nav','Открыть Авторынок','cars54','s')}</div></div>`;
@@ -9122,9 +9123,10 @@ function impApp72(){
  }else if(impTab72==='req'){
   const g=garage54();
   body=bNote('Клиенты просят привезти конкретную машину. До 3 заказов одновременно. Нужна исправная машина без залога и скрученного пробега. Аванс 15% зарезервирован до передачи. За просрочку штраф 15%.')+
-  req72().filter(q=>!q.done).map(q=>{const z=used54.find(u=>u.k===q.k)||{n:q.k},fit=g.stock.filter(x=>fits96(q,x)),dep=rp(q.budget*.15);
-   return `<div class="card"><div class="row sb2"><b>${esc(q.cl)}</b><span class="sub">до дня ${q.dl}</span></div><h2 style="margin:6px 0 2px">${esc(z.n)} · не старше ${q.year}</h2>${bStats([fm(q.budget),'Бюджет клиента'],[fm(dep),'Предоплата'])}
-    ${q.taken?(fit.length?fit.map(x=>betaButton('reqGive72','Отдать '+esc(z.n)+' '+x.year+' · вложено '+fm(x.cost),q.id+'|'+x.id,'g')).join(''):bNote('Заказ взят. Привези такую машину — она появится в гараже, и её можно будет отдать здесь.')):betaButton('reqTake72','Взять заказ',q.id,'',req72().filter(t=>t.taken&&!t.done).length>=3)}</div>`}).join('');
+  (rq?`<h2>Мои заказы · ${rq} из 3</h2>`:'')+(rq>=3?bNote('Больше трёх сразу взять нельзя. Сдай машину клиенту или откажись от заказа.'):'')+
+  req72().filter(q=>!q.done).sort((a,b)=>(b.taken?1:0)-(a.taken?1:0)).map((q,qi)=>{const z=used54.find(u=>u.k===q.k)||{n:q.k},fit=g.stock.filter(x=>fits96(q,x)),dep=rp(q.budget*.15);
+   return (rq&&qi===rq?'<h2>Новые заявки</h2>':'')+`<div class="card"><div class="row sb2"><b>${esc(q.cl)}</b><span class="sub">до дня ${q.dl}</span></div><h2 style="margin:6px 0 2px">${esc(z.n)} · не старше ${q.year}</h2>${bStats([fm(q.budget),'Бюджет клиента'],[fm(dep),'Предоплата'])}
+    ${q.taken?(fit.length?fit.map(x=>betaButton('reqGive72','Отдать '+esc(z.n)+' '+x.year+' · вложено '+fm(x.cost),q.id+'|'+x.id,'g')).join(''):bNote('Заказ взят. Привези такую машину — она появится в гараже, и её можно будет отдать здесь.'))+betaButton('reqDrop111',reqDrop111===q.id?'Точно отказаться? Спишется '+fm(rp(q.budget*.05)):'Отказаться',q.id,'s'):betaButton('reqTake72',rq>=3?'Уже взято 3 из 3':'Взять заказ',q.id,'',rq>=3)}</div>`}).join('');
  }else{
   const c=CTR72[impC72];
   body=`<div class="chips55">${Object.entries(CTR72).map(([k,v])=>`<button class="${impC72===k?'on':''}" data-plus="b_impC72" data-key="${k}">${v[0]}</button>`).join('')}</div>`+bNote(c[5]+'. Доставка ~'+c[1]+' дн. Срок идёт, только пока ты в своём городе: в поездке машина ждёт на таможне. Платишь всё сразу: машина, доставка, растаможка, утильсбор и брокер.')+
@@ -9150,6 +9152,7 @@ Object.assign(plusActions,{
   addMoney(-total,'Автоимпорт · '+vehicle54(x).n,'🚢');const xx=JSON.parse(JSON.stringify(x));xx.total=total;
   m.orders.push({x:xx,c:impC72,ship:ordShip72,ins:ordIns72,start:S.day,arrive:S.day+c[1]+sh[1]+ri(-2,2)+delay,bad:Math.random()<risk,note:delay?'Задержка на таможне: +'+delay+' дн.':'',fee:Math.random()<.08});
   closeSheet();impTab72='way';betaDone('Оплачено! Машина в пути 🚢',true)},
+ b_reqDrop111(id){const q=req72().find(a=>a.id===id);if(!q||!q.taken||q.done)return;if(reqDrop111!==id){reqDrop111=id;return render()}reqDrop111='';q.done=1;addMoney(-rp(q.budget*.05),'Отказ от заказа · '+q.cl,'↩️');betaDone('Отказался от заказа. Место свободно')},
  b_reqTake72(id){const q=req72().find(a=>a.id===id);if(!q||q.taken||q.done||q.dl<S.day||req72().filter(t=>t.taken&&!t.done).length>=3)return;
  q.taken=1;q.dep=0;q.reserve96=rp(q.budget*.15);betaDone('Заказ взят. Привези машину до дня '+q.dl)},
  b_reqGive72(v){const [qid,xid]=v.split('|'),q=req72().find(a=>a.id===qid),g=garage54(),x=g.stock.find(a=>a.id===xid);if(!q||!q.taken||!x||q.done||q.dl<S.day||!fits96(q,x))return;
@@ -11406,9 +11409,8 @@ Object.assign(plusActions,{b_ac107(){acOpen107()},b_ac107t(){if(!/beta/.test(BUI
 
 {const st=document.createElement('style');st.textContent='.cpic65{width:86px!important;height:72px!important;margin-right:9px}.csc{gap:8px!important}.csc>div:not(.cse){min-width:0}.csc>div:not(.cse)>b{font-size:17px!important}.csc .btn.sm{flex:none;padding-left:11px;padding-right:11px;white-space:nowrap}';document.head.appendChild(st)}
 
-/* ===== 5.9.60: ровные экраны, приложения по смыслу ===== */
-{const old=PAGES55.flat(),P=[['cars54','nom98','cont94','case','box16','imp','shop','lab','work','tasks','orders','map','biz','top','don','sleep'],['dealer','carimp72','club417','build','brand','blog94','cards','sim94','home52','rail','taxes','stk','news','web','me','set'],['wth','cal','notes','calc','wall52']],all=P.flat();
- P[2].push(...old.filter(k=>!all.includes(k)));PAGES55.splice(0,PAGES55.length,...P);defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}
+/* ===== 5.9.61: «Мой бренд» переехал в пустое место первого экрана ===== */
+{const a=PAGES55[1],i=a.indexOf('brand');if(i>=0&&PAGES55[0].length<16){a.splice(i,1);PAGES55[0].push('brand')}defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}
 
 try{render()}catch(e){}
 
