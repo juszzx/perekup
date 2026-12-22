@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.53-beta';
+const BUILD='5.9.54-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6638,7 +6638,7 @@ function batch54(){
 }
 function garage54(){
  const g=S.cars54||(S.cars54={stock:[],history:[],net:0});
- if(g.day!==S.day){g.lots=batch54();g.day=S.day}
+ if(g.day!==S.day||!g.n54){g.n54=1;g.lots=batch54();g.day=S.day}
  return g
 }
 function quick96(x){
@@ -7421,9 +7421,9 @@ function spec55(z,r){const p=z.p,t=z.t,eng=t==='sport'?(4+~~(r()*3)*.4).toFixed(
  const hp=Math.round(eng*(t==='sport'?140:p>3e6?95:p<400000?47:70)+r()*12);const kpp=p<500000?'МКПП':r()<.15?'МКПП':pick(['АКПП','АКПП','Робот','Вариатор']);
  return {eng,hp,kpp,drv:t==='suv'?'Полный':t==='sport'&&r()<.6?'Полный':p<300000&&z.t==='classic'?'Задний':'Передний',fuel:'Бензин'}}
 function lot55(z,i,r){
- const year=Math.max(1996,(z.y||2020)-~~(r()*7)),age=Math.max(1,2026-year);
- const realKm=Math.min(420000,Math.round(age*(Math.max(6,16-age*.3)+r()*9))*1000);const roll=realKm>90000&&r()<.28;const km=roll?Math.round(realKm*(.45+r()*.25)/1000)*1000:realKm;
- const ref=rp(z.p*Math.max(.35,1-(z.y-year||0)*.05-realKm/1000000));
+ const year=z.cl?z.yr[0]+~~(r()*(z.yr[1]-z.yr[0]+1)):Math.max(z.yr?z.yr[0]:1996,(z.y||2020)-~~(r()*7)),age=Math.max(1,2026-year);
+ const realKm=z.cl?(150+~~(r()*270))*1000:Math.min(420000,Math.round(age*(Math.max(6,16-age*.3)+r()*9))*1000);const roll=realKm>90000&&r()<.28;const km=roll?Math.round(realKm*(.45+r()*.25)/1000)*1000:realKm;
+ const ref=rp(z.cl?z.p*(.8+r()*.55)*(1.12-realKm/2.4e6):z.p*Math.max(.35,1-(z.y-year||0)*.05-realKm/1000000));
  const faults=[],count=~~(r()*3)+(realKm>150000?1:0);
  for(let n=0;n<count;n++){let id=~~(r()*8);while(faults.some(f=>f.id===id))id=(id+1)%8;
   faults.push({id,cost:rp(Math.min(500000,ref*faults54[id][1])*(.74+r()*.44)),known:n===0&&r()<.6})}
@@ -10639,9 +10639,10 @@ function car98(c,q,col,sc,ox,oy,back,seed,txt){
  const plate=(z)=>{fq(.31,.69,z,z+.115,'#f3f4f5',4);const a=F(.33,z+.03),b=F(.67,z+.03);c.save();c.transform((b[0]-a[0])/100,(b[1]-a[1])/100,0,(b[0]-a[0])/100/A*.62,a[0],a[1]);if(txt)c.transform(-1,0,0,1,100,0);c.fillStyle='#17181a';c.font='800 24px Arial';c.textAlign='center';c.font='800 22px Arial';c.fillText(q.pl||'А001АА 77',50,0,98);c.restore();path([F(.31,z),F(.31,z+.115),F(.69,z+.115),F(.69,z)]);c.closePath();c.strokeStyle='#222';c.lineWidth=.008*sc;c.stroke()};
  c.save();path(FC);c.closePath();c.clip();
  if(!back){
-  const lz=T-.13-(bx<.5?.02:0),GR={chrome:[.27,.73,.62,.8,'v',1],slat:[.24,.76,.74,.9,'h',0],slot:[.30,.70,.87,.93,'h',0],bar:[.28,.72,.78,.92,'h',1],x:[.24,.76,.5,.88,'x',1],hex:[.27,.73,.42,.86,'h',1],tiger:[.3,.7,.62,.88,'h',1],vslat:[.29,.71,.6,.94,'v',1],wing:[.26,.74,.42,.86,'h',1],thin:[.28,.72,.84,.9,'h',1],mouth:[.2,.8,.32,.62,'h',0],spindle:[.24,.76,.32,.92,'m',1],kidney:[.29,.71,.58,.96,'k',1],kidneyb:[.27,.73,.42,.96,'k',0],star:[.28,.72,.6,.9,'h',1],single:[.22,.78,.42,.88,'m',0],diag:[.28,.72,.58,.92,'d',1],hbars:[.27,.73,.62,.93,'h',1],ripple:[.24,.76,.56,.92,'v',1],diamond:[.22,.78,.48,.9,'m',1],wide:[.18,.82,.42,.74,'h',0],mesh:[.28,.72,.58,.92,'m',1],panam:[.27,.73,.62,.93,'v',1],temple:[.32,.68,.52,1,'v',1],wedge:[.16,.84,.28,.58,'m',0],tri:[.22,.78,.28,.56,'h',0],body:[.2,.8,.3,.55,'h',0],low:[.14,.86,.26,.5,'h',0],horse:[.36,.64,.4,.86,'m',1],none:null}[q.gr];
+  const lz=T-.13-(bx<.5?.02:0),GR={chrome:[.27,.73,.62,.8,'v',1],slat:[.24,.76,.74,.9,'h',0],slot:[.30,.70,.87,.93,'h',0],bar:[.28,.72,.78,.92,'h',1],x:[.24,.76,.5,.88,'x',1],hex:[.27,.73,.42,.86,'h',1],tiger:[.3,.7,.62,.88,'h',1],vslat:[.29,.71,.6,.94,'v',1],wing:[.26,.74,.42,.86,'h',1],thin:[.28,.72,.84,.9,'h',1],bmo:[.405,.595,.63,.97,'k',1],mouth:[.2,.8,.32,.62,'h',0],spindle:[.24,.76,.32,.92,'m',1],kidney:[.29,.71,.58,.96,'k',1],kidneyb:[.27,.73,.42,.96,'k',0],star:[.28,.72,.6,.9,'h',1],single:[.22,.78,.42,.88,'m',0],diag:[.28,.72,.58,.92,'d',1],hbars:[.27,.73,.62,.93,'h',1],ripple:[.24,.76,.56,.92,'v',1],diamond:[.22,.78,.48,.9,'m',1],wide:[.18,.82,.42,.74,'h',0],mesh:[.28,.72,.58,.92,'m',1],panam:[.27,.73,.62,.93,'v',1],temple:[.32,.68,.52,1,'v',1],wedge:[.16,.84,.28,.58,'m',0],tri:[.22,.78,.28,.56,'h',0],body:[.2,.8,.3,.55,'h',0],low:[.14,.86,.26,.5,'h',0],horse:[.36,.64,.4,.86,'m',1],none:null}[q.gr];
   /* нижний воздухозаборник */
   if(bum){fq(-.0,1,.34,.52,bum,14);fq(0,1,.34,.375,'rgba(0,0,0,.35)',14)}else{near([[.03,.27],[.2,.27],[.17,.40],[.05,.42]],'#1b1c1f');if(!GR||GR[2]*T>.42)fq(.26,.74,.25,.36,dk);line(rg(.02,.98,12).map(u=>F(u,.235)),'rgba(0,0,0,.5)',.03)}
+  if(q.gr==='bmo')fq(.03,.97,T*.70,T*.93,'#101113',14);
   if(GR){const [a,b,z0,z1,pt,cr]=[GR[0],GR[1],GR[2]*T,GR[3]*T,GR[4],GR[5]];const tp=pt==='x'?[[a+.05,z1],[b-.05,z1],[b+.02,z0],[a-.02,z0]]:q.gr==='spindle'?[[a,z1],[b,z1],[b-.1,(z0+z1)/2],[b+.02,z0],[a-.02,z0],[a+.1,(z0+z1)/2]]:q.gr==='hex'||q.gr==='wing'||q.gr==='single'?[[a,z1],[b,z1],[b-.03,z0],[a+.03,z0]]:q.gr==='horse'?[[a,z0],[a+.02,z1-.05],[.5,z1],[b-.02,z1-.05],[b,z0]]:[[a,z1],[b,z1],[b,z0],[a,z0]],pp=tp.map(p=>F(p[0],p[1]));
    poly(pp,'#0d0e10');c.save();path(pp);c.closePath();c.clip();const li=cr?'rgba(214,219,225,.8)':'rgba(150,156,163,.38)';
    if(pt==='v')for(let u=a;u<=b;u+=.032)line([F(u,z0),F(u,z1)],li,.012);if(pt==='h')for(let z=z0+.03;z<z1;z+=.05)line(rg(a,b,6).map(u=>F(u,z)),li,.012);if(pt==='m'||pt==='x')for(let z=z0;z<z1;z+=.035)line(rg(a,b,6).map(u=>F(u,z)),'rgba(170,176,183,.35)',.008);if(pt==='m')for(let u=a;u<b;u+=.03)line([F(u,z0),F(u,z1)],'rgba(170,176,183,.35)',.008);if(pt==='d'){for(let u=a;u<b;u+=.034)line([F(u,z0),F(u,z1)],li,.01);line([F(a,z1),F(b,z0)],'#e8ebee',.03)}if(pt==='x')for(const m of[0,1])line([F(m?b:a,z1),F(m?b-.08:a+.08,(z0+z1)/2),F(m?b+.02:a-.02,z0)],chr,.035);if(pt==='k'){for(let u=a;u<b;u+=.028)line([F(u,z0),F(u,z1)],li,.01);fq(.485,.515,z0,z1,mix98(col,-.1),2)}c.restore();path(pp);c.closePath();c.strokeStyle=cr?chr:'#08080a';c.lineWidth=.022*sc;c.stroke();
@@ -10651,6 +10652,7 @@ function car98(c,q,col,sc,ox,oy,back,seed,txt){
   const l=q.lamp;
   if(l==='sq2'){lens([[.03,lz-.09],[.03,lz+.08],[.25,lz+.08],[.25,lz-.09]]);near([[.005,lz-.08],[.005,lz+.07],[.03,lz+.08],[.03,lz-.09]],'#f0932b')}
   else if(l==='sq1'){lens([[.05,lz-.08],[.05,lz+.08],[.24,lz+.08],[.24,lz-.08]]);near([[.005,lz-.07],[.005,lz+.07],[.045,lz+.08],[.045,lz-.08]],'#f0932b')}
+  else if(l==='dbl'){rnd(.095,lz+.0,.068);rnd(.255,lz+.0,.068)}
   else if(l==='round')rnd(.16,lz-.02,.115);else if(l==='roundbig')rnd(.13,lz-.04,.13);else if(l==='round4'){rnd(.2,lz-.02,.11);rnd(.08,lz-.03,.075)}
   else if(l==='angel'){lens([[.02,lz-.05],[.03,lz+.07],[.26,lz+.05],[.27,lz-.06]]);bulb(.1,lz,.055,'#fff');bulb(.1,lz,.032,'#5d6a75');bulb(.2,lz,.055,'#fff');bulb(.2,lz,.032,'#5d6a75')}
   else if(l==='eye'){lens([[.02,lz-.1],[.04,lz+.05],[.2,lz-.06],[.22,lz-.18]]);bulb(.13,lz-.09,.03,'#fff')}
@@ -10692,7 +10694,7 @@ function car98(c,q,col,sc,ox,oy,back,seed,txt){
  if(has('cline')){line(rg(0,1,24).map(t=>{const a=-1.75+t*3.5;return P(w1+ar+.95+Math.cos(a)*.55,0,.72+Math.sin(a)*.42)}),'#d7dbe0',.035)}
  c.restore();
  /* боковая часть фар */
- if(!back&&!/round|sq|eye|y$/.test(q.lamp)&&q.lamp!=='roundbig'){const z=q.nose-.13;poly([P(s0(z)-.01,0,z+.065),P(s0(z)+.24,0,z+.075),P(s0(z)+.05,0,z-.045),P(s0(z)-.02,0,z-.03)],'#cfdbe4')}
+ if(!back&&!/round|sq|eye|y$|dbl/.test(q.lamp)&&q.lamp!=='roundbig'){const z=q.nose-.13;poly([P(s0(z)-.01,0,z+.065),P(s0(z)+.24,0,z+.075),P(s0(z)+.05,0,z-.045),P(s0(z)-.02,0,z-.03)],'#cfdbe4')}
  if(back&&/std|suv|bar|hatch|tall/.test(q.rear)){const z=q.tail-.1,w=q.rear==='tall'?.09:.2;poly([P(s1(z)+.01,0,z+.05),P(s1(z)-w,0,z+.03),P(s1(z)-w*.7,0,z-.10),P(s1(z)+.02,0,z-.16)],'#c4161c')}
  /* боковина крыши */
  {const o=roof.map(p=>P(p[0],Math.min(.3,Y0(p[0],p[1])),p[1])),b=rg(rb,cow,16).map(s=>P(s,0,lowZ(s)-.005)),g2=c.createLinearGradient(0,oy-H*sc,0,yT);g2.addColorStop(0,mix98(col,.26));g2.addColorStop(1,mix98(col,-.02));poly([...o,...b],g2);
@@ -11264,6 +11266,39 @@ function flip103(c,it,i,U,r,e){const sd=sdOf(it),q=mb32(sd*5+2),h=U*.86,w=h*.47,
 {const _p=R57.phone;R57.phone=(c,it,i,U,r,e)=>{IT103=it;if(i<2&&FD103[it.m])return fold103(c,it,i,U,r,e);if(i<2&&FL103[it.m])return flip103(c,it,i,U,r,e);return _p(c,it,i,U,r,e)}}
 Object.assign(TC102,{fl5:'Xf,.04,.05,.92,.93,.1 Pb,.02,.02,.66,.33,.1 L.19,.185,.092 L.42,.185,.092 F.57,.185,.022',rz5:'Pb,.05,.05,.9,.27,.1 L.19,.185,.094 L.42,.185,.094 F.82,.185,.024 Xf,.05,.36,.9,.6,.07',rzu:'Xf,.03,.035,.94,.965,.13 Om,.2,.21,.118 L.2,.21,.1 Om,.46,.21,.118 L.46,.21,.1 F.63,.21,.022',fl8:'Xf,.022,.028,.956,.98,.14 Pk,.075,.09,.46,.215,.107 L.18,.197,.09 L.415,.197,.09 F.6,.197,.02'});
 CAM102['Motorola Razr 50']='rz5';CAM102['Motorola Razr 50 Ultra']='rzu';CAM102['Samsung Galaxy Z Flip 8']='fl8';
+
+/* ---------- 5.9.54: машины по заявке подписчика ---------- */
+Object.assign(C98,{
+n1a4:{L:4.7,W:1.83,H:1.43,wb:2.81,fo:.9,r:.33,cow:.26,rf:.42,rr:.69,rb:.87,belt:.95,nose:.70,hood:.93,deck:1.03,tail:.97,lamp:'slim',gr:'single',rim:'five',box:.34},
+n1a5:{L:4.63,W:1.85,H:1.37,wb:2.75,fo:.9,r:.35,cow:.29,rf:.45,rr:.66,rb:.90,belt:.93,nose:.68,hood:.91,deck:.99,tail:.95,lamp:'sweep',gr:'single',rim:'y5',box:.28,doors:2,clr:.14},
+n1a6:{L:4.93,W:1.87,H:1.46,wb:2.91,fo:.92,r:.35,cow:.27,rf:.42,rr:.69,rb:.87,belt:.96,nose:.71,hood:.95,deck:1.05,tail:.99,lamp:'arrow',gr:'single',rim:'multi',box:.36},
+n1a7:{L:4.97,W:1.91,H:1.41,wb:2.91,fo:.92,r:.37,cow:.28,rf:.44,rr:.64,rb:.965,belt:.96,nose:.69,hood:.93,deck:1.0,tail:.95,lamp:'slim',gr:'single',rim:'y5',box:.24,rear:'bar',clr:.14},
+n1a8:{L:5.14,W:1.95,H:1.47,wb:2.99,fo:.95,r:.37,cow:.26,rf:.40,rr:.70,rb:.87,belt:.97,nose:.73,hood:.96,deck:1.06,tail:1.0,lamp:'thor',gr:'single',rim:'multi',box:.42,rear:'thin'},
+b1e30:{L:4.33,W:1.65,H:1.38,wb:2.57,fo:.78,r:.30,cow:.29,rf:.395,rr:.67,rb:.79,belt:.88,nose:.73,hood:.89,deck:.93,tail:.87,lamp:'dbl',gr:'bmo',rim:'cap',rear:'zh',box:.85,ex:['black_bump']},
+b1e34:{L:4.72,W:1.75,H:1.41,wb:2.76,fo:.83,r:.32,cow:.28,rf:.395,rr:.68,rb:.82,belt:.90,nose:.70,hood:.90,deck:.98,tail:.91,lamp:'dbl',gr:'bmo',rim:'multi',rear:'zh',box:.62},
+b1e36:{L:4.43,W:1.70,H:1.39,wb:2.70,fo:.76,r:.32,cow:.28,rf:.41,rr:.67,rb:.84,belt:.90,nose:.66,hood:.88,deck:.98,tail:.92,lamp:'angel',gr:'bmo',rim:'five',box:.48},
+b1e38:{L:4.98,W:1.86,H:1.43,wb:2.93,fo:.87,r:.34,cow:.27,rf:.40,rr:.69,rb:.84,belt:.91,nose:.66,hood:.89,deck:1.0,tail:.92,lamp:'angel',gr:'bmo',rim:'multi',box:.52},
+b1e39:{L:4.78,W:1.80,H:1.43,wb:2.83,fo:.83,r:.34,cow:.27,rf:.41,rr:.69,rb:.86,belt:.92,nose:.68,hood:.91,deck:1.02,tail:.95,lamp:'angel',gr:'bmo',rim:'y5',box:.38},
+m1c220:{L:4.59,W:1.77,H:1.45,wb:2.76,fo:.80,r:.32,cow:.27,rf:.41,rr:.69,rb:.86,belt:.95,nose:.73,hood:.94,deck:1.03,tail:.97,lamp:'big',gr:'star',rim:'five',box:.45},
+m1w124:{L:4.74,W:1.74,H:1.44,wb:2.80,fo:.82,r:.32,cow:.28,rf:.40,rr:.68,rb:.82,belt:.92,nose:.76,hood:.92,deck:.98,tail:.92,lamp:'sq1',gr:'temple',rim:'cap',box:.72,ex:['black_bump']},
+m1s400:{L:5.12,W:1.9,H:1.49,wb:3.03,fo:.87,r:.36,cow:.27,rf:.41,rr:.70,rb:.90,belt:.96,nose:.75,hood:.96,deck:1.04,tail:.95,lamp:'drop',gr:'hbars',rim:'multi',box:.30},
+m1c63:{L:4.71,W:1.8,H:1.43,wb:2.76,fo:.83,r:.34,cow:.28,rf:.42,rr:.69,rb:.86,belt:.95,nose:.72,hood:.95,deck:1.03,tail:.97,lamp:'big',gr:'star',rim:'y5',box:.42,clr:.12,ex:['quad','lip']},
+m1e63:{L:4.99,W:1.91,H:1.45,wb:2.94,fo:.88,r:.37,cow:.28,rf:.43,rr:.69,rb:.89,belt:.95,nose:.74,hood:.96,deck:1.04,tail:.97,lamp:'drop',gr:'panam',rim:'multi',box:.32,clr:.12,ex:['quad','lip']},
+t1lc100:{L:4.89,W:1.94,H:1.86,wb:2.85,fo:.86,r:.39,clr:.24,cow:.27,rf:.37,rr:.90,rb:.985,belt:1.18,nose:.98,hood:1.14,deck:1.21,tail:1.06,lamp:'sq1',gr:'slat',rim:'five',rear:'tall',box:.6,th:.77,ex:['rails','steps','clad']},
+t1lc200:{L:4.95,W:1.97,H:1.9,wb:2.85,fo:.92,r:.41,clr:.24,cow:.28,rf:.385,rr:.90,rb:.985,belt:1.21,nose:1.02,hood:1.18,deck:1.24,tail:1.09,lamp:'big',gr:'hbars',rim:'y5',rear:'tall',box:.56,th:.77,ex:['rails','steps']},
+t1lc300:{L:4.99,W:1.98,H:1.94,wb:2.85,fo:.95,r:.42,clr:.24,cow:.30,rf:.40,rr:.91,rb:.985,belt:1.22,nose:1.06,hood:1.21,deck:1.25,tail:1.1,lamp:'thor',gr:'wide',rim:'multi',rear:'tall',box:.74,th:.78,ex:['rails','steps']},
+l1lx570:{L:5.08,W:1.98,H:1.87,wb:2.85,fo:.98,r:.41,clr:.23,cow:.29,rf:.395,rr:.89,rb:.985,belt:1.2,nose:1.02,hood:1.18,deck:1.24,tail:1.1,lamp:'arrow',gr:'spindle',rim:'multi',rear:'suv',box:.5,th:.77,ex:['rails','steps']},
+s1teana:{L:4.85,W:1.8,H:1.5,wb:2.78,fo:.95,r:.33,cow:.25,rf:.40,rr:.69,rb:.87,belt:.97,nose:.73,hood:.95,deck:1.05,tail:.98,lamp:'drop',gr:'chrome',rim:'multi',box:.4},
+v12114:{L:4.12,W:1.65,H:1.4,wb:2.46,fo:.79,r:.29,cow:.27,rf:.41,rr:.75,rb:.97,belt:.89,nose:.68,hood:.88,deck:.96,tail:.87,lamp:'slim',gr:'slot',rim:'cap',rear:'hatch',box:.55,ex:['black_bump']},
+t1a80:{L:4.52,W:1.81,H:1.27,wb:2.55,fo:.94,r:.35,cow:.32,rf:.48,rr:.61,rb:.93,belt:.88,nose:.58,hood:.83,deck:.94,tail:.92,lamp:'drop',gr:'mouth',rim:'five',rear:'rounds',doors:2,box:.12,clr:.12,ex:['wing']}});
+/* yr — годы выпуска, cl — классика: цена не падает с возрастом */
+for(const z of [
+['n1a4','Audi A4 (B8)',2200000,'sedan',2015,'#3b3e44',[2008,2015]],['n1a5','Audi A5 Coupe',2500000,'coupe',2016,'#8f1d22',[2008,2016]],['n1a6','Audi A6 (C7)',3900000,'sedan',2018,'#1f2d47',[2011,2018]],['n1a7','Audi A7 Sportback',3700000,'sedan',2018,'#6d7079',[2011,2018]],['n1a8','Audi A8 (D4)',3500000,'sedan',2017,'#17181c',[2010,2017]],
+['b1e30','BMW 3 (E30)',780000,'classic',1991,'#8f1d22',[1983,1991],1],['b1e34','BMW 5 (E34)',740000,'classic',1995,'#1f3d2f',[1988,1995],1],['b1e36','BMW 3 (E36)',640000,'classic',1999,'#2c4d8c',[1991,1999],1],['b1e38','BMW 7 (E38)',1150000,'classic',2001,'#17181c',[1994,2001],1],['b1e39','BMW 5 (E39)',900000,'classic',2003,'#6d7079',[1996,2003],1],
+['m1c220','Mercedes-Benz C 220',2300000,'sedan',2014,'#c9ccd2',[2007,2014]],['m1w124','Mercedes-Benz 300 E (W124)',820000,'classic',1995,'#2b3038',[1985,1995],1],['m1s400','Mercedes-Benz S 400',5900000,'sedan',2020,'#17181c',[2013,2020]],['m1c63','Mercedes-AMG C 63',4300000,'sport',2014,'#d9dde3',[2008,2014]],['m1e63','Mercedes-AMG E 63 S',11500000,'sport',2023,'#3b3e44',[2017,2023]],
+['t1lc100','Toyota Land Cruiser 100',2400000,'suv',2007,'#c9ccd2',[1998,2007],1],['t1lc200','Toyota Land Cruiser 200',8900000,'suv',2020,'#e8e9ec',[2008,2020]],['t1lc300','Toyota Land Cruiser 300',14500000,'suv',2024,'#17181c',[2021,2024]],['l1lx570','Lexus LX 570',9200000,'suv',2020,'#17181c',[2008,2020]],
+['s1teana','Nissan Teana',1650000,'sedan',2014,'#6b1f2a',[2006,2014]],['v12114','ВАЗ 2114',390000,'hatch',2013,'#4a5d6e',[2003,2013]],['t1a80','Toyota Supra (A80)',7500000,'coupe',1998,'#d98a1a',[1993,2002],1]])
+ if(!used54.some(u=>u.k===z[0]))used54.push({k:z[0],n:z[1],e:'🚗',p:z[2],t:z[3],y:z[4],c:z[5],yr:z[6],cl:z[7]||0});
 
 try{render()}catch(e){}
 
