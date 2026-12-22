@@ -3470,7 +3470,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.2.1';
+const BUILD='5.2.2';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -11484,6 +11484,23 @@ for(const p of PAGES55){const i=p.indexOf('beta');if(i>=0)p.splice(i,1)}
 try{const i=betaTiles.findIndex(t=>t[0]==='beta');if(i>=0)betaTiles.splice(i,1)}catch(e){}
 try{defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}catch(e){}
 }catch(e){}
+
+/* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
+(function(){try{
+ const sup=(p,v)=>!!(window.CSS&&CSS.supports&&CSS.supports(p,v)),cq=!sup('width','1cqh'),ins=!sup('inset','0'),dv=!sup('height','1dvh');if(!cq&&!ins&&!dv)return;
+ const root=document.documentElement,home=document.getElementById('home');
+ const fix=t=>{
+  if(cq)t=t.replace(/([\s(:,*+\-])(-?\d*\.?\d+)cq([hw])\b/g,(m,a,n,u)=>a+'calc('+n+' * var(--cq'+u+'))').replace(/@container\s*\(/g,'@media (').replace(/container-type:size;?/g,'');
+  if(dv)t=t.replace(/([\s(:,*+\-])(\d*\.?\d+)[ds]vh\b/g,'$1$2vh');
+  if(ins)t=t.replace(/([;{\s])inset:\s*([^;}]+)/g,(m,a,v)=>{const im=/!important/.test(v)?'!important':'';const p=v.replace('!important','').trim().match(/(?:[^\s(]|\((?:[^()]|\([^()]*\))*\))+/g)||['0'],q=[p[0],p[1]||p[0],p[2]||p[0],p[3]||p[1]||p[0]];return a+['top','right','bottom','left'].map((k,i)=>k+':'+q[i]+im).join(';')});
+  return t};
+ const size=()=>{const r=home&&home.clientHeight>200?home:root;root.style.setProperty('--cqh',r.clientHeight/100+'px');root.style.setProperty('--cqw',r.clientWidth/100+'px')};
+ size();const seen=new WeakSet();
+ const all=()=>{for(const st of document.querySelectorAll('style')){if(seen.has(st))continue;seen.add(st);const t=st.textContent,n=fix(t);if(n!==t)st.textContent=n}};
+ all();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));setTimeout(()=>{size();all()},600);setTimeout(size,2500);
+ try{new ResizeObserver(size).observe(home)}catch(e){}
+ try{new MutationObserver(all).observe(document.head,{childList:true})}catch(e){}
+}catch(e){}})();
 
 try{render()}catch(e){}
 
