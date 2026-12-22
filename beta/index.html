@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.75-beta';
+const BUILD='5.9.76-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12084,7 +12084,7 @@ Object.assign(plusActions,{
 const UPP127={id:'up_save',st:19};
 if(!PACKS.some(p=>p.id===UPP127.id))PACKS.push({id:UPP127.id,n:'Защита предмета',e:'🛡',st:UPP127.st,g:{cs:'ups'},hide:1});
 /* защита ставки: чем больше сумма, тем дороже. Первая ступень подходит и для любого предмета */
-const UPT131=[{id:'up_save',k:'ups',st:19,mx:1e5},{id:'up_save2',k:'ups2',st:49,mx:5e5},{id:'up_save3',k:'ups3',st:129,mx:2e6},{id:'up_save4',k:'ups4',st:349,mx:1e7}];
+const UPT131=[{id:'up_save',k:'ups',st:19,mx:1e5},{id:'up_save2',k:'ups2',st:25,mx:5e5},{id:'up_save3',k:'ups3',st:35,mx:2e6},{id:'up_save4',k:'ups4',st:49,mx:1e7}];
 for(const z of UPT131)if(!PACKS.some(p=>p.id===z.id))PACKS.push({id:z.id,n:'Защита ставки до '+fm(z.mx),e:'🛡',st:z.st,g:{cs:z.k},hide:1});
 /* какая ступень нужна (−1: такую ставку не защитить) и какой из купленных хватит */
 const need131=b=>!b||b.cash==null?0:UPT131.findIndex(z=>b.cash<=z.mx),own131=b=>{const i=need131(b);return i<0?-1:UPT131.findIndex((z,j)=>j>=i&&((S.fcase||{})[z.k]||0)>0)};
