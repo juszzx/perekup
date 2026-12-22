@@ -1406,10 +1406,10 @@ const TRI={walk:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" str
 
 /* ================== вырезанные фото для категорий ================== */
 const CSAMP={};
-function catImg(c){if(!CSAMP[c]){const m=c==='phone'?M.phone[5]:c==='pc'?null:M[c][Math.min(3,M[c].length-1)];const it=c==='pc'?genPC():genItem(c,m);it.def=[];it.cond=95;it.sd=777;if(it.parts)it.parts.forEach(p=>{p.def=[];p.cond=95});it.id='cat_'+c;it.col=c==='phone'?'#2f3a4a':it.col;CSAMP[c]=cutPhoto(it)}return CSAMP[c]}
+function catImg(c){if(!CSAMP[c]){const m=c==='phone'?M.phone[5]:c==='pc'?null:M[c][Math.min(3,M[c].length-1)];const it=c==='pc'?genPC():genItem(c,m);it.def=[];it.cond=95;it.sd=777;if(it.parts)it.parts.forEach(p=>{p.def=[];p.cond=95});it.id='cat_'+c;it.col=c==='phone'?'#2f3a4a':it.col;const u=cutPhoto(it);if(u==='async')return u;CSAMP[c]=u}return CSAMP[c]}
 function cutPhoto(it){const w=240,H=180,cv=document.createElement('canvas');cv.width=w;cv.height=H;const c=cv.getContext('2d'),r=mb32(5);
  if(it.cat==='phone')drawPhone(c,it,'back',w*.5,H*.52,H*.92,.35,r,0);else if(it.cat==='case'||it.cat==='pc')dCase(c,it,w,H,r,it.cat==='pc'?1:0,it.cat==='pc');else drawItem(c,it,0,w,H,r);
- try{return cv.toDataURL('image/png')}catch(e){return ''}}
+ try{return TDU127(cv,'image/webp',.88)}catch(e){return ''}}
 
 /* ================== время публикации ================== */
 const NOWM=()=>S.day*1440+S.min;
@@ -2931,7 +2931,7 @@ function cnTake(id,quiet){const o=(S.cnOrd||[]).find(z=>z.id===id);if(!o||!cnWai
  S.inv.unshift(...batch);o.left-=n;
  if(!quiet){toast(`На твой склад зачислено ${n} шт${o.left?`. Остаток: ${o.left} шт.`:'.'}`,'imp');hap('ok');cnTrimOrders();save()}
  return n}
-Object.assign(A,{cnt(v){CNT.tab=v;render(1)},cnf(v){cnLimit=48;CNT.f=v;render(1)},cnp(v){cnSheet(v)},cntake(v){cnTake(v);render(1)}});
+Object.assign(A,{cnt(v){CNT.tab=v;render(1)},cnf(v){cnLimit=16;CNT.f=v;render(1)},cnp(v){cnSheet(v)},cntake(v){cnTake(v);render(1)}});
 APPS.imp={n:'Импорт',bg:'#e4372b',light:1,svg:IB('#e4372b','<path d="M10 37h40l-5 9H16z" fill="#fff"/><rect x="15" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="25.5" y="25" width="9" height="10" rx="1.5" fill="#fff"/><rect x="36" y="25" width="9" height="10" rx="1.5" fill="#ffd34d"/><rect x="20" y="16" width="9" height="8" rx="1.5" fill="#fff"/><rect x="31" y="16" width="9" height="8" rx="1.5" fill="#ffd34d"/>')};
 const _act41=act;
 act=function(b,a,id,L,I,C){
@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.71-beta';
+const BUILD='5.9.72-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -5365,7 +5365,7 @@ const betaGlyph={
 };
 function bicon(k,size=23){return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${betaGlyph[k]}"/></svg>`}
 APPS.beta={n:'Тест',bg:'#1d65f5',svg:IB('#1d65f5','<g transform="translate(9,8) scale(1.75)" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+betaGlyph.hub+'"/></g><circle cx="45" cy="14" r="4" fill="#99ffbf"/>')};
-let cnLimit=48;
+let cnLimit=16;
 const betaTiles=[
  ['home52','Квартиры','Жильё в семи городах','#d87845'],
  ['wall52','Обои','Оформление экранов','#1f83ba'],
@@ -5395,7 +5395,7 @@ function betaGo(key){
  if(key==='bench'&&cur==='build')benchTab='pc';
  if(sheetFn)closeSheet();
  if(key==='market'){TAB.market='home';q='';filt='all';sortBy='rec';MLIM=16;city=S.visit||'msk'}
- if(key==='imp'){CNT={tab:'cat',f:'all',q:''};cnLimit=48}
+ if(key==='imp'){CNT={tab:'cat',f:'all',q:''};cnLimit=16}
  if(cur===key)return render(1);
  openApp(key)
 }
@@ -5427,7 +5427,7 @@ Object.assign(plusActions,{
   addMoney(20000000,'Тестовые деньги беты','🧪');betaDone('Деньги и 9 предметов получены')
  },
  b_day(){if(sleeping416||S.pass)return;newDay();betaDone('День '+S.day+' · '+S.news,true)},
- b_moreCN(){cnLimit+=48;render()}
+ b_moreCN(){cnLimit+=16;render()}
 });
 function linkTop(fn,links){return function(...args){
  const h=fn(...args);
@@ -7084,7 +7084,7 @@ function dPart19(c,it,W,H,r,i){const pk=it.pk||'brd',s=Math.min(W,H),cx=W/2,cy=H
 const _drawItem19=drawItem;drawItem=function(c,it,i,W,H,r){if(it&&it.cat==='part'&&RPK[it.pk||''])return dPart19(c,it,W,H,r,i);return _drawItem19(c,it,i,W,H,r)};
 const PIC19=new Map();
 function pic19(pk,sc,g,col){const key=[pk,sc,g,col].join('|');if(PIC19.has(key))return PIC19.get(key);const a=document.createElement('canvas');a.width=320;a.height=260;const x=a.getContext('2d');
- dPart19(x,{pk,sc,g,col,cat:'part'},320,260,mb32(hs(key)),0);let u='';try{u=a.toDataURL()}catch(e){}PIC19.set(key,u);return u}
+ dPart19(x,{pk,sc,g,col,cat:'part'},320,260,mb32(hs(key)),0);let u='';try{u=TDU127(a,'image/webp',.9)}catch(e){}if(u==='async')return u;PIC19.set(key,u);return u}
 
 /* ---------- цена устройства с неоригинальными деталями ---------- */
 const CPM={scr:.88,bat:.96,cam:.95,body:.96};
@@ -7511,7 +7511,7 @@ function carPhoto55(x,i,W=640,H=440){const key=x.id+'|'+i+'|'+(x.checked?1:0)+(x
   const close=i===1,w=W*(close?1.05:.82),h=w*.42;if(!carOn95(c,W,H,z,x,r,i))drawCar55(c,(W-w)/2+(close?W*.12:0),H*.62-h*.7,w,h,z,x,r,i===1);
   if(x.urgent&&i===0){c.fillStyle='#ff3b30';c.fillRect(W-150,18,132,34);c.fillStyle='#fff';c.font='800 20px Arial';c.textAlign='center';c.fillText('СРОЧНО',W-84,42)}}
  try{fx(c,W,H,r,.35+r()*.3)}catch(e){}
- let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}if(!NC95)CPH55.set(key,d);return d}
+ let d='';try{d=TDU127(cv,'image/jpeg',.8)}catch(e){}if(d==='async')return d;if(!NC95)CPH55.set(key,d);return d}
 /* старые рисунки машин в салоне/гараже тоже заменяем фото */
 carSvg=function(z,h){const k95=has95(z.k)&&used54.some(u=>u.k===z.k)?z.k:(used54.find(u=>u.n===z.n)||{}).k;if(has95(k95))return `<img alt="" src="${salon95(k95,z.c)}" style="display:block;width:100%;height:${h||130}px;object-fit:cover;border-radius:14px">`;const x={id:'cs_'+z.k,col:z.c,seed:hsh(z.k+'s'),faults:[],km:parseInt(String(z.km||'0').replace(/\D/g,''))||0,k:z.k};const zz=used54.find(u=>u.k===z.k)||z;
  const src=(()=>{const key='cs|'+z.k+'|'+z.c;if(CPH55.has(key))return CPH55.get(key);const cv=document.createElement('canvas');cv.width=600;cv.height=330;const c=cv.getContext('2d'),r=mb32(hsh(z.k));const bg=document.createElement('canvas');bg.width=600;bg.height=330;sceneCar55(bg.getContext('2d'),600,330,'mall',r);c.filter='blur(1.4px)';c.drawImage(bg,0,0);c.filter='none';const w=490,hh=w*.42;drawCar55(c,55,330*.64-hh*.7,w,hh,zz,x,r,0);try{fx(c,600,330,r,.3)}catch(e){}const d=cv.toDataURL('image/jpeg',.8);CPH55.set(key,d);return d})();
@@ -7806,17 +7806,17 @@ const R57={};
 const _photo57=photo;photo=function(it,i,w){if(!it||!R57[it.cat]||(it.cat==='phone'&&i===2))return _photo57(it,i,w);
  w=w||480;const s=sdOf(it),pcs=it.cat==='pc'?(it.parts||[]).map(p=>p.m+(p.def||[]).map(d=>d.k).join('')).join('/'):'',k=['p57',it.id,it.m,i,w,it.pq?1:0,it.cond,it.col||'',(it.def||[]).map(d=>d.k).join(''),pcs].join('|');
  if(PHC.has(k))return PHC.get(k);
- const W=Math.min(900,Math.round(w*1.4)),H=Math.round(W*.75),cv=cv57(W,H);let L=null;
+ const W=Math.min(900,Math.round(w*(w>=300&&w<=360?1.2:1.4))),H=Math.round(W*.75),cv=cv57(W,H);let L=null;
  try{const c=cv.getContext('2d');if(!c)return PHB;const e=env57(it),r=mb32(s*7+i*131+57);
   const bgc=bgCached57(e,s);c.save();c.translate(W/2,H/2);if(!e.room&&!e.pq){c.rotate(e.bgRot+i*.08);c.translate(i*W*.03,-i*H*.02)}const bs=e.room?W/480:H/340;c.scale(bs,bs);c.drawImage(bgc,-bgc.width/2,-bgc.height/2);c.restore();
   prop57(c,W,H,e,mb32(s*5+i),it);
   L=cv57(W,H);const lc=L.getContext('2d');lc.translate(W/2,H/2);NOSH57=1;R57[it.cat](lc,it,i,H,r,e);NOSH57=0;
   const lx=Math.cos(e.la),ly=Math.sin(e.la);
   c.save();if(e.room){c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=H*.045;c.shadowOffsetX=lx*H*.02;c.shadowOffsetY=-H*.004}else{c.shadowColor=e.pq?'rgba(20,25,40,.3)':'rgba(0,0,0,.42)';c.shadowBlur=H*.045;c.shadowOffsetX=lx*H*.024;c.shadowOffsetY=ly*H*.024}
-  c.drawImage(L,0,0);if(!e.room){c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=H*.008;c.shadowOffsetX=lx*H*.004;c.shadowOffsetY=ly*H*.004+H*.002;c.drawImage(L,0,0)}c.restore();
-  light57(c,W,H,e);persp57(cv,W,H,e.persp);grainPass57(cv,W,H,e,w<=360);
-  let u='';try{u=cv.toDataURL('image/jpeg',.8)}catch(err){}
-  if(!u||u==='data:,')return PHB;PHC.set(k,u);while(PHC.size>320)PHC.delete(PHC.keys().next().value);return u;
+  c.drawImage(L,0,0);if(!e.room&&w>360){c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=H*.008;c.shadowOffsetX=lx*H*.004;c.shadowOffsetY=ly*H*.004+H*.002;c.drawImage(L,0,0)}c.restore();
+  light57(c,W,H,e);if(w>360)persp57(cv,W,H,e.persp);grainPass57(cv,W,H,e,w<=360);
+  let u='';try{u=TDU127(cv,'image/jpeg',.8)}catch(err){}
+  if(u==='async')return u;if(!u||u==='data:,')return PHB;PHC.set(k,u);while(PHC.size>320)PHC.delete(PHC.keys().next().value);return u;
  }catch(err){NOSH57=0;if(err&&err.name==='InvalidStateError')return PHB;try{console.warn('photo57',it.cat,err)}catch(_){}return _photo57(it,i,w)}finally{cv.width=0;if(L)L.width=0}};
 /* ---------- общие детали экранов ---------- */
 function qp57(c,P,u0,v0,u1,v1){const a=P(u0,v0),b=P(u1,v0),d=P(u1,v1),e=P(u0,v1);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath()}
@@ -8456,20 +8456,20 @@ const IC64={
  beta:['#59c9ff','#2a4fe0',MI64('M19.8 18.4 14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z')]};
 for(const k in IC64){if(!APPS[k])continue;APPS[k].svg=icon55(k+'64',IC64[k])}
 /* ---------- 5.9.3: вырезанные студийные фото для кейсов, ТехноБокса и Импорта ---------- */
-const CUT65=new Map(),IT65=new Map();
+const CUT65=new Map(),IT65=new Map(),SM127=document.createElement('canvas');
 function it65(cat,m){const k=cat+'|'+m.n;if(IT65.has(k))return IT65.get(k);const it=genItem(cat,m,0);it.cond=100;it.def=[];it.sd=hs(k)>>>0;it.id='c65'+(hs(k)>>>0);it.pq=1;IT65.set(k,it);return it}
 function cut65(it,w){w=w||300;const k=[it.cat,it.m,it.col||'',w].join('|');if(CUT65.has(k))return CUT65.get(k);
  const W=Math.round(w*1.2),H=Math.round(W*.75),L=cv57(W,H),cv=cv57(W,H);let u='';
  try{if(!R57[it.cat])throw 0;const e=Object.assign(env57(it),{bg:'studio',pq:true,room:false,la:-Math.PI*.62,persp:0,flash:false,rot:0});
   const lc=L.getContext('2d');lc.translate(W/2,H/2);lc.scale(.94,.94);NOSH57=1;R57[it.cat](lc,it,0,H,mb32((hs(k)>>>0)%1e6+57),e);NOSH57=0;
-  const lc0=L.getContext('2d'),A=lc0.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(A[(y*W+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const sw=Math.ceil(W/3),sh=Math.ceil(H/3);SM127.width=sw;SM127.height=sh;const lc0=SM127.getContext('2d',{willReadFrequently:true});lc0.drawImage(L,0,0,W,H,0,0,sw,sh);const A=lc0.getImageData(0,0,sw,sh).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(A[(y*sw+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>=0){x0=Math.max(0,x0*3-1);y0=Math.max(0,y0*3-1);x1=Math.min(W-2,x1*3+3);y1=Math.min(H-2,y1*3+3)}
   if(x1>x0&&y1>y0){const bw=x1-x0+2,bh=y1-y0+2,p=Math.round(Math.max(bw,bh)*.07);cv.width=bw+p*2;cv.height=bh+p*2+Math.round(p*.6);const c=cv.getContext('2d');
    c.save();c.shadowColor='rgba(0,0,0,.36)';c.shadowBlur=p*.7;c.shadowOffsetY=p*.45;c.drawImage(L,x0,y0,bw,bh,p,p,bw,bh);c.restore();
-   c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=p*.12;c.shadowOffsetY=p*.08;c.drawImage(L,x0,y0,bw,bh,p,p,bw,bh);c.restore();u=cv.toDataURL('image/png')}
+   c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=p*.12;c.shadowOffsetY=p*.08;c.drawImage(L,x0,y0,bw,bh,p,p,bw,bh);c.restore();u=TDU127(cv,'image/webp',.88)}
   else{const c=cv.getContext('2d');c.save();c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=H*.06;c.shadowOffsetY=H*.035;c.drawImage(L,0,0);c.restore();
   c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=H*.01;c.shadowOffsetY=H*.006;c.drawImage(L,0,0);c.restore();
-  u=cv.toDataURL('image/png')}}catch(err){NOSH57=0;u=photo(it,0,w)}finally{L.width=0;cv.width=0}
- if(u&&u!=='data:,'){CUT65.set(k,u);while(CUT65.size>140)CUT65.delete(CUT65.keys().next().value)}return u||PHB}
+  u=TDU127(cv,'image/webp',.88)}}catch(err){NOSH57=0;u=photo(it,0,w)}finally{L.width=0;cv.width=0}
+ if(u==='async')return u;if(u&&u!=='data:,'){CUT65.set(k,u);while(CUT65.size>140)CUT65.delete(CUT65.keys().next().value)}return u||PHB}
 /* картинка кейса: топ-приз и ещё два предмета веером */
 function casePic65(cs){casePool(cs);const ps=cs.pool.slice().sort((a,b)=>b.m.b-a.m.b),top=ps[0],mid=ps[Math.floor(ps.length*.35)]||top,low=ps[ps.length-1]||top;
  const im=(x,st)=>`<img alt="" src="${cut65(it65(x.cat,x.m),200)}" style="${st}">`;
@@ -8490,14 +8490,7 @@ picPC=function(c,i){const m=M[c][i];return cut65(it65(c,m),260)};
 /* Импорт: вырезанные фото на светлом фоне, как на маркетплейсе */
 cnPhoto=function(p){const m=(M[p.c]||[]).find(z=>z.n===p.n);if(!m)return PHB;const it=it65(p.c,m);if(p.col)it.col=p.col;return cut65(it,240)};
 /* ---------- 5.9.4: быстрые экраны — картинки дорисовываются в фоне ---------- */
-{const _cut=cut65,Q66=[],PH66=new Map();let n66=0,run66=0;
- const ph=k=>{if(!PH66.has(k))PH66.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-n='${++n66}'/%3E`);return PH66.get(k)};
- const pump=()=>{const t0=performance.now();
-  while(Q66.length&&performance.now()-t0<10){const [it,w,k]=Q66.shift();if(CUT65.has(k))continue;const u=_cut(it,w),p=PH66.get(k);
-   if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}
-  if(Q66.length)setTimeout(pump,16);else run66=0};
- cut65=function(it,w){w=w||300;const k=[it.cat,it.m,it.col||'',w].join('|');if(CUT65.has(k))return CUT65.get(k);
-  if(!Q66.some(q=>q[2]===k))Q66.push([it,w,k]);if(!run66){run66=1;setTimeout(pump,30)}return ph(k)};
+{const P=picQ94(cut65,(it,w)=>[it.cat,it.m,it.col||'',w||300].join('|'),'data-n','4 3',1);cut65=(it,w)=>P.fn(it,w||300);
  /* заранее, пока игрок на рабочем столе, рисуем первые карточки ТехноБокса, Импорта и кейсов */
  const warm=()=>{try{for(const cs of CASES)casePool(cs);for(const c of ['gpu','cpu'])pcOffers(c).slice(0,6);cnCatalog().slice(0,12).forEach(cnPhoto);for(const cs of CASES)if(!cs.until||Date.now()<cs.until)casePic65(cs)}catch(e){}};
  (window.requestIdleCallback||(f=>setTimeout(f,2500)))(warm,{timeout:4000})}
@@ -8635,9 +8628,7 @@ vLab=(f=>function(){const h=f.apply(this,arguments),b=S.bench51;
 /* 3. на Android размытие «стекла» легче — меньше нагрузка на видеочип */
 if(/Android/i.test(navigator.userAgent)){try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
  for(const r of rs){const st=r.style;if(!st)continue;for(const p of ['backdrop-filter','-webkit-backdrop-filter']){const v=st.getPropertyValue(p);if(v&&/blur\(/.test(v))st.setProperty(p,'blur(8px)',st.getPropertyPriority(p))}}}}catch(e){}}
-{const _p=pic19,DONE=new Set(),PH=new Map(),Q=[];let run=0,n=0;
- const pump=()=>{const t0=performance.now();while(Q.length&&performance.now()-t0<9){const [a,k]=Q.shift();if(DONE.has(k))continue;let u;try{u=_p(...a)}catch(e){u=PHB}DONE.add(k);const p=PH.get(k);if(p)for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===p)im.src=u}if(Q.length)setTimeout(pump,24);else run=0};
- pic19=function(...a){const k=a.join('|');if(DONE.has(k))return _p(...a);if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' data-q='${++n}'/%3E`);if(!Q.some(q=>q[1]===k))Q.push([a,k]);if(!run){run=1;setTimeout(pump,0)}return PH.get(k)}}
+{const P=picQ94(pic19,(...a)=>a.join('|'),'data-q','4 3',1);pic19=(...a)=>P.fn(...a)}
 /* ---------- 5.9.7: машины в ракурсе 3/4, как на фото из объявлений ---------- */
 const CARP70={
  classic:{zs:.2,zr:.2,zh:.19,xc:.25,xr2:.31,xr1:.57,xa:.65,zt:.31,h0:.06,rw:.068,W:.38,box:1},
@@ -8728,7 +8719,7 @@ drawCar55=function(c,x0,y0,w,h,z,x,r,flip){drawCar70(c,x0+w/2,y0+h*.72+h*.19,w*(
  else{c.fillStyle='#1c1d20';c.fillRect(cx-W*.08,H*.55,W*.16,H*.07);c.fillStyle='#7fd17a';c.font=`700 ${H*.03}px "Courier New",monospace`;c.textAlign='center';c.fillText('FM 104.2',cx,H*.6)}
  for(const vx of [cx-W*.08,cx+W*.08]){c.fillStyle='#070708';c.fillRect(vx-W*.035,H*.7,W*.07,H*.06);c.strokeStyle='#2a2b2e';c.lineWidth=1;for(let k=1;k<4;k++){c.beginPath();c.moveTo(vx-W*.035,H*.7+k*H*.015);c.lineTo(vx+W*.035,H*.7+k*H*.015);c.stroke()}}
 
- try{fx(c,W,H,r,.35)}catch(e){}let d='';try{d=cv.toDataURL('image/jpeg',.8)}catch(e){}if(!NC95)CPH55.set(key,d);return d}}
+ try{fx(c,W,H,r,.35)}catch(e){}let d='';try{d=TDU127(cv,'image/jpeg',.8)}catch(e){}if(d==='async')return d;if(!NC95)CPH55.set(key,d);return d}}
 /* ---------- 5.9.7: сборка ПК на верстаке — новая графика + «фото»-свет для всего верстака ---------- */
 {const _bs70=benchSvg;
 function pcArt70(t){const it=find51(t.id)||t.result||{parts:[]},k=bTarget(t),P=n=>((it.parts||[]).find(p=>p.cat===n)||{}).m||'';
@@ -10161,22 +10152,32 @@ Object.assign(plusActions,{b_cm93(id){buy93(id)},b_cm93ok(){CM93=null;render(1)}
 (function(){const st=document.createElement('style');st.textContent='.cse.cart93{font-size:0;width:104px;flex:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px #0006)}';document.head.appendChild(st)})();
 }catch(e){console.error('v93',e)}
 
-/* ---------- 5.9.45: фото — сначала то, что на экране; закрытые экраны не рисуем; готовые хранятся между запусками ---------- */
-var DISK94,DW94,db94;
-function disk94(){if(DISK94)return;DISK94=new Map();DW94=new Map();try{const o=indexedDB.open('perekup-ph94',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onsuccess=()=>{db94=o.result;try{const s=db94.transaction('p').objectStore('p'),k=s.getAllKeys(),v=s.getAll();v.onsuccess=()=>{try{const a=k.result.map((x,i)=>[x,v.result[i]]).sort((p,q)=>q[1].t-p[1].t);a.slice(0,220).forEach(([x,y])=>{if(!DISK94.has(x))DISK94.set(x,y.u)});if(a.length>220){const d=db94.transaction('p','readwrite').objectStore('p');a.slice(220).forEach(([x])=>d.delete(x))}}catch(e){}}}catch(e){}}}catch(e){}
- setInterval(()=>{if(!db94||!DW94.size)return;const w=[...DW94];DW94.clear();try{const s=db94.transaction('p','readwrite').objectStore('p'),t=Date.now();for(const [k,u] of w)s.put({u,t},k)}catch(e){}},5000)}
-function picQ94(draw,keyOf,tag,box){disk94();const U=new Map(),PH=new Map(),Q=new Map();let run=0,n=0,lazy=0;
- const put=(k,u)=>{U.set(k,u);if(U.size>420)U.delete(U.keys().next().value)};
- const pump=()=>{const t0=performance.now(),at=new Map(),vh=innerHeight,near=[],far=[];
-  for(const im of document.getElementsByTagName('img')){const s=im.getAttribute('src');if(s&&s.includes(tag)){const l=at.get(s);l?l.push(im):at.set(s,[im])}}
-  for(const [k,a] of Q){const l=at.get(PH.get(k));if(!l){if(a.app!==cur||a.t<t0-4000)Q.delete(k);else far.push([k,9e9]);continue}const r=(l[0].closest('.lc,.lot55,.ct94')||l[0]).getBoundingClientRect(),d=r.top>vh?r.top-vh:r.bottom<0?-r.bottom:0;(d<vh*.6?near:far).push([k,d])}
-  const list=near.length?near.sort((a,b)=>a[1]-b[1]):far.filter(z=>z[1]<vh*2.5||z[1]===9e9);
-  let wt=0;for(const [k] of list){if(performance.now()-t0>9)break;const a=Q.get(k);Q.delete(k);const dk=tag+k;let u=DISK94.get(dk);if(!u){NC95=0;try{u=draw(...a.a)}catch(e){u=PHB}if(u===null){a.t=performance.now();Q.set(k,a);wt=1;continue}if(u&&u!==PHB&&!NC95&&u.length<90000){DISK94.set(dk,u);if(DISK94.size>500)DISK94.delete(DISK94.keys().next().value);DW94.set(dk,u)}}
-   put(k,u);for(const im of at.get(PH.get(k))||[])im.src=u}
-  if(Q.size)setTimeout(pump,wt?110:near.length?20:list.length?70:260);else run=0};
- return {fn(...a){const k=keyOf(...a);if(U.has(k))return U.get(k);if(!lazy){const u=DISK94.get(tag+k)||draw(...a);if(u!==null){put(k,u);return u}}
-   if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${box}' ${tag}='${++n}'%3E%3Crect width='4' height='3' fill='%23262a33'/%3E%3C/svg%3E`);
-   const q=Q.get(k);if(q){q.app=cur;q.t=performance.now()}else Q.set(k,{a,app:cur,t:performance.now()});if(!run){run=1;setTimeout(pump,0)}return PH.get(k)},in(){lazy++},out(){lazy--}}}
+/* ---------- 5.9.72: очередь картинок — рисуем сначала видимое, сжимаем в фоновом потоке, готовое храним на телефоне ---------- */
+var DK127,WQ127,db127,DR127=0,LS127=0,ASY127=null,KICK127,AVG127=15;
+function TDU127(cv,ty,q){const cb=ASY127;if(!cb||!cv.toBlob)return cv.toDataURL(ty,q);ASY127=null;cv.toBlob(cb,ty,q);return 'async'}
+function disk127(){if(DK127)return;DK127=new Map();WQ127=new Map();KICK127=[];const rdy=()=>{if(!DR127){DR127=1;for(const f of KICK127)f()}};setTimeout(rdy,900);
+ addEventListener('scroll',()=>{LS127=performance.now();for(const f of KICK127)f()},{capture:true,passive:true});
+ try{indexedDB.deleteDatabase('perekup-ph94')}catch(e){}
+ try{const o=indexedDB.open('perekup-img127',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=rdy;o.onsuccess=()=>{db127=o.result;try{const s=db127.transaction('p').objectStore('p'),k=s.getAllKeys(),v=s.getAll();v.onerror=rdy;v.onsuccess=()=>{try{const a=k.result.map((x,i)=>[x,v.result[i]]).sort((p,q)=>q[1].t-p[1].t);let c=0,f=0;const del=[];for(const [x,y] of a){const cut=/^data-(q|k|n)/.test(x);if(cut?++c>450:++f>350)del.push(x);else if(!DK127.has(x))DK127.set(x,y.b)}if(del.length){const d=db127.transaction('p','readwrite').objectStore('p');del.forEach(x=>d.delete(x))}}catch(e){}rdy()}}catch(e){rdy()}}}catch(e){rdy()}
+ setInterval(()=>{if(!db127||!WQ127.size||performance.now()-LS127<400)return;const w=[...WQ127];WQ127.clear();try{const s=db127.transaction('p','readwrite').objectStore('p'),t=Date.now();for(const [k,b] of w)s.put({b,t},k)}catch(e){}},4000)}
+function picQ94(draw,keyOf,tag,box,always){disk127();const U=new Map(),PH=new Map(),Q=new Map();let run=0,n=0,lazy=always?1:0,fly=0;
+ const put=(k,u)=>{U.set(k,u);if(U.size>420){const o=U.keys().next().value,v=U.get(o);U.delete(o);if(v.startsWith('blob:'))URL.revokeObjectURL(v)}};
+ const show=(k,u)=>{put(k,u);const p=PH.get(k);if(p)for(const im of document.getElementsByTagName('img'))if(im.getAttribute('src')===p)im.src=u};
+ const go=t=>{if(!run){run=1;setTimeout(pump,t)}};
+ const pump=()=>{run=0;if(!Q.size)return;if(!DR127)return go(60);const t0=performance.now(),sc=t0-LS127<120;if(fly>2)return go(30);
+  const at=new Map(),vh=innerHeight,near=[],far=[],idle=[];
+  for(const im of document.getElementsByTagName('img')){const s=im.getAttribute('src');if(s&&s.includes(tag)&&!at.has(s))at.set(s,im)}
+  for(const [k,a] of Q){const im=at.get(PH.get(k));if(!im){if(a.app!==cur||a.t<t0-1500&&cur)Q.delete(k);else if(!cur)idle.push([k,0]);continue}const r=(im.closest('.lc,.lot55,.ct94,.wbcard')||im).getBoundingClientRect(),d=r.top>vh?r.top-vh:r.bottom<0?-r.bottom:0;(d===0?near:far).push([k,d])}
+  let L=sc&&AVG127>28?near.filter(z=>DK127.has(tag+z[0])):near;if(!L.length&&!sc)L=far.filter(z=>z[1]<vh*1.6).sort((a,b)=>a[1]-b[1]);if(!L.length&&!sc)L=idle;
+  let wt=0,done=0;for(const [k] of L){if(done&&(sc||performance.now()-t0>7)||fly>2)break;const a=Q.get(k);Q.delete(k);const dk=tag+k,b=DK127.get(dk);if(b){show(k,URL.createObjectURL(b));continue}
+   NC95=0;let u,nc=0;const td=performance.now();fly++;ASY127=bl=>{fly--;if(!bl){show(k,PHB);return}show(k,URL.createObjectURL(bl));if(!nc&&bl.size<140000){DK127.set(dk,bl);WQ127.set(dk,bl)}if(Q.size)go(0)};
+   try{u=draw(...a.a)}catch(e){u=PHB}ASY127=null;nc=NC95;done=1;AVG127=AVG127*.7+(performance.now()-td)*.3;if(u==='async')continue;fly--;if(u===null){a.t=performance.now();Q.set(k,a);wt=1;continue}show(k,u||PHB)}
+  if(Q.size){if(wt)go(110);else if(sc)go(near.length?70:130);else if(L.length)go(near.length?12:50)}};
+ KICK127.push(()=>{if(Q.size)go(40)});
+ return {fn(...a){const k=keyOf(...a);if(U.has(k))return U.get(k);const b=DK127.get(tag+k);if(b){const u=URL.createObjectURL(b);put(k,u);return u}
+   if(!lazy){const as=ASY127;ASY127=null;let u;try{u=draw(...a)}finally{ASY127=as}if(u!==null){put(k,u);return u}}
+   if(!PH.has(k))PH.set(k,`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${box}' ${tag}='${++n}'%3E${always?'':"%3Crect width='4' height='3' fill='%23262a33'/%3E"}%3C/svg%3E`);
+   const q=Q.get(k);if(q){q.app=cur;q.t=performance.now()}else Q.set(k,{a,app:cur,t:performance.now()});go(0);return PH.get(k)},in(){lazy++},out(){lazy--}}}
 
 /* ---------- 5.9.45: идеи подписчиков — телефоны, поломки экрана, машины, умные чаты, контейнеры, блог, бренд, прошивки, симки, клуб ---------- */
 /* --- поломки экрана на фото --- */
@@ -12082,7 +12083,10 @@ function ucat127(){const L=lvl(S.xp),o=[];for(const c of Object.keys(M)){if(c===
 const uch127=(v,t)=>Math.max(0,Math.min(.75,.92*v/t)),uok127=(v,t)=>t>=v*1.2&&uch127(v,t)>=.01,upc127=p=>(p*100).toFixed(p<.1?1:0).replace('.',',')+'%';
 function umk127(t){const it=genItem(t.c,t.m,0);it.def=[];it.cond=92;it.paid=0;it.spent=0;return it}
 function upick127(x){UM127=x;UT127=null;const b=ubet127();if(!b)return;const v=uv127(b),L=ucat127().filter(t=>uok127(v,t.v));if(!L.length)return;let N=L.filter(t=>Math.abs(t.v/(v*x)-1)<.07);if(N.length<3)N=L.sort((a,b)=>Math.abs(Math.log(a.v/(v*x)))-Math.abs(Math.log(b.v/(v*x)))).slice(0,4);UT127=umk127(N[Math.floor(Math.random()*N.length)])}
-function uring127(p,s){const R=92,C=2*Math.PI*R,w=C*p,tk=Array.from({length:60},(_,i)=>`<path d="M120 ${i%5?14:11}V19" transform="rotate(${i*6} 120 120)"/>`).join('');const el=s?Math.min(UMS127,Date.now()-s.t0):0,an=s?`--a:${s.ang}deg;animation:up127 ${UMS127}ms cubic-bezier(.1,.75,.16,1) ${-el}ms both`:'';
+/* угол считаем от времени старта: перерисовка экрана и вторая прокрутка его не сбивают */
+const uang127=s=>{const t=s.done?1:Math.min(1,Math.max(0,(performance.now()-s.t0)/UMS127));return s.ang*(1-Math.pow(1-t,4))};
+function urun127(s,end){const f=()=>{if(US127!==s)return;const g=document.querySelector('.ur127 .pt');if(g)g.style.transform=`rotate(${uang127(s)}deg)`;if(performance.now()-s.t0<UMS127&&!document.hidden)requestAnimationFrame(f)};f();setTimeout(end,Math.max(0,s.t0+UMS127-performance.now())+220)}
+function uring127(p,s){const R=92,C=2*Math.PI*R,w=C*p,tk=Array.from({length:60},(_,i)=>`<path d="M120 ${i%5?14:11}V19" transform="rotate(${i*6} 120 120)"/>`).join('');const an=`transform:rotate(${s?uang127(s):0}deg)`;
  return `<div class="ur127 ${s&&s.done?(s.win?'win':s.sv?'sav':'los'):''}"><svg viewBox="0 0 240 240"><g stroke="currentColor" stroke-width="1.6" opacity=".35">${tk}</g><circle cx="120" cy="120" r="${R}" fill="none" stroke="rgba(130,136,150,.22)" stroke-width="17"/>${p?`<circle cx="120" cy="120" r="${R}" fill="none" stroke="var(--a1)" stroke-width="17" stroke-dasharray="${w} ${C-w}" transform="rotate(-90 120 120)"/>`:''}<g class="pt" style="transform-origin:120px 120px;${an}"><path d="M120 41l-9-19h18z" fill="#fff" stroke="#14161b" stroke-width="2" stroke-linejoin="round"/></g></svg><div>${s&&s.done?`<b class="t">${s.win?'Есть!':s.sv?'Спасён':'Мимо'}</b>`:`<b>${p?upc127(p):'–'}</b><small>${s?'крутим':'шанс'}</small>`}</div></div>`}
 const ucard127=(it,v,l,act)=>`<button class="uc127 ${it?'':'e'}" data-plus="${act}" ${US127&&!US127.done?'disabled':''}>${it?`<img alt="" src="${photo(it,0,320)}"><b>${esc(it.m)}</b><small>${fm(v)}</small>`:`<i>+</i><b>${l}</b>`}</button>`;
 function vUp127(){const s=US127,b=s?s.bet:ubet127(),t=s?s.tar:UT127;if(!s&&!b){UB127='';UT127=null}
@@ -12109,16 +12113,21 @@ Object.assign(plusActions,{
   /* итог записываем сразу, стрелка только показывает его */
   h.n++;if(win){h.w++;t.paid=b.paid||0;t.spent=b.spent||0;S.inv[i]=t;gainXp(30)}else if(sv){S.fcase.ups--;if(!S.fcase.ups)UP127=0}else{S.inv.splice(i,1);S.st.p-=Math.round((b.paid||0)+(b.spent||0))}
   h.h.unshift({a:b.m,b:t.m,p,r:win?1:sv?2:0});h.h.length=Math.min(12,h.h.length);
-  const id=US127={bet:b,tar:t,v,tv,p,win,sv,n0,up,g:g0,t0:Date.now(),ang:360*6+r*360,done:0};(save.now||save)();hap('light');render(1);
-  setTimeout(()=>{if(US127!==id)return;id.done=1;hap(win||sv?'ok':'err');if(cur==='up127')render();else toast(win?t.m+' теперь твой':sv?'Защита спасла '+b.m:b.m+' сгорел','up127')},UMS127+150)}});
+  const id=US127={bet:b,tar:t,v,tv,p,win,sv,n0,up,g:g0,t0:performance.now(),ang:360*6+r*360,done:0};(save.now||save)();hap('light');render(1);
+  urun127(id,()=>{if(US127!==id)return;id.done=1;hap(win||sv?'ok':'err');if(cur==='up127')render();else toast(win?t.m+' теперь твой':sv?'Защита спасла '+b.m:b.m+' сгорел','up127')})}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='uq127'){UQ127=e.target.value;const l=document.getElementById('ul127');if(l)l.innerHTML=ulist127()}});
 {const _g=grantPack;grantPack=function(id){const a=un127(),r=_g.apply(this,arguments);if(id===UPP127.id&&un127()>a&&!(US127&&!US127.done)){UP127=1;if(cur==='up127')render()}return r};
  app94('up127','Апгрейдер','#ff8a3c','#b3261e','<path d="M15 33L30 19l15 14M15 46l15-14 15 14" fill="none" stroke="#fff" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/>',vUp127,2);
  if(!PAGES55.some(p=>p.includes('up127')))PAGES55[PAGES55.length-1].push('up127');if(!defaultGrid.includes('up127'))defaultGrid.splice(defaultGrid.length-4,0,'up127');SK94.up127=['255,130,60','#ff9a4d','#c9431f'];
  const st=document.createElement('style');st.textContent=`.ug127{display:grid;grid-template-columns:1fr 22px 1fr;gap:6px;align-items:center}.ug127>svg{width:22px}.uc127{display:flex;flex-direction:column;justify-content:flex-start;border:0;padding:0 0 10px;font:inherit;color:inherit;background:rgba(var(--c),.1);border-radius:14px;overflow:hidden;text-align:left;min-width:0;height:100%;cursor:pointer}.uc127 img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.uc127 b{display:block;font-size:14px;line-height:1.25;margin:8px 10px 2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.uc127 small{margin:0 10px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}.uc127.e{justify-content:center;border:1.5px dashed rgba(var(--c),.55);background:none;min-height:150px;padding:0;text-align:center}.uc127.e i{display:block;font:300 40px/1 Inter,Arial;color:var(--a1)}.uc127:disabled{opacity:1}
-.ur127{position:relative;width:min(250px,66vw);margin:14px auto 16px;color:var(--mut)}.ur127 svg{display:block;width:100%}.ur127>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ur127 b{font-size:44px;letter-spacing:-1.5px;line-height:1;color:var(--tx0,inherit);font-variant-numeric:tabular-nums}.ur127 b.t{font-size:32px;letter-spacing:-.8px}.dk .ur127 b{color:#fff}.aw:not(.dk) .ur127 b{color:#17181c}.ur127 small{font-size:14px;margin-top:6px}.ur127.win b.t{color:#30c463!important}.ur127.los b.t{color:#ff5247!important}.ur127.sav b.t{color:#ffb03a!important}@keyframes up127{from{transform:rotate(0)}to{transform:rotate(var(--a))}}
+.ur127{position:relative;width:min(250px,66vw);margin:14px auto 16px;color:var(--mut)}.ur127 svg{display:block;width:100%}.ur127>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ur127 b{font-size:44px;letter-spacing:-1.5px;line-height:1;color:var(--tx0,inherit);font-variant-numeric:tabular-nums}.ur127 b.t{font-size:32px;letter-spacing:-.8px}.dk .ur127 b{color:#fff}.aw:not(.dk) .ur127 b{color:#17181c}.ur127 small{font-size:14px;margin-top:6px}.ur127.win b.t{color:#30c463!important}.ur127.los b.t{color:#ff5247!important}.ur127.sav b.t{color:#ffb03a!important}
 .us127{display:flex;align-items:center;gap:12px}.us127>svg{flex:none}.us127>span{flex:1;min-width:0}.us127 b,.us127 small{display:block}.us127 small{font-size:13px;color:var(--mut);line-height:1.35;margin-top:2px}.us127 .btn{flex:none}.tg127{flex:none;width:52px;height:31px;border:0;border-radius:16px;background:rgba(130,136,150,.4);padding:2px;cursor:pointer}.tg127 i{display:block;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .18s}.tg127.on{background:var(--a1)}.tg127.on i{transform:translateX(21px)}
 .um127{text-align:center;margin:0 0 16px}.um127 b{display:block;font-size:20px;line-height:1.25}.um127 span{color:var(--mut);font-size:15px}.uh127{padding:7px 0;gap:10px}.uh127 small{display:block;color:var(--mut);font-size:12.5px}.uh127>b{white-space:nowrap}.uq127{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--chip);color:inherit;margin-bottom:8px}.ul127{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:10px 2px;border-bottom:1px solid rgba(130,136,150,.18)}.ul127 b,.ul127 small{display:block}.ul127 small{color:var(--mut);font-size:13px}.ul127 .r{text-align:right;flex:none;font-variant-numeric:tabular-nums}`;document.head.appendChild(st)}
+
+/* ===== 5.9.72: быстрые ТехноБокс, Барахолка и Импорт ===== */
+{const P=picQ94(catImg,c=>c+'|'+((M[c]||[])[Math.min(3,(M[c]||[]).length-1)]||{}).n,'data-k','4 3',1);catImg=c=>P.fn(c);
+ document.addEventListener('scroll',e=>{const t=e.target;if(cur!=='imp'||!t||!t.classList||t.scrollTop+t.clientHeight<t.scrollHeight-900)return;if(document.querySelector('[data-plus="b_moreCN"]'))plusActions.b_moreCN()},{capture:true,passive:true});
+ const st=document.createElement('style');st.textContent='.feed>.lc{content-visibility:auto;contain-intrinsic-size:auto 275px}';document.head.appendChild(st)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
