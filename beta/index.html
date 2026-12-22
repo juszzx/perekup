@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.64-beta';
+const BUILD='5.9.65-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -11412,6 +11412,199 @@ const bn114=()=>{const n=(S.fcase||{}).auto||0,x={id:'bn114',k:'g94q',col:'#d320
 {const _c=betaViews52.cars54;betaViews52.cars54=function(){const h=_c.apply(this,arguments);if(typeof h!=='string'||carTab54!=='lots'||carPick54)return h;const i=h.indexOf('ctab72');if(i<0)return h;const j=h.indexOf('</div>',i);return j<0?h:h.slice(0,j+6)+bn114()+h.slice(j+6)}}
 plusActions.b_bn114=()=>{openApp('case');let n=0;const go=()=>{const e=document.querySelector('.ac107');if(e)e.scrollIntoView({block:'center'});else if(++n<15)setTimeout(go,100)};setTimeout(go,350)};
 {const st=document.createElement('style');st.textContent='.bn114{position:relative;display:block;width:100%;height:124px;margin:12px 0;padding:0;border:0;border-radius:18px;overflow:hidden;background:#1a0d14;color:#fff;text-align:left}.bn114 img{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:50% 78%}.bn114:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#7a1020 36%,rgba(122,16,32,.55) 43%,rgba(122,16,32,0) 54%)}.bn114 span{position:absolute;z-index:2;left:16px;top:0;bottom:0;width:38%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px}.bn114 b{font-size:20px;line-height:1.1}.bn114 small{font-size:12.500px;line-height:1.3;opacity:.88}.bn114 em{font-style:normal;font-weight:800;font-size:13.500px;background:#fff;color:#1a1204;border-radius:10px;padding:5px 12px;margin-top:3px}';document.head.appendChild(st)}
+
+/* ===== 5.9.65: больше поломок телефона и мини-игры в Мастерской ===== */
+{const D=[
+ {k:'chg',n:'Не заряжается',m:.68,v:1,f:.05,p:.04,pk:'chg',h:'Зарядка барахлит, провод надо подержать'},
+ {k:'tch',n:'Сенсор местами не реагирует',m:.64,v:1,f:.14,p:.025,pk:'scr',h:'Сенсор иногда чудит'},
+ {k:'brn',n:'Выгорел экран',m:.82,v:1,f:.14,p:.025,pk:'scr',h:'Экран яркий, есть следы от кнопок'},
+ {k:'len',n:'Треснуло стекло камеры',m:.9,v:1,f:.03,p:.035,pk:'lens',h:'На камере маленькая трещинка'},
+ {k:'btn',n:'Не нажимается кнопка',m:.88,v:1,f:.04,p:.03,pk:'btn',h:'Кнопка тугая, я привык'},
+ {k:'mic',n:'Не работает микрофон',m:.84,v:0,f:.04,p:.03,pk:'mic',h:'Звоню с наушников, так не проверял'},
+ {k:'ear',n:'Тихий разговорный динамик',m:.9,v:0,f:.04,p:.025,pk:'ear',h:'Говорю всегда по громкой связи'},
+ {k:'fcm',n:'Не работает фронтальная камера',m:.86,v:0,f:.06,p:.025,pk:'fcam',h:'Селфи не делаю, не знаю'},
+ {k:'vib',n:'Не работает вибрация',m:.94,v:0,f:.03,p:.025,pk:'vib',h:'Вибрацию всегда держу выключенной'},
+ {k:'prx',n:'Экран не гаснет при звонке',m:.93,v:0,f:.03,p:.02,pk:'sens',h:'Всё работает, при звонке бывает нажимается щекой'},
+ {k:'sim',n:'Не видит SIM-карту',m:.8,v:0,f:.05,p:.025,pk:'simt',h:'Пользовался дома по вай-фаю'},
+ {k:'ant',n:'Плохо ловит сеть и Wi-Fi',m:.78,v:0,f:.06,p:.025,pk:'ant',h:'У нас в районе связь плохая'},
+ {k:'drn',n:'Утечка тока на плате',m:.72,v:0,f:.1,p:.025,h:'Садится быстро, ну телефон же не новый'},
+ {k:'rbt',n:'Сам перезагружается',m:.6,v:0,f:.12,p:.02,h:'Бывает перезагрузится, ничего страшного'},
+ {k:'vir',n:'Вирусы и реклама',m:.88,v:1,f:.02,p:.03,h:'Реклама вылезает, лень чистить'}];
+ for(const d of D){if(DK.phone[d.k])continue;const o={k:d.k,n:d.n,m:d.m,v:d.v,f:d.f,p:d.p};DEF.phone.push(o);DK.phone[d.k]=o;HINT[d.k]=d.h;if(d.pk)D2P.phone[d.k]=d.pk}
+ Object.assign(D2P.phone,{fid:'face',spk:'spk',bck:'back'});
+ DIS.phone.kill.scr.push('tch','brn');DIS.phone.cut.brd=Object.assign({},DIS.phone.cut.brd,{drn:.4,rbt:.35});
+ Object.assign(RPK,{
+  back:{n:'Задняя крышка',o:.07,c:.03,mo:900,mc:350},
+  chg:{n:'Нижний шлейф с разъёмом зарядки',o:.06,c:.028,mo:900,mc:350},spk:{n:'Полифонический динамик',o:.035,c:.017,mo:600,mc:250},ear:{n:'Разговорный динамик',o:.03,c:.015,mo:550,mc:220},
+  mic:{n:'Микрофон со шлейфом',o:.03,c:.015,mo:500,mc:200},btn:{n:'Шлейф кнопок',o:.04,c:.02,mo:650,mc:250},fcam:{n:'Фронтальная камера',o:.09,c:.04,mo:1200,mc:500},
+  lens:{n:'Стекло камеры',o:.025,c:.012,mo:450,mc:150},vib:{n:'Вибромотор',o:.03,c:.014,mo:500,mc:200},ant:{n:'Антенный шлейф',o:.05,c:.024,mo:700,mc:300},
+  simt:{n:'SIM-коннектор с лотком',o:.035,c:.016,mo:550,mc:220},sens:{n:'Шлейф датчиков',o:.04,c:.02,mo:650,mc:260},face:{n:'Модуль Face ID / сканер',o:.16,c:.08,mo:1900,mc:900}});
+ const T=TESTS.phone,cam=T.find(z=>z.k==='cam'),s=T.find(z=>z.k==='screen18'),sn=T.find(z=>z.k==='snd94');
+ if(cam){cam.d.push('fcm','len');cam.bad='С камерой проблема: мылит, не включается или стекло треснуло'}
+ if(s){s.d.push('tch','brn')}if(sn){sn.d.push('mic','ear');sn.bad='Со звуком беда: хрипит, тихо или собеседник не слышит'}
+ T.push({k:'net120',n:'Вставить свою симку и позвонить',ic:'📶',d:['sim','ant','prx'],ok:'Сеть ловит, экран гаснет у уха',bad:'Проблема со связью или датчиком'},
+  {k:'pow120',n:'Подключить зарядку',ic:'🔌',d:['chg','drn'],ok:'Заряжается ровно',bad:'Ток скачет, заряд идёт плохо'},
+  {k:'btn120',n:'Кнопки и вибрация',ic:'🔘',d:['btn','vib'],ok:'Всё нажимается и вибрирует',bad:'Что-то из этого не срабатывает'},
+  {k:'run120',n:'Погонять 5 минут',ic:'⏱',d:['rbt','vir'],ok:'Работает стабильно',bad:'Телефон ведёт себя странно'});
+ const SC=['scr','mtx','lin','grn','tch','brn'],g=genItem;genItem=function(cat,m,pf){const it=g(cat,m,pf);if(cat!=='phone'||!it.def.length)return it;let a=0,n=0;const ap=isApple(it);
+  it.def=it.def.filter(d=>SC.includes(d.k)?!a++:!(d.k==='vir'&&ap)).filter(d=>isLock(d)||d.k==='fak'||d.k==='brk'||++n<=3);return it}}
+
+/* рисунки новых деталей */
+{const NEW=new Set(['chg','spk','ear','mic','btn','fcam','lens','vib','ant','simt','sens','face']),_d=dPart19;
+ dPart19=function(c,it,W,H,r,i){if(it.pk==='back')return _d.call(this,c,Object.assign({},it,{pk:'body'}),W,H,r,i);if(!NEW.has(it.pk))return _d.apply(this,arguments);const s=Math.min(W,H),pk=it.pk,cp=it.g==='c',met=['#8d939c','#e8ebee','#9aa1aa'];
+  c.save();c.translate(W/2,H/2);c.rotate((r()-.5)*.3);c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=s*.04;c.shadowOffsetY=s*.02;
+  const box=(x,y,w,h,q,f)=>{c.fillStyle=f;rr19(c,x*s,y*s,w*s,h*s,q*s);c.fill()},ci=(x,y,q,f)=>{c.fillStyle=f;c.beginPath();c.arc(x*s,y*s,q*s,0,7);c.fill()},flx=cp?'#3a3a3e':'#c9842d',
+   wire=(pts,w)=>{c.strokeStyle=flx;c.lineWidth=w*s;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0]*s,p[1]*s):c.moveTo(p[0]*s,p[1]*s));c.stroke()},plug=(x,y)=>{box(x-.05,y-.025,.1,.05,.01,'#17181b');box(x-.04,y-.012,.08,.012,.002,'#d4af37')},M=(a,b)=>lg19(c,a*s,0,b*s,0,met);
+  if(pk==='chg'){wire([[0,.12],[0,-.12],[.1,-.2],[.1,-.34]],.09);plug(.1,-.35);box(-.3,.08,.6,.14,.03,flx);box(-.1,.12,.2,.1,.045,M(-.1,.1));box(-.07,.15,.14,.04,.02,'#111');box(-.26,.11,.09,.07,.01,'#22252a');ci(.24,.15,.025,'#d4af37')}
+  else if(pk==='spk'){box(-.3,-.13,.6,.26,.04,'#1d1f23');box(-.26,-.09,.34,.18,.03,M(-.26,.08));for(let k=0;k<5;k++)ci(.14+(k%3)*.05,-.04+Math.floor(k/3)*.07,.013,'#4b5058');plug(.2,.15)}
+  else if(pk==='ear'){box(-.22,-.075,.44,.15,.06,M(-.22,.22));box(-.17,-.035,.34,.07,.03,'#23262b');for(let k=0;k<9;k++)ci(-.14+k*.035,0,.008,'#6b7280');wire([[.22,.03],[.32,.12]],.04)}
+  else if(pk==='mic'){wire([[-.28,.1],[-.08,.1],[.02,-.05],[.26,-.05]],.05);box(-.36,.03,.15,.14,.02,M(-.36,-.21));ci(-.285,.1,.018,'#111');plug(.29,-.05)}
+  else if(pk==='btn'){wire([[-.05,-.36],[-.05,.3],[.14,.3]],.06);for(const y of[-.26,-.06,.12]){box(-.11,y,.12,.1,.02,'#e6e8eb');ci(-.05,y+.05,.03,'#9aa1aa')}plug(.18,.3)}
+  else if(pk==='fcam'){box(-.13,-.18,.26,.26,.04,'#24272c');ci(0,-.05,.095,'#0c0d10');ci(0,-.05,.06,'#28356e');ci(-.02,-.075,.016,'rgba(255,255,255,.7)');wire([[0,.08],[0,.3]],.07);plug(0,.32)}
+  else if(pk==='lens'){for(const[x,y]of[[-.13,-.12],[.13,-.12],[0,.13]]){ci(x,y,.12,M(x-.12,x+.12));ci(x,y,.095,'rgba(20,24,34,.92)');c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.arc(x*s,y*s,.07*s,3.6,4.8);c.stroke()}}
+  else if(pk==='vib'){box(-.26,-.09,.52,.18,.03,M(-.26,.26));box(-.2,-.05,.4,.1,.015,'rgba(0,0,0,.14)');wire([[.26,.04],[.36,.04]],.05);ci(-.23,-.06,.014,'#4b5058');ci(.23,.06,.014,'#4b5058')}
+  else if(pk==='ant'){wire([[-.3,.24],[-.3,-.24],[.02,-.24],[.02,.02],[.3,.02]],.045);plug(-.3,.27);ci(.32,.02,.035,'#d4af37');ci(.32,.02,.014,'#111')}
+  else if(pk==='simt'){box(-.25,-.2,.5,.34,.03,M(-.25,.25));box(-.18,-.13,.28,.2,.02,'#24272c');for(let k=0;k<6;k++)box(-.15+(k%3)*.08,-.1+Math.floor(k/3)*.09,.05,.05,.006,'#d4af37');box(-.25,.2,.5,.07,.035,'#cfd4da')}
+  else if(pk==='sens'){wire([[-.3,-.1],[.05,-.1],[.05,.14],[.3,.14]],.055);box(-.34,-.16,.13,.12,.02,'#1a1c20');ci(-.275,-.1,.028,'#5b1f2a');box(-.06,-.15,.1,.09,.015,'#23262b');plug(.32,.14)}
+  else{box(-.32,-.09,.64,.16,.05,'#1a1c20');ci(-.24,-.01,.045,'#0b0c0f');ci(-.24,-.01,.024,'#3a2350');ci(.24,-.01,.045,'#0b0c0f');ci(.24,-.01,.024,'#5b1f2a');box(-.09,-.045,.18,.07,.03,'#2c3036');wire([[0,.07],[0,.26]],.08);plug(0,.28)}
+  c.restore()}}
+
+/* ---------- движок мини-игр ---------- */
+var MG120=null,TI120=0;
+const rnd120=(a,b)=>a+Math.random()*(b-a),shuf120=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},eid=x=>document.getElementById(x);
+/* seq: [[тип, заголовок, подсказка, параметры]]; end(errs) */
+function mgStart120(o){MG120=Object.assign({i:0,err:0,msg:'',res:null},o);mgInit120();clearInterval(TI120);TI120=setInterval(mgTick120,50)}
+function mgOpen120(o){mgStart120(o);openSheet(vMG120)}
+function mgInit120(){const g=MG120,q=g.seq[g.i],t=q[0],p=q[3]||{};const s=g.s={t,p};
+ if(t==='swing')Object.assign(s,{r:0,n:p.n||3,ph:rnd120(0,6),z:rnd120(.2,.75)});
+ else if(t==='hex'){const B=['1C','55','7A','BD','E9','FF','3D','A0'];s.goal=Array.from({length:p.n||4},()=>pick(B));s.g=shuf120([...s.goal,...Array.from({length:20-s.goal.length},()=>pick(B))]);s.at=0;s.used=[];s.left=p.sec||22}
+ else if(t==='order'){s.at=0;s.l=shuf120(p.l.map((x,i)=>i))}
+ else if(t==='sectors')Object.assign(s,{v:0,bad:{},tm:0});
+ else if(t==='match'){s.a=shuf120(p.l.map((x,i)=>i));s.b=shuf120(s.a);s.ok=[];s.sel=-1}
+ else if(t==='trace'){let x=24,y=rnd120(50,170);s.pt=[[x,y]];while(x<270){x+=rnd120(34,56);y=cl(y+rnd120(-75,75),28,190);s.pt.push([Math.min(276,x),y])}s.at=0;s.dn=0}
+ else if(t==='simon')Object.assign(s,{r:0,n:p.n||2,seq:Array.from({length:3},()=>~~(Math.random()*4)),sh:0,ph:'show',tm:.5,on:-1,at:0});
+ else if(t==='shards')s.sh=Array.from({length:p.n||8},(_,i)=>{const a=i*.785+rnd120(-.3,.3),d=rnd120(56,92);return [150+Math.cos(a)*d,110+Math.sin(a)*d,rnd120(0,360),0]});
+ else if(t==='therm'){s.hot=~~(Math.random()*16);s.w=Array.from({length:16},()=>rnd120(31,47));s.tm=0;s.on=0;s.heat=0}
+ else if(t==='hold')Object.assign(s,{v:0,dn:0,z:p.z||[.55,.76]});
+ else if(t==='scrub')s.sp=Array.from({length:7},(_,i)=>[40+(i%4)*72+rnd120(-12,12),55+Math.floor(i/4)*95+rnd120(-14,14),1]);
+ else if(t==='whack')Object.assign(s,{k:0,n:p.n||9,up:{},tm:0});
+ else if(t==='paint'){s.c=Array(54).fill(0);s.n=0}}
+function mgErr120(m){const g=MG120;g.err++;g.msg=m;hap('warn')}
+function mgNext120(){const g=MG120;if(!g)return;hap('ok');g.msg='';g.i++;if(g.i<g.seq.length){mgInit120();return drawSheet()}
+ const e=g.err,f=g.end;if(g.host==='rp'){MG120=null;clearInterval(TI120);return f(e)}
+ g.res={ok:1,t:'Готово',s:''};g.res=f(e)||g.res;clearInterval(TI120);drawSheet()}
+const mgPos120=s=>.5+.5*Math.sin(s.ph);
+function mgTick120(){const g=MG120;if(!g||!sheetFn){clearInterval(TI120);MG120=null;return}if(g.res)return;const s=g.s,d=.05;
+ if(s.t==='swing'){s.ph+=d*(1.9+s.r*.55)*(s.p.sp||1);const e=eid('mgn120');if(e)e.style.left=mgPos120(s)*100+'%'}
+ else if(s.t==='hex'){s.left-=d;const e=eid('mgt120');if(e)e.style.width=Math.max(0,s.left/(s.p.sec||22)*100)+'%';if(s.left<=0){mgErr120('Время вышло, адреса сменились');const er=g.err,ms=g.msg;mgInit120();g.err=er;g.msg=ms;drawSheet()}}
+ else if(s.t==='sectors'){s.v+=d*9;s.tm-=d;let ch=0;for(const k in s.bad){s.bad[k]-=d;if(s.bad[k]<=0){delete s.bad[k];s.v=Math.max(0,s.v-10);mgErr120('Пропустил битый сектор, запись откатилась');ch=1}}
+  if(s.tm<=0&&s.v<94){let k=~~(Math.random()*36);if(!s.bad[k]){s.bad[k]=2.1;ch=1}s.tm=rnd120(.75,1.35)}if(s.v>=100)return mgNext120();const e=eid('mgt120'),p=eid('mgp120');if(e)e.style.width=s.v+'%';if(p)p.textContent=Math.floor(s.v)+'%';if(ch)drawSheet()}
+ else if(s.t==='simon'&&s.ph==='show'){s.tm-=d;if(s.tm<=0){if(s.on>=0){s.on=-1;s.tm=.18;s.sh++;if(s.sh>=s.seq.length){s.ph='play';s.at=0}}else{s.on=s.seq[s.sh];s.tm=.45}drawSheet()}}
+ else if(s.t==='simon'&&s.ph==='play'&&s.on>=0){s.tm-=d;if(s.tm<=0){s.on=-1;drawSheet()}}
+ else if(s.t==='therm'&&s.on){s.tm-=d;s.heat=Math.min(1,s.heat+d*.45);if(s.tm<=0){s.tm=.35;for(let i=0;i<16;i++){const e=eid('mgc'+i);if(e)e.style.background=mgHeat120(s,i)}}}
+ else if(s.t==='hold'&&s.dn){s.v=Math.min(1.05,s.v+d*.42);const e=eid('mgh120');if(e){e.style.width=Math.min(100,s.v*100)+'%';e.style.background=s.v>s.z[1]?'#ff453a':'#ffd60a'}if(s.v>=1.04)mgUp120()}
+ else if(s.t==='whack'){s.tm-=d;if(s.tm<=0){s.up={};for(const c of shuf120([...Array(12).keys()]).slice(0,5))s.up[c]=Math.random()<.5?1:2;if(!Object.values(s.up).includes(1))s.up[~~(Math.random()*12)]=1;s.tm=1.25;drawSheet()}}}
+const mgHeat120=(s,i)=>{const t=30+(s.w[i]+rnd120(-4,4)-30)*s.heat+(i===s.hot?34*s.heat:0),q=cl((t-28)/52,0,1);return `hsl(${Math.round(245-q*235)},85%,${Math.round(26+q*30)}%)`};
+function mgUp120(){const g=MG120,s=g&&g.s;if(!s||s.t!=='hold'||!s.dn)return;s.dn=0;const [a,b]=s.z;if(s.v<a){g.msg='Рано отпустил, ещё раз';s.v=0;hap('light');return drawSheet()}if(s.v>b)mgErr120('Перегрел, задел соседние детали');mgNext120()}
+function vMG120(){const g=MG120;if(!g)return '';
+ const hd=g.host==='rp'?'':`<div class="sub">${esc(g.name||'')}</div>`;
+ if(g.res)return `${hd}<h2 style="margin:4px 0 12px">${esc(g.res.t)}</h2><div class="card" style="line-height:1.5">${esc(g.res.s)}</div><button class="btn w" data-plus="b_g120end">Готово</button>`;
+ const [t,tt,ds]=g.seq[g.i],s=g.s,A=(k,x,c,st,dis)=>`<button class="${c||''}" style="${st||''}" data-plus="b_g120" data-key="${k}" ${dis?'disabled':''}>${x}</button>`;let b='';
+ const bar=(id,w,c)=>`<div class="mgb"><i id="${id}" style="width:${w}%;background:${c||'#30d158'}"></i></div>`;
+ if(t==='swing'){const w=[.24,.19,.15,.13][s.r]||.13;b=`<div class="mgsw"><u style="left:${(s.z-w/2)*100}%;width:${w*100}%"></u><i id="mgn120" style="left:${mgPos120(s)*100}%"></i></div><div class="mgd">${Array.from({length:s.n},(_,i)=>`<i class="${i<s.r?'on':''}"></i>`).join('')}</div>${A('s',s.p.b||'Стоп','btn w mgbig')}`}
+ else if(t==='hex')b=`<div class="mgq">${s.goal.map((x,i)=>`<b class="${i<s.at?'on':i===s.at?'cu':''}">${x}</b>`).join('')}</div>${bar('mgt120',s.left/(s.p.sec||22)*100,'#ff9f0a')}<div class="mgg" style="grid-template-columns:repeat(5,1fr)">${s.g.map((x,i)=>A(i,x,'mgx'+(s.used.includes(i)?' on':''),'',s.used.includes(i))).join('')}</div>`;
+ else if(t==='order')b=`<div class="mgl">${s.p.l.slice(0,s.at).map((x,i)=>`<div class="on">${i+1}. ${esc(x)}</div>`).join('')}${s.l.filter(i=>i>=s.at).map(i=>A(i,esc(s.p.l[i]),'')).join('')}</div>`;
+ else if(t==='sectors')b=`<div class="row sb2"><span class="sub">Записано</span><b id="mgp120">${Math.floor(s.v)}%</b></div>${bar('mgt120',s.v)}<div class="mgg" style="grid-template-columns:repeat(6,1fr)">${Array.from({length:36},(_,i)=>A(i,s.bad[i]?'!':'','mgs'+(s.bad[i]?' bad':''))).join('')}</div>`;
+ else if(t==='match'){const c=(l,q)=>`<div class="mgl">${l.map(i=>s.ok.includes(i)?`<div class="on">${esc(s.p.l[i][q])}</div>`:A((q?'b':'a')+i,esc(s.p.l[i][q]),!q&&s.sel===i?'cu':'')).join('')}</div>`;b=`<div class="mg2">${c(s.a,0)}${c(s.b,1)}</div>`}
+ else if(t==='trace'){const P=s.pt.map(p=>p.join(' ')).join('L');b=`<svg data-g120="1" class="mgv" viewBox="0 0 300 220"><rect width="300" height="220" rx="14" fill="#123b3c"/><path d="M20 30h90v26h70v-26h100M20 196h120v-20h140" stroke="#1d5552" stroke-width="3" fill="none"/><path d="M${P}" stroke="#08191b" stroke-width="24" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${P}" stroke="#4e7472" stroke-width="2" stroke-dasharray="4 6" fill="none"/><path id="mgp120" d="M${s.pt.slice(0,s.at+1).map(p=>p.join(' ')).join('L')}" stroke="#e0a24a" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s.pt[s.pt.length-1][0]}" cy="${s.pt[s.pt.length-1][1]}" r="12" fill="#0e1b2b" stroke="#d4af37" stroke-width="3"/><circle id="mgk120" cx="${s.pt[s.at][0]}" cy="${s.pt[s.at][1]}" r="13" fill="#f4c36a" stroke="#fff" stroke-width="3"/></svg>`}
+ else if(t==='simon')b=`<div class="mgd">${Array.from({length:s.n},(_,i)=>`<i class="${i<s.r?'on':''}"></i>`).join('')}</div><div class="mgsm">${['Бас','Середина','Верх','Голос'].map((n,i)=>A(i,n,'c'+i+(s.on===i?' on':''),'',s.ph==='show')).join('')}</div><div class="sub" style="text-align:center;margin-top:10px">${s.ph==='show'?'Слушай…':'Повтори: '+s.at+' из '+s.seq.length}</div>`;
+ else if(t==='shards')b=`<svg data-g120="1" class="mgv" viewBox="0 0 300 220"><rect width="300" height="220" rx="14" fill="#1d2026"/><circle cx="150" cy="110" r="102" fill="#363b44"/><circle cx="150" cy="110" r="96" fill="#14161b"/><g data-plus="b_g120" data-key="x"><circle cx="150" cy="110" r="42" fill="#0a0c14"/><circle cx="150" cy="110" r="30" fill="#25326b"/><circle cx="139" cy="98" r="7" fill="#fff" opacity=".5"/></g>${s.sh.map((p,i)=>p[3]?'':`<g data-plus="b_g120" data-key="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="17" fill="transparent"/><path transform="translate(${p[0]} ${p[1]}) rotate(${p[2]})" d="M-9 5L-2-9 10-3 4 8z" fill="#cfe6f5" fill-opacity=".75" stroke="#fff" stroke-width="1"/></g>`).join('')}</svg>`;
+ else if(t==='therm')b=`<div class="mgg mgth" style="grid-template-columns:repeat(4,1fr)">${Array.from({length:16},(_,i)=>`<button id="mgc${i}" data-plus="b_g120" data-key="${i}" style="background:${s.on?mgHeat120(s,i):'#202228'}">${['C','R','L','U'][i*7%4]}${100+i*37%80}</button>`).join('')}</div>${s.on?'':A('on','Подать питание','btn w mgbig')}`;
+ else if(t==='hold')b=`<div class="mgsw"><u style="left:${s.z[0]*100}%;width:${(s.z[1]-s.z[0])*100}%"></u><em id="mgh120" style="width:${Math.min(100,s.v*100)}%"></em></div><button class="btn w mgbig" data-h120="1">${s.p.b||'Держи фен'}</button>`;
+ else if(t==='scrub')b=`<svg data-g120="1" class="mgv" viewBox="0 0 300 220"><rect width="300" height="220" rx="14" fill="#14503f"/><path d="M14 40h80v40h60v70h130M30 190h90v-40M210 20v50h70" stroke="#2d7a63" stroke-width="3" fill="none"/>${[[110,92,54,40],[196,60,40,30],[52,130,34,26],[226,140,44,34]].map(q=>`<rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" rx="4" fill="#17191d" stroke="#59606b"/>`).join('')}${s.sp.map((p,i)=>`<g id="mgr${i}" opacity="${p[2]}"><circle cx="${p[0]}" cy="${p[1]}" r="19" fill="#7fd6b8" opacity=".55"/><circle cx="${p[0]-6}" cy="${p[1]+4}" r="9" fill="#d9f2e6" opacity=".9"/><circle cx="${p[0]+8}" cy="${p[1]-7}" r="7" fill="#4fae90"/></g>`).join('')}</svg>`;
+ else if(t==='whack')b=`<div class="row sb2"><span class="sub">Удалено</span><b>${s.k} из ${s.n}</b></div>${bar('mgw120',s.k/s.n*100)}<div class="mgg mgwh" style="grid-template-columns:repeat(4,1fr)">${Array.from({length:12},(_,i)=>{const u=s.up[i];return A(i,u===1?['WIN!!','FREE','18+','БОНУС'][i%4]:u===2?['Почта','Фото','Карты','Банк'][i%4]:'',u===1?'vi':u===2?'ap':'')}).join('')}</div>`;
+ else if(t==='paint')b=`<svg data-g120="1" class="mgv" viewBox="0 0 300 220"><rect x="60" y="4" width="180" height="212" rx="20" fill="#0a0b0e" stroke="#6b7280" stroke-width="3"/>${s.c.map((v,i)=>`<rect id="mgq${i}" x="${69+(i%6)*27.200}" y="${14+Math.floor(i/6)*21.600}" width="25" height="19.500" rx="3" fill="${v?'#30d158':'#23262d'}"/>`).join('')}</svg>`;
+ return `<div class="mg120">${hd}<div class="sub" style="margin-top:2px">${g.seq.length>1?`Этап ${g.i+1} из ${g.seq.length}`:'Мини-игра'}${g.err?' · ошибок: '+g.err:''}</div><b class="mgt">${tt}</b><p class="sub" style="margin:4px 0 12px;line-height:1.4">${ds}</p>${b}<div class="mgm">${esc(g.msg||'')}</div></div>`}
+Object.assign(plusActions,{
+ b_g120end(){const g=MG120;MG120=null;clearInterval(TI120);closeSheet();if(g&&g.after)g.after()},
+ b_g120(k){const g=MG120;if(!g||g.res)return;const s=g.s,t=s.t;
+  if(t==='swing'){const w=[.24,.19,.15,.13][s.r]||.13;if(Math.abs(mgPos120(s)-s.z)<=w/2+.012){s.r++;g.msg='';if(s.r>=s.n)return mgNext120();s.z=rnd120(.18,.8);hap('light')}else mgErr120('Мимо зелёной зоны')}
+  else if(t==='hex'){const i=+k;if(s.used.includes(i))return;if(s.g[i]===s.goal[s.at]){s.used.push(i);s.at++;g.msg='';hap('light');if(s.at>=s.goal.length)return mgNext120()}else mgErr120('Не тот байт, нужен '+s.goal[s.at])}
+  else if(t==='order'){if(+k===s.at){s.at++;g.msg='';hap('light');if(s.at>=s.p.l.length)return mgNext120()}else mgErr120('Рано, сначала другое')}
+  else if(t==='sectors'){if(!s.bad[k])return;delete s.bad[k];g.msg='';hap('light')}
+  else if(t==='match'){const i=+k.slice(1);if(k[0]==='a')s.sel=i;else if(s.sel<0)g.msg='Сначала выбери слева';else if(s.sel===i){s.ok.push(i);s.sel=-1;g.msg='';hap('light');if(s.ok.length===s.p.l.length)return mgNext120()}else{s.sel=-1;mgErr120('Не подходит')}}
+  else if(t==='simon'){if(s.ph!=='play')return;s.on=+k;s.tm=.2;if(+k===s.seq[s.at]){s.at++;g.msg='';hap('light');if(s.at>=s.seq.length){s.r++;if(s.r>=s.n)return mgNext120();s.seq=Array.from({length:3+s.r},()=>~~(Math.random()*4));s.sh=0;s.ph='show';s.on=-1;s.tm=.7}}else{mgErr120('Не та частота, слушай ещё раз');s.sh=0;s.ph='show';s.on=-1;s.tm=.8}}
+  else if(t==='shards'){if(k==='x')mgErr120('Задел матрицу камеры');else if(s.sh[k]&&!s.sh[k][3]){s.sh[k][3]=1;g.msg='';hap('light');if(s.sh.every(p=>p[3]))return mgNext120()}}
+  else if(t==='therm'){if(k==='on'){s.on=1;s.tm=0;hap('light')}else if(!s.on)g.msg='Сначала подай питание';else if(+k===s.hot)return mgNext120();else mgErr120('Эта деталь холодная, ищи самую горячую')}
+  else if(t==='whack'){const u=s.up[k];if(!u)return;delete s.up[k];if(u===1){s.k++;g.msg='';hap('light');if(s.k>=s.n)return mgNext120()}else mgErr120('Удалил нормальное приложение')}
+  drawSheet()}});
+/* палец по схеме */
+const mgXY120=(e,v)=>{const r=v.getBoundingClientRect();return [(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*220]};
+let dr120=null;
+function mgMove120(e){const g=MG120,s=g&&g.s,v=dr120;if(!v||!s||g.res)return;const [x,y]=mgXY120(e,document.querySelector('.mgv')||v);
+ if(s.t==='trace'){if(!s.dn)return;const a=s.pt[s.at],b=s.pt[s.at+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=cl(((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/L/L,0,1),px=a[0]+(b[0]-a[0])*q,py=a[1]+(b[1]-a[1])*q;
+  if(Math.hypot(x-px,y-py)>27){s.dn=0;dr120=null;mgErr120('Шлейф сошёл с дорожки, веди от последней точки');return drawSheet()}
+  const k=eid('mgk120'),p=eid('mgp120');if(k){k.setAttribute('cx',px);k.setAttribute('cy',py)}if(p)p.setAttribute('d','M'+[...s.pt.slice(0,s.at+1),[px,py]].map(z=>z.join(' ')).join('L'));
+  if(Math.hypot(x-b[0],y-b[1])<15||q>=.97){s.at++;if(s.at>=s.pt.length-1){dr120=null;return mgNext120()}}}
+ else if(s.t==='scrub'){const d=Math.min(30,Math.hypot(x-(s.lx??x),y-(s.ly??y)));s.lx=x;s.ly=y;s.sp.forEach((p,i)=>{if(p[2]>0&&Math.hypot(x-p[0],y-p[1])<26){p[2]=Math.max(0,p[2]-d/105);const el=eid('mgr'+i);if(el)el.setAttribute('opacity',p[2].toFixed(2))}});if(s.sp.every(p=>p[2]<=0)){dr120=null;mgNext120()}}
+ else if(s.t==='paint'){const c=Math.floor((x-68)/27.2),r=Math.floor((y-13)/21.6);if(c<0||c>5||r<0||r>8)return;const i=r*6+c;if(!s.c[i]){s.c[i]=1;s.n++;const el=eid('mgq'+i);if(el)el.setAttribute('fill','#30d158');if(s.n>=54){dr120=null;mgNext120()}}}}
+document.addEventListener('pointerdown',e=>{const T=e.target;if(!MG120||!T.closest)return;const h=T.closest('[data-h120]');if(h){e.preventDefault();const s=MG120.s;s.dn=1;s.v=0;MG120.msg='';return}
+ const v=T.closest('svg[data-g120]');if(!v||T.closest('[data-plus]'))return;e.preventDefault();const s=MG120.s;dr120=v;s.lx=s.ly=undefined;if(s.t==='trace'){const [x,y]=mgXY120(e,v),a=s.pt[s.at];if(Math.hypot(x-a[0],y-a[1])<34)s.dn=1;else{dr120=null;MG120.msg='Начни с жёлтого кружка';return drawSheet()}}mgMove120(e)},true);
+document.addEventListener('pointermove',e=>{if(dr120)mgMove120(e)},true);
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(MG120&&MG120.s&&MG120.s.dn){if(MG120.s.t==='hold')mgUp120();else{MG120.s.dn=0;if(dr120&&MG120.s.t==='trace'){dr120=null;drawSheet()}}}dr120=null},true);
+for(const t of['touchstart','touchmove'])document.addEventListener(t,e=>{if(MG120&&e.target.closest&&e.target.closest('[data-g120],[data-h120]')){e.stopPropagation();if(t==='touchmove'&&e.cancelable)e.preventDefault()}},{capture:true,passive:false});
+{const c=closeSheet;closeSheet=function(){MG120=null;clearInterval(TI120);return c.apply(this,arguments)}}
+
+/* ---------- мини-игра внутри ремонта ---------- */
+const TR=(a,b)=>['trace',a,b],SI=(a,b)=>['simon',a,b,{n:2}],SW=(a,b)=>['swing',a,b,{n:3}];
+const GP120={chg:[TR('Проложи нижний шлейф','Веди шлейф пальцем по дорожке от жёлтого кружка до разъёма. Не сходи в сторону.')],btn:[TR('Проложи шлейф кнопок','Веди пальцем вдоль рамки до разъёма, не отрываясь от дорожки.')],ant:[TR('Протяни антенну','Антенный шлейф идёт вокруг платы. Веди ровно, иначе будет плохо ловить.')],simt:[TR('Подключи SIM-коннектор','Проложи тонкий шлейф до платы.')],
+ spk:[SI('Настрой динамик','Запомни, какие частоты прозвучали, и повтори.')],ear:[SI('Проверь разговорный динамик','Запомни частоты и повтори их по порядку.')],mic:[SI('Проверь микрофон','Повтори частоты, чтобы сравнить запись с эталоном.')],vib:[SI('Настрой вибрацию','Повтори рисунок вибрации.')],
+ cam:[SW('Калибровка автофокуса','Лови резкость: жми, когда бегунок в зелёной зоне.')],fcam:[SW('Калибровка фронталки','Жми, когда бегунок в зелёной зоне.')],face:[SW('Привязка сканера','Датчик надо откалибровать. Жми в зелёной зоне, она становится уже.')],sens:[SW('Калибровка датчика','Подбери расстояние срабатывания: жми в зелёной зоне.')],
+ lens:[['shards','Убери осколки','Сними пинцетом каждый осколок. В центр не попадай, там матрица камеры.']],scr:[['paint','Проверь сенсор','Проведи пальцем по всему экрану, чтобы закрасить каждую клетку.']]};
+{const _s=setup54;setup54=function(o){_s.apply(this,arguments);if(RP&&RP.special54&&o.cat==='phone'&&GP120[RP.pk]){const i=RP.steps.indexOf('tighten');if(i>0)RP.steps.splice(i,0,'game120')}};
+ const _r=repair54;repair54=function(o,hd){const r=RP;if(r.steps[r.si]!=='game120')return _r.apply(this,arguments);
+  if(!MG120||MG120.host!=='rp')mgStart120({host:'rp',seq:GP120[r.pk],end(e){if(RP!==r)return;r.dmg+=Math.min(9,e*2);if(e)rpLog('Ошибок при настройке: '+e,1);advance54()}});
+  return hd+`<div class="track54"><i style="width:${100*(r.si+1)/r.steps.length}%"></i></div><b>${r.si+1}/${r.steps.length} · Настройка</b>`+vMG120()};
+ const _f=rpFinish;rpFinish=function(){const r=RP,pk=r&&r.pk,it=r&&S.inv.find(y=>y.id===r.iid);const x=_f.apply(this,arguments);if(it&&it.cat==='phone'&&pk==='brd'&&r.res&&r.res.ok)it.def=it.def.filter(d=>!['drn','rbt'].includes(d.k));return x}}
+
+/* ---------- ремонт без деталей: пайка, вода, вирусы ---------- */
+const GF120={drn:{c:600,p:.02,t:45,b:'Найти утечку и перепаять',q:()=>[['therm','Найди утечку тепловизором','Подай питание и ткни в деталь, которая греется сильнее всех.'],['hold','Сними деталь феном','Держи фен и отпусти в зелёной зоне. Передержишь, сдует соседей.'],['swing','Поставь новую пинцетом','Поймай момент, когда деталь ровно над площадкой.',{n:2,b:'Поставить'}]]},
+ rbt:{c:900,p:.035,t:60,b:'Пропаять питание',q:()=>[['therm','Найди сбойный узел','Подай питание и найди самую горячую микросхему.'],['hold','Прогрей микросхему','Отпусти фен в зелёной зоне.',{z:[.6,.76]}],['hold','Накатай шарики','Ещё один прогрев, зона уже.',{z:[.5,.64],b:'Держи паяльник'}],['swing','Поставь чип по ключу','Лови ровное положение.',{n:3,b:'Поставить'}]]},
+ wat:{c:500,p:.03,t:50,b:'Отмыть плату от коррозии',q:()=>[['scrub','Счисти окислы','Води щёткой по зелёным пятнам, пока не исчезнут.'],['swing','Ультразвуковая ванна','Подбери частоту: жми в зелёной зоне.',{n:4,b:'Зафиксировать'}]]},
+ vir:{c:0,p:0,t:20,b:'Почистить от вирусов',q:()=>[['whack','Удали вирусы','Жми на рекламный мусор. Нормальные приложения не трогай.']]}};
+const gc120=(it,k)=>rp(Math.max(GF120[k].c,it.b*GF120[k].p));
+function fix120(id,k){const it=S.inv.find(z=>z.id===id),g=GF120[k]&&it&&Object.assign({},GF120[k],{c:gc120(it,k)});if(!it||!g||!(it.def||[]).some(d=>d.k===k))return;if(k==='wat'&&it.wt120)return toast('Плату уже отмывали, не помогло. Нужна плата от донора','lab');
+ if(S.min+g.t>TMAX)return toast('Не хватает энергии 😴 Поспи','sleep');if(S.money<g.c)return toast('Не хватает денег на материалы','bank');
+ if(g.c)addMoney(-g.c,'Материалы для ремонта','🔧');it.spent+=g.c;S.min+=g.t;save();
+ mgOpen120({name:it.m,seq:g.q(),after(){if(S.inv.includes(it))openItem(it.id)},end(e){if(!S.inv.includes(it))return;let ok=1;
+  if(k==='wat'&&R()<.3+e*.12)ok=0;else if((k==='drn'||k==='rbt')&&e>=4)ok=0;const n=DK.phone[k].n.toLowerCase();
+  if(ok){it.def=it.def.filter(d=>d.k!==k);const m=k==='vir'?0:Math.min(6,e);it.cond=Math.max(10,it.cond-m);qp('fix');gainXp(60);S.st.fix19=(S.st.fix19||0)+1;hap('ok');save();return {ok:1,t:e?'Починил, но с косяками':'Починил чисто',s:'Поломка «'+n+'» устранена.'+(m?' Состояние упало на '+m+'% из-за ошибок.':'')}}
+  hap('err');if(k==='wat')it.wt120=1;else it.cond=Math.max(10,it.cond-5);save();return {ok:0,t:'Не вышло',s:k==='wat'?'Коррозия съела дорожки. Теперь поможет только плата от донора.':'Слишком много ошибок, деталь не встала. Состояние упало на 5%. Можно попробовать ещё раз.'}}})}
+plusActions.b_fix120=v=>{const [id,k]=v.split('|');fix120(id,k)};
+{const _f=fixRow19;fixRow19=function(it,o,k){const h=_f.apply(this,arguments);if(o.cat!=='phone'||!GF120[k]||it!==o||k==='wat'&&o.wt120)return h;const b=`<button class="btn sm g" data-plus="b_fix120" data-key="${it.id}|${k}">${GF120[k].b}${GF120[k].c?' · '+fm(gc120(it,k)):''}</button>`;return h.startsWith('<div')?h.replace(/^(<div[^>]*>)/,(m,a)=>a+b):b};
+ const _b=plusActions.b_repair;plusActions.b_repair=v=>{const [id,oid,k]=v.split('|'),it=S.inv.find(z=>z.id===id);if(it&&it.cat==='phone'&&GF120[k])return fix120(id,k);return _b(v)};
+ const _r=rfDone;rfDone=function(it){const x=_r.apply(this,arguments);it.def=(it.def||[]).filter(d=>d.k!=='vir');return x}}
+
+/* ---------- джейлбрейк, флешки, системы ---------- */
+plusActions.b_mod94=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!canMod94(it))return;if(S.min+45>TMAX)return betaErr('Сегодня уже не успеть');S.min+=45;save();const ap=isApple(it);
+ mgOpen120({name:it.m,seq:ap?[['swing','Поймай уязвимость','Ядро открыто долю секунды. Жми, когда бегунок в зелёной зоне.',{n:3,b:'Запустить эксплойт'}],['hex','Подмени байты в памяти','Нажми байты в том порядке, что показан сверху. Время идёт.',{n:5,sec:20}],['order','Поставь джейлбрейк','Нажимай шаги в правильном порядке.',{l:['Снять защиту системы','Записать загрузчик','Установить магазин твиков','Перезапустить оболочку']}]]
+  :[['order','Разблокируй загрузчик','Нажимай шаги в правильном порядке.',{l:['Включить отладку по USB','Разблокировать загрузчик','Прошить рекавери','Очистить старую систему','Залить кастомную прошивку']}],['sectors','Запись прошивки','Битые сектора загораются красным. Жми на них, пока не погасли.'],['hex','Получи root','Нажми байты в том порядке, что показан сверху.',{n:4,sec:20}]],
+ end(e){if(!S.inv.includes(it))return;if(R()<Math.min(.7,.02+e*.09)){it.def.push({k:'brk',kn:1});hap('err');save();return {ok:0,t:'Повис на логотипе',s:'Прошивка сбилась'+(e?' из-за ошибок':'')+'. Оживить можно обычной перепрошивкой в Мастерской.'}}
+  it.mod94=1;gainXp(60);hap('ok');save();return {ok:1,t:ap?'Джейлбрейк стоит':'Кастомная прошивка стоит',s:'Телефон теперь ценится на 6% дороже.'}}})};
+{const _w=plusActions.usbw,_o=plusActions.osi;
+ plusActions.usbw=key=>{const [id,os]=key.split('|'),u=usbList().find(z=>z.id===id);if(!u||S.min>=TMAX)return _w(key);
+  mgOpen120({name:'Флешка · '+OSN[os],seq:[['sectors','Запись образа','Битые сектора загораются красным. Жми на них, пока не погасли, иначе запись откатится.']],end(e){_w(key);S.min=Math.min(TMAX,S.min+e*3);return {ok:1,t:'Образ записан',s:'На флешке '+OSN[os]+'.'+(e?' Ошибки отняли ещё '+e*3+' мин.':'')}}})};
+ plusActions.osi=key=>{const [id,os]=key.split('|'),it=S.inv.find(y=>y.id===id);if(!it||!usbList().some(u=>u.os===os)||S.min>=TMAX)return _o(key);const mac=os==='mac';
+  mgOpen120({name:it.m,seq:[['swing',mac?'Зайди в режим восстановления':'Зайди в BIOS','Клавиша срабатывает долю секунды. Жми в зелёной зоне.',{n:2,b:mac?'Command + R':'F2'}],['order','Установка системы','Нажимай шаги в правильном порядке.',{l:mac?['Загрузиться с флешки','Стереть диск','Создать том APFS','Скопировать систему','Создать пользователя']:['Загрузиться с флешки','Удалить старые разделы','Создать новый раздел','Скопировать файлы Windows','Создать пользователя']}],['match','Поставь драйверы','Выбери устройство слева и подходящий драйвер справа.',{l:[['Видеокарта','Graphics Driver'],['Wi-Fi','Wireless LAN'],['Звук','HD Audio'],['Тачпад','Precision Touchpad']]}]],
+   after(){if(S.inv.includes(it))render()},end(e){if(!S.inv.includes(it))return;_o(key);S.min=Math.min(TMAX,S.min+e*4);return {ok:1,t:OSN[os]+' установлена',s:it.m+' загружается.'+(e?' Ошибки отняли ещё '+e*4+' мин.':'')}}})}}
+
+/* ---------- Мастерская: телефоны на ремонт ---------- */
+{const _l=vLab;vLab=function(){let h=_l.apply(this,arguments);const L=S.inv.filter(z=>z.cat==='phone'&&(z.def||[]).some(d=>d.kn&&!['pwd','brk','lck','fak'].includes(d.k)));
+ const c=`<h2>Телефоны на ремонт</h2>${L.length?L.slice(0,12).map(it=>{const d=it.def.filter(d=>d.kn&&!['pwd','brk','lck','fak'].includes(d.k));return `<div class="ci94" data-plus="b_lab120" data-key="${it.id}"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${d.map(z=>esc(DK.phone[z.k].n)).join(', ')}</small></div><span class="sub">›</span></div>`}).join(''):'<div class="card sub">Сломанных телефонов на складе нет. Скрытые поломки найдёт диагностика.</div>'}`;
+ const i=h.indexOf('<h2>');h=i<0?h+c:h.slice(0,i)+c+h.slice(i);
+ return h.replace('45 минут. Примерно один из десяти повисает на логотипе — его оживит обычная перепрошивка.','45 минут. Чем больше ошибок, тем выше шанс, что телефон повиснет на логотипе. Его оживит обычная перепрошивка.')};
+ plusActions.b_lab120=id=>openItem(id)}
+{const st=document.createElement('style');st.textContent='span.wbd[style*="top:12px"]{bottom:auto!important;height:auto!important;right:auto!important}.mg120{user-select:none;-webkit-user-select:none}.mg120 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}.mgt{display:block;font-size:20px;margin-top:4px}.mgm{min-height:22px;margin-top:10px;text-align:center;color:#ff9f0a;font-size:14px;font-weight:600}.mgbig{min-height:58px;font-size:17px!important;margin-top:14px;touch-action:none!important}.mg120 .btn{color:#fff}.mgb{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin:6px 0 12px}.mgb i{display:block;height:100%}.mgsw{position:relative;height:46px;border-radius:12px;background:var(--chip);overflow:hidden}.mgsw u{position:absolute;top:0;bottom:0;background:#30d158}.mgsw i{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #0008}.mgsw em{position:absolute;left:0;top:15px;bottom:15px;background:#ffd60a;border-radius:0 6px 6px 0}.mgd{display:flex;gap:8px;justify-content:center;margin:12px 0 0}.mgd i{width:11px;height:11px;border-radius:50%;background:var(--chip)}.mgd i.on{background:#30d158}.mgq{display:flex;gap:8px;justify-content:center;margin-bottom:10px;font:700 20px ui-monospace,Menlo,monospace}.mgq b{padding:7px 10px;border-radius:8px;background:var(--chip);opacity:.6}.mgq .cu{opacity:1;outline:2px solid #ff9f0a}.mgq .on{background:#30d158;color:#04150d;opacity:1}.mgg{display:grid;gap:7px}.mgg button{min-height:46px;border-radius:9px;background:var(--chip);padding:0;min-width:0}.mgx{font:700 17px ui-monospace,Menlo,monospace!important}.mgx.on{opacity:.25}.mgs.bad{background:#ff453a!important;color:#fff!important;font-weight:800!important}.mgl{display:grid;gap:8px;align-content:start}.mgl>*{min-height:48px;border-radius:10px;background:var(--chip);padding:11px 13px;text-align:left;font-size:15px!important;display:flex;align-items:center;width:100%;box-sizing:border-box}.mgl .on{background:#30d15833}.mgl .cu{outline:2px solid #ff9f0a}.mg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mgv{display:block;width:100%;touch-action:none}.mgsm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mgsm button{min-height:84px;border-radius:14px;color:#fff!important;font-weight:700!important;opacity:.45}.mgsm .on{opacity:1!important;transform:scale(1.03)}.c0{background:#c0392b}.c1{background:#2471a3}.c2{background:#b9770e}.c3{background:#1e8449}.mgsm button:disabled{opacity:.45}.mgth button{color:#fff!important;font-size:12px!important;min-height:54px}.mgwh button{min-height:62px;font-size:13px!important;font-weight:700!important}.mgwh .vi{background:#e5342b!important;color:#ffe93b!important}.mgwh .ap{background:#2f6fdb!important;color:#fff!important}.ci94[data-key]{cursor:pointer}';document.head.appendChild(st)}
 
 try{render()}catch(e){}
 
