@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.62-beta';
+const BUILD='5.9.63-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -11412,6 +11412,13 @@ Object.assign(plusActions,{b_ac107(){acOpen107()},b_ac107t(){if(!/beta/.test(BUI
 
 /* ===== 5.9.61: «Мой бренд» переехал в пустое место первого экрана ===== */
 {const a=PAGES55[1],i=a.indexOf('brand');if(i>=0&&PAGES55[0].length<16){a.splice(i,1);PAGES55[0].push('brand')}defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}
+
+/* ===== 5.9.63: баннер автокейса на Авторынке ===== */
+const bn114=()=>{const n=(S.fcase||{}).auto||0,x={id:'bn114',k:'g94q',col:'#d3202b',seed:hsh('bn114'),year:2023,km:5000,faults:[],bg95:1};
+ return `<button class="bn114" data-plus="b_bn114"><img alt="" src="${carPhoto55(x,0,640,440)}"><span><b>${AC107.n}</b><small>Внутри всегда машина, вплоть до Bugatti</small><em>${n?'Открыть'+(n>1?' ×'+n:''):'⭐ '+AC107.st}</em></span></button>`};
+{const _c=betaViews52.cars54;betaViews52.cars54=function(){const h=_c.apply(this,arguments);if(typeof h!=='string'||carTab54!=='lots'||carPick54)return h;const i=h.indexOf('ctab72');if(i<0)return h;const j=h.indexOf('</div>',i);return j<0?h:h.slice(0,j+6)+bn114()+h.slice(j+6)}}
+plusActions.b_bn114=()=>{openApp('case');let n=0;const go=()=>{const e=document.querySelector('.ac107');if(e)e.scrollIntoView({block:'center'});else if(++n<15)setTimeout(go,100)};setTimeout(go,350)};
+{const st=document.createElement('style');st.textContent='.bn114{position:relative;display:block;width:100%;height:124px;margin:12px 0;padding:0;border:0;border-radius:18px;overflow:hidden;background:#1a0d14;color:#fff;text-align:left}.bn114 img{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:50% 78%}.bn114:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#7a1020 36%,rgba(122,16,32,.55) 43%,rgba(122,16,32,0) 54%)}.bn114 span{position:absolute;z-index:2;left:16px;top:0;bottom:0;width:38%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px}.bn114 b{font-size:20px;line-height:1.1}.bn114 small{font-size:12.500px;line-height:1.3;opacity:.88}.bn114 em{font-style:normal;font-weight:800;font-size:13.500px;background:#fff;color:#1a1204;border-radius:10px;padding:5px 12px;margin-top:3px}';document.head.appendChild(st)}
 
 try{render()}catch(e){}
 
