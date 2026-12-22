@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.66-beta';
+const BUILD='5.9.67-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -11605,6 +11605,23 @@ plusActions.b_mod94=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!canMod94(it)
  return h.replace('45 минут. Примерно один из десяти повисает на логотипе — его оживит обычная перепрошивка.','45 минут. Чем больше ошибок, тем выше шанс, что телефон повиснет на логотипе. Его оживит обычная перепрошивка.')};
  plusActions.b_lab120=id=>openItem(id)}
 {const st=document.createElement('style');st.textContent='span.wbd[style*="top:12px"]{bottom:auto!important;height:auto!important;right:auto!important}.mg120{user-select:none;-webkit-user-select:none}.mg120 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}.mgt{display:block;font-size:20px;margin-top:4px}.mgm{min-height:22px;margin-top:10px;text-align:center;color:#ff9f0a;font-size:14px;font-weight:600}.mgbig{min-height:58px;font-size:17px!important;margin-top:14px;touch-action:none!important}.mg120 .btn{color:#fff}.mgb{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin:6px 0 12px}.mgb i{display:block;height:100%}.mgsw{position:relative;height:46px;border-radius:12px;background:var(--chip);overflow:hidden}.mgsw u{position:absolute;top:0;bottom:0;background:#30d158}.mgsw i{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #0008}.mgsw em{position:absolute;left:0;top:15px;bottom:15px;background:#ffd60a;border-radius:0 6px 6px 0}.mgd{display:flex;gap:8px;justify-content:center;margin:12px 0 0}.mgd i{width:11px;height:11px;border-radius:50%;background:var(--chip)}.mgd i.on{background:#30d158}.mgq{display:flex;gap:8px;justify-content:center;margin-bottom:10px;font:700 20px ui-monospace,Menlo,monospace}.mgq b{padding:7px 10px;border-radius:8px;background:var(--chip);opacity:.6}.mgq .cu{opacity:1;outline:2px solid #ff9f0a}.mgq .on{background:#30d158;color:#04150d;opacity:1}.mgg{display:grid;gap:7px}.mgg button{min-height:46px;border-radius:9px;background:var(--chip);padding:0;min-width:0}.mgx{font:700 17px ui-monospace,Menlo,monospace!important}.mgx.on{opacity:.25}.mgs.bad{background:#ff453a!important;color:#fff!important;font-weight:800!important}.mgl{display:grid;gap:8px;align-content:start}.mgl>*{min-height:48px;border-radius:10px;background:var(--chip);padding:11px 13px;text-align:left;font-size:15px!important;display:flex;align-items:center;width:100%;box-sizing:border-box}.mgl .on{background:#30d15833}.mgl .cu{outline:2px solid #ff9f0a}.mg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mgv{display:block;width:100%;touch-action:none}.mgsm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mgsm button{min-height:84px;border-radius:14px;color:#fff!important;font-weight:700!important;opacity:.45}.mgsm .on{opacity:1!important;transform:scale(1.03)}.c0{background:#c0392b}.c1{background:#2471a3}.c2{background:#b9770e}.c3{background:#1e8449}.mgsm button:disabled{opacity:.45}.mgth button{color:#fff!important;font-size:12px!important;min-height:54px}.mgwh button{min-height:62px;font-size:13px!important;font-weight:700!important}.mgwh .vi{background:#e5342b!important;color:#ffe93b!important}.mgwh .ap{background:#2f6fdb!important;color:#fff!important}.ci94[data-key]{cursor:pointer}';document.head.appendChild(st)}
+
+/* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
+(function(){try{
+ const sup=(p,v)=>!!(window.CSS&&CSS.supports&&CSS.supports(p,v)),cq=!sup('width','1cqh'),ins=!sup('inset','0'),dv=!sup('height','1dvh');if(!cq&&!ins&&!dv)return;
+ const root=document.documentElement,home=document.getElementById('home');
+ const fix=t=>{
+  if(cq)t=t.replace(/([\s(:,*+\-])(-?\d*\.?\d+)cq([hw])\b/g,(m,a,n,u)=>a+'calc('+n+' * var(--cq'+u+'))').replace(/@container\s*\(/g,'@media (').replace(/container-type:size;?/g,'');
+  if(dv)t=t.replace(/([\s(:,*+\-])(\d*\.?\d+)[ds]vh\b/g,'$1$2vh');
+  if(ins)t=t.replace(/([;{\s])inset:\s*([^;}]+)/g,(m,a,v)=>{const im=/!important/.test(v)?'!important':'';const p=v.replace('!important','').trim().match(/(?:[^\s(]|\((?:[^()]|\([^()]*\))*\))+/g)||['0'],q=[p[0],p[1]||p[0],p[2]||p[0],p[3]||p[1]||p[0]];return a+['top','right','bottom','left'].map((k,i)=>k+':'+q[i]+im).join(';')});
+  return t};
+ const size=()=>{const r=home&&home.clientHeight>200?home:root;root.style.setProperty('--cqh',r.clientHeight/100+'px');root.style.setProperty('--cqw',r.clientWidth/100+'px')};
+ size();const seen=new WeakSet();
+ const all=()=>{for(const st of document.querySelectorAll('style')){if(seen.has(st))continue;seen.add(st);const t=st.textContent,n=fix(t);if(n!==t)st.textContent=n}};
+ all();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));setTimeout(()=>{size();all()},600);setTimeout(size,2500);
+ try{new ResizeObserver(size).observe(home)}catch(e){}
+ try{new MutationObserver(all).observe(document.head,{childList:true})}catch(e){}
+}catch(e){}})();
 
 try{render()}catch(e){}
 
