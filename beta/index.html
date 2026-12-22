@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.58-beta';
+const BUILD='5.9.59-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -11259,7 +11259,7 @@ function panel103(c,it,w,h,d,x0,cam){const col=pcol(it),R=h*Math.max(.03,d.R);c.
  }else{c.fillStyle='#050507';c.fillRect(-w,-h,2*w,2*h);const g=h*.012;c.save();rr57(c,-w/2+b+g,-h/2+b+g,w-2*(b+g),h-2*(b+g),R*.7);c.clip();cov103(c,-w/2+b+g,-h/2+b+g,w-2*(b+g),h-2*(b+g),it,(sdOf(it)>>3)%6===1?'music':d.ck);c.restore();c.fillStyle='#000';c.beginPath();c.arc(0,-h/2+h*.045,h*.012,0,7);c.fill();glass57(c,-w/2,-h/2,w,h,.1)}
  c.restore();c.restore()}
 function shd103(c,f,U){c.save();c.shadowColor=NOSH57?'transparent':'rgba(10,12,20,.5)';c.shadowBlur=U*.05;c.shadowOffsetX=U*.012;c.shadowOffsetY=U*.026;c.fillStyle='#111';f();c.fill();c.restore()}
-function fold103(c,it,i,U,r,e){const d=FD103[it.m],sd=sdOf(it),q=mb32(sd*5+1),tri=d.cr.length>1,k=d.sc[(sd>>2)%d.sc.length],H=d.a>1.15?U*.87/d.a:U*Math.min(.82,.86/d.a),W=H*d.a,rot=(e.pq?.04:.2)*(q()-.5)*2,pose=i===0?(e.pq?'flat':['flat','book','flat','duo'][(sd>>1)%4]):['back','closed','back'][sd%3];
+function fold103(c,it,i,U,r,e){const d=FD103[it.m],sd=sdOf(it),q=mb32(sd*5+1),tri=d.cr.length>1,k=d.sc[(sd>>>2)%d.sc.length],H=d.a>1.15?U*.87/d.a:U*Math.min(.82,.86/d.a),W=H*d.a,rot=(e.pq?.04:.2)*(q()-.5)*2,pose=i===0?(e.pq?'flat':['flat','book','flat','duo'][(sd>>>1)%4]):['back','closed','back'][sd%3];
  c.save();c.rotate(rot);
  if(pose==='flat'){shd103(c,()=>rr57(c,-W/2,-H/2,W,H,H*d.R),U);main103(c,it,W,H,d,k)}
  else if(pose==='book'){/* полусогнут: створки уходят в глубину */const P=tri?[0,d.cr[0],d.cr[1],1]:[0,.5,1],s=[-.17,tri?0:.17,.17],Z=.88;for(let n=0;n<P.length-1;n++){const x0=(P[n]-.5)*W,x1=(P[n+1]-.5)*W,left=n===0,mid=tri&&n===1,pv=left?x1:x0;c.save();const hx=tri?(left?x1:n===2?x0:0):0;if(mid){}else c.transform(Z,left?-.17:.17,0,1,hx*(1-Z)-0,left?.17*hx:-.17*hx);c.save();shd103(c,()=>rr57(c,x0+1,-H/2+1,x1-x0-2,H-2,H*d.R),U*.8);c.restore();c.beginPath();c.rect(x0-(left?9:0),-H/2-9,x1-x0+(left||n===P.length-2?9:0),H+18);c.clip();main103(c,it,W,H,d,k);c.fillStyle=left?'rgba(0,0,0,.16)':mid?'rgba(0,0,0,0)':'rgba(255,255,255,.06)';rr57(c,-W/2,-H/2,W,H,H*d.R);c.fill();c.restore()}}
@@ -11269,7 +11269,7 @@ function fold103(c,it,i,U,r,e){const d=FD103[it.m],sd=sdOf(it),q=mb32(sd*5+1),tr
  c.restore()}
 function flip103(c,it,i,U,r,e){const sd=sdOf(it),q=mb32(sd*5+2),h=U*.86,w=h*.47,R=h*.075,rot=(e.pq?.05:.45)*(q()-.5)*2;c.save();
  const front=k=>{c.save();if(k)main103(c,it,w,h,{a:.47,R:.075,cr:[],p:[.5,.028],dock:'glass',ck:'thin'},k);else drawPhone(c,it,'front',0,0,h,0,mb32(sd+8),true);c.fillStyle=lg57(c,0,-h*.02,0,h*.02,[[0,'rgba(0,0,0,0)'],[.4,'rgba(0,0,0,.28)'],[.5,'rgba(255,255,255,.22)'],[.6,'rgba(0,0,0,.2)'],[1,'rgba(0,0,0,0)']]);c.fillRect(-w*.47,-h*.02,w*.94,h*.04);c.restore()};
- if(i===0){const p=e.pq?0:(sd>>1)%4,K=[null,'video','game','note','widgets','book','map','home'][(sd>>3)%8];if(p===0||p===2){c.rotate(rot);front(p===2?K:null)}
+ if(i===0){const p=e.pq?0:(sd>>>1)%4,K=[null,'video','game','note','widgets','book','map','home'][(sd>>>3)%8];if(p===0||p===2){c.rotate(rot);front(p===2?K:null)}
   else{/* стоит «ноутбуком» */const s=p===1?.2:-.2,m=h*.5;c.translate(0,h*.1);c.scale(1.18,1.18);c.save();c.transform(1,0,s,.55,0,0);c.beginPath();c.rect(-w,0,2*w,h);c.clip();front(K);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(-w*.46,0,w*.92,h*.49);c.restore();c.save();c.transform(1,0,-s*.25,.9,0,0);c.beginPath();c.rect(-w,-h,2*w,h);c.clip();front(K);c.restore();c.fillStyle=lg57(c,0,-h*.012,0,h*.012,[[0,'#30333a'],[.5,'#c9cdd3'],[1,'#24262b']]);rr57(c,-w*.5,-h*.01,w,h*.02,h*.01);c.fill()}}
  else{const cl=sd%5!==0;c.rotate(rot);if(!cl)drawPhone(c,it,'back',0,0,h,0,mb32(sd+8),false);else{/* сложен — квадратик с внешним экраном */const z=1.45,S=w*z;c.translate(0,0);shd103(c,()=>rr57(c,-S/2,-h*z/4,S,h*z/2,R*z*.8),U);c.save();c.beginPath();c.roundRect(-S/2-2,-h*z/4-2,S+4,h*z/2+2,[R*z,R*z,R*z*.3,R*z*.3]);c.clip();c.translate(0,h*z/4);const ns=NOSH57;NOSH57=true;try{drawPhone(c,it,'back',0,0,h*z,0,mb32(sd+8),false)}finally{NOSH57=ns}c.restore();c.fillStyle=lg57(c,0,h*z/4-U*.02,0,h*z/4+U*.012,[[0,'rgba(0,0,0,.3)'],[.45,'#d5d9de'],[1,'#4a4e55']]);rr57(c,-S*.49,h*z/4-U*.012,S*.98,U*.026,U*.012);c.fill()}}
  c.restore()}
@@ -11403,6 +11403,8 @@ Object.assign(plusActions,{b_ac107(){acOpen107()},b_ac107t(){if(!/beta/.test(BUI
  b_ac107take(){const x=S.ac107,g=garage54();if(!x||!AC7||AC7.ph!=='done')return;if(g.stock.length>=gcap71())return toast('Гараж заполнен','cars54');if(!g.stock.some(z=>z.id===x.id))g.stock.push(x);S.ac107=null;AC7=null;(save.now||save)();toast(vehicle54(x).n+' в гараже','cars54');render(1)},
  b_ac107sell(){const x=S.ac107;if(!x||!AC7||AC7.ph!=='done')return;const q=quick96(x);S.ac107=null;AC7=null;addMoney(q,'Машина из автокейса · '+vehicle54(x).n,'🚘');(save.now||save)();toast('+'+fm(q),'bank');render(1)}});
 {const st=document.createElement('style');st.textContent='.ac107{background:linear-gradient(135deg,#7a1020,#1c1f2b)!important;color:#fff}.ac107 small{display:block;margin-top:10px;opacity:.75;font-size:12px;text-align:center}.od107{display:grid;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff22;font-size:13.500px}.od107 div{display:flex;align-items:center;gap:8px}.od107 i{width:9px;height:9px;border-radius:50%}.od107 span{flex:1}.citm.ci107{width:132px!important;flex:none}.citm.ci107 img{width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:cover;border-radius:9px}';document.head.appendChild(st)}
+
+{const st=document.createElement('style');st.textContent='.cpic65{width:86px!important;height:72px!important;margin-right:9px}.csc{gap:8px!important}.csc>div:not(.cse){min-width:0}.csc>div:not(.cse)>b{font-size:17px!important}.csc .btn.sm{flex:none;padding-left:11px;padding-right:11px;white-space:nowrap}';document.head.appendChild(st)}
 
 try{render()}catch(e){}
 
