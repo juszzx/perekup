@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.59-beta';
+const BUILD='5.9.60-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9269,7 +9269,7 @@ const _m73=market54;market54=function(){cnt72=0;let h=_m73();
 
 /* ---------- 5.9.11: папки на рабочем столе ---------- */
 try{
-const CAP74=i=>i===0?12:16;
+const CAP74=i=>16;
 const FN74=[[['cars54','carimp72','auto','dealer'],'Авто'],[['bank','biz','stk','taxes','calc'],'Финансы'],[['box16','imp','shop','lab','build','orders','club417','market','inv'],'Техника'],[['cards','case','don','top'],'Развлечения'],[['set','wth','notes','cal','map','news','web','wall52','sleep','me','tasks'],'Утилиты'],[['home52','rail'],'Жизнь']];
 const nameFor74=a=>{for(const [ks,n] of FN74)if(a.every(k=>ks.includes(k)))return n;return 'Папка'};
 const okApp74=k=>typeof k==='string'&&!!APPS[k];
@@ -11405,6 +11405,10 @@ Object.assign(plusActions,{b_ac107(){acOpen107()},b_ac107t(){if(!/beta/.test(BUI
 {const st=document.createElement('style');st.textContent='.ac107{background:linear-gradient(135deg,#7a1020,#1c1f2b)!important;color:#fff}.ac107 small{display:block;margin-top:10px;opacity:.75;font-size:12px;text-align:center}.od107{display:grid;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff22;font-size:13.500px}.od107 div{display:flex;align-items:center;gap:8px}.od107 i{width:9px;height:9px;border-radius:50%}.od107 span{flex:1}.citm.ci107{width:132px!important;flex:none}.citm.ci107 img{width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:cover;border-radius:9px}';document.head.appendChild(st)}
 
 {const st=document.createElement('style');st.textContent='.cpic65{width:86px!important;height:72px!important;margin-right:9px}.csc{gap:8px!important}.csc>div:not(.cse){min-width:0}.csc>div:not(.cse)>b{font-size:17px!important}.csc .btn.sm{flex:none;padding-left:11px;padding-right:11px;white-space:nowrap}';document.head.appendChild(st)}
+
+/* ===== 5.9.60: ровные экраны, приложения по смыслу ===== */
+{const old=PAGES55.flat(),P=[['cars54','nom98','cont94','case','box16','imp','shop','lab','work','tasks','orders','map','biz','top','don','sleep'],['dealer','carimp72','club417','build','brand','blog94','cards','sim94','home52','rail','taxes','stk','news','web','me','set'],['wth','cal','notes','calc','wall52']],all=P.flat();
+ P[2].push(...old.filter(k=>!all.includes(k)));PAGES55.splice(0,PAGES55.length,...P);defaultGrid.splice(0,defaultGrid.length,...PAGES55.flat(),...DOCK55)}
 
 try{render()}catch(e){}
 
