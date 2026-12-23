@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.86-beta';
+const BUILD='5.9.87-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12859,6 +12859,56 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .rp7cv{margin:10px -14px 0;touch-action:none;user-select:none;-webkit-user-select:none}.rp7cv canvas{display:block;touch-action:none}.rp7ctl{margin-top:10px}.rp7gb{position:relative;height:20px;border-radius:10px;background:#2a2d33;overflow:hidden;margin-bottom:8px}.rp7gb i{position:absolute;top:0;bottom:0;background:#30d15844}.rp7gb b{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffd60a}
 .rp7hold{min-height:56px;font-size:17px;user-select:none;-webkit-user-select:none;touch-action:none;background:#2c3038!important;color:#fff!important}.rp7tr{display:flex;gap:8px}.rp7tr button{flex:1;border:2px solid transparent;border-radius:14px;background:#1f2228;color:#fff;font:inherit;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}.rp7tr button.on{border-color:#ffd60a;background:#2e2a18}.rp7tr button:disabled{opacity:.45}.rp7tr b{font-size:15px}.rp7tr small{color:#9aa0aa;font-size:12px}.rp7tr img{width:64px;height:52px;object-fit:contain}.rp7tr button[data-rp7="pk"]{flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;padding:8px 12px}.rp7tr span b,.rp7tr span small{display:block}
 .rp7log{margin-top:10px;font-size:13px;line-height:1.6;color:#8e8e93}.rp7log .bad{color:#ff6961}.rp7res{background:#1b1e24;border-radius:20px;text-align:center;padding:22px 16px;margin-bottom:12px}.rp7res>b{display:block;margin-top:6px}.rp7res .sub{color:#9aa0aa}.rp7r{padding:7px 0;border-bottom:1px solid #ffffff10;font-size:15px}.rp7r small{display:block;color:#ff9f0a;font-size:13px;margin-top:2px}.rp7r.bad{color:#ff6961}.rp7open{margin:4px 0 2px;min-height:50px;font-size:16.5px;background:#0a84ff!important;color:#fff!important}`;document.head.appendChild(st)}
+
+/* ===== 5.9.87: хитрые покупатели — фишинг, торг на встрече, фальшивки, подмена при возврате ===== */
+const FL88=['dostavka-pay.online','safe-deal-pay.ru','poluchit-oplatu.site','oplata-sdelka.top'];
+const sw88=c=>c&&c.k==='ret'&&c.item&&(S.sw88||[]).includes(c.item.id);
+{const _nb=newBuyer;newBuyer=function(s){const V=val(s.it,true);
+ if(S.day>=2&&V>=4000&&R()<.11&&!S.chats.some(c=>c.trick==='fish'&&c.st==='open')){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
+  S.chats.unshift({id:uid(),k:'buy',trick:'fish',sid:s.it.id,it:s.it.m,who:pick(BUY),ls:[{f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link}],offer:p,max:p,bump:1,st:'open',un:1,link});
+  hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${S.chats[0].who} готов купить «${s.it.m}» за ${fm(p)}`,'chat',S.chats[0].id);return}
+ _nb(s);const c=S.chats[0];if(c&&c.sid===s.it.id&&c.k==='buy'&&!c.trick&&V>=2500){const r=R();if(r<.16)c.trick='haggle';else if(r<.27)c.trick='cash'}}}
+{const _c=chips94;chips94=function(c,chips,sl){
+ if(c.trick==='fish'){chips.length=0;chips.push(['fish88','🔗 Открыть ссылку'],['fishm88','Давайте лучше встретимся'],['fishr88','🚩 Пожаловаться']);c.bump=1;return}
+ if(c.m88){chips.length=0;c.bump=1;if(c.m88==='haggle')chips.push(['hgv88',`Ладно, минус ${fm(c.d88)}`],['hgn88',`Нет, ${fm(c.p88)}`]);else chips.push(['csk88','🔦 Проверить купюры · 5 мин'],['cst88','Взять не глядя']);return}
+ return _c.apply(this,arguments)}}
+{const _s=sellTo;sellTo=function(c,price,said){
+ if(c&&c._go&&(c.trick==='haggle'||c.trick==='cash')&&!c.m88&&!c.t88){const s=S.sale.find(y=>y.it.id===c.sid);if(s){c.p88=price;c.m88=c.trick;c.st='open';
+   if(c.trick==='haggle'){const d=Math.max(100,rp(price*rnd(.08,.18)));c.d88=d;c.ls.push({f:0,t:pick([`Так, смотрю… Тут царапина, на фото её не было. Скинь ${fm(d)} и забираю`,`Покрутил — ${s.it.cat==='phone'?'батарея быстро садится':'какой-то он подуставший'}. Давай минус ${fm(d)}, деньги прям сейчас`,`Слушай, я пока ехал, посмотрел цены — дороговато. Минус ${fm(d)}, и по рукам`])})}
+   else{c.fk88=R()<.45;c.ls.push({f:0,t:pick(['Вот, наличкой, пересчитай','Держи, всё пятитысячными','Наличка, как договаривались. Можешь не пересчитывать 😉'])})}
+   save();setTimeout(()=>{try{if(c.m88)openChat(c.id)}catch(e){}},400);return}}
+ return _s.apply(this,arguments)}}
+{const _f=finish;finish=function(it,price,scrap,who){const n=S.rets.length,r=_f.apply(this,arguments);
+ if(!scrap&&who&&S.rets.length===n&&price>=3000&&['phone','tablet','laptop','console','gpu'].includes(it.cat)&&R()<.06){S.rets.push({at:S.tk+ri(6,16),item:it,price,cost:it.paid+it.spent,tax:0,who,def:pick(['Не включается','Не заряжается','Экран не работает'])});(S.sw88=S.sw88||[]).push(it.id);if(S.sw88.length>30)S.sw88.shift()}return r}}
+const done88=(c,p)=>{c.t88=1;delete c.m88;c._go=1;sellTo(c,p,true);delete c._go};
+const back88=c=>{const s=S.sale.find(y=>y.it.id===c.sid);if(s)delete s.res;c.st='gone';delete c.m88};
+function fishPage88(c){const p=c.offer;return `<div style="padding:4px 2px"><div class="sub" style="text-align:center">🔒 ${esc(c.link)}</div><h2 style="text-align:center;margin:12px 0 2px">Получение оплаты</h2><div style="text-align:center;font-size:32px;font-weight:800;margin:6px 0 2px">${fm(p)}</div><div class="sub" style="text-align:center;margin-bottom:14px">Покупатель оплатил «${esc(c.it)}». Подтвердите карту, чтобы получить деньги</div>
+ <div class="card"><div class="sub">Номер карты</div><b style="font-size:17px">•••• •••• •••• ${1000+hsh(c.id)%9000}</b><div class="row sb2" style="margin-top:8px"><span class="sub">Срок 08/29</span><span class="sub">CVC •••</span></div><div class="sub" style="margin-top:10px">Код из SMS</div><b>• • • •</b><div class="sub" style="margin-top:10px">Баланс карты для проверки</div><b>${fm(S.money)}</b></div>
+ <button class="btn g w" style="margin-top:12px" data-act="fishpay88" data-id="${c.id}">Получить ${fm(p)}</button><button class="btn s w" style="margin-top:8px" data-act="fishx88" data-id="${c.id}">Закрыть страницу</button></div>`}
+{const _a=act;act=function(b,a,id,L,I,C){
+ const my=['fish88','fishm88','fishr88','fishpay88','fishx88','hgv88','hgn88','csk88','cst88'];
+ const c=(my.includes(a)||['dec','inspect16','refund'].includes(a))&&C?C():null;
+ if(a==='dec'&&c&&c.m88){c.ls.push({f:1,t:'Не, передумал продавать'},{f:0,t:'Серьёзно? Я ехал через весь город…'});back88(c);S.rep=Math.max(0,S.rep-3);save();render();if(sheetFn)drawSheet();return}
+ if(a==='inspect16'&&c&&sw88(c)&&!c.checked16&&c.st==='open'){if(S.money<300)return toast('Не хватает денег');addMoney(-300,'Экспертиза','🔧');c.checked16=true;c.st='done';S.sw88=S.sw88.filter(z=>z!==c.item.id);
+  c.ls.push({f:2,t:'🔍 Мастерская: IMEI не совпадает с проданным. Это другой, убитый аппарат — подмена'},{f:0,t:pick(['Э… ну это… ладно, проехали','Блин. Ладно, забудь, я ошибся'])});S.rep=Math.min(100,S.rep+2);gainXp(150);toast('Подмена раскрыта, деньги остались у тебя','msg');hap('ok');save();render();if(sheetFn)drawSheet();return}
+ if(a==='refund'&&c&&sw88(c)&&c.st==='open'&&S.money>=c.price){const o=c.item;let it;try{it=genItem(o.cat,M[o.cat].find(z=>z.n===o.m)||M[o.cat][0],0)}catch(e){it={...o}}
+  it.id=uid();it.cond=ri(8,24);const D=(DEF[it.cat]||[]).filter(d=>d.f!==0||R()<.3);it.def=[];for(let i=0;i<3&&D.length;i++){const d=D.splice(ri(0,D.length-1),1)[0];it.def.push({k:d.k,kn:1})}
+  S.sw88=S.sw88.filter(z=>z!==o.id);c.item=it;const r=_a.apply(this,arguments);c.ls.push({f:2,t:'📦 Открыл коробку… это не твой телефон. Тебе вернули чужой, убитый аппарат'});toast('Подменили! Вернули чужой убитый аппарат','inv');hap('err');save();render();if(sheetFn)drawSheet();return r}
+ if(!c||!my.includes(a))return _a.apply(this,arguments);
+ if(a==='fish88'){c.un=0;openSheet(()=>fishPage88(c));return}
+ if(a==='fishx88'){openChat(c.id);return}
+ if(a==='fishpay88'){if(c.st!=='open')return openChat(c.id);const lose=Math.min(S.money,rp(c.offer*rnd(.9,1.6)));if(lose>0)addMoney(-lose,'Списание по ссылке '+c.link.split('/')[0],'💸');c.st='gone';c.ls.push({f:2,t:`💸 С карты списали ${fm(lose)}. Это был фишинг`});S.st.fish88=(S.st.fish88||0)+1;hap('err');
+  openSheet(()=>`<div style="text-align:center;padding:24px 8px 14px"><div style="font-size:54px">💸</div><div style="font-size:21px;font-weight:800;margin-top:6px">Списано ${fm(lose)}</div><div class="card" style="margin-top:14px;text-align:left;font-size:14.5px;line-height:1.45">Это был фишинг. Настоящему покупателю не нужны данные твоей карты, код из SMS и тем более баланс. «Безопасная сделка» по ссылке из чата — всегда развод.</div></div><button class="btn s w" data-act="close">Понятно</button>`);save();return}
+ if(a==='fishm88'){c.ls.push({f:1,t:'Давайте лучше встретимся лично'},{f:0,t:pick(['Не, я только доставкой. Ну что, переходите по ссылке?','Я далеко, только безопасная сделка. Ссылка рабочая, не бойтесь'])});save();render();if(sheetFn)drawSheet();return}
+ if(a==='fishr88'){if(c.st!=='open')return;c.st='gone';c.ls.push({f:2,t:'🚩 Жалоба отправлена, мошенник заблокирован'});S.rep=Math.min(100,S.rep+2);gainXp(120);toast('Мошенник заблокирован: +2 репутации','msg');hap('ok');save();render();if(sheetFn)drawSheet();return}
+ if(!c.m88)return;
+ if(a==='hgv88'){c.ls.push({f:1,t:`Ладно, ${fm(c.p88-c.d88)}`});done88(c,c.p88-c.d88)}
+ if(a==='hgn88'){c.ls.push({f:1,t:`Нет, ${fm(c.p88)}, как договаривались`});if(R()<.6){c.ls.push({f:0,t:pick(['Эх, ладно, держи','Жёсткий ты. Ладно, беру'])});done88(c,c.p88)}else{c.ls.push({f:0,t:pick(['Тогда не надо. Пока','Ну и сиди с ним'])});back88(c);hap('err')}}
+ if(a==='csk88'){S.min=Math.min(TMAX,S.min+5);if(c.fk88){const f=rp(c.p88*rnd(.15,.35));c.ls.push({f:2,t:`🔦 Под лампой видно: часть купюр фальшивые, на ${fm(f)}`},{f:0,t:pick(['Ой… мне так дали, не знал. Ладно, переведу на карту','Блин, это не мои… Ладно, скину переводом'])});S.rep=Math.min(100,S.rep+1);gainXp(80)}else c.ls.push({f:2,t:'🔦 Купюры настоящие'});done88(c,c.p88)}
+ if(a==='cst88'){const fk=c.fk88;done88(c,c.p88);if(fk)(S.fk88=S.fk88||[]).push({at:S.tk+ri(8,20),sum:rp(c.p88*rnd(.15,.35)),it:c.it,who:c.who})}
+ save();render();if(sheetFn)drawSheet()}}
+setInterval(()=>{try{if(!S||!S.fk88||!S.fk88.length)return;const due=S.fk88.filter(z=>z.at<=S.tk);if(!due.length)return;S.fk88=S.fk88.filter(z=>z.at>S.tk);
+ for(const z of due){addMoney(-z.sum,'Фальшивые купюры · '+z.it,'🚫');ev(`В банке не приняли фальшивки от ${z.who}: −${fm(z.sum)}`,'bank');toast(`🚫 Банк не принял фальшивые купюры: −${fm(z.sum)}`,'bank');hap('err')}save()}catch(e){}},5000);
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
