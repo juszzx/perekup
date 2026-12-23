@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.87-beta';
+const BUILD='5.9.88-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12864,12 +12864,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const FL88=['dostavka-pay.online','safe-deal-pay.ru','poluchit-oplatu.site','oplata-sdelka.top'];
 const sw88=c=>c&&c.k==='ret'&&c.item&&(S.sw88||[]).includes(c.item.id);
 {const _nb=newBuyer;newBuyer=function(s){const V=val(s.it,true);
- if(S.day>=2&&V>=4000&&R()<.11&&!S.chats.some(c=>c.trick==='fish'&&c.st==='open')){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
+ if(S.day>=2&&V>=4000&&R()<.03&&!S.chats.some(c=>c.trick==='fish'&&c.st==='open')){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
   S.chats.unshift({id:uid(),k:'buy',trick:'fish',sid:s.it.id,it:s.it.m,who:pick(BUY),ls:[{f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link}],offer:p,max:p,bump:1,st:'open',un:1,link});
   hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${S.chats[0].who} готов купить «${s.it.m}» за ${fm(p)}`,'chat',S.chats[0].id);return}
  _nb(s);const c=S.chats[0];if(c&&c.sid===s.it.id&&c.k==='buy'&&!c.trick&&V>=2500){const r=R();if(r<.16)c.trick='haggle';else if(r<.27)c.trick='cash'}}}
 {const _c=chips94;chips94=function(c,chips,sl){
  if(c.trick==='fish'){chips.length=0;chips.push(['fish88','🔗 Открыть ссылку'],['fishm88','Давайте лучше встретимся'],['fishr88','🚩 Пожаловаться']);c.bump=1;return}
+ if(c.trick==='scr'){chips.length=0;chips.push(['scrsend88','📦 Отдать курьеру'],...(c.chk88?[]:[['scrbank88','🏦 Проверить в Банке']]),['fishr88','🚩 Пожаловаться']);c.bump=1;return}
+ if(c.trick==='sms'){chips.length=0;if(c.code88)chips.push(['smsgive88','Отправить код '+c.code88]);chips.push(['fishm88','Давайте лучше встретимся'],['fishr88','🚩 Пожаловаться']);c.bump=1;return}
  if(c.m88){chips.length=0;c.bump=1;if(c.m88==='haggle')chips.push(['hgv88',`Ладно, минус ${fm(c.d88)}`],['hgn88',`Нет, ${fm(c.p88)}`]);else chips.push(['csk88','🔦 Проверить купюры · 5 мин'],['cst88','Взять не глядя']);return}
  return _c.apply(this,arguments)}}
 {const _s=sellTo;sellTo=function(c,price,said){
@@ -12882,11 +12884,16 @@ const sw88=c=>c&&c.k==='ret'&&c.item&&(S.sw88||[]).includes(c.item.id);
  if(!scrap&&who&&S.rets.length===n&&price>=3000&&['phone','tablet','laptop','console','gpu'].includes(it.cat)&&R()<.06){S.rets.push({at:S.tk+ri(6,16),item:it,price,cost:it.paid+it.spent,tax:0,who,def:pick(['Не включается','Не заряжается','Экран не работает'])});(S.sw88=S.sw88||[]).push(it.id);if(S.sw88.length>30)S.sw88.shift()}return r}}
 const done88=(c,p)=>{c.t88=1;delete c.m88;c._go=1;sellTo(c,p,true);delete c._go};
 const back88=c=>{const s=S.sale.find(y=>y.it.id===c.sid);if(s)delete s.res;c.st='gone';delete c.m88};
+function fishSms88(c){const p=c.offer;return `<div style="padding:4px 2px"><div class="sub" style="text-align:center">🔒 ${esc(c.link)}</div><h2 style="text-align:center;margin:12px 0 2px">Подтверждение</h2><div class="sub" style="text-align:center;margin-bottom:14px">Мы отправили код на ваш номер. Введите его, чтобы зачислить ${fm(p)}</div>
+ <div class="card" style="text-align:center"><div class="sub">Код из SMS</div><b style="font-size:30px;letter-spacing:8px">${c.code88}</b></div>
+ <div class="card" style="margin-top:10px;font-size:14px;line-height:1.4;background:rgba(255,159,10,.1)">📩 SMS от банка: «Код ${c.code88} для подтверждения <b>перевода</b> ${fm(c.lose88)} на карту ${2000+hsh(c.link)%7000}. Никому не сообщайте код»</div>
+ <button class="btn g w" style="margin-top:12px" data-act="fishpay88" data-id="${c.id}">Подтвердить и получить ${fm(p)}</button><button class="btn s w" style="margin-top:8px" data-act="fishx88" data-id="${c.id}">Закрыть страницу</button></div>`}
+function lesson88(lose,t){openSheet(()=>`<div style="text-align:center;padding:24px 8px 14px"><div style="font-size:54px">💸</div><div style="font-size:21px;font-weight:800;margin-top:6px">${lose?'Списано '+fm(lose):'Товар потерян'}</div><div class="card" style="margin-top:14px;text-align:left;font-size:14.5px;line-height:1.45">${t}</div></div><button class="btn s w" data-act="close">Понятно</button>`)}
 function fishPage88(c){const p=c.offer;return `<div style="padding:4px 2px"><div class="sub" style="text-align:center">🔒 ${esc(c.link)}</div><h2 style="text-align:center;margin:12px 0 2px">Получение оплаты</h2><div style="text-align:center;font-size:32px;font-weight:800;margin:6px 0 2px">${fm(p)}</div><div class="sub" style="text-align:center;margin-bottom:14px">Покупатель оплатил «${esc(c.it)}». Подтвердите карту, чтобы получить деньги</div>
  <div class="card"><div class="sub">Номер карты</div><b style="font-size:17px">•••• •••• •••• ${1000+hsh(c.id)%9000}</b><div class="row sb2" style="margin-top:8px"><span class="sub">Срок 08/29</span><span class="sub">CVC •••</span></div><div class="sub" style="margin-top:10px">Код из SMS</div><b>• • • •</b><div class="sub" style="margin-top:10px">Баланс карты для проверки</div><b>${fm(S.money)}</b></div>
- <button class="btn g w" style="margin-top:12px" data-act="fishpay88" data-id="${c.id}">Получить ${fm(p)}</button><button class="btn s w" style="margin-top:8px" data-act="fishx88" data-id="${c.id}">Закрыть страницу</button></div>`}
+ <button class="btn g w" style="margin-top:12px" data-act="fishcard88" data-id="${c.id}">Получить ${fm(p)}</button><button class="btn s w" style="margin-top:8px" data-act="fishx88" data-id="${c.id}">Закрыть страницу</button></div>`}
 {const _a=act;act=function(b,a,id,L,I,C){
- const my=['fish88','fishm88','fishr88','fishpay88','fishx88','hgv88','hgn88','csk88','cst88'];
+ const my=['fish88','fishm88','fishr88','fishpay88','fishx88','fishcard88','scrsend88','scrbank88','smsgive88','hgv88','hgn88','csk88','cst88'];
  const c=(my.includes(a)||['dec','inspect16','refund'].includes(a))&&C?C():null;
  if(a==='dec'&&c&&c.m88){c.ls.push({f:1,t:'Не, передумал продавать'},{f:0,t:'Серьёзно? Я ехал через весь город…'});back88(c);S.rep=Math.max(0,S.rep-3);save();render();if(sheetFn)drawSheet();return}
  if(a==='inspect16'&&c&&sw88(c)&&!c.checked16&&c.st==='open'){if(S.money<300)return toast('Не хватает денег');addMoney(-300,'Экспертиза','🔧');c.checked16=true;c.st='done';S.sw88=S.sw88.filter(z=>z!==c.item.id);
@@ -12897,10 +12904,16 @@ function fishPage88(c){const p=c.offer;return `<div style="padding:4px 2px"><div
  if(!c||!my.includes(a))return _a.apply(this,arguments);
  if(a==='fish88'){c.un=0;openSheet(()=>fishPage88(c));return}
  if(a==='fishx88'){openChat(c.id);return}
- if(a==='fishpay88'){if(c.st!=='open')return openChat(c.id);const lose=Math.min(S.money,rp(c.offer*rnd(.9,1.6)));if(lose>0)addMoney(-lose,'Списание по ссылке '+c.link.split('/')[0],'💸');c.st='gone';c.ls.push({f:2,t:`💸 С карты списали ${fm(lose)}. Это был фишинг`});S.st.fish88=(S.st.fish88||0)+1;hap('err');
-  openSheet(()=>`<div style="text-align:center;padding:24px 8px 14px"><div style="font-size:54px">💸</div><div style="font-size:21px;font-weight:800;margin-top:6px">Списано ${fm(lose)}</div><div class="card" style="margin-top:14px;text-align:left;font-size:14.5px;line-height:1.45">Это был фишинг. Настоящему покупателю не нужны данные твоей карты, код из SMS и тем более баланс. «Безопасная сделка» по ссылке из чата — всегда развод.</div></div><button class="btn s w" data-act="close">Понятно</button>`);save();return}
+ if(a==='fishcard88'){if(c.st!=='open')return openChat(c.id);c.code88=c.code88||String(ri(1000,9999));c.lose88=c.lose88||Math.min(Math.max(S.money,0),rp(c.offer*rnd(.9,1.6)));toast('📩 SMS: код '+c.code88,'bank');hap('light');openSheet(()=>fishSms88(c));return}
+ if(a==='fishpay88'){if(c.st!=='open')return openChat(c.id);const lose=Math.min(S.money,c.lose88||rp(c.offer*rnd(.9,1.6)));if(lose>0)addMoney(-lose,'Перевод на карту '+(2000+hsh(c.link)%7000),'💸');c.st='gone';c.ls.push({f:2,t:`💸 С карты списали ${fm(lose)}. Это был фишинг`});S.st.fish88=(S.st.fish88||0)+1;hap('err');
+  lesson88(lose,'Это был фишинг. Чтобы <b>получить</b> деньги, не нужны CVC, код из SMS и баланс карты. А в SMS было прямо написано: код для <b>перевода</b>. «Безопасная сделка» по ссылке из чата — всегда развод.');save();return}
+ if(a==='scrbank88'){c.chk88=1;S.min=Math.min(TMAX,S.min+2);c.ls.push({f:2,t:`🏦 Банк: поступлений на ${fm(c.offer)} нет. Чек нарисован`},{f:0,t:pick(['Перевод идёт до 24 часов, это нормально. Отдавайте курьеру, он уже подъехал','У вас банк тормозит, у меня всё списалось. Курьер ждёт!'])});save();render();if(sheetFn)drawSheet();return}
+ if(a==='scrsend88'){if(c.st!=='open')return;const s=S.sale.find(y=>y.it.id===c.sid);if(s){S.sale=S.sale.filter(y=>y!==s);closeChats(s.it.id,'Уже продано')}c.st='gone';c.ls.push({f:1,t:'Отдал курьеру'},{f:2,t:'📦 Курьер уехал. Денег так и не пришло, покупатель удалил аккаунт'});S.st.fish88=(S.st.fish88||0)+1;hap('err');
+  lesson88(0,`«${esc(c.it)}» уехал с курьером, а денег нет. Чек перевода нарисовали в фотошопе. Всегда смотри поступление в своём Банке, а не скриншот из чата.`);save();return}
+ if(a==='smsgive88'){if(c.st!=='open'||!c.code88)return;const lose=Math.min(Math.max(S.money,0),rp(Math.min(S.money*rnd(.25,.45),c.offer*3.5)));if(lose>0)addMoney(-lose,'Вход в Банк с нового устройства · перевод','💸');c.st='gone';c.ls.push({f:1,t:c.code88},{f:2,t:`💸 Кто-то вошёл в твой Банк и перевёл ${fm(lose)}`});S.st.fish88=(S.st.fish88||0)+1;hap('err');
+  lesson88(lose,'Код из SMS был для <b>входа в твой Банк</b>, а не для перевода тебе. Чтобы отправить тебе деньги, покупателю не нужно ничего от тебя, кроме номера карты или телефона.');save();return}
  if(a==='fishm88'){c.ls.push({f:1,t:'Давайте лучше встретимся лично'},{f:0,t:pick(['Не, я только доставкой. Ну что, переходите по ссылке?','Я далеко, только безопасная сделка. Ссылка рабочая, не бойтесь'])});save();render();if(sheetFn)drawSheet();return}
- if(a==='fishr88'){if(c.st!=='open')return;c.st='gone';c.ls.push({f:2,t:'🚩 Жалоба отправлена, мошенник заблокирован'});S.rep=Math.min(100,S.rep+2);gainXp(120);toast('Мошенник заблокирован: +2 репутации','msg');hap('ok');save();render();if(sheetFn)drawSheet();return}
+ if(a==='fishr88'){if(c.st!=='open')return;c.st='gone';S.st.blk88=(S.st.blk88||0)+1;c.ls.push({f:2,t:'🚩 Жалоба отправлена, мошенник заблокирован'});S.rep=Math.min(100,S.rep+2);gainXp(120);toast('Мошенник заблокирован: +2 репутации','msg');hap('ok');save();render();if(sheetFn)drawSheet();return}
  if(!c.m88)return;
  if(a==='hgv88'){c.ls.push({f:1,t:`Ладно, ${fm(c.p88-c.d88)}`});done88(c,c.p88-c.d88)}
  if(a==='hgn88'){c.ls.push({f:1,t:`Нет, ${fm(c.p88)}, как договаривались`});if(R()<.6){c.ls.push({f:0,t:pick(['Эх, ладно, держи','Жёсткий ты. Ладно, беру'])});done88(c,c.p88)}else{c.ls.push({f:0,t:pick(['Тогда не надо. Пока','Ну и сиди с ним'])});back88(c);hap('err')}}
@@ -12909,6 +12922,22 @@ function fishPage88(c){const p=c.offer;return `<div style="padding:4px 2px"><div
  save();render();if(sheetFn)drawSheet()}}
 setInterval(()=>{try{if(!S||!S.fk88||!S.fk88.length)return;const due=S.fk88.filter(z=>z.at<=S.tk);if(!due.length)return;S.fk88=S.fk88.filter(z=>z.at>S.tk);
  for(const z of due){addMoney(-z.sum,'Фальшивые купюры · '+z.it,'🚫');ev(`В банке не приняли фальшивки от ${z.who}: −${fm(z.sum)}`,'bank');toast(`🚫 Банк не принял фальшивые купюры: −${fm(z.sum)}`,'bank');hap('err')}save()}catch(e){}},5000);
+
+/* мошенники пишут сразу после публикации, как в жизни */
+function scam88(s,t){const p=s.price,who=pick(BUY),link=pick(FL88)+'/'+pick(['get','pay','deal','order'])+'/'+ri(10000,99999),c={id:uid(),k:'buy',trick:t,sid:s.it.id,it:s.it.m,who,offer:p,max:p,bump:1,st:'open',un:1,link,ls:[{f:2,t:'Профиль создан сегодня · 0 отзывов'}],at88:S.tk+ri(3,6),n88:0};
+ if(t==='fish')c.ls.push({f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link});
+ if(t==='scr')c.ls.push({f:0,t:pick([`Здравствуйте, беру! Уже перевёл ${fm(p)}, вот чек 👇`,`Добрый, забираю. Оплатил, проверяйте`])},{f:0,t:`🧾 Перевод выполнен · ${fm(p)} · получатель ${S.name||'Вы'} · ${hhmm(S.min)}`},{f:0,t:'Курьер приедет через 20 минут, отдайте ему, пожалуйста'});
+ if(t==='sms'){c.code88=String(ri(1000,9999));c.ls.push({f:0,t:pick([`Здравствуйте! Беру за ${fm(p)}, переведу по номеру телефона`,`Добрый день, заберу. Скину деньги прямо сейчас`])},{f:0,t:'Вам сейчас придёт код из банка, продиктуйте его, чтобы перевод прошёл 🙏'});setTimeout(()=>{toast(`📩 SMS: Код ${c.code88} для входа в Банк. Никому не сообщайте`,'bank');hap('light')},1200)}
+ S.chats.unshift(c);hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${who} хочет купить «${s.it.m}»`,'chat',c.id)}
+const PR88={fish:['Ссылка действует 15 минут, успейте получить оплату!','Ну что, получили? Курьер уже едет 🚚','Вы где? Деньги сгорят, если не подтвердите'],scr:['Курьер на месте, выходите','Почему не отвечаете? Я же оплатил!','Если не отдадите — пишу в поддержку, это мошенничество'],sms:['Код пришёл? Продиктуйте, пожалуйста','Перевод висит, без кода не проходит 😕','Срочно нужно, я уже в пути!']};
+setInterval(()=>{try{if(!S||!S.sale)return;
+ if(!S.v88){S.v88=1;for(const s of S.sale)s.f88=-1}
+ for(const s of S.sale){if(s.f88==null){s.f88=S.tk+ri(0,2);s.f88b=R()<.3?S.tk+ri(3,8):-1;continue}
+  const V=val(s.it,true);if(V<2500||s.res)continue;
+  if(s.f88>=0&&S.tk>=s.f88){s.f88=-1;if(R()<.75)scam88(s,pick(['fish','fish','scr','sms']))}
+  if(s.f88b>=0&&S.tk>=s.f88b){s.f88b=-1;scam88(s,pick(['fish','scr','sms']))}}
+ for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<3){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
+}catch(e){}},5000);
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
