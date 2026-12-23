@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.82-beta';
+const BUILD='5.9.83-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12391,6 +12391,102 @@ const grp133=(L,k)=>{const m=new Map();for(const x of L){const z=k(x);m.has(z)?m
 .wq133{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:#efe3ff;border-radius:11px;color:#7a1bd6;font-size:13.5px}.wq133 button{background:none!important;color:#7a1bd6;font-size:21px!important;line-height:1;width:42px;height:35px;font-weight:600}.wq133 button:disabled{opacity:.3}.wq133.big{margin-top:12px;height:50px;font-size:17px}.wq133.big button{width:64px;height:50px;font-size:26px!important;border:0}.wbrow .wq133{margin:7px 0 0;width:138px}`;document.head.appendChild(st)}
 
 {const st=document.createElement('style');st.textContent='.pv98{font-weight:700;font-size:17px;margin:6px 0 0}';document.head.appendChild(st)}
+
+/* ===== 5.9.83: корпорация из своего бренда, контрабанда, коллекция телефонов ===== */
+const fmB136=x=>{const a=Math.abs(x),s=x<0?'−':'';const f=(v,u)=>s+(v>=100?Math.round(v):v.toFixed(1).replace('.0','').replace('.',','))+' '+u+' ₽';return a>=1e12?f(a/1e12,'трлн'):a>=1e9?f(a/1e9,'млрд'):a>=1e6?f(a/1e6,'млн'):fm(x)};
+/* ---------- корпорация ---------- */
+const ST136=[['msk','Москва',25e6,2.5e5],...CITIES.map((c,i)=>[c.k,c.n,Math.round(18e6*c.f/1e6)*1e6,Math.round(1.8e5*c.f/1e4)*1e4])];
+const EX136=[['by','Беларусь',4e7,.2,3,3.6],['kz','Казахстан',8e7,.3,4,3.7],['uz','Узбекистан',1.2e8,.35,4,3.8],['tr','Турция',3e8,.6,6,4],['br','Бразилия',7e8,1.2,7,4.1],['in','Индия',8e8,1.5,8,4.1],['eu','Европа',2e9,2,10,4.3],['us','США',4e9,2.5,12,4.5]];
+const OPEN136=300,IPO136=1e9;
+const corp136=()=>{const b=S.brand51;if(!b)return null;if(!b.corp)b.corp={st:{},ex:{},nf:0,dg:[],ipo:null,ph:[]};return b.corp};
+function mult136(){const c=(S.brand51||{}).corp;if(!c)return 1;let m=1+Object.keys(c.st).length*.15;for(const e of EX136)if(c.ex[e[0]]===1)m+=e[3];return m}
+const rent136=c=>ST136.reduce((s,z)=>s+(c.st[z[0]]?z[3]:0),0);
+function val136(){const b=S.brand51,c=corp136();if(!b||!c)return 0;const g=c.dg.length?c.dg.reduce((a,x)=>a+x,0)/c.dg.length:0,f=b.fac&&b.fac.own?8e7*(1+(b.fac.nf||0))*.7:0,st=ST136.reduce((s,z)=>s+(c.st[z[0]]?z[2]*.8:0),0),ex=EX136.reduce((s,e)=>s+(c.ex[e[0]]===1?e[2]*.6:0),0);
+ return Math.max(0,Math.round((Math.max(0,g)*260+f+st+ex)*(.6+.1*(b.rep||3))*(1+(b.hy94||0)/200)))}
+{const _d=dem132;dem132=function(){const o=_d.apply(this,arguments),k=mult136();if(k!==1)for(const i in o)o[i]*=k;return o}}
+{const _c=cash132;cash132=function(){const b=S.brand51,g0=b?b.gain||0:0,r=_c.apply(this,arguments);if(b){const c=corp136();c.tg=(c.tg||0)+((b.gain||0)-g0)}return r}}
+{const _bd=brandDay;brandDay=function(){_bd.apply(this,arguments);const b=S.brand51;if(!b||!b.corp)return;try{const c=b.corp;
+ c.dg.push(Math.round(c.tg||0));c.tg=0;if(c.dg.length>7)c.dg.shift();
+ const r=rent136(c);if(r)addMoney(-Math.min(r,Math.max(0,S.money)),'Аренда магазинов '+b.name,'🏬');
+ for(const e of EX136)if(typeof c.ex[e[0]]==='number'&&c.ex[e[0]]>1&&c.ex[e[0]]<=S.day){c.ex[e[0]]=1;ev(b.name+' теперь продаётся: '+e[1],'brand');toast('Выход на рынок: '+e[1],'brand')}
+ if(c.ipo){const t=val136()/100;c.ipo.px=Math.max(1,Math.round((c.ipo.px*.8+t*.2)*rnd(.95,1.06)));c.ph.push(c.ipo.px);if(c.ph.length>30)c.ph.shift()}
+}catch(e){console.error('corp136',e)}}}
+let CT136='st';
+function spark136(a){if(a.length<2)return '';const mn=Math.min(...a),mx=Math.max(...a),w=300,h=60,p=a.map((v,i)=>`${(i/(a.length-1)*w).toFixed(1)},${(h-4-(v-mn)/(mx-mn||1)*(h-8)).toFixed(1)}`).join(' '),up=a[a.length-1]>=a[0];return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:60px;display:block;margin-top:8px"><polyline points="${p}" fill="none" stroke="${up?'#3fcf82':'#ff5f57'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function vCorp136(){const b=S.brand51,c=corp136(),sold=b.sold||0;let o=`<button class="bk132" data-plus="b_v132" data-key="">‹ ${esc(b.name)}</button><h2 style="margin-top:4px">Корпорация ${esc(b.name)}</h2>`;
+ if(sold<OPEN136)return o+`<div class="card" style="line-height:1.5">Чтобы бренд стал корпорацией, нужно продать ${OPEN136} телефонов. Сейчас продано ${sold}.<div class="track54" style="margin:10px 0 0"><i style="width:${Math.min(100,sold/OPEN136*100)}%"></i></div></div>`;
+ const v=val136(),m=mult136(),g=c.dg.length?c.dg.reduce((a,x)=>a+x,0)/c.dg.length:0;
+ o+=bStats([fmB136(v),'Стоит компания'],[fmB136(Math.round(g)),'Прибыль в день'],['×'+m.toFixed(2).replace('.',','),'Покупателей']);
+ o+=bOpts('ct136',[['st','Магазины'],['ex','Экспорт'],['fa','Заводы'],['ip','Биржа']],CT136);
+ if(CT136==='st')o+=`<div class="card">${ST136.map(z=>`<button class="r132 ${c.st[z[0]]?'on':''}" data-plus="b_st136" data-key="${z[0]}" ${c.st[z[0]]||S.money<z[2]?'disabled':''}><span><b>${z[1]}</b><small>${c.st[z[0]]?'Открыт, аренда '+fm(z[3])+' в день':'Покупателей станет больше на 15%. Аренда '+fm(z[3])+' в день'}</small></span><em>${c.st[z[0]]?'✓':fmB136(z[2])}</em></button>`).join('')}</div>`;
+ else if(CT136==='ex')o+=`<div class="card">${EX136.map(e=>{const s=c.ex[e[0]],lo=(b.rep||0)<e[5];return `<button class="r132 ${s===1?'on':''}" data-plus="b_ex136" data-key="${e[0]}" ${s||lo||S.money<e[2]?'disabled':''}><span><b>${e[1]}</b><small>${s===1?'Продаётся там':s?'Сертификация, '+pl132(Math.max(1,s-S.day),'день','дня','дней'):lo?'Нужен рейтинг бренда '+e[5].toFixed(1).replace('.',',')+' ★':'Покупателей +'+Math.round(e[3]*100)+'%. Сертификация '+pl132(e[4],'день','дня','дней')}</small></span><em>${s===1?'✓':fmB136(e[2])}</em></button>`}).join('')}</div><div class="sub" style="text-align:center">Сейчас рейтинг бренда ${(b.rep||0).toFixed(1).replace('.',',')} ★</div>`;
+ else if(CT136==='fa'){const f=b.fac;if(!f||!f.own)o+=`<div class="card" style="line-height:1.5">Сначала построй свой завод во вкладке «Завод». Потом здесь можно будет строить ещё.</div>`;else{const n=f.nf||0,pr=Math.round(12e7*Math.pow(1.6,n)/1e6)*1e6;o+=`<div class="card">${row133('Заводов',n+1)}${row133('Собирают в день',cap133(f)+' шт.')}</div>${betaButton('nf136','Построить ещё завод · '+fmB136(pr),'','',S.money<pr||n>=9)}<div class="sub" style="text-align:center;margin-top:8px">Каждый новый завод собирает ещё 400 телефонов в день</div>`}}
+ else{const p=c.ipo;if(!p){o+=`<div class="card" style="line-height:1.5"><b style="font-size:18px">Выход на биржу</b><div style="margin-top:6px">Продашь четверть компании инвесторам и сразу получишь деньги. Дальше цена акций будет меняться каждый день: растут продажи и отзывы — растёт и цена.</div><div class="sub" style="margin-top:8px">Нужно, чтобы компания стоила от ${fmB136(IPO136)}</div></div>${betaButton('ipo136','Выйти на биржу · получить '+fmB136(Math.round(v*.25*.93)),'','',v<IPO136)}`}
+  else{const mine=p.own*p.px;o+=`<div class="card">${row133('Цена 1% компании',fmB136(p.px))}${row133('Твоя доля',p.own+'%')}${row133('Твои акции стоят',fmB136(mine))}${spark136(c.ph)}</div>${betaButton('sh136','Продать 5% · '+fmB136(Math.round(p.px*5*.97)),'','',p.own-5<51)}${betaButton('bb136','Выкупить 5% · '+fmB136(Math.round(p.px*5*1.03)),'','s',p.own>=100||S.money<p.px*5*1.03)}<div class="sub" style="text-align:center;margin-top:8px">Меньше 51% оставить нельзя, иначе компания уйдёт</div>`}}
+ return o}
+{const _bv=brandView;brandView=function(){const b=S.brand51;if(b&&!D132&&VW132==='corp')return vCorp136();const h=_bv.apply(this,arguments);if(!b||D132||VW132)return h;const i=h.indexOf('<div class="boptions">');if(i<0)return h;const c=corp136(),ok=(b.sold||0)>=OPEN136;
+ const card=`<button class="card y133" data-plus="b_v132" data-key="corp"><span><b>Корпорация</b><small>${ok?'Стоит '+fmB136(val136())+(c.ipo?' · на бирже':''):'Откроется после '+OPEN136+' проданных телефонов'}</small></span><em>›</em></button>`;return h.slice(0,i)+card+h.slice(i)}}
+Object.assign(plusActions,{
+ b_ct136(k){CT136=k;render(1)},
+ b_st136(k){const c=corp136(),z=ST136.find(q=>q[0]===k);if(!c||!z||c.st[k]||S.money<z[2])return;addMoney(-z[2],'Магазин '+S.brand51.name+' · '+z[1],'🏬');c.st[k]=1;gainXp(150);betaDone('Магазин открыт')},
+ b_ex136(k){const b=S.brand51,c=corp136(),e=EX136.find(q=>q[0]===k);if(!c||!e||c.ex[k]||S.money<e[2]||(b.rep||0)<e[5])return;addMoney(-e[2],'Выход на рынок · '+e[1],'🌍');c.ex[k]=S.day+e[4];gainXp(300);betaDone('Сертификация началась')},
+ b_nf136(){const f=(S.brand51||{}).fac;if(!f||!f.own)return;const n=f.nf||0,pr=Math.round(12e7*Math.pow(1.6,n)/1e6)*1e6;if(S.money<pr||n>=9)return;addMoney(-pr,'Ещё завод '+S.brand51.name,'🏭');f.nf=n+1;f.cap+=400;gainXp(300);betaDone('Завод построен')},
+ b_ipo136(){const c=corp136();if(!c||c.ipo)return;const v=val136();if(v<IPO136)return;const g=Math.round(v*.25*.93);c.ipo={own:75,px:Math.round(v/100)};c.ph=[c.ipo.px];addMoney(g,'Выход на биржу · '+S.brand51.name,'📈');gainXp(1000);betaDone('Компания на бирже',true)},
+ b_sh136(){const c=corp136(),p=c&&c.ipo;if(!p||p.own-5<51)return;const g=Math.round(p.px*5*.97);p.own-=5;p.px=Math.round(p.px*.98);addMoney(g,'Продажа 5% '+S.brand51.name,'📈');betaDone('Продано 5%')},
+ b_bb136(){const c=corp136(),p=c&&c.ipo;if(!p||p.own>=100)return;const pr=Math.round(p.px*5*1.03);if(S.money<pr)return;addMoney(-pr,'Выкуп 5% '+S.brand51.name,'📈');p.own+=5;p.px=Math.round(p.px*1.02);betaDone('Выкуплено 5%')}});
+/* крупные партии, когда заводов много */
+make133=(_m=>function(p){const f=fac133();if(!f||p.tw||p.tl!==f.id)return _m.apply(this,arguments);const cp=cap133(f),L=[...new Set([1,2,5,10,25,50].map(k=>f.moq*k).concat([1000,3000,1e4,3e4]))].filter(n=>n>=f.moq&&n<=cp*12).sort((a,b)=>a-b).slice(-6);
+ return `<div class="card"><b>Заказать партию</b><div class="g132">${L.map((n,i)=>{const k=[0,.02,.05,.08,.11,.14][i],c=Math.round(n*p.cost*(1-k));return `<button data-plus="b_mf132" data-key="${n}|${k}" ${S.money<c?'disabled':''}><b>${n.toLocaleString('ru-RU')} шт.</b><small>${fmB136(c)}</small><small>${pl132(due133(n)-S.day,'день','дня','дней')}</small>${k?`<em>−${Math.round(k*100)}%</em>`:''}</button>`}).join('')}</div></div>`})(make133);
+
+/* ---------- контрабанда ---------- */
+const RT136=[['Морем через Владивосток',10,.08,.01],['Поездом через Казахстан',6,.15,.02],['Авиакарго',3,.24,.05]];
+const sm136=()=>S.smg136||(S.smg136={d:-1,lots:[],sh:[]});
+function lots136(){const s=sm136();if(s.d===S.day&&s.lots.length)return s.lots;s.d=S.day;const P=M.phone.filter(m=>m.b>=9000),r=mb32(hsh('smg'+S.day+(S.city72||'')));const pk=()=>P[Math.floor(r()*P.length)];
+ s.lots=Array.from({length:6},(_,i)=>{const m=pk(),it=genItem('phone',m,0);it.cond=100;it.def=[];const v=val(it,true),n=[5,8,10,15,20,30][Math.floor(r()*6)];return {id:'l'+S.day+'_'+i,n:m.n,q:n,u:Math.round(v*(.42+r()*.12)/100)*100,v,col:it.col}});return s.lots}
+let SL136='',SR136=1,SB136=0;
+function vSmg136(){const s=sm136(),L=lots136();let o=`<div class="av"><div class="ah"><h1>Контрабанда</h1><span class="sub">${fm(S.money)}</span></div><div class="card" style="line-height:1.45">Новые телефоны с рынка в Шэньчжэне вдвое дешевле. Но если таможня поймает, партию заберут или придётся откупаться.</div>`;
+ if(s.sh.length)o+=`<h2>В пути</h2>${s.sh.map(z=>{const st=z.st==='held'?`<b style="color:#ff5f57">Задержали на таможне</b>`:z.st==='wait'?'Ждёт место на складе':'Будет '+(z.due-S.day>1?'через '+pl132(z.due-S.day,'день','дня','дней'):'завтра');return `<div class="card"><div class="row sb2"><b>${esc(z.n)} × ${z.q}</b><span class="sub">${RT136[z.r][0].split(' ')[0]}</span></div><div style="margin-top:6px">${st}</div>${z.st==='held'?`<div class="sub" style="margin:6px 0 10px">Можно откупиться до ${z.ld} дня, иначе всё конфискуют</div><div class="row" style="gap:8px">${betaButton('pay136','Откупиться · '+fmB136(z.fine),z.id,'',S.money<z.fine)}${betaButton('drop136','Бросить',z.id,'s')}</div>`:z.st==='wait'?betaButton('take136','Забрать на склад',z.id,'s'):''}</div>`}).join('')}`;
+ o+=`<h2>Партии на сегодня</h2>${L.map(x=>{const it={cat:'phone',m:x.n,col:x.col,cond:100,def:[],id:'s136'+x.id};return `<button class="card n132" data-plus="b_lt136" data-key="${x.id}" ${x.sold?'disabled':''}><img alt="" src="${cut65(it,240)}"><span><b>${esc(x.n)}</b><small>${x.q} шт. по ${fm(x.u)}</small><small>${x.sold?'Уже взял':'Партия '+fmB136(x.u*x.q)}</small></span></button>`}).join('')}<div class="sub" style="text-align:center">Новые партии каждый день</div></div>`;
+ return o}
+function sh136(){const s=sm136(),x=s.lots.find(z=>z.id===SL136);if(!x)return '';const c=x.u*x.q,r=RT136[SR136],dc=Math.round(c*r[3]),br=SB136?Math.round(c*.1):0,risk=r[2]*(SB136?.4:1);
+ return `<h2 style="margin:0 0 4px">${esc(x.n)} × ${x.q}</h2><div class="sub" style="margin-bottom:12px">${fm(x.u)} за штуку</div>${RT136.map((z,i)=>`<button class="r132 ${SR136===i?'on':''}" data-plus="b_rt136" data-key="${i}"><span><b>${z[0]}</b><small>${pl132(z[1],'день','дня','дней')}, ${z[2]<.1?'почти не проверяют':z[2]<.2?'иногда проверяют':'часто проверяют'}</small></span><em>${fm(Math.round(c*z[3]))}</em></button>`).join('')}
+ <button class="r132 ${SB136?'on':''}" data-plus="b_bc136"><span><b>Договориться с таможней</b><small>Шанс, что поймают, сильно меньше</small></span><em>${fm(Math.round(c*.1))}</em></button>
+ <div class="card" style="margin-top:12px">${row133('Партия',fm(c))}${row133('Доставка',fm(dc))}${br?row133('Таможне',fm(br)):''}${row133('Риск',risk<.07?'низкий':risk<.15?'средний':'высокий')}</div>${betaButton('go136','Заказать · '+fm(c+dc+br),'','',S.money<c+dc+br||s.sh.length>=3)}${s.sh.length>=3?'<div class="sub" style="text-align:center;margin-top:8px">В пути уже три партии</div>':''}`}
+function give136(z){const n=Math.min(z.q,cnFree());for(let i=0;i<n;i++){const m=M.phone.find(q=>q.n===z.n);if(!m)break;const it=Object.assign(genItem('phone',m,0),{factory16:true,diag:1,cond:100,def:[],paid:z.u});if(z.col)it.col=z.col;S.inv.unshift(it)}z.q-=n;return n}
+function day136(){const s=S.smg136;if(!s)return;for(const z of s.sh.slice()){
+ if(z.st==='go'&&z.due<=S.day){if(R()<z.risk){z.st='held';z.ld=S.day+2;z.fine=Math.round(z.u*z.q*rnd(.3,.45)/100)*100;ev('Таможня задержала '+z.n+' × '+z.q+'. Откупись в «Контрабанде» до '+z.ld+' дня','smg136');toast('Партию задержали на таможне','smg136')}else{z.st='wait';const n=give136(z);if(!z.q){s.sh=s.sh.filter(q=>q!==z);ev('Приехала партия '+z.n+' × '+n,'smg136')}else ev('Партия '+z.n+' приехала, но на складе нет места','smg136')}}
+ else if(z.st==='held'&&z.ld<S.day){s.sh=s.sh.filter(q=>q!==z);ev('Партию '+z.n+' конфисковали','smg136')}}}
+Object.assign(plusActions,{
+ b_lt136(id){const x=sm136().lots.find(z=>z.id===id);if(!x||x.sold)return;SL136=id;SR136=1;SB136=0;openSheet(sh136)},
+ b_rt136(i){SR136=+i;hap('light');drawSheet()},b_bc136(){SB136=SB136?0:1;hap('light');drawSheet()},
+ b_go136(){const s=sm136(),x=s.lots.find(z=>z.id===SL136);if(!x||x.sold||s.sh.length>=3)return;const c=x.u*x.q,r=RT136[SR136],t=c+Math.round(c*r[3])+(SB136?Math.round(c*.1):0);if(S.money<t)return;addMoney(-t,'Контрабанда · '+x.n+' × '+x.q,'📦');x.sold=1;s.sh.push({id:uid(),n:x.n,q:x.q,u:x.u,col:x.col,r:SR136,risk:r[2]*(SB136?.4:1),due:S.day+r[1],st:'go'});closeSheet();betaDone('Партия в пути')},
+ b_pay136(id){const s=sm136(),z=s.sh.find(q=>q.id===id);if(!z||z.st!=='held'||S.money<z.fine)return;addMoney(-z.fine,'Таможня · '+z.n,'🛃');z.st='wait';const n=give136(z);if(!z.q)s.sh=s.sh.filter(q=>q!==z);betaDone(n?'Откупился, телефоны на складе':'Откупился. Освободи место на складе')},
+ b_drop136(id){const s=sm136();s.sh=s.sh.filter(q=>q.id!==id);betaDone('Партию бросили')},
+ b_take136(id){const s=sm136(),z=s.sh.find(q=>q.id===id);if(!z)return;const n=give136(z);if(!z.q)s.sh=s.sh.filter(q=>q!==z);n?betaDone('Забрал '+n+' шт.'):betaErr('На складе нет места')}});
+app94('smg136','Контрабанда','#3d4a5c','#141a24','<rect x="12" y="22" width="36" height="24" rx="3" fill="#c9a26a"/><path d="M12 30h36" stroke="#8a6a3c" stroke-width="2.5"/><path d="M24 22v-6h12v6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="41" cy="40" r="7" fill="#ff5f57"/><path d="M38 37l6 6M44 37l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',vSmg136,2);
+/* ---------- коллекция телефонов ---------- */
+const brn136=n=>{const w=n.split(' ')[0];return w==='Pocophone'?'POCO':w==='Galaxy'?'Samsung':w};
+const col136=()=>S.col136||(S.col136={m:{},cl:{},ms:{}});
+let CB136='';
+function scan136(){const c=col136(),all=new Set(M.phone.map(m=>m.n));let nw=0;for(const it of S.inv)if(it&&it.cat==='phone'&&all.has(it.m)&&!c.m[it.m]){c.m[it.m]=1;nw++}return nw}
+const MS136=[[50,5e5],[150,3e6],[300,15e6],[0,1e8]];
+function grp136(){const g={};for(const m of M.phone){const k=brn136(m.n);(g[k]||(g[k]=[])).push(m)}return Object.entries(g).sort((a,b)=>b[1].length-a[1].length)}
+const rew136=L=>Math.round(L.reduce((s,m)=>s+m.b,0)*.2/1e4)*1e4;
+function vCol136(){scan136();const c=col136(),N=M.phone.length,have=M.phone.filter(m=>c.m[m.n]).length,G=grp136();
+ let o=`<div class="av"><div class="ah"><h1>Коллекция</h1><span class="sub">${S.title136?esc(S.title136):'Собери все телефоны'}</span></div><div class="card" style="text-align:center"><div style="font-size:42px;font-weight:800;letter-spacing:-1px">${have}<span style="font-size:22px;opacity:.5"> / ${N}</span></div><div class="sub">телефонов побывало у тебя на складе</div><div class="track54" style="margin:12px 0 4px"><i style="width:${have/N*100}%"></i></div></div>`;
+ o+=`<div class="card">${MS136.map(([n,r],i)=>{const k=n||N,ok=have>=k,got=c.ms[i];return `<button class="r132 ${got?'on':''}" data-plus="b_ms136" data-key="${i}" ${got||!ok?'disabled':''}><span><b>${n?'Собери '+n:'Все '+N+' телефонов'}</b><small>${got?'Награда получена':ok?'Можно забрать':'Ещё '+(k-have)}${n?'':' · звание «Коллекционер»'}</small></span><em>${got?'✓':fmB136(r)}</em></button>`}).join('')}</div><h2>По брендам</h2>`;
+ o+=G.map(([k,L])=>{const h=L.filter(m=>c.m[m.n]).length,done=h===L.length,op=CB136===k;return `<div class="card"><button class="r132" data-plus="b_cb136" data-key="${esc(k)}" style="border:0;padding:4px 0"><span><b>${esc(k)} ${done?'✓':''}</b><small>${h} из ${L.length}${done?(c.cl[k]?' · награда получена':''):' · награда '+fmB136(rew136(L))}</small></span><em>${op?'▲':'▼'}</em></button><div class="track54" style="margin:4px 0 2px"><i style="width:${h/L.length*100}%"></i></div>${done&&!c.cl[k]?betaButton('cr136','Забрать '+fmB136(rew136(L)),k,'s'):''}${op?`<div class="cl136">${L.map(m=>`<span class="${c.m[m.n]?'on':''}">${c.m[m.n]?'✓ ':''}${esc(m.n)}</span>`).join('')}</div>`:''}</div>`}).join('')+'</div>';
+ return o}
+Object.assign(plusActions,{
+ b_cb136(k){CB136=CB136===k?'':k;render()},
+ b_cr136(k){const c=col136(),g=grp136().find(z=>z[0]===k);if(!g||c.cl[k]||!g[1].every(m=>c.m[m.n]))return;c.cl[k]=1;const r=rew136(g[1]);addMoney(r,'Коллекция · '+k,'🏆');gainXp(200);betaDone('Собрал все '+k+'!')},
+ b_ms136(i){const c=col136(),z=MS136[+i];if(!z||c.ms[i])return;const N=M.phone.length,have=M.phone.filter(m=>c.m[m.n]).length;if(have<(z[0]||N))return;c.ms[i]=1;addMoney(z[1],'Коллекция · награда','🏆');if(!z[0])S.title136='Коллекционер';gainXp(500);betaDone(z[0]?'Награда получена':'Ты собрал все телефоны!',true)}});
+app94('col136','Коллекция','#f0b43c','#b5651d','<rect x="13" y="12" width="15" height="24" rx="3" fill="#fff" opacity=".6"/><rect x="22" y="16" width="15" height="24" rx="3" fill="#fff" opacity=".8"/><rect x="31" y="20" width="16" height="27" rx="3.500" fill="#fff"/><path d="M35 34l3 3 6-7" stroke="#e09520" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',vCol136,2);
+for(const k of ['smg136','col136'])if(!PAGES55.some(p=>p.includes(k))){PAGES55[PAGES55.length-1].push(k);if(!defaultGrid.includes(k))defaultGrid.splice(defaultGrid.length-4,0,k)}
+SK94.smg136=['120,140,170','#8aa0c0','#3d4a5c'];SK94.col136=['240,180,60','#f5c25a','#c27a1d'];
+{let lc=0;const _t=tick;tick=function(){_t.apply(this,arguments);if(++lc%20===0)try{const n=scan136();if(n&&!document.hidden){const c=col136(),h=M.phone.filter(m=>c.m[m.n]).length;toast('Новый телефон в коллекции · '+h+' из '+M.phone.length,'col136')}}catch(e){}}}
+{const _bd=brandDay;brandDay=function(){_bd.apply(this,arguments);try{day136();scan136()}catch(e){console.error('smg136',e)}}}
+{const st=document.createElement('style');st.textContent='.cl136{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cl136 span{font-size:12.5px;padding:5px 9px;border-radius:9px;background:var(--chip);opacity:.5}.cl136 span.on{opacity:1;background:rgba(var(--c),.18);font-weight:600}';document.head.appendChild(st)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
