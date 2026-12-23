@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.90-beta';
+const BUILD='5.9.91-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12679,7 +12679,7 @@ function targets7(){const w=RP7.w,s=w.steps[w.si];if(!s)return [];const it=it7()
  if(T==='disc'||T==='reconn'){for(const k of s.need)if(T==='disc'?w.con[k]:!w.con[k]){const o=G.con[k];L.push({x:o.x-o.w/2,y:o.y-o.h/2,w:o.w,h:o.h})}}
  if(T==='lift'||T==='place'&&!s.scr){const j=RP7.J.find(z=>z.id===s.j);const o=G.loc[j.p];if(o&&(T==='lift'||w.pick))L.push(j.p==='cam'?{x:o.x,y:o.y,w:o.w,h:o.h}:o)}
  if(T==='place'&&s.scr&&w.pick)L.push({x:.1,y:.08,w:.8,h:.84});
- if(T==='pull'){const B=G.bat;L.push({x:.25,y:B.y+B.h-.01,w:.5,h:.04})}
+ 
  if(T==='off'||T==='test'&&!w.boot)L.push({x:.955,y:.25,w:.05,h:.11});
  if(T==='therm'&&w.pwr)return [];
  if(T==='flash'&&!w.cable)L.push({x:.38,y:.93,w:.24,h:.05});
@@ -12712,21 +12712,21 @@ const inb7=(p,o,pad=.02)=>p.fx>=o.x-pad&&p.fx<=o.x+o.w+pad&&p.fy>=o.y-pad&&p.fy<
 function near7(p,P){let bi=-1,bd=1e9;P.forEach((q,i)=>{const n=P[(i+1)%P.length],mx=(q[0]+n[0])/2,my=(q[1]+n[1])/2,d=Math.hypot(p.lx-mx,p.ly-my);if(d<bd){bd=d;bi=i}});return [bi,bd]}
 function down7(e){if(!RP7||RP7.view!=='work')return;const w=RP7.w,s=w.steps[w.si];if(!s)return;const p=loc7(e),T=s.t,it=it7(),G=geo7(it);w.drag=1;
  if(['heat','pry','heatF','pryF','scrub','port','paste'].includes(T)){move7(e);return}
- if(T==='scrOut'){const i=G.scr.findIndex((q,i)=>w.scr[i]&&!w.scr[i].out&&(i<5?w.br:w.bb)&&Math.hypot((p.fx-q[0])*G.ar,p.fy-q[1])<.035);if(i<0)return;w.scr[i].out=1;w.tray[G.scr[i][2]]++;hap('light');
+ if(T==='scrOut'){const i=G.scr.findIndex((q,i)=>w.scr[i]&&!w.scr[i].out&&(i<5?w.br:w.bb)&&Math.hypot((p.fx-q[0])*G.ar,p.fy-q[1])<.058);if(i<0)return;w.scr[i].out=1;w.tray[G.scr[i][2]]++;hap('light');
   if(w.scr.slice(0,5).every(z=>z.out))w.br=0;if(w.scr.slice(5).every(z=>z.out))w.bb=0;if(!w.br&&!w.bb){log7('Винты на коврике, скобы сняты');return next7()}html7();return draw7()}
- if(T==='scrIn'){const i=G.scr.findIndex((q,i)=>w.scr[i]&&w.scr[i].out&&Math.hypot((p.fx-q[0])*G.ar,p.fy-q[1])<.035);if(i<0)return;if(!w.pick)return msg7('Сначала выбери винт снизу',1);const need=G.scr[i][2],o={S:1,M:2,L:3};
+ if(T==='scrIn'){const i=G.scr.findIndex((q,i)=>w.scr[i]&&w.scr[i].out&&Math.hypot((p.fx-q[0])*G.ar,p.fy-q[1])<.058);if(i<0)return;if(!w.pick)return msg7('Сначала выбери винт снизу',1);const need=G.scr[i][2],o={S:1,M:2,L:3};
   if(o[w.pick]<o[need]){if(w.tray[need]>0){msg7('Винт короткий — не держит. Возьми другой',1);return}hurt7(1,'Нужного винта не осталось — поставил короткий')}
   if(o[w.pick]>o[need]){hurt7(5,'Длинный винт пробил плату',R()<.5?'drn':null);msg7('Длинный винт пробил плату!',1)}
   w.scr[i].out=0;w.tray[w.pick]--;if(!w.tray[w.pick])w.pick=0;hap('light');if(w.scr.every(z=>!z.out)){w.br=1;w.bb=1;log7('Скобы на месте, винты закручены');return next7()}html7();return draw7()}
- if(T==='disc'||T==='reconn'){const k=Object.keys(G.con).find(k=>inb7(p,{x:G.con[k].x-G.con[k].w/2,y:G.con[k].y-G.con[k].h/2,w:G.con[k].w,h:G.con[k].h},.025));if(!k)return;
+ if(T==='disc'||T==='reconn'){const k=Object.keys(G.con).find(k=>inb7(p,{x:G.con[k].x-G.con[k].w/2,y:G.con[k].y-G.con[k].h/2,w:G.con[k].w,h:G.con[k].h},.045));if(!k)return;
   if(T==='disc'){if(!w.con[k])return;if(k!=='bat'&&w.con.bat){hurt7(4,'Искра! Отключал шлейф под напряжением',R()<.35?'drn':null);msg7('Искра! Сначала надо было отключить батарею',1)}else log7('Отключил: '+G.con[k].n.toLowerCase());w.con[k]=0;hap('light');if(s.need.every(n=>!w.con[n]))return next7()}
   else{if(w.con[k])return;if(k==='bat'&&s.need.some(n=>n!=='bat'&&!w.con[n])){if(s.need.includes('dsp')&&!w.con.dsp&&R()<.4)hurt7(3,'Подключил батарею раньше дисплея — выбило подсветку','bkl');else hurt7(3,'Подключил батарею раньше времени')}else log7('Подключил: '+G.con[k].n.toLowerCase());w.con[k]=1;hap('light');if(s.need.every(n=>w.con[n]))return next7()}
   html7();return draw7()}
- if(T==='lift'){const j=RP7.J.find(z=>z.id===s.j),o=G.loc[j.p];if(!o||!inb7(p,o,.04))return msg7('Это другая деталь',1);w.gone[j.p]=1;if(j.p==='coil'||j.p==='nfc')w.coil=0;log7('Снял: '+(MOD7[j.p]||'деталь').toLowerCase());hap('ok');return next7()}
- if(T==='place'){const j=RP7.J.find(z=>z.id===s.j);if(!w.pick)return msg7('Возьми деталь из лотка снизу',1);const o=s.scr?{x:.1,y:.08,w:.8,h:.84}:G.loc[j.p];if(!o||!inb7(p,o,.05))return msg7('Не туда',1);
+ if(T==='lift'){const j=RP7.J.find(z=>z.id===s.j),o=G.loc[j.p];if(!o||!inb7(p,o,.08))return msg7('Это другая деталь',1);w.gone[j.p]=1;if(j.p==='coil'||j.p==='nfc')w.coil=0;log7('Снял: '+(MOD7[j.p]||'деталь').toLowerCase());hap('ok');return next7()}
+ if(T==='place'){const j=RP7.J.find(z=>z.id===s.j);if(!w.pick)return msg7('Возьми деталь из лотка снизу',1);const o=s.scr?{x:.1,y:.08,w:.8,h:.84}:G.loc[j.p];if(!o||!inb7(p,o,.08))return msg7('Не туда',1);
   if(s.scr){w.dspOld=0;w.ns=1}else{w.gone[j.p]='new';if(j.p==='bat'){w.batOut=0;w.tab=[0,0];w.batCopy=RP7.pk[j.id]&&RP7.pk[j.id].p.g==='c';w.swb=0}if(j.p==='coil'||j.p==='nfc')w.coil=1;if(j.p==='back')w.nb=1;if(j.p==='lens')w.nl=1}
   log7('Поставил: '+(MOD7[j.p]||'деталь').toLowerCase());hap('ok');return next7()}
- if(T==='therm'){if(!w.pwr)return msg7('Сначала подай питание кнопкой снизу',1);const d=Math.hypot((p.fx-w.hot.x)*G.ar,p.fy-w.hot.y);if(d<.05){const k=RP7.J.find(z=>z.id===s.j).ks[0];log7('Нашёл: '+({drn:'коротит конденсатор у контроллера питания',bkl:'сгорела катушка подсветки',rbt:'сбоит контроллер питания',wif:'отвалился чип Wi-Fi',mem:'отвалилась память',ovh:'процессор перегревается'}[k]||'неисправный узел'));hap('ok');w.pwr=0;return next7()}w.mis=(w.mis||0)+1;msg7(w.mis>2?'Ищи самое яркое пятно':'Тут нормальный нагрев',1);return}
+ if(T==='therm'){if(!w.pwr)return msg7('Сначала подай питание кнопкой снизу',1);const d=Math.hypot((p.fx-w.hot.x)*G.ar,p.fy-w.hot.y);if(d<.075){const k=RP7.J.find(z=>z.id===s.j).ks[0];log7('Нашёл: '+({drn:'коротит конденсатор у контроллера питания',bkl:'сгорела катушка подсветки',rbt:'сбоит контроллер питания',wif:'отвалился чип Wi-Fi',mem:'отвалилась память',ovh:'процессор перегревается'}[k]||'неисправный узел'));hap('ok');w.pwr=0;return next7()}w.mis=(w.mis||0)+1;msg7(w.mis>2?'Ищи самое яркое пятно':'Тут нормальный нагрев',1);return}
  if(T==='flash'&&!w.cable){if(!inb7(p,{x:.38,y:.9,w:.24,h:.1},.05))return;w.cable=1;html7();run7();return}
  if(T==='test'){const tt=w.tst[w.ti];if(!w.boot)return;if(!tt)return;
   if(tt.k==='touch'){const sx=.06,sy=.03,cw=.44,ch=.235;const cx=Math.floor((p.fx-sx)/cw),cy=Math.floor((p.fy-sy)/ch);if(cx<0||cx>1||cy<0||cy>3)return;w.tc[cy*2+cx]=1;hap('light');if(w.tc.every(Boolean))tn7();draw7();return}
@@ -12736,20 +12736,20 @@ function down7(e){if(!RP7||RP7.view!=='work')return;const w=RP7.w,s=w.steps[w.si
 }
 function tn7(){const w=RP7.w;w.ti++;html7();if(w.ti>=w.tst.length)setTimeout(()=>RP7&&RP7.view==='work'&&finish7(),600)}
 function move7(e){if(!RP7||RP7.view!=='work'||!w7d())return;const w=RP7.w,s=w.steps[w.si];if(!s)return;const p=loc7(e),T=s.t,it=it7(),G=geo7(it);
- if(T==='heat'||T==='heatF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];if(d<w.ph*.09){for(const j of [i-1,i,i+1]){const q=(j+16)%16;w.heat[q]=Math.min(1.4,w.heat[q]+(j===i?.06:.025))}
-   if(w.heat[i]>1.15&&!w.hurt[i]){w.hurt[i]=1;hurt7(2,T==='heatF'?'Перегрел край экрана':'Перегрел — стекло помутнело')}}
-  if(w.heat.every(v=>v>=.6)){log7('Клей размяк по всему краю');w.drag=0;return next7()}draw7();return}
- if(T==='pry'||T==='pryF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];if(d<w.ph*.09&&!w.cut[i]){w.cut[i]=1;hap('light');if((w.heat[i]||0)<.4&&!w.cold){w.cold=1;if(T==='pry'&&!RP7.J.some(j=>RP7.sel[j.id]&&j.p==='back')&&R()<.6)hurt7(3,'Поддел холодное стекло — крышка треснула','bck');else hurt7(1,'Клей остыл — шло туго')}}
+ if(T==='heat'||T==='heatF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];if(d<w.ph*.13){for(const j of [i-1,i,i+1]){const q=(j+16)%16;w.heat[q]=Math.min(1.4,w.heat[q]+(j===i?.12:.05))}
+   if(w.heat[i]>1.33&&!w.hurt[i]){w.hurt[i]=1;hurt7(2,T==='heatF'?'Перегрел край экрана':'Перегрел — стекло помутнело')}}
+  if(w.heat.every(v=>v>=.5)){log7('Клей размяк по всему краю');w.drag=0;return next7()}draw7();return}
+ if(T==='pry'||T==='pryF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];if(d<w.ph*.13&&!w.cut[i]){w.cut[i]=1;hap('light');if((w.heat[i]||0)<.3&&!w.cold){w.cold=1;if(T==='pry'&&!RP7.J.some(j=>RP7.sel[j.id]&&j.p==='back')&&R()<.6)hurt7(3,'Поддел холодное стекло — крышка треснула','bck');else hurt7(1,'Клей остыл — шло туго')}}
   if(w.cut.every(Boolean)){log7(T==='pry'?'Крышка снята':'Дисплей отклеен');w.drag=0;if(T==='pry'){w.view='open'}else{w.view='fopen';w.dspOld=1}return next7()}draw7();return}
- if(T==='scrub'){for(const sp of w.rust)if(sp.v>0&&Math.hypot((p.fx-sp.x)*G.ar,p.fy-sp.y)<.05)sp.v=Math.max(0,sp.v-.06);if(w.rust.every(sp=>sp.v<=0)){log7('Плата отмыта');w.drag=0;return next7()}draw7();return}
- if(T==='port'){if(p.fy>.9)for(const l of w.lint)if(l.v>0&&Math.abs(p.fx-l.x)<.05)l.v=Math.max(0,l.v-.07);if(w.lint.every(l=>l.v<=0)){log7('Разъём чистый');w.drag=0;return next7()}draw7();return}
- if(T==='paste'&&w.paste>0){const sc=G.chip.soc;if(inb7(p,{x:sc.x-sc.w/2,y:sc.y-sc.h/2,w:sc.w,h:sc.h},.04)){w.paste=Math.max(0,w.paste-.05);if(w.paste<=0){log7('Старая паста стёрта');html7()}}draw7();return}}
+ if(T==='scrub'){for(const sp of w.rust)if(sp.v>0&&Math.hypot((p.fx-sp.x)*G.ar,p.fy-sp.y)<.08)sp.v=Math.max(0,sp.v-.1);if(w.rust.every(sp=>sp.v<=0)){log7('Плата отмыта');w.drag=0;return next7()}draw7();return}
+ if(T==='port'){if(p.fy>.9)for(const l of w.lint)if(l.v>0&&Math.abs(p.fx-l.x)<.08)l.v=Math.max(0,l.v-.11);if(w.lint.every(l=>l.v<=0)){log7('Разъём чистый');w.drag=0;return next7()}draw7();return}
+ if(T==='paste'&&w.paste>0){const sc=G.chip.soc;if(inb7(p,{x:sc.x-sc.w/2,y:sc.y-sc.h/2,w:sc.w,h:sc.h},.04)){w.paste=Math.max(0,w.paste-.08);if(w.paste<=0){log7('Старая паста стёрта');html7()}}draw7();return}}
 const w7d=()=>RP7.w.drag;
 function up7(){if(RP7&&RP7.w){RP7.w.drag=0;RP7.w.ptr=null;draw7()}}
 /* удержание: выключение, язычки батареи, пайка, прижим, фен на стекле камеры, новая паста */
-const HZ7={off:[.55,1.01],pull:[.55,.78],solder:[.6,.78],close:[.62,.86],heatL:[.55,.75],paste:[.4,.62],test:[.55,1.01]};
+const HZ7={off:[.5,1.01],pull:[.42,.86],solder:[.46,.84],close:[.48,.9],heatL:[.42,.86],paste:[.33,.72],test:[.5,1.01]};
 function hold7(on){const w=RP7&&RP7.w;if(!w)return;const s=w.steps[w.si];if(!s)return;const T=s.t;
- if(on){w.la=performance.now();if(w.hold)return;w.hold={v:0};clearInterval(HO7);HO7=setInterval(()=>{const h=w.hold;if(!h)return clearInterval(HO7);h.v=Math.min(1.08,h.v+(T==='off'||T==='test'?.03:.016));const b=document.getElementById('rp7g');if(b){b.style.width=Math.min(100,h.v*100)+'%';b.style.background=h.v>HZ7[T][1]?'#ff453a':h.v>=HZ7[T][0]?'#30d158':'#ffd60a'}
+ if(on){w.la=performance.now();if(w.hold)return;w.hold={v:0};clearInterval(HO7);HO7=setInterval(()=>{const h=w.hold;if(!h)return clearInterval(HO7);h.v=Math.min(1.08,h.v+(T==='off'||T==='test'?.035:.013));const b=document.getElementById('rp7g');if(b){b.style.width=Math.min(100,h.v*100)+'%';b.style.background=h.v>HZ7[T][1]?'#ff453a':h.v>=HZ7[T][0]?'#30d158':'#ffd60a'}
    if(T==='pull')w.batOut=Math.min(1,h.v*.8),w.tab=w.tab||[0,0],w.tab[w.tabi||0]=Math.min(1,h.v);if(T==='paste')w.newPaste=Math.min(1.2,h.v*1.6);draw7();if(h.v>=1.08)hold7(false)},40);return}
  clearInterval(HO7);const h=w.hold;w.hold=null;if(!h)return;const z=HZ7[T],v=h.v;
  if(v<z[0]){msg7(T==='off'||T==='test'?'Держи дольше':'Слабо, ещё раз',1);if(T==='pull'){w.batOut=0;w.tab[w.tabi||0]=0}if(T==='paste')w.newPaste=0;html7();return}
@@ -12801,7 +12801,7 @@ function prep7(){const it=it7();if(!it)return '<div class="empty">Телефон
 function work7(){const w=RP7.w,s=w.steps[w.si],T=s?s.t:'test',sp=SPEC7[T]||['',''],it=it7(),G=geo7(it);let ctl='';
  const hb=(l)=>`<div class="rp7gb"><i style="left:${HZ7[T][0]*100}%;width:${(Math.min(1,HZ7[T][1])-HZ7[T][0])*100}%"></i><b id="rp7g"></b></div><button class="btn w rp7hold" data-rp7h="1">${l}</button>`;
  if(T==='off')ctl=hb('⏻ Держи кнопку питания');
- if(T==='pull')ctl=`<div class="sub" style="text-align:center;margin-bottom:6px">Язычок ${(w.tabi||0)+1} из 2</div>`+hb('✋ Тяни язычок');
+ if(T==='pull')ctl=``+hb('✋ Тяни язычок');
  if(T==='solder')ctl=hb(s.rb?'🔥 Прогрей и накатай шарики':'🔥 Держи паяльник');
  if(T==='close')ctl=w.glue?hb('🗜 Прижми крышку'):`<button class="btn w" data-rp7="glue">Нанести новый клей</button>`;
  if(T==='heatL')ctl=hb('🔥 Держи фен');
@@ -12815,7 +12815,7 @@ function work7(){const w=RP7.w,s=w.steps[w.si],T=s?s.t:'test',sp=SPEC7[T]||['','
  if(T==='place'){const j=RP7.J.find(z=>z.id===s.j),pk=RP7.pk[j.id];ctl=`<div class="rp7tr"><button class="${w.pick?'on':''}" data-rp7="pk" style="flex:1"><img alt="" src="${(()=>{let u='';try{u=pk?pic19(j.p,'phone',pk.src==='inv'?'u':pk.p.g,pk.p.col):''}catch(e){}return u&&u!=='async'?u:PHB})()}"><span><b>${esc(MOD7[j.p]||'Деталь')}</b><small>${pk?gl7(pk):''}</small></span></button></div>`}
  if(T==='test'){const tt=w.tst[w.ti];ctl=!w.boot?hb('⏻ Держи кнопку питания'):tt?`<div class="sub" style="text-align:center;font-size:15px">${tt.n}</div>`:'<div class="sub" style="text-align:center">Всё работает</div>'}
  const pct=Math.round(w.si/w.steps.length*100);
- return `<div class="rp7st"><div class="rp7p"><i style="width:${pct}%"></i></div><b>${sp[0]}</b><small>Шаг ${Math.min(w.si+1,w.steps.length)} из ${w.steps.length}. ${sp[1]}</small>${GE7[T]?`<span class="rp7ge">${T==='paste'&&!(w.paste>0)?'✋ Зажми и отпусти на зелёном':T==='paste'?'👉 Три пальцем по процессору':GE7[T]}</span>`:''}</div>
+ return `<div class="rp7st"><div class="rp7p"><i style="width:${pct}%"></i></div><b>${sp[0]}</b><small>Шаг ${Math.min(w.si+1,w.steps.length)} из ${w.steps.length}. ${sp[1]}</small>${GE7[T]&&!((S.st.r7n||0)>=1)?`<span class="rp7ge">${T==='paste'&&!(w.paste>0)?'✋ Зажми и отпусти на зелёном':T==='paste'?'👉 Три пальцем по процессору':GE7[T]}</span>`:''}</div>
  <div class="rp7cv"><canvas id="rp7cv"></canvas></div><div class="rp7ctl">${ctl}</div>
  <div class="rp7log">${w.log.map(l=>`<div class="${l.bad?'bad':''}">${l.bad?'⚠️':'✓'} ${esc(l.t)}</div>`).join('')}</div>`}
 function res7(){const r=RP7.res;return `<div class="rp7res"><div style="font-size:52px">${r.ok?(r.dmg||r.add.length?'🛠':'✅'):'❌'}</div><b style="font-size:21px">${r.ok?(r.dmg||r.add.length?'Починил, но с косяками':'Починил чисто'):'Не вышло'}</b>
@@ -12824,7 +12824,7 @@ function res7(){const r=RP7.res;return `<div class="rp7res"><div style="font-siz
  <div class="sub" style="margin-top:12px;font-size:13.5px">${r.tm?'Ушло '+r.tm+' мин. ':''}${r.c!=null?'Состояние '+r.c+'%':''}${r.dmg?' (−'+r.dmg+'% за ошибки)':''}</div></div><button class="btn w g" data-rp7="x">Готово</button>`}
 function html7(){if(!RP7)return;const el=shell7(),b=document.getElementById('rp7b'),it=it7();document.getElementById('rp7n').textContent=it?it.m:'';document.getElementById('rp7m').textContent=fm(S.money);
  if(RP7.view==='prep')b.innerHTML=prep7();else if(RP7.view==='res')b.innerHTML=res7();else{const keep=CV7&&CV7.isConnected?CV7:null;b.innerHTML=work7();const box=b.querySelector('.rp7cv');if(keep){box.replaceChild(keep,box.querySelector('canvas'))}else size7()}}
-function size7(){const cv=document.getElementById('rp7cv');if(!cv)return;const box=cv.parentElement,W=box.clientWidth||360,H=Math.round(Math.min(W*1.15,Math.max(300,innerHeight*.5))),dp=Math.min(2,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv._dp=dp;CV7=cv;const w=RP7.w;w.ph=cv.height*.86;w.pw=w.ph*geo7(it7()).ar;if(w.per){w.per=perim7(geo7(it7()),w.pw,w.ph,16);w.per._ph=w.ph}draw7()}
+function size7(){const cv=document.getElementById('rp7cv');if(!cv)return;const box=cv.parentElement,W=box.clientWidth||360,H=fitH7(box,W*1.15),dp=Math.min(2,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv._dp=dp;CV7=cv;const w=RP7.w;w.ph=cv.height*.86;w.pw=w.ph*geo7(it7()).ar;if(w.per){w.per=perim7(geo7(it7()),w.pw,w.ph,16);w.per._ph=w.ph}draw7()}
 function click7(e){const b=e.target.closest('[data-rp7]');if(!b||!RP7)return;const a=b.dataset.rp7,k=b.dataset.k,it=it7();
  if(a==='x'){if(RP7.view==='work'&&!RP7.ask){RP7.ask=1;b.textContent='✕';msg7('Нажми ещё раз, чтобы бросить. Соберу обратно, детали останутся',1);setTimeout(()=>{if(RP7){RP7.ask=0;const x=document.querySelector('[data-rp7="x"]');if(x)x.textContent='‹'}},2500);return}if(RP7.view==='work'&&it)S.min=Math.min(TMAX,S.min+10);return close7()}
  if(!it)return close7();
@@ -12951,7 +12951,7 @@ const go7=key=>{const [iid,oid]=String(key||'').split('|');const it=S.inv.find(y
 function cnt7(w,s,T){if(!s)return '';
  if(T==='scrOut'){const n=w.scr.length,o=w.scr.filter(z=>z.out).length;return `Винты ${o} из ${n}`}
  if(T==='scrIn'){const n=w.scr.length,o=w.scr.filter(z=>!z.out).length;return `Закручено ${o} из ${n}`}
- if((T==='heat'||T==='heatF')&&w.heat)return `Клей прогрет ${Math.round(w.heat.filter(v=>v>=.6).length/16*100)}%`;
+ if((T==='heat'||T==='heatF')&&w.heat)return `Клей прогрет ${Math.round(w.heat.filter(v=>v>=.5).length/16*100)}%`;
  if((T==='pry'||T==='pryF')&&w.cut)return `Отклеено ${Math.round(w.cut.filter(Boolean).length/16*100)}%`;
  if(T==='disc')return `Отключено ${s.need.filter(k=>!w.con[k]).length} из ${s.need.length}`;
  if(T==='reconn')return `Подключено ${s.need.filter(k=>w.con[k]).length} из ${s.need.length}`;
@@ -12962,7 +12962,7 @@ function cnt7(w,s,T){if(!s)return '';
  if(T==='test'&&w.tst&&w.boot>=1&&w.tst.length)return `Проверка ${Math.min(w.ti,w.tst.length)} из ${w.tst.length}`;
  return ''}
 function pill7(c,t,x,y,sz,bg,fg){c.save();c.font=`700 ${sz}px Inter,Arial`;c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(t).width+sz*1.3,hw=c.canvas.width/2;x=Math.max(tw/2+6-hw,Math.min(hw-tw/2-6,x));c.fillStyle=bg;rr7(c,x-tw/2,y-sz*.85,tw,sz*1.7,sz*.85);c.fill();c.fillStyle=fg;c.fillText(t,x,y+1);c.restore()}
-function hint7(c,w,s,T,G,pw,ph){if(!s)return;const now=performance.now(),show=now-(w.st0||0)<2800||now-(w.la||0)>3000;if(!show)return;if(T==='test'&&w.boot>0&&w.boot<1)return;
+function hint7(c,w,s,T,G,pw,ph){if(!s)return;if((S.st.r7n||0)>=1)return;const now=performance.now(),show=now-(w.st0||0)<2800||now-(w.la||0)>3000;if(!show)return;if(T==='test'&&w.boot>0&&w.boot<1)return;
  const X=v=>(v-.5)*pw,Y=v=>(v-.5)*ph,t=now/1000;let pos=null,lbl='';const tg=targets7();
  if(['heat','heatF','pry','pryF'].includes(T)&&w.per){const n=w.per.length,f=(t*2.5)%n,i=Math.floor(f),a=w.per[i],b=w.per[(i+1)%n],k=f-i;pos=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];lbl=T.startsWith('heat')?'Веди пальцем по краю':'Веди медиатором по краю'}
  else if(T==='scrub'&&w.rust){const sp=w.rust.find(z=>z.v>0);if(sp){pos=[X(sp.x)+Math.sin(t*9)*ph*.025,Y(sp.y)];lbl='Три зелёные пятна'}}
@@ -13012,16 +13012,16 @@ function draw8(){if(!RP7||RP7.view!=='cln'||!CV7)return;const it=it7();if(!it)re
   k.grl.forEach((h,i)=>{const side=i<6?1:-1,j=i<6?i:i-6,hx=cx+side*(ew*.2+j*ew*.045),hy=cy,hr=eh*.12;c.fillStyle='#08090b';c.beginPath();c.arc(hx,hy,hr,0,7);c.fill();if(h.v>0){c.fillStyle=`rgba(175,165,145,${h.v*.95})`;c.beginPath();c.arc(hx,hy,hr*.85,0,7);c.fill()}h.hx=hx;h.hy=hy;h.hr=hr});
   k.ew=ew;k.eh=eh}
  /* подсказка-палец */
- const now=performance.now();if(now-k.st0<2800||now-k.la>3000){let pos=null;
+ const now=performance.now();if(!((S.st.cl8n||0)>=1)&&(now-k.st0<2800||now-k.la>3000)){let pos=null;
   if(k.si<2){const z=(k.si===0?k.scr:k.back).find(z=>z.v>0);if(z)pos=[X(z.x)+Math.sin(t*9)*ph*.03,Y(z.y)]}
   else{const l=k.lint.find(l=>l.v>0),h=k.grl.find(h=>h.v>0&&h.hx);if(h&&(!l||Math.floor(t)%2))pos=[h.hx+Math.sin(t*9)*k.eh*.3,h.hy];else if(l)pos=[cx+l.x*k.ew,cy-Math.abs(Math.sin(t*4))*k.eh*.2]}
   if(pos){c.save();c.font=`${ph*.075}px Arial`;c.textAlign='center';c.textBaseline='top';c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=10;c.fillText('👆',pos[0]+ph*.012,pos[1]);c.restore()}}
  pill7(c,`Чисто на ${Math.round((1-left8(k))*100)}%`,cx,H*.955,H*.03,'rgba(0,0,0,.62)','#fff')}
 function cl8html(){const k=RP7.k,it=it7();if(!it)return '<div class="empty">Телефона нет на складе</div>';if(k.done)return k.done;const s=CST8[k.si];
- return `<div class="rp7st"><div class="rp7p"><i style="width:${Math.round(k.si/3*100)}%"></i></div><b>${s[0]}</b><small>Шаг ${k.si+1} из 3. ${s[1]}</small><span class="rp7ge">${s[3]}</span></div>
+ return `<div class="rp7st"><div class="rp7p"><i style="width:${Math.round(k.si/3*100)}%"></i></div><b>${s[0]}</b><small>Шаг ${k.si+1} из 3. ${s[1]}</small>${(S.st.cl8n||0)>=1?"":`<span class="rp7ge">${s[3]}</span>`}</div>
  <div class="rp7cv"><canvas id="rp7cv"></canvas></div><div class="rp7cl">${CST8.map((z,i)=>`<span class="${i===k.si?'on':i<k.si?'ok':''}">${i<k.si?'✓ ':''}${['Экран','Крышка','Торец'][i]}</span>`).join('')}</div>
  <div class="sub" style="text-align:center;margin-top:10px">${s[2]}</div>`}
-function size8(){const cv=document.getElementById('rp7cv');if(!cv)return;const box=cv.parentElement,W=box.clientWidth||360,H=Math.round(Math.min(W*1.2,Math.max(320,innerHeight*.56))),dp=Math.min(2,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv._dp=dp;CV7=cv;draw8()}
+function size8(){const cv=document.getElementById('rp7cv');if(!cv)return;const box=cv.parentElement,W=box.clientWidth||360,H=fitH7(box,W*1.2),dp=Math.min(2,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv._dp=dp;CV7=cv;draw8()}
 {const _h=html7;html7=function(){if(RP7&&RP7.view==='cln'){const el=shell7(),b=document.getElementById('rp7b'),it=it7();document.getElementById('rp7n').textContent=it?'Чистка · '+it.m:'';document.getElementById('rp7m').textContent=fm(S.money);b.innerHTML=cl8html();if(!RP7.k.done)size8();return}return _h.apply(this,arguments)}}
 function rub8(e,tap){const k=RP7.k,r=CV7.getBoundingClientRect(),dp=CV7._dp||1,x=(e.clientX-r.left)*dp,y=(e.clientY-r.top)*dp;k.la=performance.now();
  if(k.si<2){const fx=(x-k.cx)/k.pw+.5,fy=(y-k.cy)/k.ph+.5;for(const z of (k.si===0?k.scr:k.back))if(z.v>0&&Math.hypot((fx-z.x)*k.pw,(fy-z.y)*k.ph)<(z.r+.03)*k.ph)z.v=Math.max(0,z.v-(z.k==='l'?.05:.07))}
@@ -13032,13 +13032,17 @@ function next8(){const k=RP7.k;hap('ok');k.si++;k.st0=performance.now();if(k.si<
 function fin8(){const k=RP7.k,it=it7();if(!it)return close7();const tot=1-((k.scr.reduce((a,z)=>a+z.v,0)/k.scr.length+k.back.reduce((a,z)=>a+z.v,0)/k.back.length+left8({si:2,grl:k.grl,lint:k.lint}))/3);
  let cost=0;if(S.ck19>0)S.ck19--;else{cost=200;addMoney(-cost,'Спирт и салфетки','✨');it.spent+=cost}
  const b=cond(it),port=k.lint.every(l=>l.v<=0),drt=hasD(it,'drt')&&port;clean96(it,Math.round(10*Math.min(1,tot/.95)),97);if(drt)it.def=it.def.filter(d=>d.k!=='drt');
- it.clean=1;S.min=Math.min(TMAX,S.min+20);try{qp('clean')}catch(e){}gainXp(40);save();const g=cond(it)-b;
+ it.clean=1;S.st.cl8n=(S.st.cl8n||0)+1;S.min=Math.min(TMAX,S.min+20);try{qp('clean')}catch(e){}gainXp(40);save();const g=cond(it)-b;
  k.done=`<div class="rp7res"><div style="font-size:52px">✨</div><b style="font-size:21px">Как новенький</b><div style="text-align:left;margin-top:14px"><div class="rp7r">✓ Экран без отпечатков</div><div class="rp7r">✓ Крышка и камеры чистые</div><div class="rp7r">✓ Динамик и разъём без пыли</div>${drt?'<div class="rp7r">✓ Разъём больше не капризничает: зарядка ловит с первого раза</div>':''}</div><div class="sub" style="margin-top:12px;font-size:13.5px">Ушло 20 мин${cost?' и '+fm(cost)+' на спирт и салфетки':' · потрачен 1 набор для чистки'}. Состояние ${cond(it)}%${g>0?' (+'+g+'%)':''}</div></div><button class="btn w g" data-rp7="x">Готово</button>`;html7()}
 {const _d=down7;down7=function(e){if(RP7&&RP7.view==='cln'){if(RP7.k.done)return;RP7.k.drag=1;rub8(e,1);return}if(RP7&&RP7.w)RP7.w.la=performance.now();return _d.apply(this,arguments)}}
 {const _m=move7;move7=function(e){if(RP7&&RP7.view==='cln'){if(RP7.k.drag&&!RP7.k.done)rub8(e,0);return}if(RP7&&RP7.w&&RP7.w.drag)RP7.w.la=performance.now();return _m.apply(this,arguments)}}
 {const _u=up7;up7=function(){if(RP7&&RP7.view==='cln'){RP7.k.drag=0;return}return _u.apply(this,arguments)}}
 {const _c=click7;click7=function(e){const b=e.target.closest('[data-rp7]');if(RP7&&RP7.w)RP7.w.la=performance.now();if(b&&RP7&&b.dataset.rp7==='tut'){RP7.tut=0;S.st.tut7=1;save();html7();return}if(b&&RP7&&RP7.view==='cln'&&b.dataset.rp7==='x'){return close7()}return _c.apply(this,arguments)}}
 {const _w=work7;work7=function(){const h=_w.apply(this,arguments);if(!RP7.tut)return h;return `<div class="rp7tut"><b>Как чинить</b><div><i>👆</i>Палец на телефоне показывает, что делать. Жёлтым подсвечено, куда нажать</div><div><i>📊</i>Внизу счётчик: сколько осталось на этом шаге</div><div><i>⚠️</i>Ошибки как в жизни: искра, трещина, перегрев. Они снижают состояние</div><div><i>‹</i>Можно бросить в любой момент — соберу обратно</div><button class="btn w g" data-rp7="tut" style="margin-top:18px;min-height:52px">Понятно, начинаем</button></div>`+h}}
+
+/* 5.9.91: высота телефона подгоняется под экран, чтобы кнопки внизу были видны */
+function fitH7(box,mx){try{const R0=document.getElementById('rp7').getBoundingClientRect(),b=document.getElementById('rp7b');if(b)b.scrollTop=0;const top=box.getBoundingClientRect().top,ctl=b&&b.querySelector('.rp7ctl,.rp7cl'),ch=Math.max(ctl?ctl.offsetHeight:0,RP7&&RP7.view==='cln'?72:118);return Math.round(Math.max(230,Math.min(mx,R0.bottom-top-ch-24)))}catch(e){return Math.round(Math.min(mx,Math.max(300,innerHeight*.5)))}}
+{const st=document.createElement('style');st.textContent='.rp7st small{font-size:13px;line-height:1.35}.rp7st b{font-size:18px;margin-top:6px}.rp7b{padding-top:8px}.rp7ctl{margin-top:8px}';document.head.appendChild(st)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
