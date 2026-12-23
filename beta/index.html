@@ -1437,7 +1437,7 @@ function openTalk(id){const x0=S.market.find(y=>y.id===id);if(x0&&!x0.seen)x0.se
    if(x.off&&!x.deal&&!x.alt94&&S.my94&&(S.my94.sims||[]).length>1)chips.unshift(['alt94','📶 Написать с другой симки']);if(!x.aT)chips.push(['ask','Торг уместен?']);if(!x.aD)chips.push(['ask','Есть дефекты?']);if(!x.aW)chips.push(['ask','Где можно посмотреть?']);if(it.cat==='phone'&&!x.aB)chips.push(['ask','Что с батареей?']);if(!x.aY)chips.push(['ask','Почему продаёте?']);if(!x.aX)chips.push(['ask','Есть коробка и чек?'])}
   return `${chatHead(photo(it,0,200),fm(price),it.m,x.seller,x.scam?'был(а) 3 дня назад':x.seen||'онлайн',['back',x.id],x.nr>=3?x.rt:0)}
   <div class="chat">${x.talk.length?'':`<div class="msys">Напишите продавцу — например, спросите про состояние или предложите цену</div>`}${bubbles(x.talk,x.pend)}</div>
-  ${x.deal?(x.scam?`<div class="msys" style="color:var(--grn)">Договорились на ${fm(x.deal)} · только доставка</div>`:talkGo(x)):''}
+  ${x.deal?(x.scam?`<div class="msys" style="color:var(--grn)">Договорились на ${fm(x.deal)} · только доставка</div><button class="btn g w" style="margin:6px 0 4px" data-act="dlv" data-id="${x.id}" ${S.money<x.deal+rp(x.deal*.04+300)?'disabled':''}>Перевести ${fm(x.deal)} и оформить доставку · +${fm(rp(x.deal*.04+300))}</button>`:talkGo(x)):''}
   <div class="cmpw"><div class="qch">${chips.map(([a,t,p])=>`<button data-act="${a}" data-id="${x.id}" ${p?`data-p="${p}"`:''} data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <div class="cmp"><input id="cm" placeholder="Сообщение" autocomplete="off" enterkeyhint="send"><button class="snd" data-act="send" data-id="${x.id}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div></div>`;
  });
@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.84-beta';
+const BUILD='5.9.85-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9464,10 +9464,10 @@ function flats78(k){const key=k+'|'+week78();if(C78.has(key))return C78.get(key)
   const f=[.72,1,1.42,1.9][rooms]*[.84,1,1.2,1.48][reno]*(1.22-rad*.045)*(ht==='new'?1.06:ht==='stalin'?1.12:1)*(fl===1?.93:1)*(.92+r()*.16);
   const sale=r()<.42,price=sale?Math.round(b0*f/10000)*10000:Math.round(m0*f/1000)*1000;
   const dist=names[(pin[1]>0?2:0)+(pin[0]>0?1:0)],st=ST78[k][~~(r()*ST78[k].length)]+', '+(1+~~(r()*120));
-  list.push({id:'fl'+k+week78()+'_'+i,k,sale,price,rooms,area:ar,fl,floors,ht,reno,year,pin,dist,st,seed:~~(r()*1e9),owner:r()<.55?'Собственник':pick2(r,['Агентство «Этажи»','Агентство «Инком»','Агентство «Самолёт Плюс»','Риелтор Ольга']),days:1+~~(r()*20),
+  list.push({id:'fl'+k+week78()+'_'+i,k,sale,price,rooms,area:ar,fl,floors,ht,reno,year,pin,dist,st,seed:~~(r()*1e9),owner:r()<.55?'Собственник':pickR2(r,['Агентство «Этажи»','Агентство «Инком»','Агентство «Самолёт Плюс»','Риелтор Ольга']),days:1+~~(r()*20),
    bal:r()<.6,meb:reno>0&&r()<.75,pets:r()<.3,ph:4+~~(r()*3),metro:k==='msk'||k==='spb'||k==='nn'||k==='kzn'||k==='ekb'||k==='nsk'?(5+~~(r()*20))+' мин пешком до метро':(5+~~(r()*25))+' мин до центра'})}
  C78.set(key,list);return list}
-function ri2(r,a,b){return a+~~(r()*(b-a+1))}function pick2(r,a){return a[~~(r()*a.length)]}
+function ri2(r,a,b){return a+~~(r()*(b-a+1))}function pickR2(r,a){return a[~~(r()*a.length)]}
 const rname78=x=>x.rooms===0?'Студия':x.rooms+'-комн. квартира';
 const title78=x=>rname78(x)+', '+x.area+' м², '+x.fl+'/'+x.floors+' эт.';
 const priceS78=x=>x.sale?fm(x.price):fm(x.price)+' в мес.';
@@ -9477,7 +9477,7 @@ const FPH78=new Map();
 function shade78(hex,k){return shade55(hex,k)}
 function exterior78(c,W,H,x,r){const snow=r()<.55;const sky=c.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,snow?'#9fb2c6':'#6ea6dc');sky.addColorStop(1,snow?'#dfe5ec':'#cfe3f3');c.fillStyle=sky;c.fillRect(0,0,W,H);
  if(!snow){c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<4;i++){c.beginPath();c.ellipse(r()*W,H*(.08+r()*.2),40+r()*60,10+r()*12,0,0,7);c.fill()}}
- const t=x.ht,col={panel:['#cfd3d6','#b9bec3'],brick:[r()<.5?'#a8533a':'#d4b071','#8c4330'],new:[pick2(r,['#e9e4da','#d9dde2','#f0e0c8']),pick2(r,['#e07a3c','#3c6e9c','#6a7380','#2f8f7d'])],stalin:['#e6d3b0','#cdb48e']}[t];
+ const t=x.ht,col={panel:['#cfd3d6','#b9bec3'],brick:[r()<.5?'#a8533a':'#d4b071','#8c4330'],new:[pickR2(r,['#e9e4da','#d9dde2','#f0e0c8']),pickR2(r,['#e07a3c','#3c6e9c','#6a7380','#2f8f7d'])],stalin:['#e6d3b0','#cdb48e']}[t];
  const bx=W*.12,bw=W*.76,rows=t==='brick'?5:t==='stalin'?6:t==='panel'?9:12,fh=(H*.74)/rows,top=H*.74-fh*rows-(t==='new'?0:H*.0);
  c.fillStyle=col[0];c.fillRect(bx,Math.max(H*.02,top),bw,H*.74-Math.max(H*.02,top));
  if(t==='brick'){for(let y=top;y<H*.74;y+=6)for(let xx=bx+((y/6)%2)*7;xx<bx+bw;xx+=14){c.fillStyle=`rgba(0,0,0,${r()*.12})`;c.fillRect(xx,y,13,5)}}
@@ -9492,10 +9492,10 @@ function exterior78(c,W,H,x,r){const snow=r()<.55;const sky=c.createLinearGradie
  c.fillStyle='#5e5a55';c.fillRect(bx+bw*.42,H*.64,bw*.14,H*.1);c.fillStyle='#2d2b29';c.fillRect(bx+bw*.45,H*.66,bw*.08,H*.08);
  const g=c.createLinearGradient(0,H*.74,0,H);g.addColorStop(0,snow?'#eef1f4':'#6b6f74');g.addColorStop(1,snow?'#cfd6de':'#3e4246');c.fillStyle=g;c.fillRect(0,H*.74,W,H*.26);
  for(let i=0;i<4;i++){const tx=W*(.04+i*.3+r()*.08),ty=H*.76;c.fillStyle='#4a3a2e';c.fillRect(tx-3,ty-H*.16,6,H*.16);c.fillStyle=snow?'#dfe6ec':'#3f7a3a';c.beginPath();c.arc(tx,ty-H*.2,H*.07+r()*H*.04,0,7);c.fill();if(snow){c.fillStyle='#b8c4ce';c.beginPath();c.arc(tx+6,ty-H*.18,H*.05,0,7);c.fill()}}
- for(let i=0;i<3;i++){const cx=W*(.15+i*.3+r()*.05),cy=H*.86,cw=W*.18;c.fillStyle=pick2(r,['#2b2f36','#b8bcc2','#8a1f22','#e8e8ea','#1f4e9a']);c.beginPath();c.roundRect(cx,cy-H*.05,cw,H*.05,6);c.fill();c.beginPath();c.roundRect(cx+cw*.2,cy-H*.085,cw*.55,H*.04,8);c.fill();
+ for(let i=0;i<3;i++){const cx=W*(.15+i*.3+r()*.05),cy=H*.86,cw=W*.18;c.fillStyle=pickR2(r,['#2b2f36','#b8bcc2','#8a1f22','#e8e8ea','#1f4e9a']);c.beginPath();c.roundRect(cx,cy-H*.05,cw,H*.05,6);c.fill();c.beginPath();c.roundRect(cx+cw*.2,cy-H*.085,cw*.55,H*.04,8);c.fill();
   c.fillStyle='#111';c.beginPath();c.arc(cx+cw*.2,cy,H*.018,0,7);c.arc(cx+cw*.8,cy,H*.018,0,7);c.fill();if(snow){c.fillStyle='#f4f6f8';c.fillRect(cx+cw*.2,cy-H*.09,cw*.55,4)}}}
 function room78(c,W,H,x,r,kind){const rn=x.reno,L=W*.27,R=W*.73,T=H*.17,B=H*.6;
- const wall=[['#c9b48a','#b59e72'],['#e6e1d6','#d7d0c2'],['#eeeeec','#e0e0de'],[pick2(r,['#3b4a45','#3a3f4a','#5b4a3e']),'#e9e6e0']][rn],floor=[['#7a4a2a','#5e3a22'],['#b58d62','#9c774f'],['#cdb08a','#bb9b74'],['#8a6a4e','#6e533c']][rn],ceil=rn===0?'#efe7d4':'#f7f7f5';
+ const wall=[['#c9b48a','#b59e72'],['#e6e1d6','#d7d0c2'],['#eeeeec','#e0e0de'],[pickR2(r,['#3b4a45','#3a3f4a','#5b4a3e']),'#e9e6e0']][rn],floor=[['#7a4a2a','#5e3a22'],['#b58d62','#9c774f'],['#cdb08a','#bb9b74'],['#8a6a4e','#6e533c']][rn],ceil=rn===0?'#efe7d4':'#f7f7f5';
  const poly=(pts,f)=>{c.fillStyle=f;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill()};
  const sideWall=kind==='bath'?'#dfe8ea':rn===3?wall[1]:wall[0];
  poly([[0,0],[W,0],[R,T],[L,T]],ceil);poly([[0,0],[L,T],[L,B],[0,H]],shade78(sideWall,-.08));poly([[W,0],[R,T],[R,B],[W,H]],shade78(sideWall,-.04));
@@ -9579,8 +9579,8 @@ function realty78(){const home=homeK77();if(!fc78)fc78=home;const k=fc78,cn=cnam
  if(fv78==='map')h+=map78(k,list,'',17);
  else h+=list.map(x=>`<button class="fl78" data-plus="b_flat78" data-key="${x.id}"><img alt="" src="${flatPhoto78(x,0,480,320)}"><div><b>${priceS78(x)}</b><span>${esc(title78(x))}</span><small>${esc(x.st)} · ${esc(x.dist)}</small><small>${esc(x.metro)}</small><div>${x.ht==='new'?'<i class="tg55 g">Новостройка</i>':''}${x.reno>=2?'<i class="tg55">'+RN78[x.reno].split(' ')[0]+'</i>':''}${x.owner==='Собственник'?'<i class="tg55 g">Собственник</i>':''}</div></div></button>`).join('')||bNote('Ничего не нашлось. Попробуй другой запрос.');
  return h}
-function desc78(x){const r=mb32(x.seed+5),a=[];a.push(pick2(r,['Сдаётся','Сдам','Сдаю'])+(x.sale?'':' на длительный срок')+' '+(x.rooms===0?'уютную студию':x.rooms+'-комнатную квартиру')+'.');
- if(x.sale)a[0]=pick2(r,['Продаётся','Продам','Продаю'])+' '+(x.rooms===0?'студию':x.rooms+'-комнатную квартиру')+(x.owner==='Собственник'?' от собственника.':'. Чистая продажа, один взрослый собственник.');
+function desc78(x){const r=mb32(x.seed+5),a=[];a.push(pickR2(r,['Сдаётся','Сдам','Сдаю'])+(x.sale?'':' на длительный срок')+' '+(x.rooms===0?'уютную студию':x.rooms+'-комнатную квартиру')+'.');
+ if(x.sale)a[0]=pickR2(r,['Продаётся','Продам','Продаю'])+' '+(x.rooms===0?'студию':x.rooms+'-комнатную квартиру')+(x.owner==='Собственник'?' от собственника.':'. Чистая продажа, один взрослый собственник.');
  a.push(' '+[ 'Ремонт старый, но всё работает — можно освежить под себя.','Сделан косметический ремонт, всё чисто.','Свежий евроремонт, встроенная техника.','Дизайнерский ремонт, тёплые полы, кондиционер.'][x.reno]);
  if(x.meb&&!x.sale)a.push(' Мебель и техника остаются.');if(x.bal)a.push(' Есть застеклённый балкон.');a.push(' '+x.metro.replace(/^./,m=>m.toUpperCase())+', рядом магазины и школа.');
  if(!x.sale)a.push(x.pets?' Можно с животными.':' Без животных.');return a.join('')}
