@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.85-beta';
+const BUILD='5.9.86-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12009,6 +12009,7 @@ const MH126={'RX 580':[30,115],'GTX 1060':[22,85],'GTX 1650':[15,55],'GTX 1660 S
 const MHK126=Object.keys(MH126).sort((a,b)=>b.length-a.length),spec126=it=>MH126[MHK126.find(k=>it.m.startsWith(k))]||[Math.max(12,Math.round((it.tdp||120)*.35)),Math.round((it.tdp||120)*.7)];
 const CO126={grm:{n:'Гром',t:'GRM',b:86,v:.032,y:.128,c:'#4db8ff'},shm:{n:'Шмель',t:'SHM',b:3.4,v:.1,y:3.35,c:'#ffc531'}};
 const PL126=[{k:'bal',n:'Балкон',r:1,kw:1,rent:0,tar:6.9,t:-6,d:'Одна стойка, холодно зимой. Соседи всё слышат.'},{k:'gar',n:'Гараж',r:3,kw:3.2,rent:2400,tar:6.2,t:0,d:'Три стойки, соседей нет.'},{k:'ang',n:'Ангар в промзоне',r:10,kw:13,rent:11000,tar:4.8,t:5,d:'Десять стоек и своя подстанция, но жарко.'}];
+PL126.push({k:'cex',n:'Цех на заводе',r:25,kw:40,rent:45000,tar:4.3,t:3,d:'25 стоек, промышленная линия на 40 кВт.'},{k:'dc',n:'Свой дата-центр',r:60,kw:120,rent:190000,tar:3.7,t:-3,d:'60 стоек, своя подстанция и холодный коридор.'});
 const MO126={eco:['Тихий',.8,.62,-8,.5],std:['Обычный',1,1,0,1],oc:['Разгон',1.15,1.36,11,2.3]},RIGP=18000,VENT=26000,SL126=6;
 let RG126=0,CS126='grm';
 const now126=()=>S.day*1440+S.min,pl126=m=>PL126.find(p=>p.k===m.pl)||PL126[0];
