@@ -10855,9 +10855,9 @@ function spHtml98(){const p=spAt98();if(!p)return '<div class="sp98">'+[...'А77
 function spTick98(){if(!spin98)return;const box=document.querySelector('.sb98');if(performance.now()-spin98.t0>=3750){const p=spin98.p,s=plInfo98(p).s;spin98=null;nomP98=p;if(box){hap(s?'ok':'light');toast(s===3?'🔥 ЛЕГЕНДА! '+p:s===2?'Красивый номер! '+p:s?'Неплохо: '+p:'Выпал '+p,'nom98')}if(cur==='nom98')render();return}
  if(box){const n=spin98.n||0,k=Math.max(0,Math.min(6,Math.floor((performance.now()-spin98.t0-900)/430)+1));if(k>n){spin98.n=k;hap('light')}box.innerHTML=spHtml98()}setTimeout(spTick98,55)}
 function spinTab98(){const o=pls98(),T=SPIN98[tier98],lim=tier98===0&&o.gai>=5,q=!spin98&&nomP98&&o.own.find(z=>z.id===o.last),f=nomP98?plInfo98(nomP98):null,busy=!!spin98;
- return `<div class="card pc98 spc98"><h2>Прокрутка номеров</h2><div class="sb98">${spHtml98()}</div><div class="sr98">${busy?'<em class="rr98">Крутим…</em>':f?`<em class="rr98 r${f.s}">${RAR98[f.s]}</em><p class="sub">${f.t}</p>`:'<p class="sub">Выбери прокрутку и испытай удачу</p>'}</div>
+ return `<div class="card pc98 spc98"><h2>Прокрутка номеров</h2><div class="sb98">${spHtml98()}</div><div class="sr98">${busy?'<em class="rr98">Крутим…</em>':f?`<em class="rr98 r${f.s}">${RAR98[f.s]}</em><p class="sub">${f.t}</p><p class="pv98">Стоит около ${fm(f.v)}</p>`:'<p class="sub">Выбери прокрутку и испытай удачу</p>'}</div>
  ${q&&!q.ask?`<div class="pb98">${betaButton('nq98','Сдать сразу · '+fm(rp(f.v*.6)),q.id,'s')}${betaButton('nt98','Оставить себе','own','s')}</div>`:''}
- <div class="st98">${SPIN98.map((z,i)=>`<button data-plus="b_nr98t" data-key="${i}" aria-pressed="${tier98===i}" ${busy?'disabled':''}><b>${z[0]}</b><small>${fm(z[1])}</small>${z[3]?`<small class="fl98">от ${fm(z[3])}</small>`:''}</button>`).join('')}</div>
+ <div class="st98">${SPIN98.map((z,i)=>`<button data-plus="b_nr98t" data-key="${i}" aria-pressed="${tier98===i}" ${busy?'disabled':''}><b>${z[0]}</b><small>${fm(z[1])}</small></button>`).join('')}</div>
  ${betaButton('ng98',busy?'Крутится…':lim?'Лимит на сегодня':S.money<T[1]?'Не хватает денег':(nomP98?'Крутить ещё · ':'Крутить · ')+fm(T[1]),'','g',busy||lim||S.money<T[1])}${tier98===0?bNote('Обычную можно крутить 5 раз в день. Осталось: '+(5-o.gai)):''}</div>`}
 function nom98(){const o=pls98(),H=head94('nom98','Номера'),tabs=`<div class="nt98">${[['lots','Продают'],['own','Мои · '+(o.own.length-(spin98?1:0))],['gai','Прокрутка']].map(([k,n])=>`<button data-plus="b_nt98" data-key="${k}" aria-pressed="${nomT98===k}">${n}</button>`).join('')}</div>`,tag=f=>`<em class="rr98 r${f.s}">${RAR98[f.s]}</em>`;let b='';
  if(nomT98==='lots')b=`<div class="hero94"><small>БИРЖА НОМЕРОВ</small><b>Блатной номер дороже самой машины</b><span>Поставь на свою тачку и продай вместе с ней или перепродай отдельно.</span></div>`+o.lots.map(q=>{const f=plInfo98(q.p);return `<div class="card pc98">${plHtml98(q.p,1)}<div class="row sb2"><div>${tag(f)}<p class="sub">${f.t}</p></div><strong>${fm(q.price)}</strong></div><div class="pb98">${q.hg?`<span class="sub">${q.hg}</span>`:betaButton('nh98','Поторговаться',q.id,'s')}${betaButton('nb98',S.money<q.price?'Не хватает':'Купить',q.id,'g',S.money<q.price)}</div></div>`}).join('')+(o.lots.length?'':bNote('На сегодня всё раскупили.'))+bNote('Новые номера каждое утро.');
@@ -11367,7 +11367,7 @@ plInfo98=function(p){const l=p[0]+p[4]+p[5],d=p.slice(1,4),g=p.split(' ')[1],t=[
  D=PD107[d]||D;
  if(l==='АМР'||l==='ЕКХ'||l==='СКР'){L=PL107[l];t.push('Серия '+l)}else if(l[0]===l[1]&&l[1]===l[2]){L=PL107[l]||16e4;t.push('Одинаковые буквы')}else if(['ВОР','МОР','КОТ','РОТ','СОМ','НОС','ТОР','ХАМ','МЕХ','КУМ'].includes(l)){L=PL107[l]||4e4;t.push('Слово «'+l+'»')}
  let v=D+L;if(!v)return {v:rp(d[2]==='0'||d[0]===d[1]||d[1]===d[2]?1500:700),t:'',s:0};
- if(D>=65e3&&L>=15e4)v*=3;else if(D&&L)v*=1.5;const m=PR107[g]||1;v*=v>=1e5?m:Math.pow(m,.6);if(m>=2)t.push('Москва '+g);
+ if(D>=65e3&&L>=15e4)v*=(d[0]===d[1]&&d[1]===d[2]||d==='001')&&l[0]===l[1]&&l[1]===l[2]?5:3;else if(D&&L)v*=1.5;const m=PR107[g]||1;v*=v>=1e5?m:Math.pow(m,.6);if(m>=2)t.push('Москва '+g);
  v=Math.min(45e6,v);return {v:rp(v),t:t.join(' · '),s:v>=2e6?3:v>=2e5?2:1}};
 rare98=function(r){let p=plStr98(r);const q=r(),D=()=>~~(r()*10),N=()=>1+~~(r()*9),L=()=>PL98[~~(r()*12)];let d=p.slice(1,4),l=p[0]+p[4]+p[5];
  if(q<.36){const a=N();d=''+a+D()+a}else if(q<.52)d=N()+'00';else if(q<.62)d='00'+N();else if(q<.72)d=String(N()).repeat(3);else if(q<.80){const a=1+~~(r()*7);d=''+a+(a+1)+(a+2)}
@@ -12389,7 +12389,7 @@ const grp133=(L,k)=>{const m=new Map();for(const x of L){const z=k(x);m.has(z)?m
 .r132 em,.y133 em{flex:none}.r132 span,.y133 span{flex:1}@media(max-width:370px){.screen52-brand .boptions button{font-size:11.5px!important;padding-left:1px!important;padding-right:1px!important;letter-spacing:-.2px}}.m132 svg{width:100%;height:100%;display:block}.p132 img,.h132 img,.n132 img{aspect-ratio:1.19}.n132 img{min-width:0}
 .wq133{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:#efe3ff;border-radius:11px;color:#7a1bd6;font-size:13.5px}.wq133 button{background:none!important;color:#7a1bd6;font-size:21px!important;line-height:1;width:42px;height:35px;font-weight:600}.wq133 button:disabled{opacity:.3}.wq133.big{margin-top:12px;height:50px;font-size:17px}.wq133.big button{width:64px;height:50px;font-size:26px!important;border:0}.wbrow .wq133{margin:7px 0 0;width:138px}`;document.head.appendChild(st)}
 
-{const st=document.createElement('style');st.textContent='.st98 .fl98{display:block;font-size:10.5px;opacity:.75;margin-top:1px;white-space:nowrap}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.pv98{font-weight:700;font-size:17px;margin:6px 0 0}';document.head.appendChild(st)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
