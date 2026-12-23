@@ -3469,7 +3469,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.3.0';
+const BUILD='5.3.1';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -8468,7 +8468,7 @@ cnPhoto=function(p){const m=(M[p.c]||[]).find(z=>z.n===p.n);if(!m)return PHB;con
 {const P=picQ94(cut65,(it,w)=>[it.cat,it.m,it.col||'',w||300].join('|'),'data-n','4 3',1);cut65=(it,w)=>P.fn(it,w||300);
  /* заранее, пока игрок на рабочем столе, рисуем первые карточки ТехноБокса, Импорта и кейсов */
  const warm=()=>{try{for(const cs of CASES)casePool(cs);for(const c of ['gpu','cpu'])pcOffers(c).slice(0,6);cnCatalog().slice(0,12).forEach(cnPhoto);for(const cs of CASES)if(!cs.until||Date.now()<cs.until)casePic65(cs)}catch(e){}};
- (window.requestIdleCallback||(f=>setTimeout(f,2500)))(warm,{timeout:4000})}
+ /* 5.3.1: заранее не рисуем — на слабых телефонах из-за этого вылетала игра */void warm}
 /* рабочий стол: главные приложения на первом экране, без разделов */
 PAGES55.splice(0,PAGES55.length,
  ['tasks','box16','lab','orders','case','map','cal','news','imp','shop','work','don','stk','biz','auto','top'],
