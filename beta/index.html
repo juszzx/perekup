@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.88-beta';
+const BUILD='5.9.89-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12938,6 +12938,12 @@ setInterval(()=>{try{if(!S||!S.sale)return;
   if(s.f88b>=0&&S.tk>=s.f88b){s.f88b=-1;scam88(s,pick(['fish','scr','sms']))}}
  for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<3){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
 }catch(e){}},5000);
+
+/* 5.9.89: все старые входы в ремонт телефона ведут в новую мастерскую */
+const go7=key=>{const [iid,oid]=String(key||'').split('|');const it=S.inv.find(y=>y.id===iid);if(it&&ok7(it)&&(!oid||oid===iid)&&jobs7(it).some(j=>!j.no)){open7(iid);return 1}return 0};
+{const _r=plusActions.rpstart;plusActions.rpstart=function(key){if(go7(key))return;return _r.apply(this,arguments)}}
+{const _s=rpStart;rpStart=function(key){if(go7(key))return;return _s.apply(this,arguments)}}
+{const _b=benchFix54;benchFix54=function(it,o,k){const h=_b.apply(this,arguments);if(!ok7(it)||o!==it||!partsFor19(o,k).length)return h;return h.replace(/Заменить вручную · [^<]*/,'🔧 Чинить в мастерской')}}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
