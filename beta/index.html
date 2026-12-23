@@ -12029,6 +12029,7 @@ function day126(){const m=mine126();run126();const p=pl126(m),say=t=>ev(t,'mine1
  if(due){if(S.money>=due){if(Math.round(m.bill))addMoney(-Math.round(m.bill),'Ферма · электричество','💡');if(p.rent)addMoney(-p.rent,'Ферма · аренда: '+p.n,'🏚');m.bill=0;if(m.off){m.off=0;m.on=1}}
   else{m.on=0;m.off=1;say('Ферму отключили: не хватило денег на счета. Включится, когда оплатишь.');toast('Ферму отключили за неуплату','mine126')}}
  if(!m.on||!m.cards.length)return;m.dust=Math.min(20,m.dust+(m.pl==='bal'?.7:1.1));const q=MO126[m.mode];
+ if(m.cards.some(it=>!dead126(it)&&temp126(m,it)>=100)){const s='Карты перегрелись до 100 °C и отключаются. Почисти пыль, поставь вытяжку или сними разгон, иначе сгорят';say(s);toast(s,'mine126')}
  for(const it of m.cards){if(dead126(it))continue;const t=temp126(m,it);it.md126=(it.md126||0)+1;it.w126=(it.w126||0)+q[4]*(t>=82?2:1)*.16;while(it.w126>=1){it.w126--;it.cond=Math.max(15,it.cond-1)}
   if(it.md126>14&&!hasD(it,'min')&&R()<.03*q[4]){it.def.push({k:'min',kn:1});say(it.m+': высохли прокладки, карта греется сильнее')}
   if(R()<(t>=100?.2:t>=88?.06:t>=82?.014:.002)*Math.sqrt(q[4])){const k=t>=100&&R()<.6?'art':R()<.62?'fan':t>=82?'art':'hot';if(!hasD(it,k)){it.def.push({k,kn:1});const s=it.m+(k==='art'?': пошли артефакты, больше не копает':k==='fan'?': застучал вентилятор':': перегревается');say(s);toast(s,'mine126')}}}
