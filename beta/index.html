@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.109-beta';
+const BUILD='5.9.110-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -14066,6 +14066,39 @@ const st=document.createElement('style');st.textContent=`
 `;document.head.appendChild(st);
 window.__nv107={navBuild107,stop107,cols107};
 })()}catch(e){console.error('v107',e)}
+
+/* ---------- 5.9.110: новые телефоны 2026 — Galaxy A57/A37, Pixel 10a, Nothing (4a), Xiaomi 17T, iQOO 16, Razr Fold, Mate X8 и другие ---------- */
+try{(function(){
+const L110=`Samsung Galaxy A57|26000|s26||#2b2d33,#c9d6e6,#e3d3c6,#bcc9b8|a36
+Samsung Galaxy A37|19000|s26||#2b2d33,#c5b8dc,#c9e0d2|a36
+Google Pixel 10a|31000|xv||#25272c,#efeae1,#c9433f,#bcd2ea|p9a
+Nothing Phone (4a)|26000|nth||#18191c,#ecedee,#c9d6e6|
+Nothing Phone (4a) Pro|33000|s3||#18191c,#d9dbe0|n3ap
+Xiaomi 17T|40000|le||#1c1c1e,#3c5a8a,#9a9ca3|q4b
+Xiaomi 17T Pro|50000|le||#1c1c1e,#5a4a7a,#2f4a6f|q4b
+iQOO 16|60000|iqsq||#1c1c1e,#f2f2f4,#3f5a4a|iq
+iQOO 15 Ultra|64000|iqsq||#1c1c1e,#b9885a|iq
+OPPO Reno 17|36000|s3||#2b2d33,#d9c9e6,#bfe0d2|re13
+OPPO Find X9 Ultra|74000|s3||#1c1c1e,#e6e1d6,#8a6f4f|rnd4
+vivo X300 Ultra|72000|s3||#1c1c1e,#f2f2f4,#4f6b55|rnd4
+vivo X200 Ultra|56000|s3||#1c1c1e,#b9a58a|rnd4
+HONOR Robot Phone|92000|vring||#1c1c1e,#e6e1d6|rnd3
+Motorola Signature 27|80000|vpill||#2a3a4a,#e6e1d6|q3
+Motorola Razr Ultra 2026|70000|flip||#3a2f2a,#2f4a3c|rzu
+Motorola Razr Fold|105000|duo|xfold|#1f2a3d,#ece9e1|q3
+Huawei Mate X8|118000|duo|xfold|#1c1c1e,#e6e1d6,#b5202b|rnd3
+Sony Xperia 1 VIII|78000|s3||#1c1c1e,#e6e1d6,#5f7f9f|xp1
+nubia Red Magic 11 Air|34000|s3||#1c1c1e,#e9e7e2|rm9
+Infinix Note 60 Pro|20000|s3||#1c1c1e,#c9b38a,#8fb3a8|ifn50`;
+const add=[];
+for(const l of L110.split('\n')){const [n,u,k,f,cs,lay]=l.split('|');if(M.phone.some(x=>x.n===n))continue;
+ const fold=/^(sfold|mxt|open|xfold|n3)$/.test(f),o={n,b:Math.round(+u/condF(80)/100)*100,k,f:fold?'punch':f||'punch',c:cs.split(',')};
+ if(fold){o.ar=.72;try{SMX101[n]=f}catch(e){}}
+ M.phone.push(o);try{PL[n]=o}catch(e){}try{if(lay)CAM102[n]=lay}catch(e){}add.push(n)}
+try{FD103['Motorola Razr Fold']={a:.9,R:.05,cr:[.5],p:[.93,.045],sc:['split','home','video'],dock:'pill',ck:'big'};
+ FD103['Huawei Mate X8']={a:.92,R:.055,cr:[.5],p:[.9,.045],sc:['widgets','photo','map'],dock:'glass',ck:'left'}}catch(e){}
+window.__ph110=add;
+})()}catch(e){console.error('phones110',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
