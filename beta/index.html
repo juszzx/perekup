@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.94-beta';
+const BUILD='5.9.95-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -10459,7 +10459,7 @@ Object.assign(plusActions,{
 /* ---- прошивки: джейлбрейк и кастом ---- */
 const canMod94=it=>it.cat==='phone'&&!it.mod94&&!(it.def||[]).some(d=>['pwd','brk','lck','fak'].includes(d.k))&&(!/iPhone/.test(it.m)||/iPhone (7|8|SE|X|XS|XR|11|12|13)( |$)/.test(it.m));
 DEF.phone.push({k:'rom',n:'Неродная прошивка: банки не работают',m:.8,v:1,f:0,p:.05});DK.phone.rom=DEF.phone[DEF.phone.length-1];
-const _lab94=vLab;vLab=function(){const h=_lab94.apply(this,arguments),L=S.inv.filter(it=>it.cat==='phone'&&(it.def||[]).some(d=>d.k==='rom'));return h.replace(/<\/div>\s*$/,`<h2>🧬 Вернуть заводскую прошивку</h2>${L.length?L.slice(0,12).map(it=>`<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${isApple(it)?'Стоит джейлбрейк':'Стоит кастомная прошивка'}, банки не работают</small></div>${betaButton('mod94','Вернуть',it.id,'s')}</div>`).join(''):'<div class="card sub">Ищи на Барахолке телефоны с пометкой «неродная прошивка». Их отдают дешевле: на них не работают банки. Вернёшь заводскую — продашь по нормальной цене.</div>'}<div class="sub" style="margin:4px">40 минут. Ошибёшься в шагах — телефон может повиснуть на логотипе, тогда поможет перепрошивка выше.</div></div>`)};
+const _lab94=vLab;vLab=function(){const h=_lab94.apply(this,arguments),L=S.inv.filter(it=>it.cat==='phone'&&(it.def||[]).some(d=>d.k==='rom'));return h.replace(/<\/div>\s*$/,`<h2>🧬 Вернуть заводскую прошивку</h2>${L.length?L.slice(0,12).map(it=>`<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${isApple(it)?'Стоит джейлбрейк':'Стоит кастомная прошивка'}, банки не работают</small></div>${betaButton('mod94','Вернуть',it.id,'s')}</div>`).join(''):'<div class="card sub">Ищи на Барахолке телефоны с пометкой «неродная прошивка». Их отдают дешевле: на них не работают банки. Вернёшь заводскую — продашь по нормальной цене.</div>'}<div class="sub" style="margin:4px">40 минут: подключаешь кабель, вводишь телефон в режим прошивки и следишь за записью. Ошибёшься — может повиснуть на логотипе, тогда поможет перепрошивка выше.</div></div>`)};
 plusActions.b_mod94=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!(it.def||[]).some(d=>d.k==='rom'))return;if(S.min+40>TMAX)return betaErr('Сегодня уже не успеть');S.min+=40;it.def=it.def.filter(d=>d.k!=='rom');if(R()<.12){it.def.push({k:'brk',kn:1});hap('err');return betaDone('Повис на логотипе. Перепрошей его выше')}betaDone('Заводская прошивка стоит, банки работают',true)};
 /* ---- бренд ---- */
 const _bv94=brandView;brandView=function(){const br=S.brand51,h=_bv94();if(!br||designing)return h;const y=Math.round(br.hy94||0);return `<div class="card hy94"><div class="row sb2"><b>Узнаваемость бренда</b><b>${y}%</b></div><div class="track54"><i style="width:${y}%"></i></div>${bNote('Чем выше, тем больше телефонов покупают каждое утро. Без рекламы бренд забывают.')}<div class="rlb94">${[['Паблики',30000,12],['Блогеры',90000,30],['Щиты в городе',250000,60]].map((a,i)=>`<button data-plus="b_hy94" data-key="${i}" ${S.money<a[1]||y>=100?'disabled':''}><small>${a[0]} · +${a[2]}%</small>${fm(a[1])}</button>`).join('')}</div>${blog94().f>=300?betaButton('hyb94',br.hd94===S.day?'Сегодня уже показал в клипах':'Показать в своих клипах · бесплатно','','s',br.hd94===S.day):''}</div>`+h};
@@ -13242,6 +13242,95 @@ addEventListener('pointerup',()=>{DG9=null});
 for(const k of ['pc9','col136']){for(const p of PAGES55){const i=p.indexOf(k);if(i>=0)p.splice(i,1)}const j=defaultGrid.indexOf(k);if(j>=0)defaultGrid.splice(j,1)}
 try{DK.vr.vacc.f=.22;DK.vr.vacc.n='Привязан к чужому аккаунту';DK.vr.vfw.f=.16}catch(e){}
 setInterval(()=>{try{if(typeof S!=='undefined'&&S&&S.inv&&S.ws9){S.inv.push(S.ws9);S.ws9=null;save()}}catch(e){}},2000);
+
+/* ===== 5.9.95: новая прошивка (вернуть заводскую): кабель, режим прошивки кнопками, поиск пакета, запись со сбоями ===== */
+let JB=null,JBT=0,JCV=null;
+plusActions.b_mod94=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!(it.def||[]).some(d=>d.k==='rom'))return;if(S.min+40>TMAX)return betaErr('Сегодня уже не успеть');S.min=Math.min(TMAX,S.min+40);save();jbOpen(it)};
+const JBS={cab:['Подключи кабель','Перетащи штекер к разъёму телефона.'],
+ mode:['Режим прошивки','Нажми «Питание» и «Громкость −». Когда на экране появится нужный режим, отпусти кнопку.'],
+ scan:['Проверка образа','В потоке байтов лови строки с нужной подписью. Не ошибайся.'],
+ write:['Запись прошивки','Следи за процессом: если что-то пойдёт не так, быстро исправь.'],
+ boot:['Первое включение','Телефон загружается с заводской прошивкой.']};
+function jbOpen(it){let el=document.getElementById('jb9');if(!el){el=document.createElement('div');el.id='jb9';document.body.appendChild(el);
+  el.addEventListener('click',jbClick);el.addEventListener('pointerdown',jbDown);el.addEventListener('pointermove',jbMove);['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,jbUp));el.addEventListener('contextmenu',e=>e.preventDefault())}
+ const ap=isApple(it);JB={id:it.id,ap,ph:'cab',e:0,plug:{x:.18,y:.9},drag:0,pw:0,vd:0,t:0,mt:0,try:0,log:[ap?'$ idevicerestore --wait':'$ fastboot devices','Жду устройство…'],
+  sig:ap?pick(['A5 5A 0F E2','7F 45 4C 46','CF FA ED FE']):pick(['41 4E 44 52','7F 45 4C 46','D0 0D FE ED']),lines:[],got:0,miss:0,prog:0,evs:[],ev:null,boot:0,done:0};
+ el.classList.add('on');jbHtml();clearInterval(JBT);JBT=setInterval(jbTick,50)}
+function jbClose(){clearInterval(JBT);const el=document.getElementById('jb9');if(el){el.classList.remove('on');el.innerHTML=''}JB=null;JCV=null;render();if(sheetFn)drawSheet()}
+const jbIt=()=>JB&&S.inv.find(z=>z.id===JB.id);
+function jbLog(t){JB.log.push(t);if(JB.log.length>40)JB.log.shift();const tm=document.getElementById('jbt');if(tm){tm.innerHTML=jbTerm();tm.scrollTop=1e6}}
+function jbTerm(){if(JB.ph==='scan')return `<div class="jbsig">Ищи подпись: <b>${JB.sig}</b> · поймано ${JB.got} из 3</div>${JB.lines.map(l=>`<div class="jbl ${l.hit?'hit':''} ${l.bad?'bad':''}" data-jl="${l.id}">${l.t}</div>`).join('')}`;return JB.log.map(l=>`<div>${esc(l)}</div>`).join('')}
+function jbHtml(){const el=document.getElementById('jb9'),it=jbIt();if(!el||!it)return;const s=JBS[JB.ph]||['',''],n=['cab','mode','scan','write','boot'].indexOf(JB.ph);
+ if(JB.done){el.innerHTML=`<div class="rp7h"><span></span><div><b>Прошивка</b><small>${esc(it.m)}</small></div><span></span></div><div class="rp7b">${JB.done}</div>`;return}
+ const md=JB.ph==='mode'?jbModeUI():'',wr=JB.ph==='write'?`<div class="rp7gb"><b id="jbp" style="background:#0a84ff;width:${JB.prog*100}%"></b></div><div id="jbev">${jbEvUI()}</div>`:'';
+ el.innerHTML=`<div class="rp7h"><button data-jb="x" aria-label="Закрыть">‹</button><div><b>Прошивка</b><small>${esc(it.m)}</small></div><span>${JB.ap?'iOS':'Android'}</span></div>
+ <div class="rp7b"><div class="rp7st"><div class="rp7p"><i style="width:${Math.max(0,n)/5*100}%"></i></div><b>${s[0]}</b><small>Шаг ${n+1} из 5. ${JB.ph==='mode'?(JB.ap?'Зажми «Питание» и «Громкость −». Когда экран погаснет, отпусти «Питание», «Громкость −» держи.':'Зажми «Питание» и «Громкость −». Когда появится FASTBOOT, отпусти.'):s[1]}</small></div>
+ <div class="jbcv"><canvas id="jbcv"></canvas></div><div class="jbt" id="jbt">${jbTerm()}</div><div class="jbc">${md}${wr}</div></div>`;
+ jbSize();const tm=document.getElementById('jbt');if(tm)tm.scrollTop=1e6}
+function jbModeUI(){const z=JB.ap?[3,4.6]:[2.4,4];return `<div class="rp7gb jbz"><i style="left:${z[0]/6*100}%;width:${(z[1]-z[0])/6*100}%"></i><b id="jbm" style="width:${Math.min(1,JB.mt/6)*100}%"></b></div><div class="jbb"><button data-jb="pw" class="${JB.pw?'on':''}">⏻ Питание</button><button data-jb="vd" class="${JB.vd?'on':''}">Громкость −</button></div><div class="sub" style="text-align:center;margin-top:6px">Кнопки залипают: нажал — держится, нажал ещё раз — отпустил</div>`}
+function jbEvUI(){const v=JB.ev;if(!v)return '<div class="sub" style="text-align:center;margin-top:8px">Не отключай кабель</div>';if(v.k==='sec')return `<button class="btn w" data-jb="retry" style="background:#ff9f0a!important;color:#111!important;margin-top:8px;min-height:52px">⚠ Сбой записи блока ${v.a} — повторить</button>`;return `<div class="jbwarn">🔌 Кабель отходит! Нажми на штекер</div>`}
+function jbSize(){const cv=document.getElementById('jbcv');if(!cv)return;const box=cv.parentElement,W=box.clientWidth||360,H=Math.round(Math.min(W*.95,Math.max(220,innerHeight*.36))),dp=Math.min(2,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv._dp=dp;JCV=cv;jbDraw()}
+function jbDraw(){if(!JB||!JCV)return;const it=jbIt();if(!it)return;const cv=JCV,c=cv.getContext('2d'),W=cv.width,H=cv.height;c.setTransform(1,0,0,1,0,0);c.drawImage(bg7(W,H),0,0);
+ const G=geo7(it),ph=H*.82,pw=ph*G.ar,cx=W*.56,cy=H*.46;JB.g={cx,cy,pw,ph,W,H};
+ const scr=JB.ph==='cab'||(JB.ph==='mode'&&JB.mt<(JB.ap?3:1))||JB.ph==='boot'&&JB.boot>.35;c.drawImage(ext7(it,'front',scr&&JB.ph!=='boot','jb',W,H,ph),cx-W/2,cy-H/2);
+ const sx=cx-pw/2+ph*.03,sy=cy-ph/2+ph*.03,sw=pw-ph*.06,sh=ph-ph*.06,scrn=f=>{c.save();rr7(c,sx,sy,sw,sh,ph*.07);c.clip();f();c.restore()};
+ c.textAlign='center';c.textBaseline='middle';
+ if(JB.ph==='mode'){const t=JB.mt;if(!JB.ap&&t>=2.4&&t<4)scrn(()=>{c.fillStyle='#000';c.fillRect(sx,sy,sw,sh);c.fillStyle='#ff5252';c.font=`800 ${ph*.05}px monospace`;c.fillText('FASTBOOT',cx,cy-ph*.05);c.fillStyle='#bbb';c.font=`600 ${ph*.026}px monospace`;c.fillText('MODE',cx,cy+ph*.01);c.fillText('PRODUCT: '+devId(it),cx,cy+ph*.06)});
+  else if(!JB.ap&&t>=4)scrn(()=>{c.fillStyle='#111';c.fillRect(sx,sy,sw,sh);c.strokeStyle='#fff';c.lineWidth=ph*.008;const a=performance.now()/200;c.beginPath();c.arc(cx,cy,ph*.035,a,a+4.2);c.stroke()});
+  else if(JB.ap&&t>=4.6&&JB.pw)scrn(()=>{c.fillStyle='#111';c.fillRect(sx,sy,sw,sh);c.strokeStyle='#fff';c.lineWidth=ph*.008;const a=performance.now()/200;c.beginPath();c.arc(cx,cy,ph*.035,a,a+4.2);c.stroke()})}
+ if(JB.ph==='write')scrn(()=>{c.fillStyle='#000';c.fillRect(sx,sy,sw,sh);c.fillStyle='#ddd';c.font=`600 ${ph*.028}px Inter,Arial`;c.fillText(JB.ap?'Восстановление ПО':'Установка системы',cx,cy-ph*.06);c.fillStyle='#333';rr7(c,cx-sw*.32,cy,sw*.64,ph*.012,ph*.006);c.fill();c.fillStyle='#fff';rr7(c,cx-sw*.32,cy,sw*.64*JB.prog,ph*.012,ph*.006);c.fill()});
+ if(JB.ph==='boot'&&JB.boot<=.35)scrn(()=>{c.fillStyle='#000';c.fillRect(sx,sy,sw,sh);c.strokeStyle='#fff';c.lineWidth=ph*.008;const a=performance.now()/200;c.beginPath();c.arc(cx,cy,ph*.035,a,a+4.2);c.stroke()});
+ if(JB.ph==='boot'&&JB.boot>.35)scrn(()=>{c.fillStyle='rgba(0,0,0,.45)';c.fillRect(sx,sy,sw,sh);c.fillStyle='#fff';c.font=`800 ${ph*.06}px Inter,Arial`;c.fillText('Привет',cx,cy-ph*.05);c.font=`500 ${ph*.026}px Inter,Arial`;c.fillText('Проведите вверх, чтобы начать',cx,cy+ph*.04)});
+ /* кабель */
+ const port=[cx,cy+ph/2],P=JB.ph==='cab'?[JB.plug.x*W,JB.plug.y*H]:[port[0],port[1]+ph*.045+(JB.ev&&JB.ev.k==='cab'?ph*.05:0)];
+ c.strokeStyle='#e6e6e6';c.lineWidth=ph*.022;c.lineCap='round';c.beginPath();c.moveTo(-10,H*.98);c.bezierCurveTo(W*.1,H*.7,P[0]-W*.05,P[1]+H*.25,P[0],P[1]+ph*.05);c.stroke();
+ c.fillStyle='#d9dbe0';rr7(c,P[0]-ph*.03,P[1]-ph*.01,ph*.06,ph*.07,ph*.012);c.fill();c.fillStyle='#9a9ca3';rr7(c,P[0]-ph*.018,P[1]-ph*.04,ph*.036,ph*.034,ph*.006);c.fill();
+ const pulse=.5+.5*Math.sin(performance.now()/180);
+ if(JB.ph==='cab'){c.strokeStyle=`rgba(255,214,10,${pulse})`;c.lineWidth=3;c.setLineDash([7,5]);rr7(c,port[0]-ph*.06,port[1]-ph*.03,ph*.12,ph*.07,8);c.stroke();c.setLineDash([])}
+ if(JB.ev&&JB.ev.k==='cab'){c.strokeStyle=`rgba(255,69,58,${pulse})`;c.lineWidth=4;c.beginPath();c.arc(P[0],P[1]+ph*.02,ph*.075,0,7);c.stroke()}
+ if(JB.toast&&performance.now()<JB.toast.u)pill7(c,JB.toast.t,W/2,H*.07,H*.04,JB.toast.bad?'rgba(255,69,58,.92)':'rgba(0,0,0,.7)','#fff')}
+function jbMsg(t,bad){JB.toast={t,bad,u:performance.now()+1600};if(bad)hap('err')}
+function jbPt(e){const r=JCV.getBoundingClientRect(),dp=JCV._dp||1;return [(e.clientX-r.left)*dp,(e.clientY-r.top)*dp]}
+function jbDown(e){if(!JB||!JCV||e.target.id!=='jbcv')return;const [x,y]=jbPt(e),g=JB.g;if(!g)return;
+ if(JB.ph==='cab'){const P=[JB.plug.x*g.W,JB.plug.y*g.H];if(Math.hypot(x-P[0],y-P[1])<g.ph*.14){JB.drag=1;e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId)}}
+ if(JB.ph==='write'&&JB.ev&&JB.ev.k==='cab'){const P=[g.cx,g.cy+g.ph/2+g.ph*.1];if(Math.hypot(x-P[0],y-P[1])<g.ph*.18){JB.ev=null;jbLog('Кабель на месте, запись продолжается');hap('ok');const v=document.getElementById('jbev');if(v)v.innerHTML=jbEvUI()}}}
+function jbMove(e){if(!JB||!JB.drag||!JCV)return;const [x,y]=jbPt(e),g=JB.g;JB.plug.x=x/g.W;JB.plug.y=y/g.H;if(Math.hypot(x-g.cx,y-(g.cy+g.ph/2+g.ph*.03))<g.ph*.07){JB.drag=0;hap('ok');jbLog(JB.ap?'Подключено: '+devId(jbIt())+' (обычный режим)':'Устройство подключено, отладка по USB включена');jbNext('mode')}}
+function jbUp(){if(JB)JB.drag=0}
+function jbNext(p){JB.ph=p;JB.mt=0;JB.pw=0;JB.vd=0;if(p==='scan'){JB.lines=[];JB.lt=0;jbLog('')}if(p==='write'){JB.prog=0;JB.evs=[{at:rnd(.18,.35),k:pick(['sec','cab'])},{at:rnd(.5,.66),k:pick(['sec','cab'])},{at:rnd(.78,.9),k:'sec'}];JB.ev=null;jbLog(JB.ap?'$ idevicerestore -e factory.ipsw':'$ fastboot flash all factory.img')}if(p==='boot')JB.boot=0;jbHtml()}
+function jbClick(e){const b=e.target.closest('[data-jb],[data-jl]');if(!b||!JB)return;
+ if(b.dataset.jl){const l=JB.lines.find(z=>z.id===b.dataset.jl);if(!l||l.hit||l.bad||JB.ph!=='scan')return;if(l.ok){l.hit=1;JB.got++;hap('ok');if(JB.got>=3){jbLog('Подпись совпала: '+JB.sig+' ✓');setTimeout(()=>JB&&jbNext('write'),500)}}else{l.bad=1;JB.e++;jbMsg('Не та подпись',1)}const t=document.getElementById('jbt');if(t)t.innerHTML=jbTerm();return}
+ const a=b.dataset.jb;
+ if(a==='x'){if(JB.done)return jbClose();if(!JB.ask){JB.ask=1;jbMsg('Нажми ещё раз: прервёшь — телефон может не включиться',1);setTimeout(()=>{if(JB)JB.ask=0},2500);return}const it=jbIt();if(it&&['write'].includes(JB.ph)){it.def.push({k:'brk',kn:1});it.def=it.def.filter(d=>d.k!=='rom');save();toast('Прошивка прервана — телефон висит на логотипе','inv')}return jbClose()}
+ if(a==='pw'||a==='vd'){if(JB.ph!=='mode')return;JB[a]=JB[a]?0:1;hap('light');jbRelease(a);const m=document.querySelector('#jb9 .jbc');if(m&&JB&&JB.ph==='mode')m.innerHTML=jbModeUI();return}
+ if(a==='retry'){if(JB.ev&&JB.ev.k==='sec'){JB.ev=null;jbLog('Блок перезаписан ✓');hap('ok');const v=document.getElementById('jbev');if(v)v.innerHTML=jbEvUI()}return}
+ if(a==='ok')return jbClose()}
+function jbRelease(a){const t=JB.mt;
+ if(!JB.ap){if((a==='pw'&&!JB.pw||a==='vd'&&!JB.vd)&&t>0){if(t>=2.4&&t<4){jbLog('$ fastboot devices → '+devId(jbIt())+'  fastboot');jbMsg('FASTBOOT ✓');return jbNext('scan')}JB.try++;jbMsg(t<2.4?'Рано отпустил — телефон просто выключился':'Поздно — телефон загрузился как обычно',1);JB.mt=0;JB.pw=0;JB.vd=0}}
+ else{if(a==='pw'&&!JB.pw&&JB.vd&&t>0){if(t>=3&&t<4.6){JB.dfu=1;jbLog('Экран погас, держу «Громкость −»…');jbMsg('Держи «Громкость −»')}else{JB.try++;jbMsg(t<3?'Рано: телефон просто перезагрузился':'Поздно: телефон включился как обычно',1);JB.mt=0;JB.vd=0;JB.dfu=0}}
+  else if(a==='vd'&&!JB.vd&&t>0){JB.try++;jbMsg('«Громкость −» нужно держать дольше',1);JB.mt=0;JB.pw=0;JB.dfu=0}}}
+function jbTick(){if(!JB)return clearInterval(JBT);if(JB.done)return;const it=jbIt();if(!it){jbClose();return}const dt=.05;
+ if(JB.ph==='mode'){if(!JB.ap){if(JB.pw&&JB.vd)JB.mt+=dt;if(JB.mt>6){JB.try++;jbMsg('Поздно — телефон загрузился как обычно',1);JB.mt=0;JB.pw=0;JB.vd=0;const m=document.querySelector('#jb9 .jbc');if(m)m.innerHTML=jbModeUI()}}
+  else{if(JB.dfu&&JB.vd){JB.dh=(JB.dh||0)+dt;if(JB.dh>=2){JB.dh=0;JB.dfu=0;jbLog('$ idevicerestore --wait → Найдено устройство в режиме DFU');jbMsg('DFU ✓');return jbNext('scan')}}else if(JB.pw&&JB.vd)JB.mt+=dt;else if(JB.pw||JB.vd){}if(JB.mt>6){JB.try++;jbMsg('Поздно: телефон включился как обычно',1);JB.mt=0;JB.pw=0;JB.vd=0;const m=document.querySelector('#jb9 .jbc');if(m)m.innerHTML=jbModeUI()}}
+  const b=document.getElementById('jbm');if(b){b.style.width=Math.min(1,(JB.dfu?6:JB.mt)/6)*100+'%';b.style.background=JB.dfu?'#30d158':''}}
+ if(JB.ph==='scan'){JB.lt+=dt;const sp=JB.ap?.36:.42;if(JB.lt>=sp){JB.lt=0;const ok=R()<.2,hx=()=>Array.from({length:4},()=>ri(0,255).toString(16).toUpperCase().padStart(2,'0')).join(' '),off=(0x1000+ri(0,0xffff)).toString(16).toUpperCase();
+   const old=JB.lines.length>=9?JB.lines.shift():null;if(old&&old.ok&&!old.hit){JB.miss++;if(JB.miss%3===0){JB.e++;jbMsg('Пропустил подпись',1)}}
+   JB.lines.push({id:uid(),ok,t:'0x'+off+'  '+(ok?(R()<.5?JB.sig+'  '+hx():hx()+'  '+JB.sig):hx()+'  '+hx())});const t=document.getElementById('jbt');if(t)t.innerHTML=jbTerm()}}
+ if(JB.ph==='write'){if(!JB.ev){JB.prog=Math.min(1,JB.prog+dt/9);const nx=JB.evs[0];if(nx&&JB.prog>=nx.at){JB.evs.shift();JB.ev={k:nx.k,a:'0x'+ri(0x1000,0xffff).toString(16).toUpperCase(),u:performance.now()+2300};hap('err');jbLog(nx.k==='sec'?'⚠ Ошибка записи блока '+JB.ev.a:'⚠ Устройство отключается…');const v=document.getElementById('jbev');if(v)v.innerHTML=jbEvUI()}}
+  else if(performance.now()>JB.ev.u){JB.e++;JB.prog=Math.max(0,JB.prog-.1);jbLog(JB.ev.k==='sec'?'✕ Блок записан с ошибкой':'✕ Связь пропала, часть данных записана заново');jbMsg(JB.ev.k==='sec'?'Не успел — блок записан с ошибкой':'Кабель выпал — часть записи заново',1);JB.ev=null;const v=document.getElementById('jbev');if(v)v.innerHTML=jbEvUI()}
+  const b=document.getElementById('jbp');if(b)b.style.width=JB.prog*100+'%';if(JB.prog>=1){jbLog('Прошивка записана, перезагрузка…');jbNext('boot')}}
+ if(JB.ph==='boot'){JB.boot+=dt/3.2;if(JB.boot>=1)jbFinish()}
+ jbDraw()}
+function jbFinish(){if(JB.done)return;const it=jbIt();if(!it)return jbClose();const e=JB.e;let ok=1;
+ if(R()<Math.min(.6,.03+e*.09)){ok=0;it.def=it.def.filter(d=>d.k!=='rom');it.def.push({k:'brk',kn:1})}else{it.def=it.def.filter(d=>d.k!=='rom');gainXp(60)}
+ hap(ok?'ok':'err');save();
+ JB.done=`<div class="rp7res"><div style="font-size:52px">${ok?'✅':'💀'}</div><b style="font-size:21px">${ok?'Заводская прошивка стоит':'Повис на логотипе'}</b><div class="sub" style="margin-top:10px;font-size:14px;line-height:1.45">${ok?'Банки снова работают — продашь по нормальной цене.':'Из-за ошибок прошивка встала криво. Оживить можно обычной перепрошивкой в «Мастерской».'}</div><div class="sub" style="margin-top:8px">${e?'Ошибок: '+e:'Без единой ошибки'}${JB.try?' · попыток войти в режим прошивки: '+(JB.try+1):''}</div></div><button class="btn w g" data-jb="ok">Готово</button>`;jbHtml()}
+addEventListener('resize',()=>{if(JB&&!JB.done)jbSize()});
+{const st=document.createElement('style');st.textContent=`#jb9{position:fixed;inset:0;max-width:560px;margin:0 auto;z-index:97;background:#0f1114;color:#fff;display:none;flex-direction:column;font-family:Inter,system-ui,Arial}#jb9.on{display:flex}body.nb #jb9{bottom:calc(50px + env(safe-area-inset-bottom))}
+#jb9 .rp7b{display:flex;flex-direction:column}.jbcv{margin:8px -14px 0;touch-action:none}.jbcv canvas{display:block;touch-action:none}
+.jbt{background:#050806;border-radius:12px;margin-top:8px;padding:8px 10px;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#3ddc84;height:132px;overflow-y:auto;flex:none}.jbt div{white-space:pre}.jbsig{position:sticky;top:-8px;background:#050806;padding:2px 0 4px;color:#ddd}.jbsig b{color:#ffd60a}
+.jbl{padding:3px 4px;border-radius:5px}.jbl.hit{background:#30d15833;color:#9ff0b8}.jbl.bad{background:#ff453a33;color:#ff8f87}.jbc{margin-top:10px}
+.jbb{display:flex;gap:8px}.jbb button{flex:1;min-height:58px;border-radius:14px;border:2px solid #3a3d44;background:#1f2228;color:#fff;font:700 16px Inter,Arial}.jbb button.on{background:#0a84ff;border-color:#0a84ff;transform:scale(.97)}
+.jbz{position:relative}.jbz b{background:#ffd60a}.jbwarn{margin-top:8px;padding:14px;border-radius:14px;background:#ff453a;color:#fff;font-weight:700;text-align:center;animation:jbw .5s infinite alternate}@keyframes jbw{to{opacity:.75}}`;document.head.appendChild(st)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
