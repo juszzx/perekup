@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.102-beta';
+const BUILD='5.9.103-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13780,10 +13780,9 @@ const st22=document.createElement('style');st22.textContent=`
 .avx .sort button.on{background:var(--avfg)!important;color:var(--avbg)!important}
 .avx .brow{background:var(--avfld);border-radius:14px}
 .avx .cats{gap:8px;margin-bottom:6px}
-.avx .cat{width:96px;height:88px;border-radius:14px;font-size:13px;font-weight:600;color:var(--avfg);outline:0;border:0}
+.avx .cat{width:96px;height:88px;border-radius:14px;font-size:13px;font-weight:600;color:var(--avfg);outline:0;border:0;background:var(--avfld)!important}
 .avx .cat img{right:-6px;bottom:-6px}
 .avx .cat.on{box-shadow:inset 0 0 0 2px var(--avfg)}
-${Object.entries(PAL22).map(([k,[l,d]])=>`.avx .cat[data-f="${k}"]{background:${l}}.dk .avx .cat[data-f="${k}"]{background:${d}}`).join('')}
 .avx h2{font-size:22px;font-weight:800;letter-spacing:-.4px;margin:14px 0 10px}
 .avx .feed{gap:20px 10px}
 .avx .lc{display:flex;flex-direction:column}.avx .lc .ph{order:0;border-radius:12px;aspect-ratio:1/1}.avx .lc .nm{order:1;font-size:14.5px;line-height:1.3;margin-top:7px;font-weight:400}.avx .lc .pr{order:2;font-size:17px;font-weight:800;margin-top:3px}.avx .lc>div:not(.ph):not(.nm):not(.pr){order:3}
