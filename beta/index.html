@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.92-beta';
+const BUILD='5.9.93-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12791,7 +12791,7 @@ function prep7(){const it=it7();if(!it)return '<div class="empty">Телефон
  let src=RP7.img;if(!src){const img=ext7(it,'back',false,'',300,350,316);try{src=RP7.img=img.toDataURL('image/webp',.85)}catch(e){src=PHB}EXT7.clear()}
  return `<div class="rp7top"><img alt="" src="${src}"><div><b>${esc(it.m)}</b><small>Состояние ${cond(it)}%${it.diag?'':' · не проверен'}</small>${it.diag?'':`<small style="color:#ffd60a">Без диагностики видны не все поломки</small>`}</div></div>
  ${J.length?J.map(j=>{const L=opts7(it,j),on=!!RP7.sel[j.id];let sub='',btn='';
-  if(j.no)sub=`<small class="rd">${NO7[j.ks[0]]||'Не чинится'}</small>`;
+  if(j.no)sub=`<small class="rd">${j.why||NO7[j.ks[0]]||'Не чинится'}</small>`;
   else if(j.p){if(L.length){const o=L[RP7.pi[j.id]||0];sub=`<small>${esc(MOD7[j.p]||rpName(j.p,'phone'))}: ${gl7(o)}${L.length>1?` · <u data-rp7="pc" data-k="${j.id}">сменить</u>`:''}</small>`}
    else{sub=`<small class="rd">Нет детали: ${esc(MOD7[j.p]||rpName(j.p,'phone')).toLowerCase()}</small>`;btn=`<div class="rp7bb"><button data-rp7="mk" data-k="${j.id}|o" ${S.money<mp7(it,j.p,'o')?'disabled':''}>Радиорынок, оригинал · ${fm(mp7(it,j.p,'o'))}</button><button data-rp7="mk" data-k="${j.id}|c" ${S.money<mp7(it,j.p,'c')?'disabled':''}>Копия · ${fm(mp7(it,j.p,'c'))}</button><button data-rp7="tb" data-k="${j.id}">ТехноБокс, дешевле, завтра</button></div>`}}
   else sub=`<small>Своими руками${mat7(it,j)?' · расходники '+fm(mat7(it,j)):''}</small>`;
@@ -13047,6 +13047,195 @@ function fitH7(box,mx){try{const R0=document.getElementById('rp7').getBoundingCl
 /* 5.9.92: винты по цветам длины */
 const SC7={S:'#64d2ff',M:'#ffd60a',L:'#ff6961'},SN7={S:'синий 1,2 мм',M:'жёлтый 1,8 мм',L:'красный 2,4 мм'};
 {const st=document.createElement('style');st.textContent='.rp7tr i.sc7{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:0}';document.head.appendChild(st)}
+
+/* ===== 5.9.93: VR-шлемы, рабочий ПК и приложение «Компьютер» ===== */
+/* ---------- VR-шлемы: категория ---------- */
+CATS.vr={n:'VR-шлемы',lvl:2,g:['#c084fc','#6b21a8']};
+if(!CORDER.includes('vr'))CORDER.splice(CORDER.indexOf('other'),0,'vr');
+M.vr=[{n:'Meta Quest 2 128 ГБ',b:15000},{n:'Meta Quest 3S 128 ГБ',b:26000},{n:'Meta Quest 3 512 ГБ',b:42000},{n:'Meta Quest Pro',b:48000},{n:'Pico 4 128 ГБ',b:21000},{n:'Pico 4 Ultra',b:40000},{n:'PlayStation VR2',b:36000},{n:'Valve Index (полный комплект)',b:62000},{n:'HTC Vive Pro 2',b:52000},{n:'HP Reverb G2',b:20000},{n:'Apple Vision Pro 256 ГБ',b:230000}];
+const VRK9={'Meta Quest 2 128 ГБ':['q2','#f1f1ef'],'Meta Quest 3S 128 ГБ':['q3s','#f3f3f1'],'Meta Quest 3 512 ГБ':['q3','#f3f3f1'],'Meta Quest Pro':['qp','#1c1d21'],'Pico 4 128 ГБ':['p4','#f2f2f0'],'Pico 4 Ultra':['p4','#e9e9ec'],'PlayStation VR2':['ps','#f4f4f4'],'Valve Index (полный комплект)':['ix','#1f2024'],'HTC Vive Pro 2':['vv','#1b2b4d'],'HP Reverb G2':['rv','#222327'],'Apple Vision Pro 256 ГБ':['av','#c9cbcf']};
+const PCVR9=it=>/Valve Index|Vive|Reverb/.test(it.m);
+DEF.vr=[{k:'lens',n:'Царапины на линзах',m:.7,v:1,f:.16,p:.16},{k:'drift',n:'Дрейф контроллера',m:.86,v:0,f:.07,p:.14},{k:'trk',n:'Сбоит трекинг',m:.8,v:0,f:.1,p:.1},{k:'vbat',n:'Батарея держит полчаса',m:.84,v:0,f:.1,p:.12},
+ {k:'strap',n:'Порван ремешок',m:.93,v:1,f:.03,p:.1},{k:'noc',n:'Нет одного контроллера',m:.72,v:1,f:.12,p:.07},{k:'vacc',n:'Привязан к чужому аккаунту',m:.45,v:0,f:0,p:.07},{k:'vfw',n:'Слетела прошивка, не включается',m:.5,v:1,f:0,p:.06}];
+DK.vr={};for(const d of DEF.vr)DK.vr[d.k]=d;
+try{PH.vr=['Играл пару раз в бит-сейбер','Линзы берёг, хранил в кейсе','Оба контроллера в комплекте','Всё работает, могу показать','Надоело, лежит без дела']}catch(e){}
+try{LAB19.vr=1500}catch(e){}try{BGC57.vr=['oak','sofa','whitedesk','walnut','carpet','bed','light']}catch(e){}
+try{if(typeof CN_CATS!=='undefined')CN_CATS.vr='VR'}catch(e){}
+/* ---------- VR-шлемы: рисунок ---------- */
+function vr9(c,it,i,U,r){const [k,col]=VRK9[it.m]||['q2','#eee'],dark=/q3|qp|ix|vv|rv|av/.test(k)&&k!=='q3s',wh=!dark||k==='q3',s=U,hd=it.def||[],H=d=>hd.some(z=>z.k===d);
+ const rr=(x,y,w,h,q,f)=>{c.beginPath();c.roundRect(x,y,w,h,q);if(f){c.fillStyle=f;c.fill()}};
+ const ctrl=(x,y,sc,left)=>{c.save();c.translate(x,y);c.scale(left?-1:1,1);c.rotate(.25);const cc=k==='ix'||k==='vv'||k==='rv'||k==='qp'?'#1f2024':'#f2f2f0';
+  if(k==='ps'){c.fillStyle='#f3f3f3';c.beginPath();c.arc(0,-sc*.18,sc*.42,Math.PI*.15,Math.PI*1.85);c.lineWidth=sc*.12;c.strokeStyle='#f3f3f3';c.stroke();rr(-sc*.12,-sc*.05,sc*.24,sc*.75,sc*.1,'#1d1e22')}
+  else if(k==='ix'||k==='vv'){rr(-sc*.13,-sc*.55,sc*.26,sc*1.1,sc*.12,'#1d1e22');c.fillStyle='#2b2d32';c.beginPath();c.arc(0,-sc*.38,sc*.08,0,7);c.fill();c.strokeStyle='#3a3c42';c.lineWidth=sc*.04;c.beginPath();c.moveTo(sc*.13,-sc*.4);c.quadraticCurveTo(sc*.35,0,sc*.13,sc*.45);c.stroke()}
+  else{c.lineWidth=sc*.1;c.strokeStyle=cc;c.beginPath();c.arc(0,-sc*.32,sc*.33,0,7);c.stroke();rr(-sc*.13,-sc*.15,sc*.26,sc*.85,sc*.12,cc);c.fillStyle='#202125';c.beginPath();c.arc(0,-sc*.02,sc*.07,0,7);c.fill()}
+  c.restore()};
+ if(i===2){ctrl(-s*.22,0,s*.55,true);if(!H('noc'))ctrl(s*.22,0,s*.55,false);else{c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(s*.22,s*.18,s*.2,s*.05,0,0,7);c.fill()}return}
+ if(i===1){/* изнутри: уплотнитель и линзы */const w=s*.95,h=s*.52;rr(-w/2,-h/2,w,h,h*.45,wh?'#e7e7e5':'#26272b');rr(-w*.44,-h*.4,w*.88,h*.8,h*.38,'#3a3b40');rr(-w*.4,-h*.33,w*.8,h*.66,h*.32,'#2a2b2f');
+  c.fillStyle='#1b1c20';c.beginPath();c.moveTo(-w*.08,h*.35);c.quadraticCurveTo(0,h*.05,w*.08,h*.35);c.fill();
+  for(const x of [-1,1]){const lx=x*w*.2,lr=h*.25,g=c.createRadialGradient(lx-lr*.3,-lr*.3,0,lx,0,lr);g.addColorStop(0,'#4a5a7a');g.addColorStop(.6,'#11141c');g.addColorStop(1,'#2c2f36');c.fillStyle=g;c.beginPath();c.arc(lx,-h*.02,lr,0,7);c.fill();
+   for(let q=1;q<4;q++){c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.beginPath();c.arc(lx,-h*.02,lr*q/4,0,7);c.stroke()}
+   c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(lx-lr*.35,-h*.02-lr*.35,lr*.15,lr*.08,-.6,0,7);c.fill();
+   if(H('lens')){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=Math.max(1,s*.004);for(let q=0;q<4;q++){const a=r()*6.3,d=r()*lr*.6;c.beginPath();c.moveTo(lx+Math.cos(a)*d,-h*.02+Math.sin(a)*d);c.lineTo(lx+Math.cos(a)*d+(r()-.5)*lr*.9,-h*.02+Math.sin(a)*d+(r()-.5)*lr*.5);c.stroke()}}}
+  return}
+ /* спереди: ремешок, корпус, датчики, контроллеры */
+ const w=s*.92,h=k==='av'?s*.4:s*.46,y0=-s*.08;
+ c.save();c.strokeStyle=k==='av'?'#7d7f86':k==='ps'||k==='p4'||k==='q3s'||k==='q2'?'#2a2b30':'#26272b';c.lineWidth=s*.07;c.beginPath();c.ellipse(0,y0-h*.05,w*.56,h*.9,0,Math.PI*1.05,Math.PI*1.95);c.stroke();
+ if(H('strap')){c.strokeStyle='rgba(0,0,0,0)';c.save();c.globalCompositeOperation='destination-out';c.lineWidth=s*.09;c.beginPath();c.ellipse(0,y0-h*.05,w*.56,h*.9,0,Math.PI*1.62,Math.PI*1.68);c.stroke();c.restore()}
+ if(k==='ps'||k==='p4'){c.fillStyle='#202125';c.beginPath();c.ellipse(0,y0-h*.95,w*.25,h*.18,0,0,7);c.fill()}c.restore();
+ c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=s*.04;c.shadowOffsetY=s*.02;
+ const g=c.createLinearGradient(0,y0-h/2,0,y0+h/2);
+ if(k==='av'){g.addColorStop(0,'#d9dbdf');g.addColorStop(1,'#8d9097');rr(-w/2,y0-h/2,w,h,h*.48,g);c.restore();const gl=c.createLinearGradient(-w/2,y0-h/2,w/2,y0+h/2);gl.addColorStop(0,'#2b3140');gl.addColorStop(.45,'#0b0d12');gl.addColorStop(.55,'#3b4458');gl.addColorStop(1,'#0a0b0f');rr(-w*.47,y0-h*.43,w*.94,h*.86,h*.42,gl);c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(-w*.18,y0-h*.2,w*.22,h*.08,-.2,0,7);c.fill()}
+ else{g.addColorStop(0,lt56(col,.25));g.addColorStop(.6,col);g.addColorStop(1,dk56(col,.25));rr(-w/2,y0-h/2,w,h,h*(k==='ix'||k==='rv'?.22:k==='ps'?.4:.32),g);c.restore();
+  if(k==='q3'){rr(-w*.46,y0-h*.4,w*.92,h*.8,h*.28,'#24262b');for(const x of [-.28,0,.28]){rr(w*x-w*.045,y0-h*.12,w*.09,h*.24,w*.045,'#0c0d10')}}
+  else if(k==='q3s'){for(const x of [-1,1])for(let q=0;q<3;q++){rr(x*w*(.2+q*.07)-w*.018,y0-h*.16,w*.036,h*.32,w*.018,'#101114')}}
+  else if(k==='q2'||k==='p4'){for(const [x,y] of [[-.4,-.3],[.4,-.3],[-.4,.3],[.4,.3]]){c.fillStyle='#141518';c.beginPath();c.arc(w*x,y0+h*y,s*.018,0,7);c.fill()}if(k==='p4'){c.fillStyle='rgba(0,0,0,.08)';rr(-w*.3,y0-h*.38,w*.6,h*.2,h*.1)}}
+  else if(k==='ps'){rr(-w*.5,y0+h*.12,w,h*.22,h*.1,'#17181b');c.strokeStyle='rgba(120,170,255,.5)';c.lineWidth=s*.008;c.beginPath();c.roundRect(-w*.48,y0-h*.47,w*.96,h*.94,h*.38);c.stroke()}
+  else if(k==='ix'){rr(-w*.36,y0-h*.36,w*.72,h*.72,h*.12,'#2a2b30');for(const x of [-.14,.14]){c.fillStyle='#0a0a0c';c.beginPath();c.arc(w*x,y0-h*.05,s*.035,0,7);c.fill();c.fillStyle='#2c3a5a';c.beginPath();c.arc(w*x,y0-h*.05,s*.016,0,7);c.fill()}}
+  else if(k==='vv'){for(let q=0;q<22;q++){const a=q/22*6.28;c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(Math.cos(a)*w*.36,y0+Math.sin(a)*h*.33,s*.012,0,7);c.fill()}c.fillStyle='#0a0a0c';for(const x of [-.12,.12]){c.beginPath();c.arc(w*x,y0,s*.03,0,7);c.fill()}}
+  else if(k==='rv'||k==='qp'){c.fillStyle='rgba(255,255,255,.06)';rr(-w*.45,y0-h*.42,w*.9,h*.35,h*.15);for(const x of [-.38,-.2,.2,.38]){c.fillStyle='#08080a';c.beginPath();c.arc(w*x,y0-h*.15,s*.014,0,7);c.fill()}}
+  c.fillStyle=wh?'rgba(255,255,255,.35)':'rgba(255,255,255,.08)';c.beginPath();c.ellipse(-w*.15,y0-h*.33,w*.25,h*.06,-.1,0,7);c.fill()}
+ if(k!=='av'){ctrl(-w*.36,y0+h*.95,s*.32,true);if(!H('noc'))ctrl(w*.36,y0+h*.95,s*.32,false)}}
+{const _d=drawItem;drawItem=function(c,it,i,W,H,r){if(it.cat!=='vr')return _d.apply(this,arguments);c.save();c.translate(W/2,H/2);c.rotate((r()-.5)*.2);try{vr9(c,it,i,H*.92,r)}catch(e){}c.restore()}}
+try{R57.vr=(c,it,i,U,r,e)=>vr9(c,it,i,U*.9,r)}catch(e){}
+/* ---------- рабочий компьютер ---------- */
+const ws9=()=>S.ws9||null;
+function perf9(p){if(!p)return 0;let sum;if(p.cat==='pc'){const g=k=>(p.parts.find(x=>x.cat===k)||{}).b||0;sum=g('cpu')+g('gpu')*.8+g('ram')+g('ssd')*.5}else sum=(p.b||20000)*.7;return cl(Math.round(Math.log2(Math.max(1,sum)/6000)*2.2+2),1,10)}
+const gpuOK9=p=>p&&(p.cat==='pc'?((p.parts.find(x=>x.cat==='gpu')||{}).b||0)>=20000:/RTX|Legion|ROG|TUF|Victus|Predator/.test(p.m)&&(p.b||0)>=70000);
+const part9=(p,k)=>p&&p.cat==='pc'?(p.parts.find(x=>x.cat===k)||{}).m||'—':k==='cpu'?(p&&p.m)||'—':'встроено';
+const tm9=b=>Math.max(3,Math.round(b*(1.45-perf9(ws9())*.08)));
+function needPC9(what){toast(`Для ${what} нужен компьютер. Поставь ПК на стол в приложении «Компьютер»`,'pc9');hap('err')}
+{const _g=plusActions.rfgo;plusActions.rfgo=function(id){if(!ws9())return needPC9('прошивки');return _g.apply(this,arguments)}}
+{const _w=plusActions.usbw;plusActions.usbw=function(key){if(!ws9())return needPC9('записи флешек');return _w.apply(this,arguments)}}
+{const _o=openFlash;openFlash=function(id){if(!ws9())return needPC9('прошивки');return _o.apply(this,arguments)}}
+{const _j=jobs7;jobs7=function(it){const J=_j.apply(this,arguments);if(!ws9())for(const j of J)if(j.fl&&!j.no){j.no=1;j.why='Нужна прошивка — без компьютера никак'}return J}}
+Object.assign(plusActions,{
+ b_ws9(id){const i=S.inv.findIndex(y=>y.id===id);if(i<0)return;const p=S.inv[i];if(!['pc','laptop'].includes(p.cat))return;if(S.ws9){S.inv.push(S.ws9)}S.inv.splice(i,1);S.sale=(S.sale||[]).filter(s=>s.it.id!==id);S.ws9=p;toast(`${p.m} теперь твой рабочий компьютер`,'pc9');hap('ok');save();render()},
+ b_unws9(){if(!S.ws9)return;S.inv.push(S.ws9);toast(`${S.ws9.m} убран со стола и лежит на складе`,'inv');S.ws9=null;pcOff9();save();render()},
+ b_pcon9(){pcOn9()}});
+function vPc9(){const p=ws9(),L=S.inv.filter(y=>y.cat==='pc'||y.cat==='laptop');
+ if(!p)return `<div class="av"><div class="ah"><h1>Компьютер</h1><span class="sub">Рабочее место</span></div>
+ <div class="pc9e"><div style="font-size:54px">🖥</div><b>На столе пусто</b><p>Поставь сюда собранный ПК или ноутбук. Без компьютера не прошить телефон, не записать флешку и не настроить VR-шлем.</p></div>
+ ${L.length?`<h2>Твои компьютеры</h2>${L.map(y=>`<div class="li" data-plus="b_ws9" data-key="${y.id}"><div class="ti"><img alt="" src="${photo(y,0,200)}"></div><div class="bx"><div class="t1">${esc(y.m)}</div><div class="t2">Производительность ${perf9(y)} из 10${gpuOK9(y)?' · тянет VR':''}</div></div><div class="rt"><span class="btn sm">На стол</span></div></div>`).join('')}`:`<div class="card sub">На складе нет ни ПК, ни ноутбука. Собери комп на Верстаке или купи на Барахолке.</div>`}</div>`;
+ const pf=perf9(p);
+ return `<div class="av"><div class="ah"><h1>Компьютер</h1><span class="sub">Рабочее место</span></div>
+ <div class="pc9c"><img alt="" src="${photo(p,0,320)}"><b>${esc(p.m)}</b><div class="pc9bar"><i style="width:${pf*10}%"></i></div><small>Производительность ${pf} из 10${gpuOK9(p)?' · тянет VR':' · для ПК-шлемов слабовата видеокарта'}</small></div>
+ <button class="btn w g" data-plus="b_pcon9" style="min-height:56px;font-size:18px">⏻ Включить</button>
+ <div class="pc9l"><div>🔌 Прошивка телефонов</div><div>💾 Запись флешек</div><div>🥽 Настройка VR-шлемов</div><div>🩺 Диагностика техники</div><div>🌐 Цены в интернете</div><div>💣 Сапёр, блокнот и всё остальное</div></div>
+ <button class="btn w s" data-plus="b_unws9" style="margin-top:10px">Убрать со стола на склад</button></div>`}
+app94('pc9','Компьютер','#3a7bd5','#1a3a7a','<rect x="11" y="13" width="38" height="26" rx="3" fill="#fff"/><rect x="14" y="16" width="32" height="20" rx="1.5" fill="#2d6fd0"/><path d="M24 47h12M30 39v8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M18 26l5 4-5 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>',vPc9,2);
+/* ---------- система: рабочий стол и окна ---------- */
+let PC9=null,PT9=0;
+const APP9={my:['🖥','Этот компьютер'],flash:['🔌','Прошивка'],usb:['💾','Запись флешек'],vr:['🥽','VR Студия'],diag:['🩺','Диагностика'],web:['🌐','Браузер'],note:['📝','Блокнот'],mine:['💣','Сапёр'],task:['📊','Диспетчер задач'],bin:['🗑','Корзина']};
+function pcOn9(){const p=ws9();if(!p)return;let el=document.getElementById('pc9');if(!el){el=document.createElement('div');el.id='pc9';document.body.appendChild(el);el.addEventListener('click',pcClick9);el.addEventListener('pointerdown',pcDown9);el.addEventListener('input',pcInput9);el.addEventListener('contextmenu',e=>{if(e.target.closest('.ms9 button'))e.preventDefault()})}
+ el.classList.add('on');const bs=p.cat==='pc'&&cond(p)<40&&R()<.35;PC9={st:'post',t0:performance.now(),wins:[],z:5,start:0,bsod:bs,job:null};pcRender9();clearInterval(PT9);PT9=setInterval(pcTick9,100)}
+function pcOff9(){clearInterval(PT9);PC9=null;const el=document.getElementById('pc9');if(el){el.classList.remove('on');el.innerHTML=''}}
+function pcTick9(){if(!PC9)return clearInterval(PT9);const now=performance.now(),p=ws9();if(!p)return pcOff9();const pf=perf9(p);
+ if(PC9.st==='post'&&now-PC9.t0>1300){PC9.st='boot';PC9.t0=now;pcRender9();return}
+ if(PC9.st==='boot'&&now-PC9.t0>2600-pf*200){PC9.st=PC9.bsod?'bsod':'desk';pcRender9();return}
+ const j=PC9.job;if(j){const k=Math.min(1,(now-j.t0)/j.dur),b=document.getElementById('pj9');if(b)b.style.width=(k*100)+'%';if(k>=1){PC9.job=null;try{j.done()}catch(e){console.error(e)}pcRender9()}}
+ const ck=document.getElementById('pck9');if(ck)ck.textContent=hhmm(S.min);
+ if(PC9.wins.some(w=>w.app==='task'&&!w.min)&&Math.floor(now/900)!==PC9.tk){PC9.tk=Math.floor(now/900);const b=document.querySelector('[data-w9] .tk9');if(b)b.outerHTML=task9()}}
+function pcRender9(){const el=document.getElementById('pc9');if(!el||!PC9)return;const p=ws9();
+ if(PC9.st==='post'){el.innerHTML=`<div class="post9"><div>Плата: ${esc(part9(p,'mb'))}</div><div>Процессор: ${esc(part9(p,'cpu'))}</div><div>Память: ${esc(part9(p,'ram'))} … OK</div><div>Видео: ${esc(part9(p,'gpu'))}</div><div>Накопитель: ${esc(part9(p,'ssd'))}</div><div style="margin-top:14px">Загрузка системы…</div></div>`;return}
+ if(PC9.st==='boot'){el.innerHTML=`<div class="boot9"><div class="lg9">◢</div><div class="sp9"></div><small style="opacity:.6">Система загружается</small></div>`;return}
+ if(PC9.st==='bsod'){el.innerHTML=`<div class="bsod9"><div style="font-size:64px">:(</div><p>На компьютере возникла проблема, и его нужно перезагрузить. Похоже, железо на последнем издыхании: состояние ${cond(p)}%.</p><small>Код остановки: WHEA_UNCORRECTABLE_ERROR</small><button class="btn w" data-pc="reboot">Перезагрузить</button><button class="btn w s" data-pc="off">Выключить</button></div>`;return}
+ const vis=PC9.wins.filter(w=>!w.min).sort((a,b)=>a.z-b.z),top=vis[vis.length-1];
+ el.innerHTML=`<div class="desk9"><div class="ic9">${['my','flash','usb','vr','diag','web','note','mine','task','bin'].map(a=>`<button data-pc="open" data-a="${a}"><span>${APP9[a][0]}</span><small>${APP9[a][1]}</small></button>`).join('')}</div>
+ ${vis.map(w=>`<div class="win9 ${w.max?'mx':''} ${w===top?'top':''}" data-w9="${w.id}" style="z-index:${w.z};${w.max?'':`left:${w.x}px;top:${w.y}px;width:${w.w}px;height:${w.h}px`}"><div class="tb9" data-drag="${w.id}"><span>${APP9[w.app][0]} ${APP9[w.app][1]}</span><button data-pc="min" data-id="${w.id}">–</button><button data-pc="max" data-id="${w.id}">${w.max?'❐':'□'}</button><button class="x" data-pc="close" data-id="${w.id}">✕</button></div><div class="wb9">${body9(w)}</div></div>`).join('')}
+ ${PC9.start?`<div class="st9"><b>${esc(p.m)}</b><div class="sg9">${Object.keys(APP9).map(a=>`<button data-pc="open" data-a="${a}"><span>${APP9[a][0]}</span>${APP9[a][1]}</button>`).join('')}</div><div class="sb9"><button data-pc="unws">Убрать ПК со стола</button><button data-pc="off">⏻ Выключить</button></div></div>`:''}
+ <div class="bar9"><button class="sb9b" data-pc="start">${"<i></i>".repeat(9)}</button>${PC9.wins.map(w=>`<button class="${w===top?'on':''} ${w.min?'mn':''}" data-pc="focus" data-id="${w.id}">${APP9[w.app][0]}</button>`).join('')}<span class="tr9">📶 🔊 <b id="pck9">${hhmm(S.min)}</b></span></div></div>`}
+function open9(a){if(!PC9)return;const ex=PC9.wins.find(w=>w.app===a);if(ex){ex.min=0;ex.z=++PC9.z;PC9.start=0;return pcRender9()}const el=document.getElementById('pc9'),W=el.clientWidth,H=el.clientHeight;const n=PC9.wins.length;
+ PC9.wins.push({id:uid(),app:a,z:++PC9.z,max:W<520,x:12+n*18,y:12+n*18,w:Math.min(W-24,460),h:Math.min(H-80,a==='mine'?440:520)});PC9.start=0;pcRender9()}
+function win9(id){return PC9&&PC9.wins.find(w=>w.id===id)}
+function job9(label,base,done){if(PC9.job)return toast('Дождись, пока закончится прошлая задача','pc9');const tm=tm9(base);if(S.min+tm>TMAX)return toast('Сегодня уже не успеть — поспи','sleep');S.min=Math.min(TMAX,S.min+tm);PC9.job={label,t0:performance.now(),dur:Math.max(900,3200-perf9(ws9())*230),done:()=>{done();save()}};pcRender9()}
+const jobUI9=()=>PC9.job?`<div class="jb9"><span>${esc(PC9.job.label)}…</span><div class="pc9bar"><i id="pj9" style="width:0"></i></div></div>`:'';
+const dev9=f=>S.inv.filter(f);
+function body9(w){const p=ws9();try{switch(w.app){
+ case 'my':{const pf=perf9(p);return `<div class="pd9"><img alt="" src="${photo(p,0,260)}" class="im9"><b>${esc(p.m)}</b><table class="kv9"><tr><td>Процессор</td><td>${esc(part9(p,'cpu'))}</td></tr><tr><td>Видеокарта</td><td>${esc(part9(p,'gpu'))}</td></tr><tr><td>Память</td><td>${esc(part9(p,'ram'))}</td></tr><tr><td>Накопитель</td><td>${esc(part9(p,'ssd'))}</td></tr><tr><td>Состояние</td><td>${cond(p)}%</td></tr></table><div class="sub">Производительность ${pf} из 10</div><div class="pc9bar"><i style="width:${pf*10}%"></i></div><div class="sub" style="margin-top:8px">${gpuOK9(p)?'Видеокарта тянет ПК-шлемы':'Для ПК-шлемов (Index, Vive, Reverb) нужна видеокарта помощнее'}</div></div>`}
+ case 'flash':{const L=dev9(y=>['phone','tablet'].includes(y.cat)&&(y.def||[]).some(d=>d.kn&&['pwd','brk','vir'].includes(d.k)));return `<div class="pd9"><div class="hd9">Подключи телефон кабелем и выбери, что сделать</div>${jobUI9()}${L.length?L.map(y=>{const D=y.def.filter(d=>d.kn).map(d=>d.k);return `<div class="dv9"><img alt="" src="${photo(y,0,120)}"><div><b>${esc(y.m)}</b><small>${D.includes('brk')?'Висит на логотипе':D.includes('pwd')?'Заблокирован паролем':'Вирусы и реклама'}</small></div>${D.includes('vir')&&!D.includes('brk')&&!D.includes('pwd')?`<button data-pc="vir" data-id="${y.id}">Сбросить</button>`:`<button data-pc="rf" data-id="${y.id}">Прошить</button>`}</div>`}).join(''):'<div class="em9">Нет телефонов, которым нужна прошивка. Сюда попадают заблокированные паролем, висящие на логотипе и с вирусами.</div>'}</div>`}
+ case 'usb':{const U=usbList();return `<div class="pd9"><div class="hd9">Вставь флешку и выбери систему</div>${U.length?U.map(u=>`<div class="dv9"><span style="font-size:28px">💾</span><div><b>Флешка 32 ГБ</b><small>${u.os?'Записан '+OSN[u.os]:'Пустая'}</small></div><div class="os9">${Object.keys(OSN).map(o=>`<button data-pc="usbw" data-id="${u.id}|${o}" class="${u.os===o?'on':''}">${OSN[o].split(' ')[0]}</button>`).join('')}</div></div>`).join(''):'<div class="em9">Флешек нет.</div>'}<button class="bt9" data-pc="usbbuy">Купить флешку · ${fm(USBP)}</button></div>`}
+ case 'vr':{const L=dev9(y=>y.cat==='vr');return `<div class="pd9"><div class="hd9">Подключи шлем и выбери действие</div>${jobUI9()}${L.length?L.map(y=>{const D=(y.def||[]).filter(d=>d.kn).map(d=>d.k),pcv=PCVR9(y),ok=gpuOK9(p);return `<div class="dv9 col"><div class="row9"><img alt="" src="${photo(y,0,120)}"><div><b>${esc(y.m)}</b><small>${y.diag9?D.length?D.map(k=>DK.vr[k].n).join(', '):'Всё работает':'Не проверен'}${pcv?' · нужен ПК':''}</small></div></div><div class="os9">
+  ${!y.diag9?`<button data-pc="vrd" data-id="${y.id}">${pcv&&!ok?'Тест (нужна видеокарта мощнее)':'Проверить'}</button>`:''}${D.includes('vacc')?`<button data-pc="vra" data-id="${y.id}">Отвязать аккаунт</button>`:''}${D.includes('vfw')?`<button data-pc="vrf" data-id="${y.id}">Перепрошить</button>`:''}${D.includes('trk')?`<button data-pc="vrt" data-id="${y.id}">Калибровка трекинга</button>`:''}${D.includes('drift')?`<button data-pc="vrc" data-id="${y.id}">Калибровка стиков</button>`:''}</div></div>`}).join(''):'<div class="em9">VR-шлемов на складе нет. Ищи на Барахолке в разделе «VR-шлемы».</div>'}</div>`}
+ case 'diag':{const L=dev9(y=>['phone','tablet','laptop','console','vr'].includes(y.cat)&&!(y.diag||y.diag9));return `<div class="pd9"><div class="hd9">Полная проверка через компьютер: покажет все скрытые поломки</div>${jobUI9()}${L.length?L.slice(0,20).map(y=>`<div class="dv9"><img alt="" src="${photo(y,0,120)}"><div><b>${esc(y.m)}</b><small>Не проверен</small></div><button data-pc="dg" data-id="${y.id}">Проверить</button></div>`).join(''):'<div class="em9">Вся техника на складе уже проверена.</div>'}</div>`}
+ case 'web':{const q=(PC9.q||'').trim().toLowerCase(),R0=[];if(q.length>1)for(const c of Object.keys(M))for(const m of M[c]||[])if(m.n&&m.n.toLowerCase().includes(q)&&R0.length<14)R0.push([c,m]);
+  return `<div class="pd9"><div class="url9">🔒 ceny-tehniki.ru</div><input class="in9" data-in="q" placeholder="Модель, например iPhone 13" value="${esc(PC9.q||'')}"><div id="wr9">${webRes9(R0,q)}</div></div>`}
+ case 'note':return `<textarea class="nt9" data-in="note" placeholder="Пиши заметки: кому что продал, кто должен…">${esc(S.note9||'')}</textarea>`;
+ case 'mine':return mine9();
+ case 'task':return task9();
+ case 'bin':return '<div class="em9" style="margin-top:40px">Корзина пуста</div>';
+ }}catch(e){console.error(e);return '<div class="em9">Программа не отвечает</div>'}return ''}
+function webRes9(R0,q){return q.length>1?(R0.length?R0.map(([c,m])=>`<div class="wr9"><b>${esc(m.n)}</b><small>${esc((CATS[c]||{}).n||c)} · в хорошем состоянии около</small><span>${fm(rp(m.b*S.mkt*((S.cm||{})[c]||1)*condF(90)))}</span></div>`).join(''):'<div class="em9">Ничего не нашлось</div>'):'<div class="em9">Введи модель — покажу, сколько она стоит на рынке</div>'}
+function task9(){const p=ws9(),pf=perf9(p),busy=PC9&&PC9.job?1:0,cpu=Math.round(busy?70+Math.random()*25:4+Math.random()*12),gp=Math.round(busy?30+Math.random()*30:1+Math.random()*6),ram=Math.round(28+Math.random()*6+busy*20);
+ const row=(n,v,c)=>`<div class="tk9r"><span>${n}</span><div class="pc9bar"><i style="width:${v}%;background:${c}"></i></div><b>${v}%</b></div>`;
+ return `<div class="tk9 pd9">${row('Процессор',cpu,'#4ea1ff')}${row('Видеокарта',gp,'#a974ff')}${row('Память',ram,'#36d399')}<div class="sub" style="margin-top:10px">Температура процессора ${Math.round(38+cpu*.45)} °C</div><table class="kv9" style="margin-top:10px"><tr><td>Система</td><td>${Math.round(cpu*.3)}%</td></tr>${busy?`<tr><td>${esc(PC9.job.label)}</td><td>${Math.round(cpu*.6)}%</td></tr>`:''}<tr><td>Браузер</td><td>${Math.round(cpu*.1)}%</td></tr><tr><td>Антивирус</td><td>0%</td></tr></table></div>`}
+/* сапёр */
+function mineNew9(){const N=9,K=10,g=Array.from({length:N*N},()=>({m:0,o:0,f:0,n:0}));let k=0;while(k<K){const i=Math.floor(Math.random()*N*N);if(!g[i].m){g[i].m=1;k++}}
+ for(let i=0;i<N*N;i++){const x=i%N,y=Math.floor(i/N);let n=0;for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&g[Y*N+X].m)n++}g[i].n=n}PC9.ms={g,N,K,st:0,fl:0,t0:0}}
+function mine9(){if(!PC9.ms)mineNew9();const M9=PC9.ms,col=['','#4ea1ff','#36d399','#ff6b6b','#a974ff','#ffb020','#2dd4bf','#fff','#999'];
+ return `<div class="ms9h"><button data-pc="mnew">${M9.st===2?'😵':M9.st===3?'😎':'🙂'}</button><span>💣 ${M9.K-M9.g.filter(c=>c.f).length}</span><button data-pc="mflag" class="${M9.fl?'on':''}">🚩 Флажок</button></div>
+ <div class="ms9" style="grid-template-columns:repeat(${M9.N},1fr)">${M9.g.map((c,i)=>`<button data-pc="mc" data-id="${i}" class="${c.o?'o':''} ${c.o&&c.m?'b':''}" style="color:${col[c.n]}">${c.o?(c.m?'💣':c.n||''):c.f?'🚩':''}</button>`).join('')}</div>
+ ${M9.st===3?'<div class="em9">Победа! Мин не осталось</div>':M9.st===2?'<div class="em9">Бум. Нажми на смайлик, чтобы начать заново</div>':''}${S.ms9b?`<div class="sub" style="text-align:center">Лучшее время: ${S.ms9b} с</div>`:''}`}
+function mineOpen9(i){const M9=PC9.ms,N=M9.N,c=M9.g[i];if(M9.st>=2||c.o)return;if(M9.fl){c.f=!c.f;return}if(c.f)return;if(!M9.t0)M9.t0=performance.now();
+ if(c.m){M9.g.forEach(z=>{if(z.m)z.o=1});M9.st=2;hap('err');return}const st=[i];while(st.length){const j=st.pop(),z=M9.g[j];if(z.o)continue;z.o=1;z.f=0;if(!z.n){const x=j%N,y=Math.floor(j/N);for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&!M9.g[Y*N+X].o)st.push(Y*N+X)}}}
+ if(M9.g.every(z=>z.m||z.o)){M9.st=3;hap('ok');const t=Math.round((performance.now()-M9.t0)/1000);if(!S.ms9b||t<S.ms9b){S.ms9b=t;save()}}}
+/* действия */
+function pcClick9(e){const b=e.target.closest('[data-pc]');if(!b||!PC9)return;const a=b.dataset.pc,id=b.dataset.id;
+ if(PC9.start&&a!=='start'&&!b.closest('.st9')){PC9.start=0}
+ const it=id?S.inv.find(y=>y.id===id):null,w=id?win9(id):null;
+ switch(a){
+ case 'reboot':PC9.bsod=R()<.25;PC9.st='post';PC9.t0=performance.now();return pcRender9();
+ case 'off':return pcOff9();
+ case 'unws':pcOff9();return plusActions.b_unws9();
+ case 'start':PC9.start=!PC9.start;return pcRender9();
+ case 'open':return open9(b.dataset.a);
+ case 'close':PC9.wins=PC9.wins.filter(x=>x.id!==id);return pcRender9();
+ case 'min':if(w)w.min=1;return pcRender9();
+ case 'max':if(w){w.max=!w.max;w.z=++PC9.z}return pcRender9();
+ case 'focus':if(w){if(!w.min&&w.z===PC9.z)w.min=1;else{w.min=0;w.z=++PC9.z}}return pcRender9();
+ case 'rf':pcHide9();return plusActions.rfgo(id);
+ case 'vir':if(it)job9('Сброс до заводских: '+it.m,35,()=>{it.def=it.def.filter(d=>d.k!=='vir');toast(`${it.m}: вирусы удалены, система чистая`,'pc9');hap('ok')});return;
+ case 'usbw':return plusActions.usbw(id),pcRender9();
+ case 'usbbuy':plusActions.usbbuy();return pcRender9();
+ case 'dg':if(it)job9('Диагностика: '+it.m,15,()=>{(it.def||[]).forEach(d=>d.kn=1);it.diag=1;it.diag9=1;const n=(it.def||[]).length;toast(n?`${it.m}: найдено поломок — ${n}`:`${it.m}: всё исправно`,'pc9');hap(n?'err':'ok')});return;
+ case 'vrd':if(!it)return;if(PCVR9(it)&&!gpuOK9(ws9()))return toast('Видеокарта не тянет ПК-шлем: нужна мощнее, примерно от RTX 3060','pc9'),hap('err');job9('Проверка шлема: '+it.m,20,()=>{(it.def||[]).forEach(d=>d.kn=1);it.diag9=1;it.diag=1;const n=(it.def||[]).length;toast(n?`${it.m}: найдено ${n}`:`${it.m}: шлем исправен`,'pc9')});return;
+ case 'vra':if(it)job9('Отвязка аккаунта: '+it.m,40,()=>{it.vt9=(it.vt9||0)+1;if(R()<.62+perf9(ws9())*.03||it.vt9>=3){it.def=it.def.filter(d=>d.k!=='vacc');toast(`${it.m}: аккаунт отвязан, шлем как новый`,'pc9');hap('ok')}else{toast('Сервер отклонил запрос. Попробуй ещё раз','pc9');hap('err')}});return;
+ case 'vrf':if(it)job9('Прошивка шлема: '+it.m,30,()=>{it.def=it.def.filter(d=>d.k!=='vfw');toast(`${it.m}: прошивка установлена, шлем включается`,'pc9');hap('ok')});return;
+ case 'vrt':if(it)job9('Калибровка трекинга: '+it.m,20,()=>{if(R()<.75){it.def=it.def.filter(d=>d.k!=='trk');toast(`${it.m}: трекинг работает`,'pc9');hap('ok')}else{toast('Не помогло: похоже, камера трекинга неисправна. Это в сервис','pc9');hap('err')}});return;
+ case 'vrc':if(it)job9('Калибровка стиков: '+it.m,15,()=>{if(R()<.55){it.def=it.def.filter(d=>d.k!=='drift');toast(`${it.m}: стики больше не дрейфуют`,'pc9');hap('ok')}else{toast('Калибровка не помогла: нужна замена стика в сервисе','pc9');hap('err')}});return;
+ case 'mnew':mineNew9();return pcRender9();
+ case 'mflag':PC9.ms.fl=!PC9.ms.fl;return pcRender9();
+ case 'mc':mineOpen9(+id);return pcRender9();
+ }}
+function pcHide9(){const el=document.getElementById('pc9');if(el)el.classList.add('hid9');const f=()=>{if(!sheetFn){if(el)el.classList.remove('hid9');pcRender9();clearInterval(t)}};const t=setInterval(f,400)}
+let NT9=0;function pcInput9(e){const t=e.target.dataset.in;if(t==='note'){S.note9=e.target.value.slice(0,4000);clearTimeout(NT9);NT9=setTimeout(save,800)}if(t==='q'){PC9.q=e.target.value;const q=PC9.q.trim().toLowerCase(),R0=[];if(q.length>1)for(const c of Object.keys(M))for(const m of M[c]||[])if(m.n&&m.n.toLowerCase().includes(q)&&R0.length<14)R0.push([c,m]);const r=document.getElementById('wr9');if(r)r.innerHTML=webRes9(R0,q)}}
+let DG9=null;function pcDown9(e){const t=e.target.closest('[data-drag]');if(!t||e.target.closest('button'))return;const w=win9(t.dataset.drag);if(!w)return;w.z=++PC9.z;const el=t.parentElement;el.style.zIndex=w.z;if(w.max)return;DG9={w,el,sx:e.clientX,sy:e.clientY,x:w.x,y:w.y};t.setPointerCapture&&t.setPointerCapture(e.pointerId)}
+addEventListener('pointermove',e=>{if(!DG9)return;const r=document.getElementById('pc9').getBoundingClientRect();DG9.w.x=Math.max(-DG9.w.w+80,Math.min(r.width-60,DG9.x+e.clientX-DG9.sx));DG9.w.y=Math.max(0,Math.min(r.height-90,DG9.y+e.clientY-DG9.sy));DG9.el.style.left=DG9.w.x+'px';DG9.el.style.top=DG9.w.y+'px'});
+addEventListener('pointerup',()=>{DG9=null});
+{const st=document.createElement('style');st.textContent=`
+.pc9e{text-align:center;padding:26px 16px 14px}.pc9e b{display:block;font-size:20px;margin:8px 0 6px}.pc9e p{color:var(--sub,#8e8e93);font-size:14.5px;line-height:1.45;margin:0}
+.pc9c{text-align:center;padding:6px 0 14px}.pc9c img{width:220px;height:165px;object-fit:contain}.pc9c b{display:block;font-size:19px;margin:4px 0 10px}.pc9c small{display:block;color:var(--sub,#8e8e93);margin-top:7px;font-size:13.5px}
+.pc9bar{height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}.pc9bar i{display:block;height:100%;background:linear-gradient(90deg,#4ea1ff,#a974ff);border-radius:4px}
+.pc9l{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.pc9l div{padding:11px;border-radius:14px;background:rgba(127,127,127,.12);font-size:13.5px}
+#pc9{position:fixed;inset:0;max-width:560px;margin:0 auto;z-index:90;display:none;font-family:"Segoe UI",Inter,system-ui,Arial;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}#pc9.on{display:block}#pc9.hid9{display:none}body.nb #pc9{bottom:calc(50px + env(safe-area-inset-bottom))}
+.post9{position:absolute;inset:0;background:#000;color:#cfcfcf;font:13px/1.8 Consolas,monospace;padding:calc(24px + env(safe-area-inset-top)) 18px}
+.boot9{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:60px}.lg9{font-size:64px;color:#4ea1ff;line-height:1}.sp9{width:34px;height:34px;border-radius:50%;border:3px solid #fff3;border-top-color:#fff;animation:sp9 .8s linear infinite}@keyframes sp9{to{transform:rotate(360deg)}}
+.bsod9{position:absolute;inset:0;background:#1d5fbf;padding:calc(50px + env(safe-area-inset-top)) 26px;display:flex;flex-direction:column;gap:14px}.bsod9 p{font-size:18px;line-height:1.45;margin:0}.bsod9 small{opacity:.8}.bsod9 .btn{margin-top:6px}
+.desk9{position:absolute;inset:0;background:radial-gradient(120% 70% at 20% 10%,#4f7fd9 0,#24408f 38%,#0d1a44 70%,#070b1f 100%)}.desk9:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 80% 70%,#9b5de555,transparent 70%),radial-gradient(40% 30% at 15% 80%,#00bbf933,transparent 70%)}
+.ic9{position:absolute;left:6px;top:calc(8px + env(safe-area-inset-top));bottom:54px;display:grid;grid-template-columns:repeat(4,76px);grid-auto-rows:84px;gap:2px;align-content:start}.ic9 button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px;padding:6px 2px;font:inherit}.ic9 button:active{background:#ffffff26}.ic9 span{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px #0008)}.ic9 small{font-size:11.5px;text-align:center;line-height:1.2;text-shadow:0 1px 3px #000}
+.win9{position:absolute;display:flex;flex-direction:column;background:#202124;border-radius:10px;box-shadow:0 12px 40px #000a,0 0 0 1px #ffffff1a;overflow:hidden;color:#eee}.win9.mx{left:0!important;top:0!important;right:0;bottom:48px;width:auto!important;height:auto!important;border-radius:0;padding-top:env(safe-area-inset-top)}
+.tb9{display:flex;align-items:center;height:40px;background:#2b2c30;flex:none;touch-action:none}.win9.top .tb9{background:#323338}.tb9 span{flex:1;padding-left:12px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb9 button{width:44px;height:40px;border:0;background:none;color:#ddd;font-size:15px}.tb9 button.x:active{background:#c42b1c}
+.wb9{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}.pd9{padding:14px}.hd9{font-size:13px;color:#aaa;margin-bottom:10px}.em9{color:#999;font-size:13.5px;text-align:center;padding:16px 8px;line-height:1.45}
+.dv9{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#2a2b2f;margin-bottom:8px}.dv9.col{flex-direction:column;align-items:stretch}.row9{display:flex;align-items:center;gap:10px}.dv9 img{width:54px;height:42px;object-fit:contain;flex:none}.dv9>div,.row9>div{flex:1;min-width:0}.dv9 b{display:block;font-size:14px}.dv9 small{display:block;color:#aaa;font-size:12px;margin-top:2px}
+.dv9 button,.bt9,.os9 button{border:0;border-radius:6px;background:#3a8cff;color:#fff;font:600 13px inherit;padding:8px 11px;font-family:inherit}.os9{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.os9 button{background:#3b3c42}.os9 button.on{background:#3a8cff}.bt9{width:100%;margin-top:6px;padding:11px}
+.jb9{background:#1b2a44;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px}.jb9 .pc9bar{margin-top:7px}
+.im9{display:block;width:180px;height:135px;object-fit:contain;margin:0 auto 6px}.pd9>b{display:block;text-align:center;font-size:16px;margin-bottom:10px}.kv9{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}.kv9 td{padding:6px 4px;border-bottom:1px solid #ffffff12}.kv9 td:first-child{color:#999;width:40%}
+.url9{background:#2a2b2f;border-radius:16px;padding:7px 12px;font-size:12.5px;color:#aaa;margin-bottom:10px}.in9{width:100%;box-sizing:border-box;border:1px solid #444;background:#151518;color:#fff;border-radius:8px;padding:10px;font:15px inherit;font-family:inherit;margin-bottom:10px}.wr9{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 2px;border-bottom:1px solid #ffffff10}.wr9 b{font-size:14px;color:#8ab4f8}.wr9 small{grid-row:2;color:#999;font-size:12px}.wr9 span{grid-row:1/3;grid-column:2;align-self:center;font-weight:700}
+.nt9{width:100%;height:100%;box-sizing:border-box;border:0;background:#1b1b1e;color:#eee;font:15px/1.5 Consolas,monospace;padding:12px;resize:none;outline:none}
+.ms9h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}.ms9h button{border:0;border-radius:6px;background:#3b3c42;color:#fff;font:inherit;padding:6px 10px;font-size:15px}.ms9h button.on{background:#c42b1c}.ms9{display:grid;gap:2px;padding:0 12px 10px;max-width:420px;margin:0 auto}.ms9 button{aspect-ratio:1;border:0;border-radius:3px;background:#4a4c55;font:800 16px inherit;font-family:inherit;padding:0;box-shadow:inset 0 -2px #0005}.ms9 button.o{background:#2a2b2f;box-shadow:none}.ms9 button.b{background:#7a2020}
+.tk9r{display:grid;grid-template-columns:90px 1fr 42px;align-items:center;gap:8px;margin:9px 0;font-size:13px}.tk9r b{text-align:right}
+.st9{position:absolute;left:8px;right:8px;bottom:56px;background:#202124f2;border-radius:12px;padding:14px;box-shadow:0 10px 40px #000a;backdrop-filter:blur(20px);z-index:999}.st9>b{display:block;font-size:13px;color:#aaa;margin-bottom:10px}.sg9{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sg9 button{background:none;border:0;color:#eee;font:11.5px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:8px}.sg9 span{font-size:26px}.sb9{display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid #ffffff14;padding-top:10px}.sb9 button{border:0;background:#33343a;color:#fff;border-radius:8px;padding:9px 12px;font:13px inherit;font-family:inherit}
+.bar9{position:absolute;left:0;right:0;bottom:0;height:48px;overflow-x:auto;scrollbar-width:none;background:#1c1d22e8;backdrop-filter:blur(20px);display:flex;align-items:center;gap:4px;padding:0 6px;z-index:1000;box-shadow:0 -1px #ffffff14}.bar9>button{height:40px;min-width:40px;border:0;border-radius:6px;background:none;color:#fff;font-size:20px;position:relative}.bar9>button.on{background:#ffffff1f}.bar9>button.on:after{content:"";position:absolute;left:30%;right:30%;bottom:2px;height:3px;border-radius:2px;background:#4ea1ff}.bar9>button.mn{opacity:.6}
+.bar9 .sb9b{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:40px;padding:11px}.bar9 .sb9b i{background:#fff;border-radius:50%;aspect-ratio:1}.bar9::-webkit-scrollbar{display:none}.tr9{margin-left:auto;flex:none;font-size:12.5px;padding-right:6px;white-space:nowrap}`;document.head.appendChild(st)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
