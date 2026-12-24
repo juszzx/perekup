@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.106-beta';
+const BUILD='5.9.107-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13934,11 +13934,141 @@ const _oa105=openApp;openApp=function(k,el){if(k==='bank')V105.t='main';return _
 (function(){let dr=null;const BX=9,BY=-10,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
  const set=(c,rx,ry)=>{c.style.transform=`perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(-2deg)`;c.style.setProperty('--gx',(50+ry*1.6).toFixed(0)+'%');c.style.setProperty('--gy',(50-rx*1.6).toFixed(0)+'%')};
  document.addEventListener('pointerdown',e=>{const c=e.target&&e.target.closest&&e.target.closest('.bk5c');if(!c)return;dr={c,x:e.clientX,y:e.clientY,id:e.pointerId};c.style.transition='none';c.style.setProperty('--go','1');try{c.setPointerCapture(e.pointerId)}catch(_){}},true);
- document.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;set(dr.c,cl(BX-dy*.22,-24,30),cl(BY+dx*.22,-34,34));try{LS127=Date.now()+200}catch(_){}},true);
+ document.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;set(dr.c,cl(BX-dy*.22,-24,30),cl(BY+dx*.22,-34,34));try{LS127=performance.now()+200}catch(_){}},true);
  const up=e=>{if(!dr||(e&&e.pointerId!==dr.id))return;const c=dr.c;dr=null;c.style.transition='transform .7s cubic-bezier(.2,1.5,.4,1)';c.style.transform='';c.style.setProperty('--go','0')};
  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)})();
 window.__bk105={cat105,an105,sum105};
 })()}catch(e){console.error('v105',e)}
+
+/* ---------- 5.9.107: Авторынок — подборки и карточки с описанием на фото; навигатор по дороге на встречу ---------- */
+try{(function(){
+/* === Авторынок: подборки === */
+let COL107=null;
+const COLS107=[['cheap','До 150 000 ₽','Самые дешёвые',v=>v.price<=150000,'#ff6a3d','#ff9a3d'],
+ ['first','Первая машина','Надёжные и простые',v=>v.year>=2008&&v.km<=200000&&!v.faults.some(f=>f.known)&&v.price<=700000,'#2b6cff','#5aa0ff'],
+ ['urgent','Срочно продают','Продавец торопится',v=>!!v.urgent,'#d63384','#ff6aa9'],
+ ['repair','Под ремонт','Есть известные поломки',v=>v.faults.some(f=>f.known),'#2c3e50','#4b6584']];
+const colOk107=v=>{if(!COL107)return true;const c=COLS107.find(z=>z[0]===COL107);return !c||c[3](v)};
+const kpp107=v=>v.spec?(v.spec.kpp==='МКПП'?'Механика':v.spec.kpp==='АКПП'?'Автомат':v.spec.kpp):'';
+const _c107=card55;
+card55=function(v,own){
+ if(!own&&!colOk107(v))return '';
+ const h=_c107.apply(this,arguments);
+ if(own||!h)return h;
+ try{const im=(h.match(/<img[^>]*>/)||[''])[0],z=vehicle54(v),known=v.faults.some(f=>f.known);
+  const ch=[v.km.toLocaleString('ru-RU')+' км',v.spec?v.spec.eng+' л · '+v.spec.hp+' л.с.':'',kpp107(v),'📍 '+(v.dist||'Москва')].filter(Boolean);
+  return `<button class="lot55 ac107" data-plus="b_carView54" data-key="${v.id}"><div class="ph107">${im}<div class="tg107">${v.urgent?'<i class="r">Срочно</i>':''}${known?'<i class="o">Требует ремонта</i>':''}${v.discount>6?'<i class="g">Торг</i>':''}<i class="t">${v.hrs||1} ч назад</i></div>
+  <div class="gr107"><b>${fm(v.price)}</b><p>${esc(z.n)}, ${v.year}</p><div class="ch107">${ch.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></div></button>`}catch(e){return h}};
+function cols107(){let g;try{g=garage54()}catch(e){return ''}
+ return `<div class="cl107">${COLS107.map(([k,t,s,f,a,b])=>{const L=g.lots.filter(f),v=L[0];let im='';try{if(v)im=`<img alt="" src="${carPhoto55(v,0,480,320)}">`}catch(e){}
+  return `<button data-plus="b_col107" data-key="${k}" class="${COL107===k?'on':''}" style="background:linear-gradient(150deg,${a},${b})"><b>${t}</b><small>${s} · ${L.length}</small>${im}${COL107===k?'<i>✕</i>':''}</button>`}).join('')}</div>`}
+plusActions.b_col107=k=>{COL107=COL107===k?null:k;try{shown72=40}catch(e){}hap();render();try{const a=document.querySelector('#aw .av');const c=a&&a.querySelector('.cnt55');if(a&&c&&COL107)a.scrollTop=Math.max(0,c.offsetTop-120)}catch(e){}};
+const _m107=market54;
+market54=function(){let h=_m107.apply(this,arguments);
+ try{if(openMarket54()&&carTab54==='lots'&&!carPick54){const i=h.indexOf('<div class="cnt55">');if(i>=0){h=h.slice(0,i)+'<div class="h107">Подборки</div>'+cols107()+h.slice(i);
+   if(COL107){const c=COLS107.find(z=>z[0]===COL107);if(c)h=h.replace(/<div class="cnt55">([^<]*)/,(m0,t)=>`<div class="cnt55">${t} · <button class="rs107" data-plus="b_col107" data-key="${c[0]}">${esc(c[1])} ✕</button>`)}}}}catch(e){}
+ return h};
+/* === Навигатор === */
+let NV107=null;
+const mode107={walk:'пешком',bus:'на автобусе',taxi:'на такси',car:'на своей машине'};
+function navBuild107(info){
+ const tr=$('trip');if(!tr||!tr.classList.contains('on'))return;
+ const old=tr.querySelector('.nv107');if(old)old.remove();
+ const W=tr.offsetWidth||390,H=tr.offsetHeight||800,top=150,bot=260;
+ let svg=null,me=null,tg=null;
+ try{const t=document.createElement('template');t.innerHTML=vMap();svg=t.content.querySelector('svg');
+  if(svg){const mm=svg.querySelector('.mme');if(mm)me=[+mm.getAttribute('data-x'),+mm.getAttribute('data-y')];
+   if(info.x){const p=svg.querySelector('.mp[data-l="'+info.x.id+'"]');if(p)tg=[+p.getAttribute('data-x'),+p.getAttribute('data-y')]}
+   svg.removeAttribute('id');svg.querySelectorAll('.mp,.mme,.walk').forEach(e=>e.remove())}}catch(e){svg=null}
+ if(!me||isNaN(me[0]))me=[0,0];
+ const km=+((info.x?info.x.km:info.m.km))||3;
+ if(!tg||isNaN(tg[0])||Math.hypot(tg[0]-me[0],tg[1]-me[1])<.3){const a=(hs(String((info.x||info.m).id))%628)/100,d=cl(km/1.3,1.4,12);tg=[me[0]+Math.cos(a)*d,me[1]+Math.sin(a)*d]}
+ const dx=tg[0]-me[0],dy=tg[1]-me[1],my=me[1]+dy*.5;
+ const P=Math.abs(dx)<.4||Math.abs(dy)<.4?[me,[me[0]+dx*.5,me[1]+dy*.5+(Math.abs(dx)<.4?0:.6)],tg]:[me,[me[0],my],[tg[0],my],tg];
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),bw=Math.max(Math.max(...xs)-Math.min(...xs),.8),bh=Math.max(Math.max(...ys)-Math.min(...ys),.8);
+ const s=Math.min((W-90)/bw,(H-top-bot-40)/bh,150),cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+ const vb=[cx-W/2/s,cy-(top+(H-top-bot)/2)/s,W/s,H/s];
+ let d='M'+P[0].join(' ');
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],c=P[i+1];if(!c){d+=' L'+b.join(' ');break}
+  const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),r=Math.min(l1/2.2,l2/2.2,.7);
+  const p1=[b[0]-(b[0]-a[0])/l1*r,b[1]-(b[1]-a[1])/l1*r],p2=[b[0]+(c[0]-b[0])/l2*r,b[1]+(c[1]-b[1])/l2*r];
+  d+=` L${p1[0].toFixed(3)} ${p1[1].toFixed(3)} Q${b[0]} ${b[1]} ${p2[0].toFixed(3)} ${p2[1].toFixed(3)}`}
+ const u=1/s;
+ const ns='http://www.w3.org/2000/svg';
+ if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('class','msk');svg.innerHTML=`<rect x="-200" y="-200" width="400" height="400" class="land"/>`}
+ svg.setAttribute('viewBox',vb.map(v=>v.toFixed(3)).join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.classList.add('zl');
+ const lb=svg.querySelector('.lbls');if(lb){lb.style.fontSize=(11/s)+'px';if(s<28)lb.style.opacity='.45'}
+ const g=document.createElementNS(ns,'g');
+ g.innerHTML=`<path d="${d}" fill="none" stroke="#0b4fae" stroke-width="${14*u}" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path class="rt107" d="${d}" fill="none" stroke="#2f8cff" stroke-width="${9*u}" stroke-linecap="round" stroke-linejoin="round"/><path class="dn107" d="${d}" fill="none" stroke="#9aa6b8" stroke-width="${9*u}" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(${tg[0]} ${tg[1]})"><circle r="${16*u}" fill="#ff4053" opacity=".25"/><circle r="${9*u}" fill="#ff4053" stroke="#fff" stroke-width="${3.5*u}"/></g>
+ <g class="cr107"><circle r="${20*u}" fill="#2f8cff" opacity=".22"/><circle r="${10*u}" fill="#2f8cff" stroke="#fff" stroke-width="${3.5*u}"/><path d="M0 ${-5.5*u}L${4.2*u} ${4*u}L0 ${2*u}L${-4.2*u} ${4*u}Z" fill="#fff"/></g>`;
+ svg.appendChild(g);
+ const x=info.x,m=info.m;let it=null,who='',price=0,where='';
+ if(x){it=x.it;who=x.seller;price=x.deal||x.ask;where=x.area||''}else{const sl=(S.sale||[]).find(y=>y.it.id===m.sid);it=sl&&sl.it;who=m.who;price=m.price;where=m.place?'м. '+m.place:''}
+ let ph='';try{if(it)ph=`<img alt="" src="${photo(it,0,160)}">`}catch(e){}
+ const w=document.createElement('div');w.className='nv107';
+ w.innerHTML=`<div class="mp107"></div>
+ <div class="bn107"><i>↑</i><div><b>—</b><small></small></div></div>
+ <div class="sh107"><div class="e107"><b>${info.o.t} мин</b><span>${String(km).replace('.',',')} км · ${mode107[info.o.m]||'в пути'}</span></div>
+ <div class="pg107"><i></i></div>
+ <div class="wh107">${ph}<div><b>${esc(who||'')}${price?' · '+fm(price):''}</b><small>${it?esc(it.m):''}${where?' · '+esc(where):''}</small></div></div></div>`;
+ w.querySelector('.mp107').appendChild(svg);
+ tr.appendChild(w);tr.classList.add('nv107on');
+ const rt=svg.querySelector('.dn107'),car=svg.querySelector('.cr107'),L=rt.getTotalLength(),bn=w.querySelector('.bn107'),eta=w.querySelector('.e107 b'),pg=w.querySelector('.pg107 i');
+ rt.style.strokeDasharray=L+' '+L;rt.style.strokeDashoffset=String(L);
+ const seg=[];let acc=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push([acc,acc+l]);acc+=l}
+ const turn=i=>{const a=P[i],b=P[i+1],c=P[i+2];if(!c)return 0;return Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))};
+ const streets=['ул. Профсоюзная','Ленинский пр-т','ул. Вавилова','ул. Гарибальди','Нахимовский пр-т','ул. Обручева','Севастопольский пр-т','ул. Дмитрия Ульянова'];
+ const st=i=>streets[(hs(String((x||m).id))+i)%streets.length];
+ const kmU=acc>0?km/acc:1.3,t0=performance.now(),dur=info.dur;
+ const frame=()=>{if(!w.isConnected||!tr.classList.contains('on')){stop107();return}
+  const f=Math.min(1,(performance.now()-t0)/dur),l=L*f,pt=rt.getPointAtLength(l),pt2=rt.getPointAtLength(Math.min(L,l+L*.01+.001));
+  rt.style.strokeDashoffset=String(L-l);
+  const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+90;
+  car.setAttribute('transform',`translate(${pt.x.toFixed(3)} ${pt.y.toFixed(3)}) rotate(${f<1?ang.toFixed(1):0})`);
+  const done=l/L*acc;let si=seg.findIndex(z=>done<z[1]);if(si<0)si=seg.length-1;
+  const left=Math.max(0,(seg[si][1]-done)*kmU*1000),last=si>=seg.length-1,tn=turn(si);
+  const dist=left>=1000?(left/1000).toFixed(1).replace('.',',')+' км':Math.max(10,Math.round(left/10)*10)+' м';
+  if(f>=1){bn.querySelector('i').textContent='✓';bn.querySelector('b').textContent='Вы на месте';bn.querySelector('small').textContent=where||'';}
+  else{bn.querySelector('i').textContent=last?'↑':tn>0?'↱':'↰';bn.querySelector('b').textContent=dist;bn.querySelector('small').textContent=last?'прямо до места'+(where?' · '+where:''):(tn>0?'поверните направо':'поверните налево')+' · '+st(si)}
+  eta.textContent=Math.max(0,Math.ceil(info.o.t*(1-f)))+' мин';pg.style.width=(f*100).toFixed(1)+'%';
+  if(f<1)NV107=requestAnimationFrame(frame)};
+ NV107=requestAnimationFrame(frame)}
+function stop107(){try{cancelAnimationFrame(NV107)}catch(e){}NV107=null;const tr=$('trip');if(tr){tr.classList.remove('nv107on');const w=tr.querySelector('.nv107');if(w)w.remove()}}
+try{new MutationObserver(()=>{const tr=$('trip');if(tr&&!tr.classList.contains('on')&&tr.classList.contains('nv107on'))stop107()}).observe($('trip'),{attributes:true,attributeFilter:['class']})}catch(e){}
+const _tv107=travel;
+travel=function(x,o){const r=_tv107.apply(this,arguments);try{navBuild107({x,o,dur:cl(o.t*90,1600,7000)})}catch(e){console.error('nav107',e)}return r};
+const _mt107=meetTravel;
+meetTravel=function(id,mode){const m=(S.meet||[]).find(z=>z.id===id);let o=null;try{o=m&&trips(m).find(t=>t.m===mode)}catch(e){}
+ const r=_mt107.apply(this,arguments);try{if(m&&o&&travelling)navBuild107({m,o,dur:cl(o.t*60,1600,6000)})}catch(e){console.error('nav107',e)}return r};
+const st=document.createElement('style');st.textContent=`
+.h107{font-size:20px;font-weight:800;margin:14px 2px 8px}
+.cl107{display:flex;gap:10px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 2px;scrollbar-width:none}.cl107::-webkit-scrollbar{display:none}
+.cl107 button{flex:0 0 140px;height:150px;border:0;border-radius:18px;position:relative;overflow:hidden;color:#fff;padding:11px;text-align:left;font:inherit;display:flex;flex-direction:column;align-items:flex-start}
+.cl107 b{font-size:16px;line-height:1.15;position:relative;z-index:2}.cl107 small{position:relative;z-index:2;opacity:.88;font-size:12px;margin-top:2px}
+.cl107 img{position:absolute;left:-10%;bottom:-6%;width:130%;height:60%;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%)}
+.cl107 button.on{box-shadow:inset 0 0 0 3px #fff}.cl107 i{position:absolute;right:8px;top:8px;z-index:3;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35);font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
+.rs107{border:0;background:rgba(10,132,255,.16);color:#0a84ff;border-radius:9px;padding:2px 8px;font:inherit;font-size:12.5px;font-weight:700}
+.grid55 .ac107{grid-column:1/-1}
+.ac107 .ph107{position:relative;border-radius:20px;overflow:hidden;background:#222}
+.ac107 .ph107 img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;display:block}
+.gr107{position:absolute;left:0;right:0;bottom:0;padding:60px 14px 13px;background:linear-gradient(transparent,rgba(0,0,0,.86));color:#fff}
+.gr107 b{display:block;font-size:28px;font-weight:900;letter-spacing:-.6px;line-height:1.05}.gr107 p{margin:3px 0 8px;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch107{display:flex;gap:6px;flex-wrap:wrap}.ch107 span{background:rgba(255,255,255,.18);border-radius:9px;padding:4px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tg107{position:absolute;left:10px;top:10px;display:flex;gap:6px}.tg107 i{font-style:normal;font-size:12px;font-weight:800;padding:4px 9px;border-radius:9px;color:#fff;background:#ff9f0a}.tg107 i.r{background:#ff3b30}.tg107 i.g{background:#30b75a}.tg107 i.t{background:rgba(0,0,0,.5);font-weight:600}
+.hr107{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.45);color:#fff;border-radius:9px;padding:4px 8px;font-size:11.5px;font-weight:600}
+.trip.nv107on{padding:0;display:block}.trip.nv107on>:not(.nv107){display:none!important}
+.nv107{position:absolute;inset:0;background:#0d0f14;overflow:hidden;text-align:left}
+.mp107{position:absolute;inset:0}.mp107 svg{width:100%;height:100%;display:block}
+.bn107{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 44px);background:#1e7f4f;color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bn107 i{font-style:normal;font-size:34px;font-weight:900;width:40px;text-align:center}.bn107 b{display:block;font-size:26px}.bn107 small{font-size:14px;opacity:.9}
+.sh107{position:absolute;left:0;right:0;bottom:0;background:#16171b;color:#fff;border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 22px)}
+.e107{display:flex;align-items:baseline;gap:10px}.e107 b{font-size:30px;color:#30d158}.e107 span{color:#9a9aa3;font-size:15px}
+.pg107{height:5px;border-radius:3px;background:#2a2b31;margin:10px 0 12px;overflow:hidden}.pg107 i{display:block;height:100%;width:0;background:#30d158;border-radius:3px}
+.wh107{display:flex;gap:10px;align-items:center;background:#222329;border-radius:16px;padding:10px;min-height:72px}.wh107 img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;flex:none}.wh107 div{min-width:0}.wh107 b{display:block;font-size:15.5px}.wh107 small{display:block;color:#9a9aa3;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+`;document.head.appendChild(st);
+window.__nv107={navBuild107,stop107,cols107};
+})()}catch(e){console.error('v107',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
