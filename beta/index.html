@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.99-beta';
+const BUILD='5.9.100-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13424,16 +13424,16 @@ function spec20(o){const n=o.n;
   else if(c==='cpu'){t=n.replace(/^Intel\s*/,'');s=(m.s||'')+' · '+(m.tdp||65)+' Вт';tl=[[m.s||'—','сокет'],[(m.tdp||65)+' Вт','TDP'],['OEM','поставка']];ch.push(['Сокет',m.s||'—'],['Тепловыделение (TDP)',(m.tdp||65)+' Вт'],['Тип поставки','OEM, без кулера'])}
   else if(c==='mb'){const ff=/M\b|M \(/.test(n)?'mATX':'ATX';t=n.split(' ')[0];s=(m.s||'')+' · '+(m.t||'');tl=[[m.s||'—','сокет'],[m.t||'DDR4','память'],[ff,'форм-фактор']];ch.push(['Сокет',m.s||'—'],['Тип памяти',m.t||'DDR4'],['Форм-фактор',ff],['Слоты M.2','2'])}
   else if(c==='ram'){const [tp,vol,,fr]=n.split(' ');t=vol+' ГБ';s=tp+' · '+fr+' МГц';tl=[[tp,'тип'],[fr+' МГц','частота'],['DIMM','форм-фактор']];ch.push(['Тип памяти',tp],['Объём',vol+' ГБ'],['Частота',fr+' МГц'],['Форм-фактор','DIMM'])}
-  else if(c==='ssd'){const vol=(n.match(/(\d+\s*[ГТ]Б)/)||['','—'])[1],tp=/NVMe/.test(n)?'NVMe':/HDD/.test(n)?'SATA HDD':'SATA',sp=/NVMe/.test(n)?3500:/HDD/.test(n)?180:550;t=vol;s=tp+(/HDD/.test(n)?' · 7200 об/мин':'');tl=[[tp.replace(' HDD',''),'интерфейс'],[nf20(sp)+' МБ/с','чтение'],[/HDD/.test(n)?'3,5″':'M.2 / 2,5″','формат']];ch.push(['Объём',vol],['Интерфейс',tp],['Скорость чтения','до '+nf20(sp)+' МБ/с'])}
+  else if(c==='ssd'){const vol=(n.match(/(\d+\s*[ГТ]Б)/)||['','—'])[1],tp=/NVMe/.test(n)?'NVMe':/HDD/.test(n)?'SATA HDD':'SATA',sp=/NVMe/.test(n)?3500:/HDD/.test(n)?180:550;t=vol;s=tp+(/HDD/.test(n)?' · 7200 об/мин':'');tl=[[tp.replace(' HDD',''),'интерфейс'],[String(sp),'МБ/с'],[/HDD/.test(n)?'3,5″':/NVMe/.test(n)?'M.2':'2,5″','формат']];ch.push(['Объём',vol],['Интерфейс',tp],['Скорость чтения','до '+nf20(sp)+' МБ/с'])}
   else if(c==='psu'){const cert=/Bronze|Gold|Platinum/.exec(n);t=(m.w||'')+' Вт';s=cert?'80 PLUS '+cert[0]:'без сертификата';tl=[[cert?cert[0]:'—','80 PLUS'],['ATX','стандарт'],['24+8 pin','разъёмы']];ch.push(['Мощность',(m.w||'')+' Вт'],['Сертификат',cert?'80 PLUS '+cert[0]:'нет'],['Стандарт','ATX'])}
-  else{t=/кулер/i.test(n)?'Кулер':/Водянка/.test(n)?'СЖО 240':'Корпус';s=/кулер|Водянка/i.test(n)?'Intel / AMD':'mATX · ATX';tl=/кулер/i.test(n)?[['4 трубки','теплосъём'],['LGA1700 / AM5','сокеты'],['PWM','4 pin']]:/Водянка/.test(n)?[['240 мм','радиатор'],['LGA1700 / AM5','сокеты'],['ARGB','подсветка']]:[['ATX','плата'],[/аквариум|DeepCool/.test(n)?'стекло':'сетка','панель'],['3 × 120','вентиляторы']];ch.push(['Тип',/кулер|Водянка/i.test(n)?'охлаждение процессора':'корпус Mid-Tower'])}
+  else{t=/кулер/i.test(n)?'Кулер':/Водянка/.test(n)?'СЖО 240':'Корпус';s=/кулер|Водянка/i.test(n)?'Intel / AMD':'mATX · ATX';tl=/кулер/i.test(n)?[['4','трубки'],['Intel/AMD','сокеты'],['PWM','4 pin']]:/Водянка/.test(n)?[['240','мм'],['Intel/AMD','сокеты'],['ARGB','подсветка']]:[['ATX','плата'],[/аквариум|DeepCool/.test(n)?'стекло':'сетка','панель'],['3 × 120','вентиляторы']];ch.push(['Тип',/кулер|Водянка/i.test(n)?'охлаждение процессора':'корпус Mid-Tower'])}
   ch.push(['Страна производства',/Intel|AMD|Samsung|WD|Seagate/.test(br)?'Малайзия':'Китай'],['Комплектация','товар, документация']);
   return {t,s,tl,ch,br}}
  const K=RPK[o.pk]||{},q=o.g==='c'?'Копия':K.used?'Б/у':'Оригинал',war=o.g==='c'?'14 дней':K.used?'7 дней':'90 дней';
  const t=K.u?(o.g==='c'?K.cn:K.on):rpName(o.pk,o.sc);
  return {t,s:K.u?K.n:'для '+o.src,tl:[[q,'качество'],[war,'гарантия']],br:br20(o),
   ch:[['Тип детали',K.n||t],['Совместимость',K.u?'универсальная':o.src],['Качество',o.g==='c'?'копия (аналог)':K.used?'оригинал, б/у с донора':'оригинал'],['Состояние',K.used?'б/у, проверена':'новая'],['Гарантия',war],['Страна производства','Китай'],['Комплектация',K.kit?'спирт, кисть, микрофибра':'деталь в антистатическом пакете']]}}
-function look20(o,id){const h=hh20(id+'v')%10,pc=o.t==='pc';const st=pc?(h<3?'st':h<8?'dk':'lt'):(h<5?'st':h<8?'dk':'lt');const P=st==='dk'?DARK20[hh20(id+'p')%DARK20.length]:LIGHT20[hh20(id+'p')%LIGHT20.length];return {st,P}}
+function look20(o,id){const h=hh20(id+'v')%10,pc=o.t==='pc';const st=h<6?'dk':'lt';const P=st==='dk'?DARK20[hh20(id+'p')%DARK20.length]:LIGHT20[hh20(id+'p')%LIGHT20.length];return {st,P}}
 function badges20(o,id,dsc){const b=[];if(dsc>=20)b.push('<span>Распродажа</span>');if(hh20(id+'b')%4===0)b.push('<span class="g">👍 Хорошая цена</span>');if(o.t==='rp'&&RPK[o.pk]&&RPK[o.pk].used)b.push('<span class="u">Б/у</span>');return b.length?`<div class="w2bdg">${b.join('')}</div>`:''}
 function photo20(o,id,opt){opt=opt||{};const sp=spec20(o),L=opt.st?{st:opt.st,P:opt.st==='dk'?DARK20[hh20(id+'p')%DARK20.length]:LIGHT20[hh20(id+'p')%LIGHT20.length]}:look20(o,id),ig=L.st!=='st',dsc=disc19(id);
  const t=String(sp.t||''),fs=t.length>13?14:t.length>10?16:t.length>7?19:23;
@@ -13500,7 +13500,7 @@ function revs20(o,id){const K=o.t==='rp'?RPK[o.pk]||{}:null,pool=o.t==='pc'?RV20
 function detail20(id){const o=findOffer(id);if(!o)return '';const sp=spec20(o),dsc=disc19(id),old=dsc?rp(o.price/(1-dsc/100)):0,[rt,nr]=rate19(id),br=br20(o),K=o.t==='rp'?RPK[o.pk]||{}:null,inC=cart19().some(x=>x.id===id);
  const sel=SEL20[o.t==='pc'?'pc':'rp'][hh20(id+'s')%6],srt=(4.6+(hh20(id+'sr')%4)/10).toFixed(1).replace('.',','),qn=3+hh20(id+'q')%57;
  const big=o.t==='pc'?cut65(it65(o.c,M[o.c][o.i]),520):o.img;const L=look20(o,id);
- const slides=[photo20(o,id,{big:1,st:'st',img:big}),photo20(o,id,{big:1,st:L.st==='lt'?'lt':'dk',img:big}),photo20(o,id,{big:1,st:L.st==='lt'?'dk':'lt',img:big})];
+ const slides=[photo20(o,id,{big:1,st:L.st,img:big}),photo20(o,id,{big:1,st:'st',img:big}),photo20(o,id,{big:1,st:L.st==='lt'?'dk':'lt',img:big})];
  const rtN=parseFloat(rt.replace(',','.')),p5=Math.round(58+(rtN-4.5)*70),p4=Math.round((100-p5)*.6),p3=Math.round((100-p5-p4)*.55),p2=Math.round((100-p5-p4-p3)*.5),p1=Math.max(0,100-p5-p4-p3-p2);
  const desc=K?(K.kit?'Хватает на 10 чисток. Без набора чистить самому нельзя — только в сервисе.':K.u?'Универсальная деталь, подходит к любым устройствам этого типа.':o.g==='c'?'Копия дешевле в 2–3 раза. Работает, но покупатель может заметить неоригинальную деталь — цена продажи будет чуть ниже. Иногда попадается брак.':K.used?'Снята с донора, проверена продавцом. Подходит только к этой модели.':'Оригинальная деталь. Подходит только к этой модели. Цена продажи устройства не пострадает.'):`${nm20(o)} — новый товар в заводской упаковке. Доставим на склад завтра утром, место на складе он занимает сразу после доставки.`;
  const chips=[dsc>=20?'<span>💎 Цена радует</span>':'',nr>5000?'<span>🔥 Хит продаж</span>':'',okBr20(br)?'<span>✔ Оригинальный бренд</span>':''].join('');
@@ -13546,8 +13546,8 @@ const CSS20=document.createElement('style');CSS20.textContent=`
 .w2t b{display:block;font-size:var(--fs);font-weight:900;letter-spacing:-.035em;text-transform:uppercase;line-height:.98}
 .w2t small{display:block;margin-top:4px;font-size:10px;font-weight:800;color:var(--ac);letter-spacing:.01em}
 .w2tl{position:absolute;left:7px;right:7px;bottom:7px;z-index:2;display:flex;gap:4px}
-.w2tl span{flex:1;min-width:0;border-radius:8px;padding:4px 2px 4px;text-align:center;font-size:7.5px;white-space:nowrap;overflow:hidden;line-height:1.15;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.72)}
-.w2tl b{display:block;font-size:10px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2tl span{flex:1 1 auto;min-width:0;border-radius:8px;padding:4px 2px 4px;text-align:center;font-size:7.5px;white-space:nowrap;overflow:hidden;line-height:1.15;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.72)}
+.w2tl b{display:block;font-size:9.5px;letter-spacing:-.02em;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w2i.vlt .w2tl span{background:#fff;border-color:rgba(0,0,0,.05);color:#808093;box-shadow:0 1px 4px rgba(20,20,60,.08)}.w2i.vlt .w2tl b{color:var(--ac)}
 .w2fv{position:absolute;right:4px;top:4px;z-index:3;width:36px;height:36px;border-radius:50%;background:none!important;color:#242424!important;display:flex;align-items:center;justify-content:center;padding:0}
 .w2i.vdk .w2fv{color:#fff!important}.w2fv.on,.w2i.vdk .w2fv.on{color:#f5164b!important;--hf:#f5164b}
