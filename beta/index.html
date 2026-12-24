@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.110-beta';
+const BUILD='5.9.111-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -14099,6 +14099,93 @@ try{FD103['Motorola Razr Fold']={a:.9,R:.05,cr:[.5],p:[.93,.045],sc:['split','ho
  FD103['Huawei Mate X8']={a:.92,R:.055,cr:[.5],p:[.9,.045],sc:['widgets','photo','map'],dock:'glass',ck:'left'}}catch(e){}
 window.__ph110=add;
 })()}catch(e){console.error('phones110',e)}
+
+/* ---------- 5.9.111: разные продавцы — магазин, бабушка, школьник, аккуратный, переезд, коротко, обмен, мутный, распродажа ---------- */
+try{(function(){
+const NN={phone:['телефон','телефон','телефонах'],tablet:['планшет','планшет','планшетах'],laptop:['ноутбук','ноутбук','ноутбуках'],console:['приставка','приставку','приставках'],monitor:['монитор','монитор','мониторах'],hp:['наушники','наушники','наушниках'],gpu:['видеокарта','видеокарту','видеокартах'],cpu:['процессор','процессор','процессорах'],mb:['материнка','материнку','материнках'],ram:['память','память','памяти'],ssd:['SSD','SSD','дисках'],psu:['блок питания','блок питания','блоках питания'],case:['корпус','корпус','корпусах'],pc:['компьютер','компьютер','компьютерах'],kbd:['клавиатура','клавиатуру','клавиатурах'],mouse:['мышка','мышку','мышках'],mic:['микрофон','микрофон','микрофонах'],vr:['VR-шлем','VR-шлем','шлемах'],other:['вещь','вещь','технике']};
+const BR={Samsung:'самсунг',iPhone:'айфон',Xiaomi:'сяоми',Redmi:'редми',HONOR:'хонор',Honor:'хонор',Huawei:'хуавей',realme:'реалми',Realme:'реалми',POCO:'поко',Google:'гугл',OnePlus:'ванплас',Nokia:'нокиа',Tecno:'техно',Infinix:'инфиникс',vivo:'виво',OPPO:'оппо',itel:'ител',ZTE:'зте',Blackview:'блэквью',Lenovo:'леново',ASUS:'асус',Asus:'асус',Acer:'асер',HP:'хп',MacBook:'макбук',iPad:'айпад',PlayStation:'плейстейшн',Xbox:'иксбокс',Nintendo:'нинтендо',Dell:'делл',MSI:'мси',Sony:'сони',Motorola:'моторола',nubia:'нубия',Apple:'эпл',JBL:'джибиэль',AirPods:'эйрподс'};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const noun=(c,i)=>(NN[c]||NN.other)[i||0];
+const brRu=m=>BR[String(m).split(' ')[0]]||'';
+const short=m=>String(m).replace(/ \d+ (ГБ|ТБ)$/,'');
+const defK=it=>(it.def||[]).map(d=>d.k);
+const SHOPS=['ТехноТочка','Смарт-Лавка','ГаджетСток','Б/У Маркет','ТехноДвор','iСклад','ПереСклад'];
+const GRAN=['Валентина Петровна','Галина Ивановна','Нина Степановна','Людмила Сергеевна','Тамара Николаевна','Вера Михайловна'];
+const KID=['Даня','Тёма','Ванёк','Егорка','Тимоха','Кирюха'];
+const NERD=['Алексей','Дмитрий','Андрей','Максим','Павел','Евгений'];
+const SWAPW={phone:['PS5','iPad','ноутбук','Apple Watch'],console:['iPhone','видеокарту','ноутбук'],laptop:['iPhone','PS5','игровой ПК'],tablet:['телефон','приставку'],gpu:['iPhone','PS5','другую видеокарту с доплатой']};
+const GAME=['console','gpu','pc','monitor','kbd','mouse','hp','mic','vr'];
+/* какой продавец подходит к вещи */
+const PS111={
+ shop:{c:['phone','tablet','laptop','console','gpu'],ok:x=>!defK(x.it).some(k=>/^(fak|lck|pwd|wat)$/.test(k))&&x.it.cond>=60,w:12},
+ gran:{c:['phone','tablet','laptop','console','monitor','hp'],ok:x=>!defK(x.it).some(k=>k==='fak'),w:12},
+ kid:{c:['phone','console','hp','tablet','mouse','kbd'],ok:x=>true,w:13},
+ nerd:{c:null,ok:x=>!defK(x.it).some(k=>/^(fak|lck|pwd)$/.test(k))&&x.it.cond>=70,w:13},
+ move:{c:null,ok:x=>!!x.urgent,w:14},
+ short:{c:null,ok:x=>true,w:12},
+ swap:{c:['phone','console','laptop','tablet','gpu'],ok:x=>!x.urgent,w:9},
+ shady:{c:['phone','tablet','laptop'],ok:x=>defK(x.it).some(k=>/^(fak|lck|pwd)$/.test(k)),w:9},
+ sale:{c:GAME,ok:x=>!x.urgent,w:10}};
+function pickPs(x){const c=x.it.cat,L=Object.keys(PS111).filter(k=>{const p=PS111[k];return (!p.c||p.c.includes(c))&&p.ok(x)&&(!x.urgent||/^(move|kid|short)$/.test(k))});
+ if(!L.length)return '';let t=L.reduce((a,k)=>a+PS111[k].w,0),r=R()*t;for(const k of L){r-=PS111[k].w;if(r<=0)return k}return L[0]}
+function applyPs(x,ps){let bh;const it=x.it,c=it.cat,m=it.m,sm=short(m),n0=noun(c,0),n1=noun(c,1),n2=noun(c,2),dk=defK(it);
+ bh=it.bh;const keep=[];try{for(const v of Object.values(HINT))if(x.desc.includes(v))keep.push(v)}catch(e){}const hon=(x.desc.match(/Честно: [^.]*\./)||[])[0];
+ let t=m,d='',who=x.seller;
+ if(ps==='shop'){/* магазин продаёт восстановленное: без дефектов, но дороже */it.def=[];it.cond=Math.max(it.cond,ri(88,97));if(c==='phone')it.bh=Math.max(it.bh||0,ri(86,100));
+  bh=it.bh;who=pick(SHOPS);t=m+' · гарантия 30 дней';
+  d=R()<.6?[c==='phone'?'✅ Оригинал, проверен по IMEI':'✅ Проверен нашим мастером',bh?'🔋 Аккумулятор '+bh+'%':'',pick(['📦 Коробка и кабель','📦 Полный комплект','📦 Коробка, зарядка']),'🛡 Гарантия магазина 30 дней','🔁 Примем '+(c==='console'?'вашу старую приставку':c==='gpu'?'вашу старую видеокарту':'ваш старый '+n0)+' в зачёт','📍 Отдаём у метро или привезём','Ещё 40+ вещей в профиле — пишите!'].filter(Boolean).join('\n')
+   :`Магазин б/у техники «${who}». ${sm} в отличном состоянии, всё проверено мастером${bh?', аккумулятор '+bh+'%':''}. Гарантия 30 дней, чек. Работаем каждый день с 10 до 21. Самовывоз у метро или доставка курьером.`;
+  x.ask=rp(val(it,true)*rnd(1.03,1.12));x.mood=rnd(.93,.97);x.rt=+rnd(4.7,5).toFixed(1);x.nr=ri(120,420);x.since=ri(2015,2021);x.resp='за 5 минут'}
+ else if(ps==='gran'){who=pick(GRAN);const b=brRu(m);t=cap(n0)+(b&&!new RegExp(b).test(n0)?' '+b:'');
+  d=pick([`Продаю ${n1} внука он купил себе новый а этот лежит. В ${n2} не разбираюсь, вроде всё работает, внук сказал хороший. Звонить после 18 часов, днём на даче`,
+   `${cap(n0)} достался от сына, мне такой не нужен, я не умею пользоваться. Почти не включали. Подробностей не знаю, приезжайте посмотрите сами. Пишите, внучка поможет ответить`,
+   `Продаю ${n1}. Покупали дочке, она уехала учиться в другой город, а он остался. Работает. Отдам хорошему человеку`]);
+  x.nr=ri(0,6);x.since=ri(2019,2025);x.resp='за пару часов'}
+ else if(ps==='kid'){who=pick(KID);const nm=/^iPhone /.test(m)?'айфон '+sm.replace(/^iPhone /,''):sm.toLowerCase();t=pick([nm+' срочно!!!','продам '+nm,nm+' торг']);
+  const dp=dk.includes('scr')?', тока стекло чуть треснуло (почти не видно)':dk.includes('bck')?', сзади чуть трещина но не мешает':dk.includes('bat')?', батарея норм держит':'';
+  d=pick([`продам ${nm} срочна нужны деньги на кросы 🙏🙏 всё работает${dp} торг есть пишите в лс 😎`,`продаю ${nm} т.к. купили новый)) состояние норм${dp} пишите в лс быстро отвечаю 🔥`,`${nm} в норм состоянии${dp}, коробки нет(( торг уместен, обмен на наушники рассмотрю`]);
+  x.nr=ri(0,4);x.since=ri(2023,2026);x.resp='за 5 минут'}
+ else if(ps==='nerd'){who=pick(NERD);const sc=it.cond>=95?10:it.cond>=88?9:it.cond>=78?8:7,adj=sc>=10?'идеал':sc>=9?'отличное состояние':'хорошее состояние';
+  t=sm+', '+adj+(bh?', АКБ '+bh+'%':'');
+  for(const z of (it.def||[]))z.kn=1;
+  const minus=(it.def||[]).map(z=>{try{return '• Минус: '+DK[c][z.k].n.toLowerCase()}catch(e){return ''}}).filter(Boolean);
+  d=[`Продаю свой ${c==='console'||c==='gpu'||c==='kbd'||c==='mouse'?'девайс':n0}, ${pick(['перешёл на новый','обновился','стал не нужен'])}.`,`• Состояние ${sc}/10${sc>=9?', без сколов и вмятин':', есть следы использования'}`,bh?'• Ёмкость батареи '+bh+'%':'','• Комплект: '+pick(['коробка, родная зарядка, чек','коробка и кабель','коробка и документы','только то, что на фото']),'• Не вскрывался, в ремонте не был',...minus,'Проверка на месте — без проблем, можно прогнать тесты. Торг небольшой, при осмотре.'].filter(Boolean).join('\n');
+  x.rt=+rnd(4.7,5).toFixed(1);x.nr=ri(8,90);x.resp='за 10 минут'}
+ else if(ps==='move'){t=sm+', СРОЧНО';d=pick([`Переезжаю в другой город в субботу, распродаю всё, СРОЧНО! ${cap(n0)} в рабочем состоянии. Цена такая только до пятницы. Без обмена и без доставки — только самовывоз.`,`Уезжаю на вахту, нужно продать за пару дней. ${cap(n0)} рабочий, вопросы в чат. Заберите сегодня-завтра.`,`Срочная продажа — переезд. ${sm}, всё работает. Отвечаю только в чат, звонки не беру.`])}
+ else if(ps==='short'){d=pick(['Продаю. Всё работает. Торг.','Продам. Состояние на фото.','Рабочий. Самовывоз.','Продаю за ненадобностью. Вопросы в чат.','Всё работает. Без обмена.'])}
+ else if(ps==='swap'){t=sm+' / обмен';const o=pick(SWAPW[c]||['iPhone','PS5']);d=`Обмен на ${o} или продажа. Доплата с моей стороны возможна. ${cap(n0)} в нормальном состоянии, всё работает. Предлагайте варианты.`}
+ else if(ps==='shady'){who='user'+ri(1000,9999);t='продам '+sm.toLowerCase();d=pick(['без коробки, документов нет. купил с рук, сам не пользуюсь. всё работает вроде. только налик, встреча быстро у метро','отдам недорого, не пригодился. коробки и чека нет. по телефону не звоните, только чат','продам, пароль сброшу при встрече. без вопросов, без проверок долгих'])}
+ else if(ps==='sale'){t=sm+' — распродаю всё';d=`Ушёл из игр, распродаю всё. ${sm} — ${it.cond>=90?'почти как новый':'в рабочем состоянии'}. Остальное смотрите в профиле. Торг при покупке двух вещей.`}
+ if(hon&&ps!=='nerd'&&ps!=='kid')d+='\n'+hon;
+ if(keep.length&&ps!=='nerd'&&ps!=='shop')d+='\n'+(ps==='kid'||ps==='shady'?keep.map(v=>v.toLowerCase().replace(/\.$/,'')).join(', '):keep.join(' '));
+ x.ps=ps;x.tt=t;x.desc=d;x.seller=who;return x}
+const _g111=genListing;
+genListing=function(){const x=_g111.apply(this,arguments);try{if(x&&!x.scam&&!x.kit&&!x.rare&&!x.lt&&!x.nc&&x.it&&x.it.cat!=='pc'&&R()<.35){const ps=pickPs(x);if(ps)applyPs(x,ps)}}catch(e){console.error('ps111',e)}return x};
+/* один раз: часть уже висящих объявлений, которых ещё никто не трогал */
+function mig111(){if(S.ps111)return;S.ps111=1;let used='';try{used=JSON.stringify(S.chats||[])}catch(e){}
+ for(const x of S.market){try{if(x.ps||x.scam||x.kit||x.rare||x.lt||x.nc||!x.it||x.it.cat==='pc'||x.deal||x.insp||x.here||x.tc||x.tries||x.off||(x.talk&&x.talk.length)||(S.fav||[]).includes(x.id)||used.includes(x.id))continue;
+  if(R()<.3){const ps=pickPs(x);if(ps)applyPs(x,ps)}}catch(e){}}}
+const _vm111=vMarket;vMarket=function(){try{mig111()}catch(e){}return _vm111.apply(this,arguments)};
+/* заголовок в ленте и в объявлении */
+const _c111=card;card=function(x){const h=_c111.apply(this,arguments);if(!x||!x.tt)return h;return h.replace(/<div class="nm">[^<]*<\/div>/,`<div class="nm">${esc(x.tt)}</div>`)};
+const _d111=decoListing;decoListing=function(id,h){h=_d111.apply(this,arguments);try{const x=S.market.find(y=>y.id===id);if(!x||!x.tt||typeof h!=='string')return h;
+ const k='<div style="font-size:18px;font-weight:600;margin:0 0 4px">';const i=h.indexOf(k+esc(x.it.m));
+ if(i>=0){const j=h.indexOf('</div>',i);h=h.slice(0,i)+k+esc(x.tt)+`<span class="pmd111">${esc(x.it.m)}</span>`+h.slice(j)}
+ if(x.ps==='shop')h=h.replace(`<b>${esc(x.seller)}</b>`,`<b>${esc(x.seller)}</b> <span class="tag b">Магазин</span>`);
+ h=h.replace('Описание</h2><div class="card" style="font-size:14.5px">','Описание</h2><div class="card" style="font-size:14.5px;white-space:pre-line">');
+}catch(e){}return h};
+/* как отвечает в чате */
+const deEmo=s=>{try{return s.replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?/gu,'')}catch(e){return s}};
+const _ss111=sellerSays;sellerSays=function(x,t){let r=_ss111.apply(this,arguments);try{if(!x||!x.ps||typeof r!=='string'||!r)return r;
+ if(x.ps==='kid'){r=r.toLowerCase().replace(/сейчас/g,'щас').replace(/нормально/g,'норм').replace(/пожалуйста/g,'пж').replace(/спасибо/g,'спс').replace(/что/g,'че').replace(/\.(\s|$)/g,'$1').trim();if(R()<.4)r+=pick([' ))',' 👍',' 🔥'])}
+ else if(x.ps==='gran'){r=deEmo(r);if(!/^(Здравств|Добр)/.test(r)&&R()<.5)r='Здравствуйте. '+r}
+ else if(x.ps==='shop'){if(!/^(Здравств|Добр)/.test(r))r='Здравствуйте! '+r;if(R()<.25)r+=' Гарантия 30 дней 🛡'}
+ else if(x.ps==='shady'){r=deEmo(r).replace(/^(Здравствуйте|Добрый день)[!,.]?\s*/,'').toLowerCase()}
+ else if(x.ps==='short'){const m=r.match(/^[^.!?]+[.!?]?/);if(m)r=m[0]}
+ else if(x.ps==='move'&&R()<.3)r+=' Только побыстрее, пожалуйста, уезжаю.'}catch(e){}return r};
+const st=document.createElement('style');st.textContent=`.pmd111{display:block;font-size:13px;font-weight:500;color:var(--sub,#8a8a8f);margin-top:3px;letter-spacing:0}`;document.head.appendChild(st);
+window.__ps111={pickPs,applyPs};
+})()}catch(e){console.error('v111',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
