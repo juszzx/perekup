@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.98-beta';
+const BUILD='5.9.99-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13376,6 +13376,276 @@ try{(function(){
  if(q&&q.length)ric(step,{timeout:5000})};
  setTimeout(()=>ric(step,{timeout:6000}),3000);
 })()}catch(e){console.error('v540',e)}
+
+/* ===== 5.9.99: ТехноБокс как настоящий маркетплейс — карточки с инфографикой продавцов, страница товара, избранное, профиль ===== */
+try{
+TB.d=null;TB.sale=0;
+const fav20=()=>(S.fav19=S.fav19||[]);
+const hh20=k=>hs(k)>>>0;
+const id20=o=>o.t==='pc'?o.c+':'+o.i:[o.pk,o.src,o.sc,o.g].join('|');
+const pl20=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const nf20=n=>n.toLocaleString('ru-RU');
+const IC20={
+ heart:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 20.3s-7.6-4.5-9.4-9C1.4 8.1 3.5 4.6 7.1 4.6c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.6 0 5.7 3.5 4.5 6.7-1.8 4.5-9.4 9-9.4 9z" fill="var(--hf,none)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+ cart:'<svg viewBox="0 0 24 24" width="17" height="17"><path d="M2.6 3.4h2.5l2.4 11.4c.2.8.8 1.3 1.6 1.3h8.5c.8 0 1.4-.5 1.6-1.2l1.8-7.4H6.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6" cy="20" r="1.7" fill="currentColor"/><circle cx="17" cy="20" r="1.7" fill="currentColor"/></svg>',
+ ros:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 0l1.9 1.5 2.4-.3.9 2.3 2.2 1.1-.6 2.4L16 8l-1.2 2 .6 2.4-2.2 1.1-.9 2.3-2.4-.3L8 16l-1.9-1.5-2.4.3-.9-2.3-2.2-1.1.6-2.4L0 8l1.2-2-.6-2.4 2.2-1.1.9-2.3 2.4.3z" fill="#fa1f4b"/><path d="M5.4 10.6l5.2-5.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="5.7" cy="5.7" r="1.15" fill="#fff"/><circle cx="10.3" cy="10.3" r="1.15" fill="#fff"/></svg>',
+ ok:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 0l1.9 1.5 2.4-.3.9 2.3 2.2 1.1-.6 2.4L16 8l-1.2 2 .6 2.4-2.2 1.1-.9 2.3-2.4-.3L8 16l-1.9-1.5-2.4.3-.9-2.3-2.2-1.1.6-2.4L0 8l1.2-2-.6-2.4 2.2-1.1.9-2.3 2.4.3z" fill="#2c8af2"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ back:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4.5L7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.6 5.5l1.2-1.8h4.4l1.2 1.8h3.3c1 0 1.8.8 1.8 1.8v10.4c0 1-.8 1.8-1.8 1.8H5.3c-1 0-1.8-.8-1.8-1.8V7.3c0-1 .8-1.8 1.8-1.8z" fill="#c4c4d0"/><circle cx="12" cy="12.4" r="3.6" fill="#fff"/></svg>',
+ srch:'<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M15.6 15.6L21 21" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" width="21" height="21"><path d="M4.5 6.5h15M9.5 6.5V4.8c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2v1.7M6.5 6.5l.9 12.6c.1 1 .9 1.8 1.9 1.8h5.4c1 0 1.8-.8 1.9-1.8l.9-12.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ truck:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.9" fill="#fff" stroke="currentColor" stroke-width="1.9"/><circle cx="17" cy="17.5" r="1.9" fill="#fff" stroke="currentColor" stroke-width="1.9"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z" fill="currentColor"/></svg>'};
+const NAV20={home:'<path d="M3.4 10.4L12 3.3l8.6 7.1v9.4c0 .7-.5 1.2-1.2 1.2h-4.6v-6.1H9.2V21H4.6c-.7 0-1.2-.5-1.2-1.2z" fill="currentColor"/>',
+ cat:'<path d="M3 6h12.5M3 11.5h6.5M3 17h5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="16" cy="15" r="4.3" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M19.2 18.2l2.3 2.3" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+ cart:'<path d="M2.6 3.4h2.5l2.4 11.4c.2.8.8 1.3 1.6 1.3h8.5c.8 0 1.4-.5 1.6-1.2l1.8-7.4H6.1z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.6" cy="20.2" r="1.8" fill="currentColor"/><circle cx="17" cy="20.2" r="1.8" fill="currentColor"/>',
+ fav:'<path d="M12 20.6s-7.9-4.6-9.7-9.3C1.1 7.9 3.3 4.3 7 4.3c2.1 0 3.7 1.1 5 2.9 1.3-1.8 2.9-2.9 5-2.9 3.7 0 5.9 3.6 4.7 7-1.8 4.7-9.7 9.3-9.7 9.3z" fill="currentColor"/>',
+ orders:'<circle cx="12" cy="7.6" r="4.6" fill="currentColor"/><path d="M3.4 21.2c.6-4.8 4.1-7.6 8.6-7.6s8 2.8 8.6 7.6z" fill="currentColor"/>'};
+const SEL20={pc:['МирЖелеза','ПК-Склад','БитМаркет','Компонент Плюс','Сборка 24','Железный Двор'],rp:['МобиДеталь','ДисплейОпт','ФиксПарт','Сервис-Деталь','ЗапчастиТут','Шлейф и Ко']};
+const DARK20=[['#0b0d12','#24304a','#7aa2ff'],['#0e0716','#3b1468','#d18bff'],['#03141a','#0d4250','#49e3c8'],['#140707','#4c1414','#ff7a59'],['#0b0b0b','#2d2d2d','#ffd24a'],['#05100a','#123d22','#6fe28a']];
+const LIGHT20=[['#ffffff','#e9f1ff','#1f5fd6'],['#ffffff','#ffeef5','#d6246e'],['#ffffff','#eafaf1','#0f8a55'],['#ffffff','#f2ecff','#7a1bd6']];
+function br20(o){if(o.t==='pc'){const n=o.n;if(/noname/i.test(n))return 'NoName';if(/WD/.test(n))return 'WD';if(/Seagate/.test(n))return 'Seagate';if(/Samsung/.test(n))return 'Samsung';
+  if(o.c==='case'){if(/DeepCool/.test(n))return 'DeepCool';if(/Zalman/.test(n))return 'Zalman';if(/кулер/i.test(n))return 'ID-Cooling';if(/Водянка/.test(n))return 'DeepCool';return 'NoName'}return BR19(n)}
+ const K=RPK[o.pk]||{};if(o.g==='c')return 'Аналог';if(K.used)return 'Б/у донор';if(K.u){const w=(K.on||'').split(' ')[0];return /^[A-Z][A-Za-z\-]{2,}$/.test(w)&&!/^(USB|PTFE)$/.test(w)?w:'Оригинал'}
+ const w=(o.src||'').split(' ')[0];return /^iPhone|^iPad|^MacBook|^AirPods/.test(w)?'Apple':w||'Оригинал'}
+const okBr20=b=>!/^(NoName|Аналог|Б\/у донор|Оригинал)$/.test(b);
+function nm20(o){if(o.t==='pc'){const n=o.n,c=o.c;
+  if(c==='gpu')return 'Видеокарта '+(/^(RTX|GTX)/.test(n)?'GeForce ':/^RX/.test(n)?'Radeon ':'')+n+(/ГБ/.test(n)?'':' '+gpuV20(n)+' ГБ');
+  if(c==='cpu')return 'Процессор '+n+' OEM';if(c==='mb')return 'Материнская плата '+n;if(c==='ram')return 'Оперативная память '+n+' МГц';
+  if(c==='ssd')return (/^HDD/.test(n)?'Жёсткий диск ':'SSD-накопитель ')+n.replace(/^(SSD|HDD)\s*/,'');if(c==='psu')return 'Блок питания '+n.replace(/^БП\s*/,'');
+  if(/кулер/i.test(n))return 'Кулер для процессора башенный';if(/Водянка/.test(n))return 'Система жидкостного охлаждения 240 мм';if(/аквариум/.test(n))return 'Корпус-аквариум с подсветкой';return n}
+ const K=RPK[o.pk]||{};if(K.u)return `${K.n} ${o.g==='c'?K.cn:K.on}`;return `${rpName(o.pk,o.sc)} для ${o.src}${K.used?' (с донора)':''}`}
+function gpuV20(n){const v=(n.match(/(\d+)\s*ГБ/)||[])[1];if(v)return v;return /1650/.test(n)?'4':/1660|2060/.test(n)?'6':/4090/.test(n)?'24':/5090/.test(n)?'32':/3080|5070|4070|6700|4080|5080|9070|7800/.test(n)?(/3080|6700/.test(n)?(/6700/.test(n)?'12':'10'):/5070 Ti|4070 Ti|4080|5080|9070|7800/.test(n)?'16':'12'):'8'}
+function spec20(o){const n=o.n;
+ if(o.t==='pc'){const m=M[o.c][o.i]||{},c=o.c,br=br20(o);let t=n,s='',tl=[],ch=[['Бренд',br],['Модель',n],['Состояние','новый, в заводской упаковке'],['Гарантия','12 месяцев']];
+  if(c==='gpu'){const v=gpuV20(n),mem=/RTX 40[789]0|RTX 30[789]0|RTX 5/.test(n)?'GDDR6X':/GTX 10|RX 5[0-9]0/.test(n)?'GDDR5':'GDDR6',pci=/GTX|RX 5[0-9]0|RTX 20/.test(n)?'3.0':/RTX 5|RX 9/.test(n)?'5.0':'4.0',bp=Math.ceil(((m.tdp||150)+300)/50)*50;
+   t=n.replace(/\s*\d+\s*ГБ/,'');s=`${v} ГБ · ${mem}`;tl=[[v+' ГБ','видеопамять'],[(m.tdp||150)+' Вт','потребление'],[pci,'PCI-E']];
+   ch.push(['Объём видеопамяти',v+' ГБ'],['Тип видеопамяти',mem],['Энергопотребление',(m.tdp||150)+' Вт'],['Рекомендуемый блок питания',bp+' Вт'],['Интерфейс','PCI-E '+pci+' x16'],['Видеовыходы','HDMI, 3 × DisplayPort'])}
+  else if(c==='cpu'){t=n.replace(/^Intel\s*/,'');s=(m.s||'')+' · '+(m.tdp||65)+' Вт';tl=[[m.s||'—','сокет'],[(m.tdp||65)+' Вт','TDP'],['OEM','поставка']];ch.push(['Сокет',m.s||'—'],['Тепловыделение (TDP)',(m.tdp||65)+' Вт'],['Тип поставки','OEM, без кулера'])}
+  else if(c==='mb'){const ff=/M\b|M \(/.test(n)?'mATX':'ATX';t=n.split(' ')[0];s=(m.s||'')+' · '+(m.t||'');tl=[[m.s||'—','сокет'],[m.t||'DDR4','память'],[ff,'форм-фактор']];ch.push(['Сокет',m.s||'—'],['Тип памяти',m.t||'DDR4'],['Форм-фактор',ff],['Слоты M.2','2'])}
+  else if(c==='ram'){const [tp,vol,,fr]=n.split(' ');t=vol+' ГБ';s=tp+' · '+fr+' МГц';tl=[[tp,'тип'],[fr+' МГц','частота'],['DIMM','форм-фактор']];ch.push(['Тип памяти',tp],['Объём',vol+' ГБ'],['Частота',fr+' МГц'],['Форм-фактор','DIMM'])}
+  else if(c==='ssd'){const vol=(n.match(/(\d+\s*[ГТ]Б)/)||['','—'])[1],tp=/NVMe/.test(n)?'NVMe':/HDD/.test(n)?'SATA HDD':'SATA',sp=/NVMe/.test(n)?3500:/HDD/.test(n)?180:550;t=vol;s=tp+(/HDD/.test(n)?' · 7200 об/мин':'');tl=[[tp.replace(' HDD',''),'интерфейс'],[nf20(sp)+' МБ/с','чтение'],[/HDD/.test(n)?'3,5″':'M.2 / 2,5″','формат']];ch.push(['Объём',vol],['Интерфейс',tp],['Скорость чтения','до '+nf20(sp)+' МБ/с'])}
+  else if(c==='psu'){const cert=/Bronze|Gold|Platinum/.exec(n);t=(m.w||'')+' Вт';s=cert?'80 PLUS '+cert[0]:'без сертификата';tl=[[cert?cert[0]:'—','80 PLUS'],['ATX','стандарт'],['24+8 pin','разъёмы']];ch.push(['Мощность',(m.w||'')+' Вт'],['Сертификат',cert?'80 PLUS '+cert[0]:'нет'],['Стандарт','ATX'])}
+  else{t=/кулер/i.test(n)?'Кулер':/Водянка/.test(n)?'СЖО 240':'Корпус';s=/кулер|Водянка/i.test(n)?'Intel / AMD':'mATX · ATX';tl=/кулер/i.test(n)?[['4 трубки','теплосъём'],['LGA1700 / AM5','сокеты'],['PWM','4 pin']]:/Водянка/.test(n)?[['240 мм','радиатор'],['LGA1700 / AM5','сокеты'],['ARGB','подсветка']]:[['ATX','плата'],[/аквариум|DeepCool/.test(n)?'стекло':'сетка','панель'],['3 × 120','вентиляторы']];ch.push(['Тип',/кулер|Водянка/i.test(n)?'охлаждение процессора':'корпус Mid-Tower'])}
+  ch.push(['Страна производства',/Intel|AMD|Samsung|WD|Seagate/.test(br)?'Малайзия':'Китай'],['Комплектация','товар, документация']);
+  return {t,s,tl,ch,br}}
+ const K=RPK[o.pk]||{},q=o.g==='c'?'Копия':K.used?'Б/у':'Оригинал',war=o.g==='c'?'14 дней':K.used?'7 дней':'90 дней';
+ const t=K.u?(o.g==='c'?K.cn:K.on):rpName(o.pk,o.sc);
+ return {t,s:K.u?K.n:'для '+o.src,tl:[[q,'качество'],[war,'гарантия']],br:br20(o),
+  ch:[['Тип детали',K.n||t],['Совместимость',K.u?'универсальная':o.src],['Качество',o.g==='c'?'копия (аналог)':K.used?'оригинал, б/у с донора':'оригинал'],['Состояние',K.used?'б/у, проверена':'новая'],['Гарантия',war],['Страна производства','Китай'],['Комплектация',K.kit?'спирт, кисть, микрофибра':'деталь в антистатическом пакете']]}}
+function look20(o,id){const h=hh20(id+'v')%10,pc=o.t==='pc';const st=pc?(h<3?'st':h<8?'dk':'lt'):(h<5?'st':h<8?'dk':'lt');const P=st==='dk'?DARK20[hh20(id+'p')%DARK20.length]:LIGHT20[hh20(id+'p')%LIGHT20.length];return {st,P}}
+function badges20(o,id,dsc){const b=[];if(dsc>=20)b.push('<span>Распродажа</span>');if(hh20(id+'b')%4===0)b.push('<span class="g">👍 Хорошая цена</span>');if(o.t==='rp'&&RPK[o.pk]&&RPK[o.pk].used)b.push('<span class="u">Б/у</span>');return b.length?`<div class="w2bdg">${b.join('')}</div>`:''}
+function photo20(o,id,opt){opt=opt||{};const sp=spec20(o),L=opt.st?{st:opt.st,P:opt.st==='dk'?DARK20[hh20(id+'p')%DARK20.length]:LIGHT20[hh20(id+'p')%LIGHT20.length]}:look20(o,id),ig=L.st!=='st',dsc=disc19(id);
+ const t=String(sp.t||''),fs=t.length>13?14:t.length>10?16:t.length>7?19:23;
+ const img=opt.img||o.img;
+ return `<div class="w2i v${L.st} ${ig?'vig':''} ${opt.big?'vbig':''}" ${opt.big?'':`data-tbo="${esc(id)}"`} style="--g1:${L.P[0]};--g2:${L.P[1]};--ac:${L.P[2]};--fs:${fs}px">
+ ${ig?`<div class="w2t"><i>${esc(sp.br)}</i><b>${esc(t)}</b><small>${esc(sp.s||'')}</small></div>`:''}<img loading="lazy" alt="" src="${img}">
+ ${ig?`<div class="w2tl">${sp.tl.map(([v,l])=>`<span><b>${esc(v)}</b>${esc(l)}</span>`).join('')}</div>`:''}
+ ${opt.big?'':`<button class="w2fv ${fav20().includes(id)?'on':''}" data-tb2="fav:${esc(id)}" aria-label="В избранное">${IC20.heart}</button>${badges20(o,id,dsc)}`}</div>`}
+function priceRow20(o,id,cls){const dsc=disc19(id),old=dsc?rp(o.price/(1-dsc/100)):0;return `<div class="w2p ${cls||''}">${IC20.ros}<b>${fm(o.price)}</b>${old?`<s>${fm(old)}</s>`:''}</div>`}
+function stars20(id){const [rt,nr]=rate19(id);return `<div class="w2r"><i>★</i> <b>${rt}</b> · ${nf20(nr)} ${pl20(nr,'оценка','оценки','оценок')}</div>`}
+function when20(o){return o.when||'Завтра'}
+tbCard=function(o){const id=id20(o),inC=cart19().some(x=>x.id===id),br=br20(o);
+ return `<div class="w2c">${photo20(o,id)}<div class="w2dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>${priceRow20(o,id)}
+ <div class="w2n">${okBr20(br)?IC20.ok:''}<b>${esc(br)}</b> / ${esc(nm20(o))}</div>${stars20(id)}
+ ${inC?qb133(id):`<button class="w2b" data-tbadd="${esc(id)}">${IC20.cart}${esc(when20(o))}</button>`}</div>`};
+tbNav=function(){const n=cart19().reduce((a,x)=>a+qn133(x),0),t=TB.d?'':TB.t,dl=(S.rpo||[]).length+S.deliv.filter(d=>d.who==='ТехноБокс').length;
+ return `<div class="w2nav">${[['home','Главная'],['cat','Каталог'],['cart','Корзина'],['fav','Избранное'],['orders','Профиль']].map(([k,l])=>`<button class="${t===k?'on':''}" data-tbt="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" width="27" height="27">${NAV20[k]}</svg>${k==='cart'&&n?`<em>${n}</em>`:''}${k==='orders'&&dl?`<em>${dl}</em>`:''}</button>`).join('')}</div>`};
+tbHead=function(){const L=[['Распродажа','',1],['Запчасти','cat:uni'],['Видеокарты','cat:gpu'],['Процессоры','cat:cpu'],['Материнки','cat:mb'],['Память','cat:ram'],['Накопители','cat:ssd'],['Блоки питания','cat:psu'],['Корпуса','cat:case']].filter(x=>!x[1]||x[1]==='cat:uni'||SLOT.includes(x[1].slice(4)));
+ return `<div class="w2h"><div class="w2top"><b>ТехноБокс</b><span>${fm(S.money)}</span></div><div class="w2lk">${L.map(([n,v,s])=>s?`<button data-tb2="sale1">${n}</button>`:`<button data-tbt="${v}">${n}</button>`).join('')}</div>
+ <label class="w2s">${IC20.srch}<input id="tb19q" placeholder="Найти на ТехноБоксе" value="${esc(TB.q)}" autocomplete="off" enterkeyhint="search">${TB.q?'<button data-tbt="clr" class="w2x" aria-label="Очистить">×</button>':IC20.cam}</label></div>`};
+function grid20(l){return `<div class="w2g">${l.map(tbCard).join('')}</div>`}
+const SORT20=['По популярности','Сначала дешевле','Сначала дороже'];
+function list20(l){if(TB.sale)l=l.filter(o=>disc19(id20(o))>0);if(TB.sort)l=l.slice().sort((a,c)=>(TB.sort===1?1:-1)*(a.price-c.price));return l}
+function tools20(n){return `<div class="w2tool"><button data-tbt="sort">${SORT20[TB.sort]} <span>▾</span></button><small>${nf20(n)} ${pl20(n,'товар','товара','товаров')}</small></div>
+ <button class="w2sale ${TB.sale?'on':''}" data-tb2="sale"><b>Распродажа</b><i></i></button>`}
+function home20(){const nd=needs19(),gi=Math.max(0,M.gpu.findIndex(m=>m.n.includes('4070')));const ban=(bg,t,p,img,v)=>`<button class="w2ban" ${v} style="background:${bg}"><b>${t}</b><p>${p}</p><img alt="" src="${img}"></button>`;
+ const pcs=Object.keys(TBN).filter(c=>SLOT.includes(c)),hits=pcs.flatMap(c=>pcOffers(c).slice(1,3)),uni=uniOffers();
+ const mix=[];for(let i=0;i<Math.max(hits.length,uni.length);i++){if(hits[i])mix.push(hits[i]);if(uni[i]&&i%2===0)mix.push(uni[i])}
+ return `<div class="w2bans">${ban('linear-gradient(115deg,#ff2d8f,#a73afd)','Распродажа<br>запчастей','Экраны, батареи и камеры до −35%',pic19('scr','phone','o'),'data-tbt="cat:uni"')}${ban('linear-gradient(115deg,#7a1bd6,#2b4bff)','Неделя железа','Видеокарты и процессоры, доставка завтра',picPC('gpu',gi),'data-tbt="cat:gpu"')}${ban('linear-gradient(115deg,#0bb07b,#0a7d8c)','Всё для чистки','Спирт, кисти, термопаста',pic19('kit','phone','o'),'data-tbt="cat:uni"')}</div>
+ ${tbJob()}
+ ${nd.length?`<div class="w2sec"><b>Для ремонта твоих устройств</b></div>${nd.map(x=>`<div class="w2need"><div class="w2nh">🔧 ${esc(x.dev)} <span>· ${esc(x.def)}</span></div>${grid20(rpOffers([x]))}</div>`).join('')}`:''}
+ <div class="w2sec"><b>Рекомендуем вам</b></div>${grid20(mix)}`}
+function cat20(){const cs=[['uni','Запчасти и расходники'],...Object.keys(TBN).filter(c=>SLOT.includes(c)).map(c=>[c,TBN[c]])],k=TB.cat||'uni';
+ const l=list20(k==='uni'?uniOffers().concat(rpOffers(needs19())):pcOffers(k));
+ return `<div class="w2ttl">${esc(cs.find(x=>x[0]===k)[1])}</div><div class="w2chips">${cs.map(([c,n])=>`<button class="${c===k?'on':''}" data-tbt="cat:${c}">${n}</button>`).join('')}</div>${tools20(l.length)}${l.length?grid20(l):'<p class="w2empty">Со скидкой сейчас ничего нет</p>'}`}
+function search20(){const l=list20(tbSearch());return `<div class="w2ttl">${esc(TB.q.trim())}</div>${tools20(l.length)}${l.length?grid20(l):'<p class="w2empty">Ничего не нашлось. Попробуй по-другому: «экран», «RTX», «термопаста»</p>'}`}
+function cart20(){const c=cart19();if(!c.length)return `<div class="w2void"><svg viewBox="0 0 24 24" width="64" height="64">${NAV20.cart}</svg><b>В корзине пока пусто</b><p>Загляни на главную — там подборка запчастей под твои поломки</p><button class="w2b" data-tbt="home">Перейти на главную</button></div>`;
+ const cn=c.reduce((a,x)=>a+qn133(x),0);let sum=0,old=0;const hasRp=c.some(x=>!x.id.includes(':')),ex=TB.exp?390:0;
+ const rows=c.map(x=>{const o=findOffer(x.id)||x,q=qn133(x),d=disc19(x.id),op=d?rp(o.price/(1-d/100)):o.price;sum+=o.price*q;old+=op*q;
+  return `<div class="w2ci"><div class="w2cim" data-tbo="${esc(x.id)}"><img alt="" src="${o.img||''}"></div><div class="w2cm"><div class="w2p sm">${IC20.ros}<b>${fm(o.price*q)}</b>${d?`<s>${fm(op*q)}</s>`:''}</div><div class="w2cn">${esc(o.t?nm20(o):o.n)}</div><small>${esc(o.t?SEL20[o.t==='pc'?'pc':'rp'][hh20(x.id+'s')%6]:'ТехноБокс')} · ${o.t==='pc'?'на склад завтра':'завтра в 10:00'}</small>
+  <div class="w2ca">${qb133(x.id)}<button class="w2ib ${fav20().includes(x.id)?'on':''}" data-tb2="fav:${esc(x.id)}" aria-label="В избранное">${IC20.heart}</button><button class="w2ib" data-tbadd="${esc(x.id)}" aria-label="Удалить">${IC20.trash}</button></div></div></div>`}).join('');
+ return `<div class="w2ttl">Корзина <span>${cn} ${pl20(cn,'товар','товара','товаров')}</span></div><div class="w2box">${rows}</div>
+ <div class="w2box"><h3>Способ доставки</h3><div class="w2del"><button class="${TB.exp?'':'on'}" data-tbt="exp:0">${IC20.truck}<span><b>Завтра в 10:00</b>бесплатно</span></button><button class="${TB.exp?'on':''}" data-tbt="exp:1" ${hasRp?'':'disabled'}>${IC20.bolt}<span><b>Экспресс за 2 часа</b>390 ₽ · только запчасти</span></button></div></div>
+ <div class="w2box w2sum"><div><span>Товары, ${cn} шт.</span><span>${fm(old)}</span></div>${old>sum?`<div><span>Скидка</span><span class="r">−${fm(old-sum)}</span></div>`:''}${ex?`<div><span>Экспресс-доставка</span><span>${fm(ex)}</span></div>`:''}
+ <div class="w2tot"><span>Итого</span><span>${fm(sum+ex)}</span></div><button class="w2b big" data-tbt="buy" ${S.money<sum+ex?'disabled':''}>${S.money<sum+ex?'Не хватает '+fm(sum+ex-S.money):'Заказать'}</button><p>Запчасти не занимают место на складе. Комплектующие — занимают.</p></div>`}
+function fav20v(){const l=fav20().map(findOffer).filter(Boolean);return `<div class="w2ttl">Избранное <span>${l.length?l.length+' '+pl20(l.length,'товар','товара','товаров'):''}</span></div>${l.length?grid20(l):`<div class="w2void"><svg viewBox="0 0 24 24" width="64" height="64">${NAV20.fav}</svg><b>В избранном пока пусто</b><p>Нажимай ♡ на карточках, чтобы не потерять нужные детали</p><button class="w2b" data-tbt="home">Перейти на главную</button></div>`}`}
+function me20(){const o=(S.rpo||[]),pc=S.deliv.filter(d=>d.who==='ТехноБокс'),st=rpStock(),now=S.day*1440+S.min;
+ const row=(img,t,sub,cls)=>`<div class="w2dl"><div class="w2dli">${img}</div><div><b>${t}</b><small class="${cls||''}">${sub}</small></div></div>`;
+ const dl=[...grp133(o,x=>x.m+x.at).map(({x,n})=>{const left=x.at-now;return row(`<img alt="" src="${pic19(x.pk,x.sc,x.g)}">`,esc(x.m)+(n>1?' × '+n:''),left<180?'Курьер через ~'+Math.max(5,Math.round(left/5)*5)+' мин':'Привезём завтра в 10:00','g')}),
+  ...grp133(pc,d=>d.it.m+d.day).map(({x:d,n})=>row('<span>📦</span>',esc(d.it.m)+(n>1?' × '+n:''),'На склад '+(d.day<=S.day+1?'завтра утром':'через '+(d.day-S.day)+' дн.'),'g'))];
+ return `<div class="w2me"><div class="w2av"><svg viewBox="0 0 24 24" width="34" height="34">${NAV20.orders}</svg></div><div><b>Мой профиль</b><small>Покупатель ТехноБокса</small></div></div>
+ <div class="w2tiles"><div><b>${dl.length}</b><span>Доставки</span></div><div><b>${fav20().length}</b><span>Избранное</span></div><div><b>${st.length}</b><span>В ящике</span></div></div>
+ <div class="w2box"><h3>Доставки</h3>${dl.length?dl.join(''):'<p class="w2empty">Активных доставок нет</p>'}</div>
+ <div class="w2box"><h3>Ящик с запчастями · ${st.length}</h3>${st.length?grp133(st,p=>p.m).map(({x:p,n})=>row(`<img alt="" src="${pic19(p.pk,p.sc,p.g)}">`,esc(p.m)+(n>1?' × '+n:''),'Открой сломанный аппарат на Складе — там кнопка «Починить самому»')).join(''):'<p class="w2empty">Пусто</p>'}
+ ${S.ck19?row(`<img alt="" src="${pic19('kit','phone','o')}">`,'Набор для чистки','Осталось '+S.ck19+' '+pl20(S.ck19,'чистка','чистки','чисток')):''}</div>`}
+const RV20={o:['Встал как родной, всё работает. Упаковано хорошо.','Пришло на следующий день, поставил сам по видео. Цвета как на заводском.','Оригинал, проверил по маркировке. Продавцу спасибо.','Дороговато, но лучше один раз поставить нормальную деталь.','Брал под перепродажу — покупатель ничего не заметил, всё родное.','Работает отлично, шлейф целый, защёлки на месте.'],
+ c:['За свои деньги нормально, но яркость чуть ниже оригинала.','Подошла, работает. Шлейф пришлось аккуратно подогнуть.','Первая пришла с браком, вернул. Вторая нормальная.','Для перепродажи сойдёт, себе бы такую не поставил.','Цвета немного холоднее, но в целом ок.','Отработала месяц без нареканий, дальше посмотрим.'],
+ u:['Снята с донора, следы монтажа есть, но работает.','Живая, всё завелось с первого раза.','Немного потёртая, но рабочая. По цене ок.'],
+ x:['Хватило на несколько чисток, рекомендую.','Нормальное качество, температура упала градусов на десять.','Пришло быстро, упаковка целая.','Беру уже третий раз, всё стабильно.','Как в описании, без сюрпризов.'],
+ pc:['Пришла в заводской упаковке, пломбы на месте. Всё работает.','Поставил в сборку на продажу — клиент доволен.','Тихая, не греется. Доставка на следующий день.','Дешевле, чем в рознице, брал сразу две.','Работает отлично, но коробка немного помята.','Всё как в описании, гарантийный талон есть.','Проверил в тестах — всё по паспорту.']};
+const NM20=['Алексей','Мария','Дмитрий К.','Игорь','Анна','Сергей','Никита','Ольга','Артём','Павел В.','Евгений','Кирилл','Тимур','Виктория'];
+function revs20(o,id){const K=o.t==='rp'?RPK[o.pk]||{}:null,pool=o.t==='pc'?RV20.pc:K.u?RV20.x:o.g==='c'?RV20.c:K.used?RV20.u:RV20.o,out=[];
+ for(let k=0;k<3;k++){const h=hh20(id+'R'+k),txt=pool[(h>>>3)%pool.length];if(out.some(r=>r.t===txt))continue;out.push({n:NM20[h%NM20.length],t:txt,s:o.g==='c'&&h%3===0?(h%2?3:4):h%5===0?4:5,d:dateOf(S.day-1-(h>>>5)%40)})}return out}
+function detail20(id){const o=findOffer(id);if(!o)return '';const sp=spec20(o),dsc=disc19(id),old=dsc?rp(o.price/(1-dsc/100)):0,[rt,nr]=rate19(id),br=br20(o),K=o.t==='rp'?RPK[o.pk]||{}:null,inC=cart19().some(x=>x.id===id);
+ const sel=SEL20[o.t==='pc'?'pc':'rp'][hh20(id+'s')%6],srt=(4.6+(hh20(id+'sr')%4)/10).toFixed(1).replace('.',','),qn=3+hh20(id+'q')%57;
+ const big=o.t==='pc'?cut65(it65(o.c,M[o.c][o.i]),520):o.img;const L=look20(o,id);
+ const slides=[photo20(o,id,{big:1,st:'st',img:big}),photo20(o,id,{big:1,st:L.st==='lt'?'lt':'dk',img:big}),photo20(o,id,{big:1,st:L.st==='lt'?'dk':'lt',img:big})];
+ const rtN=parseFloat(rt.replace(',','.')),p5=Math.round(58+(rtN-4.5)*70),p4=Math.round((100-p5)*.6),p3=Math.round((100-p5-p4)*.55),p2=Math.round((100-p5-p4-p3)*.5),p1=Math.max(0,100-p5-p4-p3-p2);
+ const desc=K?(K.kit?'Хватает на 10 чисток. Без набора чистить самому нельзя — только в сервисе.':K.u?'Универсальная деталь, подходит к любым устройствам этого типа.':o.g==='c'?'Копия дешевле в 2–3 раза. Работает, но покупатель может заметить неоригинальную деталь — цена продажи будет чуть ниже. Иногда попадается брак.':K.used?'Снята с донора, проверена продавцом. Подходит только к этой модели.':'Оригинальная деталь. Подходит только к этой модели. Цена продажи устройства не пострадает.'):`${nm20(o)} — новый товар в заводской упаковке. Доставим на склад завтра утром, место на складе он занимает сразу после доставки.`;
+ const chips=[dsc>=20?'<span>💎 Цена радует</span>':'',nr>5000?'<span>🔥 Хит продаж</span>':'',okBr20(br)?'<span>✔ Оригинальный бренд</span>':''].join('');
+ const sim=(o.t==='pc'?pcOffers(o.c):uniOffers().concat(rpOffers(needs19()))).filter(x=>id20(x)!==id).sort((a,b)=>Math.abs(a.price-o.price)-Math.abs(b.price-o.price)).slice(0,4);
+ return `<div class="w2pg"><div class="w2gal">${slides.map(s=>`<div class="w2sl">${s}</div>`).join('')}</div>
+ <div class="w2gtop"><button data-tb2="back" aria-label="Назад">${IC20.back}</button><button class="${fav20().includes(id)?'on':''}" data-tb2="fav:${esc(id)}" aria-label="В избранное">${IC20.heart}</button></div>
+ <div class="w2blk first"><div class="w2gdots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+  <div class="w2rw">${dsc>=20?'<span class="w2pill">Распродажа</span>':hh20(id+'b')%4===0?'<span class="w2pill g">👍 Хорошая цена</span>':'<span></span>'}<button class="w2lite" data-tb2="go:w2sim">Похожие</button></div>
+  <div class="w2p xl">${IC20.ros}<b>${fm(o.price)}</b>${old?`<s>${fm(old)}</s><em>−${dsc}%</em>`:''}</div>${chips?`<div class="w2ch">${chips}</div>`:''}</div>
+ <div class="w2two"><div><b><i>★</i> ${srt}</b><span>Рейтинг продавца</span></div><div><b>${qn}</b><span>${pl20(qn,'вопрос','вопроса','вопросов')}</span></div></div>
+ <div class="w2blk"><span class="w2tag">${okBr20(br)?IC20.ok:'🏷'} ${esc(br)}</span><h2>${esc(nm20(o))}</h2><div class="w2rt"><i>★</i> <b>${rt}</b> · ${nf20(nr)} ${pl20(nr,'оценка','оценки','оценок')}</div>
+  <div class="w2attr">${esc(sp.ch.slice(2,8).map(x=>x[1]).join(' · '))} <button data-tb2="go:w2chr">о товаре</button></div>
+  <div class="w2sel"><div class="w2sav">${esc(sel[0])}</div><div><b>${esc(sel)}</b><small>Продавец <i>★</i> ${srt}</small></div></div></div>
+ <div class="w2blk"><h3>Доставка</h3><div class="w2dv">${IC20.truck}<div><b>${o.t==='pc'?'На склад — завтра утром':'Курьером — завтра в 10:00'}</b><small>бесплатно</small></div></div>${o.t==='rp'?`<div class="w2dv">${IC20.bolt}<div><b>Экспресс за 2 часа</b><small>390 ₽ · выбирается в корзине</small></div></div>`:''}</div>
+ <div class="w2blk" id="w2chr"><h3>Характеристики</h3>${sp.ch.map(([k,v])=>`<div class="w2kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ <div class="w2blk"><h3>Описание</h3><p class="w2ds">${esc(desc)}</p></div>
+ <div class="w2blk"><h3>Отзывы <span>${nf20(Math.round(nr*.21))}</span></h3><div class="w2rs"><div class="w2rb"><b>${rt}</b><div class="w2st">★★★★★</div><small>${nf20(nr)} ${pl20(nr,'оценка','оценки','оценок')}</small></div><div class="w2bars">${[p5,p4,p3,p2,p1].map((p,i)=>`<div><span>${5-i}</span><i><u style="width:${p}%"></u></i></div>`).join('')}</div></div>
+  <div class="w2rv">${revs20(o,id).map(r=>`<div class="w2rc"><div class="w2rh"><b>${esc(r.n)}</b><small>${esc(r.d)}</small></div><div class="w2st sm">${'★'.repeat(r.s)}<span>${'★'.repeat(5-r.s)}</span></div><p>${esc(r.t)}</p></div>`).join('')}</div></div>
+ ${sim.length?`<div class="w2blk" id="w2sim"><h3>Похожие товары</h3>${grid20(sim)}</div>`:''}</div>
+ <div class="w2buy"><div class="w2bt"><span class="w2p sm">${IC20.ros}<b>${fm(o.price)}</b>${old?`<s>${fm(old)}</s>`:''}</span><small>${o.t==='pc'?'Завтра на склад':'Завтра, 10:00'}</small></div>
+  <div class="w2bb">${inC?qb133(id,1)+'<button class="r" data-tbt="cart">Перейти в корзину</button>':`<button class="l" data-tb2="now:${esc(id)}">Купить сейчас</button><button class="r" data-tbadd="${esc(id)}">В корзину</button>`}</div></div>`}
+const CSS20=document.createElement('style');CSS20.textContent=`
+.wb.tb5{height:100%;overflow:auto;background:#fff;color:#242424;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:78px;-webkit-tap-highlight-color:transparent}
+.wb.tb5.tb5d{background:#f2f2f6;padding-bottom:0}
+.tb5 button{font:inherit;cursor:pointer;border:0;color:inherit}
+.w2h{background:linear-gradient(97deg,#ed3cca 0%,#df34d2 15%,#d02bd9 29%,#bf22e1 43%,#ae1ae8 57%,#9a10f0 71%,#8306f7 85%,#7000ff 100%);padding:44px 12px 12px;color:#fff;position:sticky;top:0;z-index:5}
+.w2top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.w2top b{font-size:21px;font-weight:800;letter-spacing:-.6px}.w2top span{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:20px}
+.w2lk{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:2px 12px}.w2lk::-webkit-scrollbar{display:none}
+.w2lk button{flex:none;background:none;color:#fff!important;font-weight:700;font-size:14.5px;padding:2px 0;white-space:nowrap}
+.w2s{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;height:44px;padding:0 10px 0 12px;color:#9797a8}
+.w2s input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#242424;height:100%}.w2s input::placeholder{color:#9797a8}
+.w2s .w2x{background:none;color:#9797a8!important;font-size:22px;line-height:1;padding:0 4px}
+.w2m{padding:12px 12px 8px}
+.w2g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}
+.w2c{display:flex;flex-direction:column;min-width:0}
+.w2i{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#f6f6f9;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.w2i>img{width:90%;height:74%;object-fit:contain;position:relative;z-index:1}
+.w2i.vig>img{width:96%;height:50%;margin-top:4%}
+.w2i.vdk{background:radial-gradient(110% 70% at 50% 52%,var(--g2) 0%,var(--g1) 72%);color:#fff}
+.w2i.vlt{background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 100%);color:#16161d}
+.w2t{position:absolute;left:10px;right:10px;top:10px;z-index:2;line-height:1}
+.w2t i{display:block;font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.14em;opacity:.7;text-transform:uppercase;margin-bottom:4px}
+.w2t b{display:block;font-size:var(--fs);font-weight:900;letter-spacing:-.035em;text-transform:uppercase;line-height:.98}
+.w2t small{display:block;margin-top:4px;font-size:10px;font-weight:800;color:var(--ac);letter-spacing:.01em}
+.w2tl{position:absolute;left:7px;right:7px;bottom:7px;z-index:2;display:flex;gap:4px}
+.w2tl span{flex:1;min-width:0;border-radius:8px;padding:4px 2px 4px;text-align:center;font-size:7.5px;white-space:nowrap;overflow:hidden;line-height:1.15;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.72)}
+.w2tl b{display:block;font-size:10px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2i.vlt .w2tl span{background:#fff;border-color:rgba(0,0,0,.05);color:#808093;box-shadow:0 1px 4px rgba(20,20,60,.08)}.w2i.vlt .w2tl b{color:var(--ac)}
+.w2fv{position:absolute;right:4px;top:4px;z-index:3;width:36px;height:36px;border-radius:50%;background:none!important;color:#242424!important;display:flex;align-items:center;justify-content:center;padding:0}
+.w2i.vdk .w2fv{color:#fff!important}.w2fv.on,.w2i.vdk .w2fv.on{color:#f5164b!important;--hf:#f5164b}
+.w2i.vig .w2t{right:38px}
+.w2bdg{position:absolute;left:7px;bottom:7px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.w2i.vig .w2bdg{bottom:50px}
+.w2bdg span,.w2pill{display:inline-flex;align-items:center;gap:3px;height:16px;padding:0 6px;border-radius:100px;font-size:9.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#fff;background:#f0f;white-space:nowrap}
+.w2bdg .g,.w2pill.g{background:#a73afd}.w2bdg .u{background:#5c5c6e}
+.w2pill{height:30px;padding:0 13px;font-size:14px;border-radius:100px}
+.w2dots{display:flex;justify-content:center;gap:3px;margin:6px 0 4px}.w2dots i{width:4px;height:4px;border-radius:50%;background:#d6d6de}.w2dots i.on{background:#242424}
+.w2p{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}.w2p b{font-size:17px;font-weight:700;color:#fa1f4b;letter-spacing:-.2px;white-space:nowrap}.w2p s{font-size:12.5px;color:#9b9bab;white-space:nowrap}
+.w2p.xl{margin:14px 0 4px;gap:8px}.w2p.xl b{font-size:28px;letter-spacing:-.6px}.w2p.xl svg{width:22px;height:22px}.w2p.xl s{font-size:15px}.w2p.xl em{font-style:normal;font-size:13px;font-weight:800;color:#fff;background:#fa1f4b;border-radius:8px;padding:2px 6px}
+.w2p.sm b{font-size:16px}
+.w2n{font-size:13px;color:#808093;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 2px}.w2n b{font-weight:400;color:#242429}.w2n svg{vertical-align:-2.5px;margin-right:3px}
+.w2r{font-size:13px;color:#808093;margin-bottom:9px}.w2r i,.w2rt i,.w2two i,.w2sel i{font-style:normal;color:#ff9a00}.w2r b{font-weight:400;color:#242429}
+.w2b{margin-top:auto;height:36px;border-radius:12px;background:#a73afd!important;color:#fff!important;font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.w2b.big{height:52px;font-size:17px;border-radius:14px;margin-top:14px}.w2b:disabled{background:#d9c2fb!important}
+.tb5 .wq133{height:36px;background:#f3e8ff;border-radius:12px;color:#a73afd;font-weight:700}.tb5 .wq133 button{color:#a73afd!important}
+.w2sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 12px}.w2sec b{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.w2bans{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 4px;padding:0 12px;scroll-snap-type:x mandatory}.w2bans::-webkit-scrollbar{display:none}
+.w2ban{flex:0 0 88%;scroll-snap-align:center;border-radius:16px;padding:16px;color:#fff!important;min-height:124px;position:relative;overflow:hidden;text-align:left}
+.w2ban b{font-size:23px;line-height:1.05;display:block;letter-spacing:-.6px;font-weight:900}.w2ban p{margin:7px 0 0;font-size:12.5px;opacity:.95;max-width:58%;line-height:1.3}.w2ban img{position:absolute;right:-4px;bottom:-6px;width:44%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.w2need{margin-bottom:18px}.w2nh{font-size:14px;font-weight:700;margin:0 0 10px}.w2nh span{color:#808093;font-weight:400}
+.tb5 .wbneed{background:#f6f6f9;border-radius:16px}
+.w2ttl{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:2px 0 12px;display:flex;align-items:baseline;gap:8px;word-break:break-word}.w2ttl span{font-size:14px;color:#808093;font-weight:500;letter-spacing:0}
+.w2chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:0 12px}.w2chips::-webkit-scrollbar{display:none}
+.w2chips button{flex:none;background:#f2f2f6;border-radius:12px;padding:9px 13px;font-size:14px;font-weight:500;color:#242424}.w2chips .on{background:#242424;color:#fff!important}
+.w2tool{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.w2tool button{background:none;font-size:14.5px;font-weight:600;padding:4px 0}.w2tool button span{color:#808093}.w2tool small{color:#808093;font-size:13px}
+.w2sale{width:100%;display:flex;align-items:center;justify-content:space-between;height:40px;border-radius:12px;padding:0 12px;margin-bottom:14px;background:linear-gradient(97deg,#f0f,#c11bff)!important;color:#fff!important}
+.w2sale b{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.02em}.w2sale i{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.4);position:relative}.w2sale i:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.w2sale.on i{background:#fff}.w2sale.on i:after{left:19px;background:#d014ff}
+.w2empty{color:#808093;text-align:center;margin:18px 10px;font-size:14px;line-height:1.4}
+.w2void{text-align:center;padding:56px 24px;color:#808093}.w2void svg{color:#d9d9e2}.w2void b{display:block;color:#242424;font-size:19px;margin:12px 0 6px}.w2void p{margin:0 0 18px;font-size:14px;line-height:1.4}.w2void .w2b{display:inline-flex;width:auto;padding:0 22px;height:44px}
+.w2nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ececf2;z-index:7}
+.w2nav button{background:none;display:flex;align-items:center;justify-content:center;width:56px;height:48px;color:#c5c5d1!important;position:relative}.w2nav button.on{color:#a73afd!important}
+.w2nav em{position:absolute;top:5px;left:31px;background:#fa1f4b;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;border-radius:9px;padding:1px 5px;min-width:17px;box-sizing:border-box;text-align:center;border:2px solid #fff}
+.w2box{background:#fff;border-top:8px solid #f2f2f6;margin:0 -12px;padding:14px 12px 8px}.w2ttl+.w2box,.w2tiles+.w2box{border-top:0;padding-top:0}.w2box h3,.w2blk h3{font-size:19px;font-weight:800;letter-spacing:-.4px;margin:0 0 12px;display:flex;gap:8px;align-items:baseline}.w2blk h3 span{font-size:15px;color:#808093;font-weight:500}
+.w2ci{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f4}.w2ci:last-child{border:0}
+.w2cim{flex:0 0 84px;height:112px;border-radius:12px;background:#f6f6f9;display:flex;align-items:center;justify-content:center;cursor:pointer}.w2cim img{width:92%;height:80%;object-fit:contain}
+.w2cm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.w2cn{font-size:13.5px;line-height:1.3;color:#242424;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.w2cm small{font-size:12px;color:#808093}
+.w2ca{display:flex;align-items:center;gap:6px;margin-top:6px}.w2ca .wq133{flex:0 0 128px;margin:0}.tb5 .wq133 b{white-space:nowrap}
+.w2ib{background:none!important;color:#9b9bab!important;width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0}.w2ib.on{color:#f5164b!important;--hf:#f5164b}
+.w2del{display:flex;flex-direction:column;gap:8px}.w2del button{display:flex;gap:12px;align-items:center;background:#f6f6f9;border-radius:14px;padding:12px;text-align:left;color:#a73afd!important}.w2del button span{display:flex;flex-direction:column;font-size:12.5px;color:#808093}.w2del b{color:#242424;font-size:14.5px}
+.w2del .on{outline:2px solid #a73afd;background:#faf5ff}.w2del button:disabled{opacity:.45}
+.w2sum>div:not(.w2tot){display:flex;justify-content:space-between;font-size:14.5px;margin:6px 0;color:#4b4b57}.w2sum .r{color:#fa1f4b}.w2tot{display:flex;justify-content:space-between;font-size:22px;font-weight:800;margin-top:12px;letter-spacing:-.4px}.w2sum p{font-size:11.5px;color:#9b9bab;text-align:center;margin:10px 0 4px}
+.w2me{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.w2av{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ed3cca,#8306f7);color:#fff;display:flex;align-items:center;justify-content:center}.w2me b{font-size:20px;display:block}.w2me small{color:#808093}
+.w2tiles{display:flex;gap:8px;margin-bottom:14px}.w2tiles div{flex:1;background:#f6f6f9;border-radius:16px;padding:12px}.w2tiles b{font-size:22px;display:block}.w2tiles span{font-size:12.5px;color:#808093}
+.w2dl{display:flex;gap:12px;align-items:center;padding:8px 0}.w2dli{flex:0 0 56px;height:56px;border-radius:12px;background:#f6f6f9;display:flex;align-items:center;justify-content:center;font-size:28px}.w2dli img{width:88%;height:88%;object-fit:contain}.w2dl b{font-size:13.5px;display:block}.w2dl small{font-size:12px;color:#808093}.w2dl small.g{color:#0bab6e;font-weight:700}
+.w2pg{position:relative;padding-bottom:172px}
+.w2gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#f6f6f9}.w2gal::-webkit-scrollbar{display:none}
+.w2sl{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}.w2sl .w2i{border-radius:0;aspect-ratio:4/5;cursor:default}
+.w2i.vbig>img{width:90%;height:64%}.w2i.vbig.vig>img{width:92%;height:40%;margin-top:20%}
+.w2i.vbig .w2t{left:20px;right:20px;top:96px}.w2i.vbig .w2t b{font-size:calc(var(--fs) * 2)}.w2i.vbig .w2t i{font-size:13px;margin-bottom:8px}.w2i.vbig .w2t small{font-size:16px;margin-top:8px}
+.w2i.vbig .w2tl{left:16px;right:16px;bottom:22px;gap:8px}.w2i.vbig .w2tl span{font-size:11px;padding:9px 4px;border-radius:14px}.w2i.vbig .w2tl b{font-size:17px;margin-bottom:2px}
+.w2gtop{position:absolute;top:46px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:6;pointer-events:none}
+.w2gtop button{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.94)!important;box-shadow:0 1px 6px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;color:#242424!important;padding:0}.w2gtop button.on{color:#f5164b!important;--hf:#f5164b}
+.w2blk{background:#fff;border-radius:24px;margin-top:8px;padding:16px}.w2blk.first{border-radius:0 0 24px 24px;margin-top:0;padding-top:8px}
+.w2gdots{display:flex;justify-content:center;gap:5px;margin-bottom:10px}.w2gdots i{width:6px;height:6px;border-radius:50%;background:#d6d6de}.w2gdots i.on{background:#242424}
+.w2rw{display:flex;justify-content:space-between;align-items:center}.w2lite{background:#f6f6f9!important;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:600}
+.w2ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.w2ch span{background:#f6f6f9;border-radius:10px;padding:5px 9px;font-size:12.5px}
+.w2two{display:flex;gap:8px;margin-top:8px}.w2two>div{flex:1;background:#fff;border-radius:24px;padding:12px 16px}.w2two b{font-size:20px;display:block}.w2two span{font-size:13px;color:#808093}
+.w2tag{display:inline-flex;align-items:center;gap:5px;background:#f6f6f9;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600}
+.w2blk h2{font-size:19px;line-height:1.25;font-weight:800;margin:10px 0 6px;letter-spacing:-.3px}
+.w2rt{font-size:14px;color:#808093;margin-bottom:8px}.w2rt b{color:#242424;font-weight:700}
+.w2attr{font-size:13px;color:#808093;line-height:1.45}.w2attr button{background:none;color:#a73afd!important;font-weight:600;padding:0}
+.w2sel{display:flex;gap:10px;align-items:center;background:#f6f6f9;border-radius:16px;padding:10px 12px;margin-top:12px}.w2sav{width:38px;height:38px;border-radius:12px;background:#242424;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.w2sel b{display:block;font-size:15px}.w2sel small{font-size:12.5px;color:#808093}
+.w2dv{display:flex;gap:12px;align-items:center;padding:6px 0;color:#a73afd}.w2dv b{display:block;color:#242424;font-size:14.5px}.w2dv small{color:#808093;font-size:12.5px}
+.w2kv{display:flex;gap:4px;align-items:baseline;font-size:14px;padding:6px 0;line-height:1.3}.w2kv span{flex:0 0 52%;display:flex;align-items:baseline;color:#808093}.w2kv span:after{content:'';flex:1 1 12px;min-width:12px;border-bottom:1px dotted #c9c9d4;margin:0 4px 0 6px;transform:translateY(-3px)}.w2kv b{font-weight:500;flex:1;min-width:0}
+.w2ds{font-size:14.5px;line-height:1.5;color:#3a3a46;margin:0}
+.w2rs{display:flex;gap:16px;align-items:center;margin-bottom:12px}.w2rb b{font-size:34px;font-weight:800;display:block;line-height:1}.w2rb small{color:#808093;font-size:12px}
+.w2st{color:#ff9a00;font-size:15px;letter-spacing:1px}.w2st span{color:#e1e1e8}.w2st.sm{font-size:13px}
+.w2bars{flex:1;display:flex;flex-direction:column;gap:3px}.w2bars div{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#808093}.w2bars i{flex:1;height:5px;border-radius:3px;background:#efeff4;overflow:hidden}.w2bars u{display:block;height:100%;background:#ff9a00}
+.w2rv{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.w2rv::-webkit-scrollbar{display:none}
+.w2rc{flex:0 0 78%;background:#f6f6f9;border-radius:16px;padding:12px}.w2rh{display:flex;justify-content:space-between;align-items:baseline}.w2rh small{color:#9b9bab;font-size:12px}.w2rc p{margin:6px 0 0;font-size:13.5px;line-height:1.4}
+.w2buy{position:absolute;left:0;right:0;bottom:60px;background:#fff;padding:8px 12px 10px;border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(30,30,60,.08);z-index:6}
+.w2bt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.w2bt small{font-size:12.5px;color:#242424;font-weight:600}.w2bt .w2p b{font-size:15px}.w2bt .w2p s{font-size:12px}.w2bt svg{width:13px;height:13px}
+.w2bb{display:flex;gap:8px}.w2bb>button,.w2bb>.wq133{flex:1;height:50px;border-radius:16px;font-weight:600;font-size:16px;margin:0}.w2bb .l{background:#f3e8ff!important;color:#a73afd!important}.w2bb .r{background:#a73afd!important;color:#fff!important}
+.w2bb .wq133.big{min-height:0}
+`;document.head.appendChild(CSS20);
+function vTB20(){rpStock();if(TB.d&&!findOffer(TB.d))TB.d=null;
+ if(TB.d)return `<div class="wb tb5 tb5d">${detail20(TB.d)}</div>${tbNav()}`;
+ const t=TB.t;let b;
+ if(TB.q.trim())b=search20();else if(t==='cat')b=cat20();else if(t==='cart')b=cart20();else if(t==='fav')b=fav20v();else if(t==='orders')b=me20();else b=home20();
+ return WBCSS+`<div class="wb tb5">${tbHead()}<div class="w2m">${b}</div></div>${tbNav()}`}
+box16=vTB20;
+tbDetail=function(id){if(!findOffer(id))return;if(sheetFn)closeSheet();TB.d=id;if(cur!=='box16')openApp('box16');render();requestAnimationFrame(()=>{const w=document.querySelector('.wb');if(w)w.scrollTop=0;const g=document.querySelector('.w2gal');if(g)g.scrollLeft=0})};
+const top20=()=>requestAnimationFrame(()=>{const w=document.querySelector('.wb');if(w)w.scrollTop=0});
+addEventListener('click',e=>{if(cur!=='box16'||!e.target.closest)return;const a=e.target.closest('[data-tb2]');
+ if(!a){if(e.target.closest('[data-tbt]'))TB.d=null;return}
+ e.preventDefault();e.stopImmediatePropagation();const v=a.dataset.tb2;
+ if(v==='back'){TB.d=null;render();return}
+ if(v.startsWith('fav:')){const id=v.slice(4),f=fav20(),i=f.indexOf(id);if(i>=0)f.splice(i,1);else{f.push(id);if(f.length>60)f.shift()}hap('light');save();render();return}
+ if(v.startsWith('now:')){const id=v.slice(4);if(!cart19().some(x=>x.id===id))tbAdd(id);TB.d=null;TB.t='cart';TB.q='';render();top20();return}
+ if(v==='sale'){TB.sale=TB.sale?0:1;hap('light');render();return}
+ if(v==='sale1'){TB.t='cat';TB.cat=TB.cat||'gpu';TB.sale=1;TB.q='';TB.d=null;render();top20();return}
+ if(v.startsWith('go:')){const el=document.getElementById(v.slice(3)),w=document.querySelector('.wb');if(el&&w)w.scrollTo({top:el.offsetTop-54,behavior:'smooth'});return}
+},true);
+document.addEventListener('scroll',e=>{const g=e.target;if(!g||!g.classList||!g.classList.contains('w2gal'))return;const n=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));document.querySelectorAll('.w2gdots i').forEach((d,i)=>d.classList.toggle('on',i===n))},{capture:true,passive:true});
+const _gb20=goBack;goBack=function(){if(cur==='box16'&&TB.d&&!sheetFn){TB.d=null;render();return}return _gb20.apply(this,arguments)};
+}catch(e){console.error('v599',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
