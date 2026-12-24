@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.112-beta';
+const BUILD='5.9.113-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -14186,6 +14186,173 @@ const _ss111=sellerSays;sellerSays=function(x,t){let r=_ss111.apply(this,argumen
 const st=document.createElement('style');st.textContent=`.pmd111{display:block;font-size:13px;font-weight:500;color:var(--sub,#8a8a8f);margin-top:3px;letter-spacing:0}`;document.head.appendChild(st);
 window.__ps111={pickPs,applyPs};
 })()}catch(e){console.error('v111',e)}
+
+/* ---------- 5.9.113: страница машины «приборная панель»; Интернет — лента статей, вкладки, сайт цен с графиком ---------- */
+try{(function(){
+/* ===== Авторынок: страница машины ===== */
+function blocks113(h){const out=[];let i=0;
+ while(i<h.length){const j=h.indexOf('<div',i);if(j<0){out.push(h.slice(i));break}
+  if(j>i)out.push(h.slice(i,j));
+  const re=/<div\b|<\/div>/g;re.lastIndex=j;let d=0,k=-1,m;
+  while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0){k=m.index+6;break}}else d++}
+  if(k<0){out.push(h.slice(j));break}
+  out.push(h.slice(j,k));i=k}
+ return out}
+const ICO113={eng:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h3l2-2h5l2 2h2v3h2v-2h1v6h-1v-2h-2v3h-3l-2 2H9l-2-2H4z"/></svg>',
+ kpp:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6 8v8M12 8v8M18 8v4H6"/></svg>',
+ drv:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M5 15l5-2M19 15l-5-2"/></svg>',
+ body:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 15v-3l3-4h9l4 4h2v3z"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>',
+ own:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 4"/></svg>',
+ fuel:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 8h5"/></svg>'};
+const LBL113=[[/📋 История: ДТП и пробег · ([^<]*₽)/,'История по VIN','ДТП, пробег, залог'],[/Проверить по VIN · ([^<]*₽)/,'История по VIN','ДТП, пробег, залог'],
+ [/Осмотр на СТО · ([^<·]*₽) · 30 мин/,'Осмотр на СТО','мастер найдёт поломки · 30 мин'],[/📏 Купить толщиномер · ([^<]*₽)/,'Толщиномер','покажет крашеные детали'],
+ [/📏 Замерить толщину краски · 15 мин/,'Толщиномер','замерить краску · 15 мин','Замерить'],[/💻 Купить OBD-сканер · ([^<]*₽)/,'OBD-сканер','ошибки двигателя'],
+ [/💻 Компьютерная диагностика · 10 мин/,'OBD-сканер','диагностика · 10 мин','Запустить']];
+function row113(btn){for(const [re,t,s,p] of LBL113){const m=btn.match(re);if(!m)continue;
+  return btn.replace(/class="btn w bbtn ([^"]*)"/,'class="btn w bbtn $1 tl113"').replace(re,`<span class="t113"><b>${t}</b><small>${s}</small></span><i class="p113">${p||m[1]}</i>`)}return btn}
+function car113(h,x){const seg=blocks113(h),iI=seg.findIndex(s=>s.includes('class="pr55"'));if(iI<0)return h;
+ const info=seg[iI],g1=(re,d='')=>(info.match(re)||[])[1]||d;
+ const price=g1(/<div class="pr55">([^<]*)</),ttl=g1(/<h2[^>]*>([^<]*)<\/h2>/),notes=[...info.matchAll(/<p class="bnote">([^<]*)<\/p>/g)].map(m=>m[1]);
+ const stats=[...info.matchAll(/<div class="bsmall">([^<]*)<\/div><b>([^<]*)<\/b>/g)].map(m=>[m[1],m[2]]);
+ const rows={};for(const m of info.matchAll(/<div><span>([^<]*)<\/span><b>([^<]*)<\/b><\/div>/g))rows[m[1]]=m[2];
+ const desc=(info.match(/<p class="sub"[^>]*>[\s\S]*?<\/p>/)||[''])[0];
+ const ci=ttl.lastIndexOf(','),name=ci>0?ttl.slice(0,ci):ttl,year=ci>0?ttl.slice(ci+1).trim():(rows['Год выпуска']||'');
+ const place=(notes[0]||'').split('·')[0].trim();
+ const eng=(rows['Двигатель']||'').split('/').map(s=>s.trim());
+ const km=String((rows['Пробег']||'').replace(/\D/g,'')||0).padStart(6,'0').split('');
+ let pl='';try{pl=plHtml98(plate98(x),1)}catch(e){pl=rows['Госномер']?`<b>${rows['Госномер']}</b>`:''}
+ const tiles=[[ICO113.eng,eng[0]||'—',eng[1]||'двигатель'],[ICO113.kpp,rows['Коробка']||'—','коробка'],[ICO113.drv,rows['Привод']||'—','привод'],[ICO113.body,rows['Кузов']||'—',rows['Цвет']||'кузов'],[ICO113.own,rows['Владельцев по ПТС']||'—','владельцев'],[ICO113.fuel,eng[2]||'—','топливо']];
+ const head=`<div class="hd113"><small>${esc(year)}${place?' · '+esc(place.toUpperCase()):''}</small><h1>${name}</h1><div class="pr113">${price}</div>${notes.length?`<div class="nt113">${notes.join(' · ')}</div>`:''}</div>
+ <div class="od113"><div class="dg113">${km.map((d,i)=>`<i class="${i>=km.length-3?'r':''}">${d}</i>`).join('')}</div><div><b>км</b><small>по одометру,<br>со слов продавца</small></div></div>
+ <div class="gr113">${tiles.map(([ic,b,s])=>`<div>${ic}<b>${b}</b><small>${s}</small></div>`).join('')}</div>
+ <div class="ls113">${stats.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}<div><span>Руль</span><b>${rows['Руль']||'Левый'}</b></div><div><span>ПТС</span><b>${rows['ПТС']||'—'}</b></div></div>
+ ${pl?`<div class="pl113">${pl}</div>`:''}${desc?`<div class="ds113">${desc}</div>`:''}`;
+ const iA=seg.findIndex(s=>/\|buy"|\|bargain\|/.test(s)),iT=seg.findIndex(s=>s.includes('<h2>Проверить самому</h2>'));
+ let checks='',act=iA>=0?seg[iA]:'';
+ if(iA>=0){const take=re=>{const m=act.match(re);if(m){act=act.replace(m[0],'');return m[0]}return ''};
+  const vb=take(/<button[^>]*data-plus="b_vin55"[^>]*>[\s\S]*?<\/button>/),ib=take(/<button[^>]*data-key="[^"]*\|inspect"[^>]*>[\s\S]*?<\/button>/),idn=take(/<p class="bnote">Осмотр на СТО пройден[^<]*<\/p>/);
+  checks+=vb?row113(vb):(x&&x.vin55?`<div class="tl113 dn"><span class="t113"><b>История по VIN</b><small>отчёт выше</small></span><i class="p113">✓</i></div>`:'');
+  checks+=ib?row113(ib):idn?`<div class="tl113 dn"><span class="t113"><b>Осмотр на СТО</b><small>${idn.replace(/<[^>]+>/g,'').replace('Осмотр на СТО ','')}</small></span><i class="p113">✓</i></div>`:''}
+ if(iT>=0){let t=seg[iT].replace(/^<div class="card"><h2>Проверить самому<\/h2>/,'').replace(/<\/div>$/,'');
+  t=t.replace(/<button[^>]*data-plus="b_(tool72|meas72|obd72)"[^>]*>[\s\S]*?<\/button>/g,b=>row113(b));checks+=t}
+ const out=[];
+ seg.forEach((s,i)=>{if(i===iI){out.push(head);return}if(i===iT)return;if(i===iA){if(checks)out.push(`<div class="card ck113"><h2>Проверки</h2><div class="tlw113">${checks}</div></div>`);out.push(act.replace('<div class="card">','<div class="card ac113">'));return}out.push(s)});
+ if(iA<0&&checks)out.push(`<div class="card ck113"><h2>Проверки</h2><div class="tlw113">${checks}</div></div>`);
+ return `<div class="dsh113">${out.join('')}</div>`}
+const _m113=market54;
+market54=function(){const h=_m113.apply(this,arguments);try{if(carPick54&&carTab54==='lots'&&typeof h==='string'&&h.includes('class="pr55"')){const x=garage54().lots.find(v=>v.id===carPick54);if(x)return car113(h,x)}}catch(e){console.error('car113',e)}return h};
+
+/* ===== Интернет ===== */
+const TB113={l:[],i:0,show:0};
+const snap113=()=>({pg:WB.pg,a:WB.a,q:WB.q,hist:WB.hist.slice()});
+const load113=t=>{WB.pg=t.pg;WB.a=t.a;WB.q=t.q;WB.hist=t.hist.slice()};
+const IMG113={};
+const pimg113=(c,m)=>{try{return cut65(it65(c,m),300)}catch(e){return catImg(c)}};
+const rr113=(k,a,b)=>a+(hsh(k+'|r'+S.day)>>>0)%(b-a);
+const pick113=(arr,salt)=>arr[(hsh(salt+'|'+S.day)>>>0)%arr.length];
+const SITE113={'поиск.рф':['П','#fc3f1d'],'ценатех.рф':['Ц','#2f7cf6'],'форум-перекупов.рф':['Ф','#ff7a2f'],'imei-проверка.рф':['#','#20b26b'],'чёрный-список.рф':['!','#e5484d'],'гайды':['Г','#20b26b']};
+const SEC113={'Телефоны':'phone','Видеокарты':'gpu','ПК':'pc','Ноутбуки':'laptop'};
+const GUIDE113=['Новичкам','Торг','Покупка','Продажа'];
+function feed113(){const L=[],cm=S.cm||{};
+ L.push({k:'news',a:'wtopic',v:'news',site:'форум-перекупов.рф',lab:'Новости',t:'Обсуждаем: '+S.news,ic:'📰',r:[rr113('f1'+(typeof c!=='undefined'?c:''),40,300),rr113('f2'+(typeof c!=='undefined'?c:''),10,90)]});
+ for(const c of Object.keys(cm)){if(!M[c]||c==='pc'||!CATS[c])continue;const up=cm[c]>1,p=Math.round(Math.abs(cm[c]-1)*100);if(!p)continue;const m=pick113(M[c],c);
+  L.push({k:'price',a:'wcat',v:c,site:'ценатех.рф',lab:'Цены',t:`${CATS[c].n} ${up?'подорожали':'подешевели'} на ${p}% за день`,img:pimg113(c,m),r:[rr113('f3'+(typeof c!=='undefined'?c:''),80,600),rr113('f4'+(typeof c!=='undefined'?c:''),10,120)]})}
+ for(const c of ['phone','gpu','console','laptop','tablet','hp']){if(!M[c]||!catsOpen().includes(c))continue;const m=pick113(M[c].filter(z=>z.b>3000),'m'+c);if(!m)continue;
+  L.push({k:'price',a:'wmodel',v:c+'|'+m.n,site:'ценатех.рф',lab:'Цены',t:`${m.n}: сколько стоит сегодня новый и б/у`,img:pimg113(c,m),r:[rr113('f5'+(typeof c!=='undefined'?c:''),30,400),rr113('f6'+(typeof c!=='undefined'?c:''),5,80)]})}
+ for(const f of FORUM){const g=GUIDE113.includes(f.s),c=SEC113[f.s];let img='';if(c&&M[c]){const m=pick113(M[c],f.id);img=c==='pc'?catImg('pc'):pimg113(c,m)}
+  L.push({k:g?'guide':'forum',a:'wtopic',v:f.id,site:g?'гайды':'форум-перекупов.рф',lab:g?'Гайд':'Обсуждают',t:f.t,img,ic:g?'📘':'💬',sub:g?`${3+hsh(f.id)%6} мин чтения`:`${f.p.length-1+hsh(f.id)%40} ответов`,r:[hsh(f.id)%300+20,f.p.length-1+hsh(f.id)%40]})}
+ L.push({k:'guide',a:'wimei',v:'',site:'imei-проверка.рф',lab:'Сервис',t:'Проверь телефон по IMEI перед покупкой',ic:'#',r:[rr113('f7'+(typeof c!=='undefined'?c:''),50,200),rr113('f8'+(typeof c!=='undefined'?c:''),5,40)]});
+ L.push({k:'guide',a:'wscam',v:'',site:'чёрный-список.рф',lab:'Сервис',t:'Чёрный список продавцов: кого обходить стороной',ic:'⚠️',r:[rr113('f9'+(typeof c!=='undefined'?c:''),50,200),rr113('f10'+(typeof c!=='undefined'?c:''),5,40)]});
+ return L}
+function ord113(L){const by={};for(const x of L)(by[x.k]=by[x.k]||[]).push(x);for(const k in by)by[k].sort((a,b)=>hsh(a.t+S.day)-hsh(b.t+S.day));
+ const seq=['news','price','forum','guide','price','forum','price','guide','forum'],out=[];let n=0;
+ while(out.length<L.length&&n<200){const k=seq[n%seq.length];n++;if(by[k]&&by[k].length)out.push(by[k].shift());else if(Object.values(by).every(a=>!a.length))break}
+ for(const k in by)out.push(...by[k]);return out}
+const FT113=[['all','Для вас'],['price','Цены'],['forum','Форум'],['guide','Гайды']];
+function card113(x){const sc=SITE113[x.site]||['•','#888'];
+ return `<div class="fc113" data-a="${x.a}" data-v="${esc(x.v)}"><div class="im113 ${x.img?'':'ei113'}">${x.img?`<img alt="" src="${x.img}">`:`<b>${x.ic||'•'}</b>`}<span>${x.lab}</span></div><div class="bd113"><div class="src113"><i style="background:${sc[1]}">${sc[0]}</i>${x.site}${x.sub?' · '+x.sub:''}</div><h3>${esc(x.t)}</h3><div class="re113"><span>👍 ${x.r[0]}</span><span>💬 ${x.r[1]}</span><span>↗ Поделиться</span></div></div></div>`}
+function home113(){const ft=WB.ft||'all',L=ord113(feed113()).filter(x=>ft==='all'||x.k===ft);
+ return `<div class="wlogo">поиск<span>.рф</span></div>${wSearchBox('Модель, вопрос или сайт')}
+ <div class="wq113"><div data-a="wcat" data-v=""><i style="background:#2f7cf6">₽</i>ЦенаТех</div><div data-a="wforum"><i style="background:#ff7a2f">💬</i>Форум</div><div data-a="wimei"><i style="background:#20b26b">#</i>IMEI</div><div data-a="wscam"><i style="background:#e5484d">!</i>Чёрный список</div></div>
+ <div class="ft113">${FT113.map(([k,n])=>`<button data-a="wft" data-v="${k}" class="${ft===k?'on':''}">${n}</button>`).join('')}</div>${L.map(card113).join('')||'<div class="empty">Пока пусто</div>'}`}
+/* сайт цен: график */
+function series113(c,m,days){const base=m.b*S.mkt*((S.cm||{})[c]||1)*.9,out=[],ph=(hsh(m.n)%628)/100;
+ for(let i=days-1;i>=0;i--){const d=S.day-i,w=Math.sin((d+ph*10)/9)*.05+Math.sin((d+ph)/3.3)*.018+((hsh(m.n+'|'+d)%1000)/1000-.5)*.03;out.push(base*(1+w))}
+ const k=base/out[out.length-1];return out.map(v=>r100(v*k))}
+function chart113(v){const W=370,H=170,mn=Math.min(...v),mx=Math.max(...v),rg=Math.max(1,mx-mn),P=v.map((y,i)=>[8+i*(W-16)/Math.max(1,v.length-1),H-14-(y-mn)/rg*(H-34)]);
+ const d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),lp=P[P.length-1];
+ return `<svg class="ch113" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="g113" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a3ff" stop-opacity=".28"/><stop offset="1" stop-color="#00a3ff" stop-opacity="0"/></linearGradient></defs>${[20,62,104,146].map(y=>`<line x1="8" x2="${W-8}" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".08"/>`).join('')}<path d="${d} L${W-8} ${H} L8 ${H} Z" fill="url(#g113)"/><path d="${d}" fill="none" stroke="#00a3ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="6" fill="#00a3ff" stroke="#fff" stroke-width="3"/><text x="${W-10}" y="14" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".5">${fm(mx)}</text><text x="${W-10}" y="${H-2}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".5">${fm(mn)}</text></svg>`}
+function model113(inner){const [c,n]=WB.a.split('|'),m=modelOf(c,n);if(!m)return inner;const R=WB.rng||30,v=series113(c,m,Math.max(R,2)),now=v[v.length-1],ch=Math.round((now/v[0]-1)*100);
+ const nw=r100(retailDec26(c,m)),L=S.market.filter(x=>x.it.m===n&&!x.scam),av=L.length?Math.round(L.reduce((s,x)=>s+x.ask,0)/L.length):0;
+ const top=`<div class="wcrumb">ЦенаТех › ${CATS[c].n}</div><div class="mt113"><img alt="" src="${pimg113(c,m)}"><div><b>${esc(n)}</b><small>Цены б/у за ${R===7?'неделю':R===30?'месяц':'3 месяца'}</small></div></div>
+ <div class="mb113"><small>Б/у сейчас, в хорошем состоянии</small><b>${fm(now)}</b><em class="${ch<=0?'pos':'neg'}">${ch<=0?'▼':'▲'} ${Math.abs(ch)}% за ${R===7?'неделю':R===30?'месяц':'3 месяца'}</em></div>${chart113(v)}
+ <div class="rg113">${[[7,'Неделя'],[30,'Месяц'],[90,'3 месяца']].map(([k,t])=>`<button data-a="wrng" data-v="${k}" class="${R===k?'on':''}">${t}</button>`).join('')}</div>
+ <div class="ms113"><div><small>Новый</small><b>${fm(nw)}</b></div><div><small>Б/у</small><b>${fm(now)}</b></div><div><small>На Барахолке</small><b>${av?fm(r100(av)):'—'}</b></div></div>
+ <button class="go113" data-a="wtomkt" data-v="${esc(n)}">Найти на Барахолке</button>`;
+ return inner.replace(/<div class="wcrumb">[^<]*<\/div><h2 class="wh">[^<]*<\/h2>/,top)}
+/* вкладки */
+function prev113(t,k){const site=WSITE[t.pg]||'поиск.рф';let body='';
+ if(t.pg==='model'){const [c,n]=(t.a||'').split('|'),m=modelOf(c,n);body=`<b>${esc(n||'')}</b>${m?`<img alt="" src="${pimg113(c,m)}">`:''}<div class="l"></div><div class="l" style="width:70%"></div>`}
+ else if(t.pg==='forum'||t.pg==='topic'){const f=t.pg==='topic'?(t.a==='news'?{t:'Новости дня'}:FORUM.find(z=>z.id===t.a)):null;body=`<div class="fh">Форум перекупов</div><b>${esc(f?f.t:'Все темы')}</b><div class="l"></div><div class="l" style="width:80%"></div><div class="l"></div>`}
+ else if(t.pg==='cat'){body=`<b>ЦенаТех</b><div class="sub">${t.a&&CATS[t.a]?CATS[t.a].n:'Все категории'}</div><div class="l"></div><div class="l" style="width:60%"></div><div class="l"></div>`}
+ else if(t.pg==='imei'){body=`<b>Проверка IMEI</b><div class="s" style="border-color:#20b26b"></div><div class="ok">✓ 199 ₽ за проверку</div>`}
+ else if(t.pg==='scam'){body=`<b>Чёрный список</b><div class="l"></div><div class="l" style="width:70%"></div>`}
+ else body=`<b style="text-align:center">поиск<span style="color:#fc3f1d">.рф</span></b><div class="s">${esc(t.q||'')}</div><div class="l"></div><div class="l" style="width:70%"></div><div class="l"></div>`;
+ return `<div class="tb113 ${k===TB113.i?'on':''}" data-a="wtabgo" data-v="${k}"><div class="tt"><span>${site}</span><button data-a="wtabx" data-v="${k}">✕</button></div><div class="mini">${body}</div></div>`}
+function tabs113(){return `<div class="av web tbs113"><div class="th113"><b>${TB113.l.length} ${plur(TB113.l.length,'вкладка','вкладки','вкладок')}</b><button data-a="wtabs">Готово</button></div><div class="tg113">${TB113.l.map(prev113).join('')}</div><div class="tf113"><button data-a="wtabnew">＋ Новая вкладка</button>${TB113.l.length>1?'<button data-a="wtaball">Закрыть все</button>':''}</div></div>`}
+const _vw113=vWeb;
+vWeb=function(){try{if(!TB113.l.length)TB113.l=[snap113()];TB113.i=Math.min(TB113.i,TB113.l.length-1);if(TB113.show)return tabs113();TB113.l[TB113.i]=snap113()}catch(e){}
+ let h=_vw113.apply(this,arguments);
+ try{const tb=`<button class="wbtn wtc113" data-a="wtabs"><span>${TB113.l.length}</span></button>`;h=h.replace('<button class="wbtn" data-a="whome">',tb+'<button class="wbtn" data-a="whome">');
+  if((WB.pg==='home'||WB.pg==='search')&&WB.q.trim().length<2){const i=h.indexOf('<div class="wbody">');if(i>=0)h=h.slice(0,i)+'<div class="wbody">'+home113()+'</div></div>'}
+  else if(WB.pg==='model'){h=model113(h)}}catch(e){console.error('web113',e)}
+ return h};
+Object.assign(A,{
+ wft(v){WB.ft=v;render(1)},
+ wrng(v){WB.rng=+v||30;render()},
+ wtabs(){if(!TB113.show)TB113.l[TB113.i]=snap113();TB113.show=TB113.show?0:1;render(1)},
+ wtabgo(v){const k=+v;if(!TB113.l[k])return;TB113.i=k;load113(TB113.l[k]);TB113.show=0;render(1)},
+ wtabx(v){const k=+v;TB113.l.splice(k,1);if(!TB113.l.length){TB113.l=[{pg:'home',a:'',q:'',hist:[]}];TB113.i=0;load113(TB113.l[0])}else{if(TB113.i>=TB113.l.length)TB113.i=TB113.l.length-1;else if(k<TB113.i)TB113.i--;load113(TB113.l[TB113.i])}render(1)},
+ wtabnew(){if(TB113.l.length>=8){toast('Максимум 8 вкладок');return}TB113.l.push({pg:'home',a:'',q:'',hist:[]});TB113.i=TB113.l.length-1;load113(TB113.l[TB113.i]);TB113.show=0;render(1)},
+ wtaball(){TB113.l=[{pg:'home',a:'',q:'',hist:[]}];TB113.i=0;load113(TB113.l[0]);TB113.show=0;render(1)}});
+const st=document.createElement('style');st.textContent=`
+.dsh113{position:relative;--c1:#fff;--c2:#f2f2f5;--sb:#6e6e73;--ac:#f08700}
+#aw.dk .dsh113{--c1:#141416;--c2:#1f1f22;--sb:#8e8e93;--ac:#ff9f0a}
+.dsh113 .ctab72{display:none}.dsh113 .phc55{display:none}
+.dsh113>.bbtn[data-plus="b_carTab54"]{position:absolute;z-index:6;left:4px;top:6px;width:auto!important;min-height:0;height:36px;padding:0 14px;border-radius:12px;background:rgba(0,0,0,.5)!important;color:#fff!important;font-size:14px;margin:0}
+.dsh113 .gal55{margin:0 -14px;gap:0;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}.dsh113 .gal55 img{flex:0 0 100%;border-radius:0;aspect-ratio:auto;height:330px}
+.hd113{position:relative;margin-top:-96px;padding:0 4px;z-index:2}.hd113 small{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.5px}.hd113 h1{margin:2px 0 0;font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.05}.pr113{font-size:24px;font-weight:800;margin-top:6px}.nt113{color:var(--sb);font-size:13px;margin-top:4px}
+.od113{margin:14px 0 0;background:var(--c1);border-radius:20px;padding:14px;display:flex;align-items:center;gap:14px}.dg113{display:flex;gap:3px}.dg113 i{font-style:normal;width:26px;height:38px;border-radius:6px;background:linear-gradient(#2a2a2e,#111 50%,#2a2a2e);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:#f2f2f2}.dg113 i.r{color:#ff9f0a}.od113 small{display:block;color:var(--sb);font-size:12.5px}
+.gr113{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.gr113 div{background:var(--c1);border-radius:18px;padding:12px 10px;color:var(--ac);min-width:0}.gr113 b{display:block;color:#111;font-size:15px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gr113 small{display:block;color:var(--sb);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aw.dk .gr113 b{color:#fff}
+.ls113{background:var(--c1);border-radius:18px;padding:4px 14px;margin-top:10px}.ls113 div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.15);font-size:14px}.ls113 div:last-child{border:0}.ls113 span{color:var(--sb)}
+.pl113{display:flex;justify-content:center;margin:14px 0 4px}.ds113{background:var(--c1);border-radius:18px;padding:12px 14px;margin-top:10px}.ds113 p{margin:0!important}
+.dsh113 .card{background:var(--c1);border-radius:20px}
+.tlw113{position:relative;padding-left:22px}.tlw113:before{content:'';position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--c2)}
+.tl113{position:relative;display:flex!important;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--c2)!important;color:inherit!important;border-radius:16px!important;padding:11px 12px!important;margin:0 0 8px!important;min-height:0}.tl113:before{content:'';position:absolute;left:-20px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--c1);border:2px solid var(--ac)}
+.t113{display:flex;flex-direction:column;min-width:0}.t113 b{font-size:14.5px}.t113 small{color:var(--sb);font-size:12px;font-weight:500}.p113{font-style:normal;background:var(--c1);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;white-space:nowrap}.tl113.dn .p113{color:#30b75a}
+.ac113 .bbtn.g{background:var(--ac)!important;color:#111!important;font-weight:800;border-radius:16px}.ac113 .boptions button.sel51{background:var(--ac)!important;color:#111!important}
+/* интернет */
+.wq113{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}.wq113 div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:600;text-align:center}.wq113 i{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:19px}
+.ft113{display:flex;gap:16px;margin:6px 2px 10px;font-size:15px;font-weight:700}.ft113 button{border:0;background:none;padding:4px 0;font:inherit;color:var(--sub,#8a8a8f)}.ft113 button.on{color:inherit;border-bottom:2px solid currentColor}
+.fc113{background:var(--card,#fff);border-radius:22px;margin:0 0 10px;overflow:hidden;cursor:pointer}.im113{height:180px;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(150deg,#eef1f6,#dfe4ec)}#aw.dk .im113{background:linear-gradient(150deg,#2a2d35,#1b1d23)}
+.im113 img{height:86%;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}.im113.ei113 b{font-size:64px;line-height:1}.im113 span{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}
+.bd113{padding:12px 14px 14px}.src113{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub,#8a8a8f)}.src113 i{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:12px;flex:none}.bd113 h3{margin:8px 0 6px;font-size:18px;line-height:1.25}.re113{display:flex;gap:14px;color:var(--sub,#8a8a8f);font-size:13px}
+.wtc113 span{width:20px;height:20px;border:2px solid currentColor;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800}
+.mt113{display:flex;gap:12px;align-items:center;margin:4px 0 8px}.mt113 img{width:86px;height:86px;object-fit:contain;background:var(--chip);border-radius:16px;flex:none}.mt113 b{font-size:19px;display:block}.mt113 small{color:var(--sub,#8a8a8f)}
+.mb113 small{display:block;color:var(--sub,#8a8a8f);font-size:13px}.mb113 b{display:block;font-size:32px;font-weight:900;letter-spacing:-.8px}.mb113 em{font-style:normal;font-weight:700;font-size:14px}
+.ch113{display:block;width:100%;height:auto;margin:6px 0 4px}
+.rg113{display:flex;gap:8px}.rg113 button{flex:1;border:0;background:var(--chip);border-radius:10px;padding:8px 0;font:inherit;font-size:13.5px;font-weight:600;color:inherit}.rg113 button.on{background:var(--txt,#111);color:var(--bg,#fff)}#aw.dk .rg113 button.on{background:#fff;color:#111}
+.ms113{display:flex;gap:8px;margin:12px 0 0}.ms113 div{flex:1;border-radius:14px;padding:10px;background:var(--chip);min-width:0}.ms113 small{display:block;color:var(--sub,#8a8a8f);font-size:12px}.ms113 b{font-size:15px;white-space:nowrap}
+.go113{display:block;width:100%;border:0;margin:12px 0 14px;height:50px;border-radius:14px;background:#00a3ff;color:#fff;font:inherit;font-weight:800;font-size:16px}
+.tbs113{background:#1b1b1f!important;color:#fff;padding-top:46px}.th113{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px}.th113 b{font-size:22px}.th113 button{border:0;background:none;color:#0a84ff;font:inherit;font-weight:600;font-size:16px}
+.tg113{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tb113{border-radius:18px;overflow:hidden;background:#fff;color:#111;height:240px;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer}.tb113.on{outline:3px solid #0a84ff}
+.tb113 .tt{display:flex;justify-content:space-between;align-items:center;background:#2c2c31;color:#fff;font-size:12px;font-weight:600;padding:5px 6px 5px 10px}.tb113 .tt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb113 .tt button{border:0;background:rgba(255,255,255,.12);color:#fff;width:22px;height:22px;border-radius:50%;font-size:11px;flex:none}
+.tb113 .mini{padding:10px;font-size:11px}.tb113 .mini b{font-size:14px;display:block;margin-bottom:6px}.tb113 .mini .l{height:7px;border-radius:4px;background:#e6e6ea;margin:6px 0}.tb113 .mini .s{height:22px;border-radius:7px;border:1.5px solid #fc3f1d;margin:6px 0;font-size:11px;padding:3px 6px}.tb113 .mini img{width:100%;height:80px;object-fit:contain;background:#f4f4f6;border-radius:8px;margin:4px 0}.tb113 .mini .fh{background:#2f5c8f;color:#fff;margin:-10px -10px 8px;padding:8px;font-weight:700}.tb113 .mini .ok{background:#e7f8ee;color:#0a8a3a;border-radius:8px;padding:6px;font-weight:700}
+.tf113{position:sticky;bottom:0;display:flex;justify-content:space-around;gap:8px;margin:16px -14px 0;padding:14px 10px 26px;background:#2c2c31}.tf113 button{border:0;background:none;color:#0a84ff;font:inherit;font-weight:600;font-size:15px}
+`;document.head.appendChild(st);
+window.__w113={TB113,feed113,car113};
+})()}catch(e){console.error('v113',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
