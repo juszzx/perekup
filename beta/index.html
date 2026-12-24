@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.95-beta';
+const BUILD='5.9.96-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12737,8 +12737,8 @@ function down7(e){if(!RP7||RP7.view!=='work')return;const w=RP7.w,s=w.steps[w.si
 }
 function tn7(){const w=RP7.w;w.ti++;html7();if(w.ti>=w.tst.length)setTimeout(()=>RP7&&RP7.view==='work'&&finish7(),600)}
 function move7(e){if(!RP7||RP7.view!=='work'||!w7d())return;const w=RP7.w,s=w.steps[w.si];if(!s)return;const p=loc7(e),T=s.t,it=it7(),G=geo7(it);
- if(T==='heat'||T==='heatF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];if(d<w.ph*.13){for(const j of [i-2,i-1,i,i+1,i+2]){const q=(j+16)%16;w.heat[q]=Math.min(1.7,w.heat[q]+(j===i?.17:Math.abs(j-i)===1?.09:.03))}
-   if(w.heat[i]>1.6&&!w.hurt[i]){w.hurt[i]=1;hurt7(2,T==='heatF'?'Перегрел край экрана':'Перегрел — стекло помутнело')}}
+ if(T==='heat'||T==='heatF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];const nw7=performance.now(),dt7=Math.min(.06,Math.max(0,(nw7-(w.hl||nw7))/1000));w.hl=nw7;if(d<w.ph*.13){for(const j of [i-2,i-1,i,i+1,i+2]){const q=(j+16)%16;w.heat[q]=Math.min(1.9,w.heat[q]+(j===i?1.15:Math.abs(j-i)===1?.55:.18)*dt7)}if(w.heat[i]>1.35&&!(w.warn=w.warn||{})[i]){w.warn[i]=1;msg7('Горячо! Веди дальше по кругу',1)}
+   if(w.heat[i]>1.75&&!w.hurt[i]){w.hurt[i]=1;hurt7(1,T==='heatF'?'Перегрел край экрана':'Перегрел — стекло помутнело')}}
   if(w.heat.filter(v=>v>=.5).length>=14){w.heat=w.heat.map(v=>Math.max(v,.55));log7('Клей размяк по всему краю');w.drag=0;return next7()}draw7();return}
  if(T==='pry'||T==='pryF'){const [i,d]=near7(p,w.per);w.ptr=[p.lx,p.ly];if(d<w.ph*.13&&!w.cut[i]){w.cut[i]=1;hap('light');if((w.heat[i]||0)<.3&&!w.cold){w.cold=1;if(T==='pry'&&!RP7.J.some(j=>RP7.sel[j.id]&&j.p==='back')&&R()<.6)hurt7(3,'Поддел холодное стекло — крышка треснула','bck');else hurt7(1,'Клей остыл — шло туго')}}
   if(w.cut.filter(Boolean).length>=15&&(w.cut=w.cut.map(()=>1))&&w.cut.every(Boolean)){log7(T==='pry'?'Крышка снята':'Дисплей отклеен');w.drag=0;if(T==='pry'){w.view='open'}else{w.view='fopen';w.dspOld=1}return next7()}draw7();return}
