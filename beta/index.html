@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.100-beta';
+const BUILD='5.9.101-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13646,6 +13646,113 @@ addEventListener('click',e=>{if(cur!=='box16'||!e.target.closest)return;const a=
 document.addEventListener('scroll',e=>{const g=e.target;if(!g||!g.classList||!g.classList.contains('w2gal'))return;const n=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));document.querySelectorAll('.w2gdots i').forEach((d,i)=>d.classList.toggle('on',i===n))},{capture:true,passive:true});
 const _gb20=goBack;goBack=function(){if(cur==='box16'&&TB.d&&!sheetFn){TB.d=null;render();return}return _gb20.apply(this,arguments)};
 }catch(e){console.error('v599',e)}
+
+/* ===== 5.9.101: Импорт в новом виде — шапка оптовой площадки, «цены дня» с таймером, страница товара вместо шторки ===== */
+try{
+const nf21=n=>n.toLocaleString('ru-RU');
+const sold21=n=>n>999?(n/1000).toFixed(1).replace('.',',')+' тыс.':String(n);
+const dsc21=p=>[18,24,32,41,47,55][(hs(p.id+'d')>>>0)%6];
+const old21=p=>rp(cnUnit(p)/(1-dsc21(p)/100));
+const bar21=p=>40+(hs(p.id+'x')>>>0)%55;
+const ship21=(p,q,s)=>{const u=cnUnit(p),disc=q>=10?.9:q>=5?.95:1,goods=rp(u*q*disc),sh=SHIP[s],ship=rp(goods*sh.k+sh.f),duty=goods>200000?rp((goods-200000)*.15):0;return {goods,ship,duty,tot:goods+ship+duty,disc}};
+const left21=()=>{const m=Math.max(0,(typeof TMAX==='number'?TMAX:1380)-S.min);return [String(Math.floor(m/60)).padStart(2,'0'),String(m%60).padStart(2,'0')]};
+const big21=p=>{try{const m=(M[p.c]||[]).find(z=>z.n===p.n);return m?cut65(it65(p.c,m),520):cnPhoto(p)}catch(e){return cnPhoto(p)}};
+const SB21='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+const BK21='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4.5L7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const NV21={cat:'<path d="M3.4 10.4L12 3.3l8.6 7.1v9.4c0 .7-.5 1.2-1.2 1.2h-4.6v-6.1H9.2V21H4.6c-.7 0-1.2-.5-1.2-1.2z" fill="currentColor"/>',
+ cats:'<rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/>',
+ ord:'<path d="M12 2.8l8.5 4.6v9.2L12 21.2l-8.5-4.6V7.4z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M3.8 7.6L12 12l8.2-4.4M12 12v9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>'};
+const CSS21=document.createElement('style');CSS21.textContent=`
+.zc{height:100%;overflow:auto;background:#fff;color:#111;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:72px;-webkit-tap-highlight-color:transparent}
+.zc button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+.zc .zh{background:linear-gradient(180deg,#ff4d00,#ff7a1f);padding:44px 12px 10px;color:#fff;position:sticky;top:0;z-index:5}
+.zc .zt{display:flex;justify-content:space-between;align-items:center}.zc .zt b{font-size:21px;font-weight:900;letter-spacing:-.5px}.zc .zt span{font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:12px;padding:4px 9px}
+.zc .zs{display:flex;align-items:center;background:#fff;border-radius:20px;height:40px;margin-top:10px;padding:0 3px 0 12px;color:#999;gap:8px}.zc .zs input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#111;height:100%}.zc .zs input::placeholder{color:#a3a3a3}
+.zc .zs button{background:linear-gradient(90deg,#ff7a1f,#ff4d00);color:#fff;font-weight:700;border-radius:17px;padding:0 16px;height:34px;font-size:14px}
+.zc .zb{display:flex;justify-content:space-between;font-size:11.5px;margin-top:9px;opacity:.96}.zc .zb span:before{content:'✓ ';font-weight:900}
+.zc .zl{margin:12px 12px 10px;border-radius:14px;background:linear-gradient(100deg,#fb7701,#ff9a3c);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.zc .zl b{font-size:18px;font-weight:900;display:block}.zc .zl small{font-size:12px;opacity:.92}
+.zc .ztm{display:flex;gap:3px;align-items:center;font-weight:800}.zc .ztm span{background:#111;color:#fff;border-radius:6px;padding:5px 6px;font-size:15px;min-width:22px;text-align:center}
+.zc .zct{display:flex;gap:18px;padding:2px 12px 0;margin-bottom:12px;font-size:14.5px;font-weight:600;color:#666;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.zc .zct::-webkit-scrollbar{display:none}.zc .zct button{flex:none;padding:0 0 6px;border-bottom:3px solid transparent}.zc .zct .on{color:#111;border-color:#fb7701}
+.zc .zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;padding:0 8px}
+.zc .zcd{min-width:0;cursor:pointer}.zc .zim{aspect-ratio:1;background:#f6f6f6;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.zc .zim img{width:90%;height:90%;object-fit:contain}
+.zc .zim .zd{position:absolute;left:0;bottom:0;background:#fb7701;color:#fff;font-size:10.5px;font-weight:800;border-radius:0 8px 0 10px;padding:3px 7px}
+.zc .zn{font-size:12.5px;color:#222;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zc .zp{display:flex;align-items:baseline;gap:5px;margin-top:2px;flex-wrap:wrap}.zc .zp b{font-size:18px;font-weight:900;color:#fb7701}.zc .zp span{font-size:11.5px;color:#888}
+.zc .zpb{height:6px;border-radius:3px;background:#ffe2cc;margin-top:6px;overflow:hidden}.zc .zpb i{display:block;height:100%;background:#fb7701}.zc .zps{font-size:11px;color:#fb7701;font-weight:700;margin-top:3px}
+.zc .zmore{padding:14px 12px 4px}.zc .zmore button{width:100%;height:44px;border-radius:22px;border:1.5px solid #ddd;font-weight:700;font-size:14.5px}
+.zc .zempty{text-align:center;color:#888;padding:40px 20px;font-size:14px;line-height:1.4}
+.zc .znav{position:absolute;bottom:0;left:0;right:0;height:58px;background:#fff;display:flex;justify-content:space-around;align-items:center;font-size:10.5px;color:#8a8a8a;border-top:1px solid #eee;z-index:6}
+.zc .znav button{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;position:relative;font-size:10.5px}.zc .znav .on{color:#111;font-weight:800}.zc .znav em{position:absolute;top:-4px;left:47px;background:#fb7701;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px;border:2px solid #fff}
+.zc .zph{aspect-ratio:1;background:#f6f6f6;display:flex;align-items:center;justify-content:center;position:relative}.zc .zph img{width:86%;height:86%;object-fit:contain}
+.zc .zbk{position:absolute;top:46px;left:12px;width:40px;height:40px;border-radius:50%;background:#fff!important;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.zc .zl2{background:linear-gradient(100deg,#fb7701,#ff9a3c);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}.zc .zl2>b{font-size:15px}.zc .zl2 .ztm{font-size:12.5px;gap:4px}.zc .zl2 .ztm span{font-size:13px;padding:3px 5px}
+.zc .zbl{padding:12px 12px 14px;border-bottom:8px solid #f4f4f4}.zc .zbl h3{font-size:15px;margin:0 0 8px}
+.zc .zbp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.zc .zbp b{font-size:30px;font-weight:900;color:#fb7701}.zc .zbp .r{font-size:15px;font-weight:700}.zc .zbp s{color:#aaa}.zc .zbp em{font-style:normal;color:#fb7701;font-weight:800;border:1.5px solid #fb7701;border-radius:6px;padding:0 5px;font-size:13px}
+.zc h2{font-size:15px;font-weight:500;line-height:1.35;margin:8px 0}.zc .ztg{display:flex;gap:6px;flex-wrap:wrap}.zc .ztg span{background:#e9f7ee;color:#0a8a3a;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px}.zc .ztg span.o{background:#fff1e6;color:#d65f00}
+.zc .zqt{display:flex;justify-content:space-between;align-items:center;font-size:14.5px}.zc .zqt div{display:flex;align-items:center;border:1px solid #ddd;border-radius:20px;overflow:hidden}.zc .zqt button{width:40px;height:36px;font-size:20px;font-weight:700}.zc .zqt button:disabled{opacity:.3}.zc .zqt b{min-width:34px;text-align:center}
+.zc .zop{display:flex;gap:6px;margin-top:10px}.zc .zop span{flex:1;text-align:center;border-radius:8px;background:#f6f6f6;padding:6px 4px;font-size:11.5px;color:#777}.zc .zop span b{display:block;font-size:14px;color:#111}.zc .zop .on{background:#fff1e6;color:#d65f00;outline:1.5px solid #fb7701}.zc .zop .on b{color:#fb7701}
+.zc .zsh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:12px;border:1.5px solid #eee;margin-bottom:8px}.zc .zsh.on{border-color:#fb7701;background:#fff8f2}.zc .zsh i{width:20px;height:20px;border-radius:50%;border:2px solid #ccc;flex:none;font-style:normal}.zc .zsh.on i{border:6px solid #fb7701}
+.zc .zsh div{flex:1}.zc .zsh b{font-size:14.5px}.zc .zsh small{display:block;font-size:12px;color:#888}.zc .zsh>span{font-weight:800;font-size:14.5px}
+.zc .zrw{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;color:#555}.zc .zrw b{color:#111}.zc .ztot{font-size:19px;font-weight:900;color:#111;padding-top:8px}
+.zc .zwarn{font-size:12.5px;color:#8a6a00;background:#fff7d6;border-radius:10px;padding:10px;margin-top:10px;line-height:1.4}
+.zc .zbuy{position:absolute;bottom:0;left:0;right:0;background:#fff;padding:9px 12px 12px;box-shadow:0 -2px 12px rgba(0,0,0,.08);z-index:7}.zc .zbuy button{width:100%;height:50px;border-radius:25px;background:#fb7701;color:#fff;font-weight:900;font-size:16px}.zc .zbuy button:disabled{background:#ffc79c}
+.zc .zo{margin:0 12px 10px;border:1px solid #eee;border-radius:14px;padding:12px}.zc .zoh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.zc .zoh b{font-size:14.5px}
+.zc .zchip{flex:none;font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px;background:#fff1e6;color:#d65f00}.zc .zchip.g{background:#e9f7ee;color:#0a8a3a}.zc .zchip.y{background:#fff7d6;color:#8a6a00}.zc .zchip.r{background:#ffe6e6;color:#d12}
+.zc .zod{font-size:12.5px;color:#777;margin:6px 0 8px;line-height:1.4}.zc .zob{height:6px;border-radius:3px;background:#ffe2cc;overflow:hidden}.zc .zob i{display:block;height:100%;background:#fb7701}
+.zc .zo .ztake{margin-top:10px;width:100%;height:42px;border-radius:21px;background:#fb7701;color:#fff;font-weight:800}
+.zc .zcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px}.zc .zcg button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600}.zc .zcg span{width:100%;aspect-ratio:1;border-radius:14px;background:#f6f6f6;display:flex;align-items:center;justify-content:center}.zc .zcg img{width:78%;height:78%;object-fit:contain}
+.zc .zttl{font-size:21px;font-weight:900;padding:14px 12px 10px;letter-spacing:-.4px}
+`;document.head.appendChild(CSS21);
+function head21(){return `<div class="zh"><div class="zt"><b>ПоднебесОпт</b><span>¥1 = ${cnRate().toFixed(2).replace('.',',')} ₽</span></div>
+ <label class="zs">${SB21}<input id="cnq" placeholder="Поиск товаров с фабрик" value="${esc(CNT.q)}" autocomplete="off" enterkeyhint="search"><button data-a="cnfind">Найти</button></label>
+ <div class="zb"><span>Напрямую с фабрик</span><span>Скидка за опт</span><span>Доставка в Москву</span></div></div>`}
+function nav21(){const act=(S.cnOrd||[]).filter(cnActive).length,t=CNT.p?'':CNT.tab;return `<div class="znav">${[['cat','Главная'],['cats','Категории'],['ord','Заказы']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="cnt" data-v="${k}"><svg viewBox="0 0 24 24" width="24" height="24">${NV21[k]}</svg>${l}${k==='ord'&&act?`<em>${act}</em>`:''}</button>`).join('')}</div>`}
+function card21(p){const pr=bar21(p);return `<div class="zcd" data-a="cnp" data-v="${esc(p.id)}"><div class="zim"><img alt="" src="${cnPhoto(p)}"><span class="zd">−${dsc21(p)}%</span></div><div class="zn">${esc(p.n)}</div>
+ <div class="zp"><b>¥${cnYuan(p)}</b><span>≈${fm(cnUnit(p))}${p.moq>1?' · от '+p.moq+' шт':''}</span></div><div class="zpb"><i style="width:${pr}%"></i></div><div class="zps">${pr>86?'Почти раскупили':sold21(p.sold)+' продано'}</div></div>`}
+function feed21(){const cat=cnCatalog(),ql=CNT.q.trim().toLowerCase(),list=cat.filter(p=>(ql||CNT.f==='all'||p.c===CNT.f)&&(!ql||p.n.toLowerCase().includes(ql))),t=left21();
+ const cs=Object.entries(CN_CATS).filter(([c])=>M[c]);
+ return `<div class="zl"><div><b>⚡ Цены дня</b><small>Новые цены — завтра</small></div><div class="ztm"><span>${t[0]}</span>:<span>${t[1]}</span></div></div>
+ <div class="zct"><button class="${CNT.f==='all'?'on':''}" data-a="cnf" data-v="all">Для вас</button>${cs.map(([c,n])=>`<button class="${CNT.f===c?'on':''}" data-a="cnf" data-v="${c}">${n}</button>`).join('')}</div>
+ ${list.length?`<div class="zg">${list.slice(0,cnLimit).map(card21).join('')}</div>`:'<div class="zempty">Ничего не нашлось. Попробуй другой запрос</div>'}
+ ${list.length>cnLimit?`<div class="zmore"><button data-plus="b_moreCN">Ещё товары · ${list.length-cnLimit}</button></div>`:''}`}
+function cats21(){const cs=Object.entries(CN_CATS).filter(([c])=>M[c]);return `<div class="zttl">Категории</div><div class="zcg">${cs.map(([c,n])=>{let src='';try{src=catImg(c)}catch(e){}return `<button data-a="cnf2" data-v="${c}"><span>${src?`<img alt="" src="${src}">`:''}</span>${n}</button>`}).join('')}</div>`}
+function ords21(){const ords=S.cnOrd||[];if(!ords.length)return `<div class="zttl">Мои заказы</div><div class="zempty">Заказов пока нет. Закажи партию в каталоге — в Китае дешевле, но ждать придётся.</div>`;
+ return `<div class="zttl">Мои заказы</div>${ords.map(o=>{const tot=o.eta-o.d0,done=cl((S.day-o.d0)/Math.max(1,tot),0,1),st=Math.min(4,Math.floor(done*5)),waiting=cnWaiting(o),free=cnFree(),ready=waiting&&!!cnModel(o),take=ready?Math.min(o.left,free):0;
+  let detail=o.st==='lost'?'Груз потерян, вернули часть денег':`${CNST[st]} · прибудет на ${o.eta} день`;
+  if(o.st==='arr')detail=waiting?`Зачислено: ${Math.max(0,o.q-o.left)} из ${o.q} шт · ждёт получения: ${o.left} шт<br>Свободно на твоём складе: ${free}`:'Вся партия зачислена на твой склад';
+  const chip=o.st==='arr'?(waiting?'<span class="zchip y">Ждёт получения</span>':'<span class="zchip g">Получен</span>'):o.st==='lost'?'<span class="zchip r">Утерян</span>':`<span class="zchip">${SHIP[o.s].n}</span>`;
+  return `<div class="zo"><div class="zoh"><b>${esc(o.n)} × ${o.q}</b>${chip}</div><div class="zod">${detail}</div><div class="zob"><i style="width:${o.st==='arr'?100:Math.round(done*100)}%"></i></div>
+  ${waiting?(take?`<button class="ztake" data-a="cntake" data-v="${esc(o.id)}">Забрать на склад (${take} шт)</button>`:`<div class="zod" style="margin:8px 0 0">${ready?'Освободи место на складе, чтобы получить остаток.':'Не удалось найти модель заказа. Товар не списан.'}</div>`):''}</div>`}).join('')}`}
+function page21(p){const q=Math.max(p.moq,CNT.qq||p.moq),s=CNT.sh||'car',c=ship21(p,q,s),t=left21();
+ return `<div class="zc" style="padding-bottom:86px"><div class="zph"><img alt="" src="${big21(p)}"><button class="zbk" data-a="cnx" aria-label="Назад">${BK21}</button></div>
+ <div class="zl2"><b>⚡ Цена дня</b><div class="ztm">До обновления <span>${t[0]}</span>:<span>${t[1]}</span></div></div>
+ <div class="zbl"><div class="zbp"><b>¥${cnYuan(p)}</b><span class="r">≈ ${fm(cnUnit(p))}</span><s>${fm(old21(p))}</s><em>−${dsc21(p)}%</em></div>
+  <h2>${esc(p.n)} — новый, оригинальная упаковка</h2><div class="ztg"><span>★ ${p.rt}</span><span>✓ ${sold21(p.sold)} продано</span>${p.moq>1?`<span class="o">Минимум ${p.moq} шт</span>`:''}</div></div>
+ <div class="zbl"><div class="zqt"><b>Количество</b><div><button data-a="cnq2" data-v="${q-1}" ${q<=p.moq?'disabled':''} aria-label="Меньше">−</button><b>${q}</b><button data-a="cnq2" data-v="${q+1}" ${q>=200?'disabled':''} aria-label="Больше">+</button></div></div>
+  <div class="zop">${[[1,4,1],[5,9,.95],[10,0,.9]].map(([a,b,k])=>`<span class="${(q>=a&&(!b||q<=b))?'on':''}"><b>¥${Math.round(cnYuan(p)*k)}</b>${b?a+'–'+b:'от '+a} шт</span>`).join('')}</div></div>
+ <div class="zbl"><h3>Доставка в Москву</h3>${Object.entries(SHIP).map(([k,o])=>`<button class="zsh ${k===s?'on':''}" data-a="cns" data-v="${k}"><i></i><div><b>${o.n}</b><small>${o.d[0]}–${o.d[1]} дней${o.risk?' · риск задержки '+Math.round(o.risk*100)+'%':' · надёжно'}</small></div><span>${fm(rp(c.goods*o.k+o.f))}</span></button>`).join('')}</div>
+ <div class="zbl" style="border:0"><div class="zrw"><span>Товар, ${q} шт${c.disc<1?' · скидка '+Math.round((1-c.disc)*100)+'%':''}</span><b>${fm(c.goods)}</b></div><div class="zrw"><span>Доставка</span><b>${fm(c.ship)}</b></div>${c.duty?`<div class="zrw"><span>Пошлина</span><b>${fm(c.duty)}</b></div>`:''}
+  <div class="zrw ztot"><span>Итого</span><span>${fm(c.tot)}</span></div><div class="zrw"><span>Свободно на складе</span><b>${cnFree()} мест</b></div>
+  <div class="zwarn">⚠️ Примерно 1 из 15 штук приходит с браком. Новый товар на рынке стоит дороже б/у — смотри цены в «Интернете».</div></div>
+ <div class="zbuy"><button data-a="cnbuy2" ${S.money<c.tot?'disabled':''}>${S.money<c.tot?'Не хватает '+fm(c.tot-S.money):'Заказать партию · '+fm(c.tot)}</button></div></div>`}
+vImp=function(){let p=null;if(CNT.p){p=cnCatalog().find(z=>z.id===CNT.p);if(!p)CNT.p=null}
+ if(p)return page21(p);
+ const b=CNT.tab==='ord'?ords21():CNT.tab==='cats'?cats21():feed21();
+ return `<div class="zc">${CNT.tab==='cat'?head21():'<div class="zh" style="padding-bottom:12px"><div class="zt"><b>ПоднебесОпт</b><span>¥1 = '+cnRate().toFixed(2).replace('.',',')+' ₽</span></div></div>'}${b}${nav21()}</div>`};
+const top21=()=>requestAnimationFrame(()=>{const w=document.querySelector('#aw .zc');if(w)w.scrollTop=0});
+Object.assign(A,{
+ cnp(v){const p=cnCatalog().find(z=>z.id===v);if(!p)return;CNT.p=v;CNT.qq=p.moq;CNT.sh='car';render();top21()},
+ cnx(){CNT.p=null;render()},
+ cnq2(v){CNT.qq=Math.max(1,Math.min(200,+v||1));render()},
+ cns(v){if(SHIP[v])CNT.sh=v;render()},
+ cnfind(){try{document.activeElement&&document.activeElement.blur()}catch(e){}},
+ cnf2(v){cnLimit=16;CNT.f=v;CNT.tab='cat';CNT.p=null;render(1);top21()},
+ cnbuy2(){const p=cnCatalog().find(z=>z.id===CNT.p);if(!p)return;const q=Math.max(p.moq,CNT.qq||p.moq),s=CNT.sh||'car',c=ship21(p,q,s);if(S.money<c.tot){toast('Не хватает денег','bank');return}
+  act({dataset:{v:String(q),s}},'cnbuy',p.id,()=>null,()=>null,()=>null);if(CNT.tab==='ord'){CNT.p=null;render(1);top21()}}});
+const _cnt21=A.cnt;A.cnt=function(v){CNT.p=null;_cnt21.call(this,v);top21()};
+const _cnf21=A.cnf;A.cnf=function(v){CNT.p=null;_cnf21.call(this,v)};
+const _gb21=goBack;goBack=function(){if(cur==='imp'&&CNT.p&&!sheetFn){CNT.p=null;render();return}if(cur==='imp'&&CNT.tab!=='cat'&&!sheetFn){CNT.tab='cat';render(1);return}return _gb21.apply(this,arguments)};
+}catch(e){console.error('v5101',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
