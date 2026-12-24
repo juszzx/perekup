@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.97-beta';
+const BUILD='5.9.98-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13357,6 +13357,25 @@ const place9=k=>{const d=D9[k];return d?d[2]?'метро «'+pick(d[1])+'»':'у
  if(a==='dlv'){let x=null;try{x=L&&L()}catch(e){}if(x){fixDD9();if(!x.city&&here9()!=='msk'){x.city='Москва';x.dd=dd9('msk',here9());try{return _a.apply(this,arguments)}finally{if(S.market.includes(x))delete x.city}}}}
  return _a.apply(this,arguments)}}
 {const _s=sellerSays;sellerSays=function(x,t){if(x&&loc9(x)){const k=S.visit,r=with9(x,()=>_s.apply(this,arguments));return D9[k]?String(r).replace(/метро «[^»]+»/g,()=>place9(k)):r}return _s.apply(this,arguments)}}
+
+/* ---------- 5.4.x: плавность — рабочий стол листается без перерисовки, главный экран не рисуется под приложением, фото не мешают касаниям, текстуры заранее ---------- */
+try{(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (pointer:coarse){.pages{overflow-x:auto!important;scrollbar-width:none}.pages::-webkit-scrollbar{display:none}}.home.behind{visibility:hidden;transition:transform .19s ease-out,opacity .16s ease-out,visibility 0s linear .22s!important}';
+ document.head.appendChild(st);
+ const busy=()=>{try{LS127=performance.now()+180}catch(e){}};
+ for(const k of ['pointerdown','pointerup','touchstart','touchend'])addEventListener(k,busy,{capture:true,passive:true});
+ const ric=window.requestIdleCallback?(f,o)=>requestIdleCallback(f,o):f=>setTimeout(()=>f({timeRemaining:()=>10,didTimeout:false}),250);
+ let q=null;
+ const step=d=>{try{
+  if(!q){q=Object.keys(TX57).map(k=>()=>TX57[k]());
+   for(const x of (S&&S.market||[]).filter(z=>z&&z.it&&!z.sold).slice(0,8))q.push(()=>{if(R57[x.it.cat])bgCached57(env57(x.it),sdOf(x.it))})}
+  if(performance.now()-LS127<1500||cur&&cur!=='market'){setTimeout(()=>ric(step,{timeout:3000}),700);return}
+  let n=0;while(q.length&&(n===0||d.timeRemaining()>8)){const f=q.shift();n++;try{f()}catch(e){}}
+ }catch(e){q=[]}
+ if(q&&q.length)ric(step,{timeout:5000})};
+ setTimeout(()=>ric(step,{timeout:6000}),3000);
+})()}catch(e){console.error('v540',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
