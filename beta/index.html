@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.96-beta';
+const BUILD='5.9.97-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13331,6 +13331,32 @@ addEventListener('resize',()=>{if(JB&&!JB.done)jbSize()});
 .jbl{padding:3px 4px;border-radius:5px}.jbl.hit{background:#30d15833;color:#9ff0b8}.jbl.bad{background:#ff453a33;color:#ff8f87}.jbc{margin-top:10px}
 .jbb{display:flex;gap:8px}.jbb button{flex:1;min-height:58px;border-radius:14px;border:2px solid #3a3d44;background:#1f2228;color:#fff;font:700 16px Inter,Arial}.jbb button.on{background:#0a84ff;border-color:#0a84ff;transform:scale(.97)}
 .jbz{position:relative}.jbz b{background:#ffd60a}.jbwarn{margin-top:8px;padding:14px;border-radius:14px;background:#ff453a;color:#fff;font-weight:700;text-align:center;animation:jbw .5s infinite alternate}@keyframes jbw{to{opacity:.75}}`;document.head.appendChild(st)}
+
+/* ===== 5.9.97: свой город как Москва — районы, дорога с анимацией; доставка считается от того города, где ты сейчас ===== */
+const D9={spb:[['Центральный','Василеостровский','Петроградский','Московский','Невский','Приморский','Выборгский','Фрунзенский'],['Невский проспект','Площадь Восстания','Василеостровская','Петроградская','Московская','Купчино','Пионерская','Ладожская'],1],
+ nn:[['Нижегородский','Советский','Автозаводский','Канавинский','Ленинский','Сормовский'],['Московская','Горьковская','Пролетарская','Ленинская','Буревестник','Комсомольская'],1],
+ kzn:[['Вахитовский','Ново-Савиновский','Приволжский','Советский','Кировский','Московский'],['Кремлёвская','Площадь Тукая','Суконная слобода','Козья слобода','Горки','Проспект Победы'],1],
+ rnd:[['Ленинский','Кировский','Октябрьский','Ворошиловский','Советский','Пролетарский'],['ТЦ «Горизонт»','Центрального рынка','Парка Горького','Театральной площади'],0],
+ krd:[['Центральный','Западный','Карасунский','Прикубанский','Фестивальный'],['ТЦ «Галерея»','Красной улицы','Парка Галицкого','Театральной площади'],0],
+ ekb:[['Ленинский','Октябрьский','Кировский','Верх-Исетский','Чкаловский','Железнодорожный'],['Площадь 1905 года','Геологическая','Динамо','Уралмаш','Ботаническая','Чкаловская'],1],
+ nsk:[['Центральный','Железнодорожный','Заельцовский','Ленинский','Октябрьский','Калининский','Советский'],['Площадь Ленина','Красный проспект','Площадь Маркса','Студенческая','Заельцовская','Октябрьская'],1]};
+const here9=()=>S&&S.visit&&CITYK[S.visit]?S.visit:'msk';
+const CK9=n=>n==='Москва'?'msk':(CITIES.find(c=>c.n===n)||{}).k;
+function dd9(a,b){if(!a||!b)return 3;if(a===b)return 1;let km=1500;try{km=route97(a,b).km}catch(e){}return km<=800?2:km<=1600?3:km<=2600?4:5}
+let DD9='';function fixDD9(){if(!S||!S.market)return;const h=here9(),k=h+'|'+S.market.length+'|'+S.day;if(DD9===k)return;DD9=k;for(const x of S.market)if(x.city){const c=CK9(x.city);if(c)x.dd=dd9(c,h)}}
+const loc9=x=>!!(x&&S.visit&&CITYK[S.visit]&&x.city===CITYK[S.visit].n&&!x.scam&&!(S.trip52&&S.trip52.target));
+function prep9(x){const d=D9[S.visit];if(!x.lk){x.lk=+(1.2+R()*11).toFixed(1);x.la=d?pick(d[0]):pick(AREAS)}x.km=x.lk;x.area=x.la}
+function with9(x,fn){prep9(x);const sv=S.visit,sc=x.city;delete S.visit;delete x.city;try{return fn()}finally{x.city=sc;if(sv!==undefined)S.visit=sv}}
+const place9=k=>{const d=D9[k];return d?d[2]?'метро «'+pick(d[1])+'»':'у '+pick(d[1]):''};
+{const _o=openListing;openListing=function(id){const os=openSheet;openSheet=fn=>os(()=>{fixDD9();const x=S.market.find(y=>y.id===id);let h;
+  if(x&&loc9(x)){const k=S.visit;h=with9(x,fn);if(D9[k])h=String(h).replace(/метро «[^»]+»/g,()=>place9(k))}else h=fn();
+  if(x&&!x.city&&here9()!=='msk'&&!x.here)h=String(h).replace('Привезут завтра утром','Из Москвы, придёт через '+dd9('msk',here9())+' дн.');return h});
+ try{return _o.apply(this,arguments)}finally{openSheet=os}}}
+{const _a=act;act=function(b,a,id,L,I,C){
+ if(a==='go'){let x=null;try{x=L&&L()}catch(e){}if(x&&loc9(x))return with9(x,()=>_a.apply(this,arguments))}
+ if(a==='dlv'){let x=null;try{x=L&&L()}catch(e){}if(x){fixDD9();if(!x.city&&here9()!=='msk'){x.city='Москва';x.dd=dd9('msk',here9());try{return _a.apply(this,arguments)}finally{if(S.market.includes(x))delete x.city}}}}
+ return _a.apply(this,arguments)}}
+{const _s=sellerSays;sellerSays=function(x,t){if(x&&loc9(x)){const k=S.visit,r=with9(x,()=>_s.apply(this,arguments));return D9[k]?String(r).replace(/метро «[^»]+»/g,()=>place9(k)):r}return _s.apply(this,arguments)}}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
