@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.105-beta';
+const BUILD='5.9.106-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13819,25 +13819,29 @@ body.nb.lgl .sh.avl{bottom:calc(50px + env(safe-area-inset-bottom))}
 /* ---------- 5.9.104: без аватарок-кружков с буквами ---------- */
 try{(function(){const st=document.createElement('style');st.textContent=`.ava,.li[data-c]>.ti,.evr[data-ev="chat"]>.evi,.cm94>i{display:none!important}.wpost>.row{gap:0!important}`;document.head.appendChild(st)})()}catch(e){console.error('v104',e)}
 
-/* ---------- 5.9.105: Банк — объёмная карта, траты за неделю, операции по дням, раздел «Аналитика» ---------- */
+/* ---------- 5.9.105/106: Банк — объёмная карта, траты за неделю, операции по дням, раздел «Аналитика» ---------- */
 try{(function(){
-const CAT105=[['goods','Товар','#5b8cff'],['imp','Импорт','#ff9f0a'],['fix','Ремонт и запчасти','#bf5af2'],['road','Доставка и дорога','#40c8e0'],['home','Жильё и связь','#ffcc00'],['tax','Налоги','#ff453a'],['biz','Бизнес','#30d158'],['work','Подработка','#66d4cf'],['bon','Бонусы и задания','#ff6482'],['stk','Биржа','#ac8e68'],['trf','Переводы','#64d2ff'],['oth','Другое','#8e8e93']];
+const CAT105=[['goods','Товар','#5b8cff'],['auto','Машины','#0a84ff'],['imp','Импорт','#ff9f0a'],['fix','Ремонт и запчасти','#bf5af2'],['road','Доставка и дорога','#40c8e0'],['home','Жильё и связь','#ffcc00'],['tax','Налоги','#ff453a'],['biz','Бизнес','#30d158'],['work','Подработка','#66d4cf'],['bon','Бонусы и задания','#ff6482'],['fun','Кейсы и казино','#ff375f'],['stk','Биржа','#ac8e68'],['trf','Переводы','#64d2ff'],['oth','Другое','#8e8e93']];
 const CM105={};CAT105.forEach(c=>CM105[c[0]]=c);
-const IC105={goods:'🛒💰♻️🚗⛏🔨🔍🔎🔁↩️🚫',imp:'🇨🇳🚢🛃📑',fix:'🔧🔩✨🧽🔬🧰🛠💾🧪',road:'🚕🚆🚚📦',home:'🏠📶💡🏚🔇',tax:'🧾',biz:'🏪🏬🎮🖥🏭📱🏗🚘🅿️📣🚀📸🤝⚠️🎤⬆️🎨🌍👥🗄🌀🎥🎬🔖🏛',work:'💼',bon:'🎯🎁🏆🎟⭐',stk:'📈📉',trf:'💸'};
+const IC105={goods:'🛒💰♻️⛏🔍🔎🔁↩️🚫',auto:'🚘🚗🔨🚢🅿️🔖🏛🏎🚙',imp:'🇨🇳🛃📑',fix:'🔧🔩✨🧽🔬🧰🛠💾🧪',road:'🚕🚆🚚📦🚌🚎🚇🚶🛵🚲🛴🚖',home:'🏠📶💡🏚🔇🏢🏡🏘',tax:'🧾',biz:'🏪🏬🎮🖥🏭📱🏗📣🚀📸🤝⚠️🎤⬆️🎨🌍👥🗄🌀🎥🎬',work:'💼',bon:'🎯🎁🏆🎟⭐',stk:'📈📉',trf:'💸'};
 function cat105(o){const ic=o.ic||'',d=o.d||'';
  if(ic==='biz')return 'biz';
  if(/^ТехноБокс/.test(d))return 'fix';
  if(ic==='📦'&&/Курьер|Пункт выдачи/.test(d))return 'work';
  if(ic==='🛠'&&/Подработка/.test(d))return 'work';
- if(/Кейс|Апгрейдер|выигрыш/i.test(d)||ic==='🎰')return 'oth';
+ if(/номер/i.test(d)&&ic==='🎰')return 'auto';
+ if(/Кейс|Апгрейдер|выигрыш|Казино/i.test(d)||ic==='🎰')return 'fun';
+ if(/Авторынок|Автосалон|^Салон|Автоимпорт|Импорт авто|Эвакуатор/.test(d))return 'auto';
+ if(/Такси|Проезд|Поезд|Билет/.test(d))return 'road';
  if(ic)for(const k in IC105)if(IC105[k].includes(ic))return k;
  return 'oth'}
 function add105(d,day,c,a){const r=d[day]||(d[day]={}),v=r[c]||(r[c]=[0,0]);if(a>0)v[0]+=a;else v[1]-=a}
-function an105(){if(!S.an105||!S.an105.d){const d={};for(const o of (S.ops||[])){if(!o||!o.a||o.ic==='🏦')continue;add105(d,o.day,cat105(o),o.a)}S.an105={d}}return S.an105.d}
+function an105(){if(!S.an105||!S.an105.d||S.an105.v!==2){const d={};for(const o of (S.ops||[])){if(!o||!o.a||o.ic==='🏦')continue;add105(d,o.day,cat105(o),o.a)}S.an105={v:2,d}}return S.an105.d}
 const _am105=addMoney;
 addMoney=function(x,d,ic){const r=_am105.apply(this,arguments);
- try{const xr=Math.round(x);if(xr&&ic!=='🏦'&&S.an105&&S.an105.d){add105(S.an105.d,S.day,cat105({ic:ic||(xr>0?'💰':'💳'),d:d||''}),xr);for(const k in S.an105.d)if(+k<S.day-120)delete S.an105.d[k]}}catch(e){}
+ try{const xr=Math.round(x);if(xr&&ic!=='🏦'&&S.an105&&S.an105.d&&S.an105.v===2){add105(S.an105.d,S.day,cat105({ic:ic||(xr>0?'💰':'💳'),d:d||''}),xr);for(const k in S.an105.d)if(+k<S.day-120)delete S.an105.d[k]}}catch(e){}
  return r};
+try{if(typeof op72==='function'){const _op105=op72;op72=function(net,n){const r=_op105.apply(this,arguments);try{const v=Math.round(net);if(v&&S.an105&&S.an105.d&&S.an105.v===2)add105(S.an105.d,S.day,'fun',v)}catch(e){}return r}}}catch(e){}
 function sum105(from,to){const d=an105(),res={};let inc=0,exp=0;
  for(const k in d){const day=+k;if(day<from||day>to)continue;for(const c in d[k]){const v=d[k][c],r=res[c]||(res[c]=[0,0]);r[0]+=v[0];r[1]+=v[1];inc+=v[0];exp+=v[1]}}
  return {res,inc,exp}}
@@ -13857,10 +13861,12 @@ const CSS105=`
 .bk5{--bk5card:#fff;--bk5tx:#111;--bk5sub:#7d7f86;--bk5seg:rgba(118,118,128,.12);--bk5on:#fff;--bk5line:#f0f0f3;--bk5bar:#dfe9e4;color:var(--bk5tx)}
 #aw.dk .bk5{--bk5card:#1c1c1e;--bk5tx:#fff;--bk5sub:#8e8e93;--bk5seg:#1c1c1e;--bk5on:#3a3a3c;--bk5line:#2c2c2e;--bk5bar:#2c3a33}
 .bk5c{margin:18px auto 6px;width:100%;max-width:322px;height:200px;border-radius:24px;position:relative;overflow:hidden;color:#fff;transform:perspective(900px) rotateX(9deg) rotateY(-10deg) rotateZ(-2deg);box-shadow:0 26px 40px -14px rgba(40,20,90,.55);background:linear-gradient(125deg,#1b1464 0%,#5a2be0 38%,#e0459b 70%,#ffb86b 100%)}
+.bk5c{touch-action:none;cursor:grab;will-change:transform;-webkit-user-select:none;user-select:none}.bk5c *{pointer-events:none}
 .bk5c:before{content:'';position:absolute;inset:0;background:conic-gradient(from 200deg at 70% 30%,transparent,rgba(255,255,255,.28),transparent 40%);mix-blend-mode:overlay;pointer-events:none}
+.bk5c:after{content:'';position:absolute;inset:-20%;background:radial-gradient(circle at var(--gx,70%) var(--gy,25%),rgba(255,255,255,.42),transparent 42%);opacity:var(--go,0);transition:opacity .35s;pointer-events:none}
 .bk5c .nm{position:absolute;left:20px;top:18px;font-weight:800;font-size:15px}.bk5c .nf{position:absolute;right:18px;top:15px;font-size:20px;opacity:.9;letter-spacing:-2px}
 .bk5c .chip{position:absolute;left:20px;top:29%;width:42px;height:32px;border-radius:8px;background:linear-gradient(135deg,#f6e3a1,#c9a44c)}
-.bk5c .bl{position:absolute;left:20px;bottom:44px;font-size:30px;font-weight:900;letter-spacing:-.8px;white-space:nowrap}.bk5c .nr{position:absolute;left:20px;bottom:18px;font-size:14px;opacity:.85;letter-spacing:2px}.bk5c .ow{position:absolute;right:18px;bottom:18px;font-size:11.5px;font-weight:700;opacity:.8;letter-spacing:.5px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk5c .bl{position:absolute;left:20px;right:16px;bottom:44px;font-size:30px;overflow:hidden;text-overflow:ellipsis;font-weight:900;letter-spacing:-.8px;white-space:nowrap}.bk5c .nr{position:absolute;left:20px;bottom:18px;font-size:14px;opacity:.85;letter-spacing:2px}.bk5c .ow{position:absolute;right:18px;bottom:18px;font-size:11.5px;font-weight:700;opacity:.8;letter-spacing:.5px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bk5q{display:flex;justify-content:space-between;gap:4px;margin:16px 0 4px}.bk5q button{flex:1;border:0;background:none;font:inherit;color:var(--bk5tx);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:0}.bk5q span{width:52px;height:52px;border-radius:17px;background:var(--bk5card);display:flex;align-items:center;justify-content:center;color:#5a2be0;font-size:20px;font-weight:800}#aw.dk .bk5q span{color:#b69cff}.bk5q button:disabled{opacity:.35}
 .bk5b{background:var(--bk5card);border-radius:20px;margin:12px 0 0;padding:14px}.bk5b h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}.bk5b h3 small{font-size:13px;color:var(--bk5sub);font-weight:600}
 .bk5bars{display:flex;align-items:flex-end;gap:10px;height:96px}.bk5bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:11.5px;color:var(--bk5sub)}.bk5bars i{display:block;width:100%;min-height:4px;border-radius:8px;background:var(--bk5bar)}.bk5bars .on i{background:linear-gradient(#7b4dff,#5a2be0)}.bk5bars .on{color:var(--bk5tx);font-weight:700}
@@ -13871,10 +13877,10 @@ const CSS105=`
 .bk5ch{display:flex;gap:8px;margin:12px 2px 0;flex-wrap:wrap}.bk5ch button{border:0;font:inherit;border-radius:12px;padding:7px 12px;font-size:14px;font-weight:700;background:var(--bk5card);color:var(--bk5sub)}.bk5ch button.on{background:var(--bk5tx);color:var(--bk5card)}
 .bk5ch.sm button{font-size:13px;padding:6px 11px}
 .bk5dn{position:relative;width:236px;height:236px;margin:14px auto 4px}.bk5dn svg{width:100%;height:100%;display:block}.bk5dn div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.bk5dn small{color:var(--bk5sub);font-size:13px}.bk5dn b{font-size:27px;font-weight:900;letter-spacing:-.6px}.bk5dn em{font-style:normal;font-size:13px;font-weight:800;margin-top:3px}.bk5dn i{font-style:normal;font-size:11.5px;color:var(--bk5sub);margin-top:1px}
-.bk5lg{background:var(--bk5card);border-radius:20px;padding:4px 14px;margin-top:8px}.bk5lg div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bk5line)}.bk5lg div:last-child{border:0}.bk5lg i{width:12px;height:12px;border-radius:4px;flex:none}.bk5lg span{flex:1;font-size:14.5px}.bk5lg u{text-decoration:none;color:var(--bk5sub);font-size:13px;width:40px;text-align:right}.bk5lg b{font-size:14.5px;min-width:86px;text-align:right}
-.bk5net{text-align:center;margin:18px 0 6px}.bk5net small{color:var(--bk5sub);font-size:13px}.bk5net b{display:block;font-size:34px;font-weight:900;letter-spacing:-.8px}
+.bk5lg{background:var(--bk5card);border-radius:20px;padding:4px 14px;margin-top:8px}.bk5lg div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bk5line)}.bk5lg div:last-child{border:0}.bk5lg i{width:12px;height:12px;border-radius:4px;flex:none}.bk5lg span{flex:1;font-size:14.5px}.bk5lg u{text-decoration:none;color:var(--bk5sub);font-size:13px;width:40px;text-align:right}.bk5lg b{font-size:14.5px;min-width:86px;text-align:right;white-space:nowrap}.bk5lg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk5net{text-align:center;margin:18px 0 6px}.bk5net small{color:var(--bk5sub);font-size:13px}.bk5net b{display:block;font-size:clamp(22px,9vw,34px);white-space:nowrap;font-weight:900;letter-spacing:-.8px}
 .bk5nb{display:flex;align-items:center;gap:3px;height:120px;position:relative}.bk5nb:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--bk5line)}.bk5nb div{flex:1;height:100%;position:relative}.bk5nb i{position:absolute;left:0;right:0;border-radius:4px}
-.bk5t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bk5t div{background:var(--bk5card);border-radius:16px;padding:12px}.bk5t span{display:block;color:var(--bk5sub);font-size:12.5px}.bk5t b{font-size:17px}
+.bk5t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bk5t div{background:var(--bk5card);border-radius:16px;padding:12px}.bk5t span{display:block;color:var(--bk5sub);font-size:12.5px}.bk5t b{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk5 .pos{color:#12a36d}#aw.dk .bk5 .pos{color:#30d158}.bk5 .neg{color:#ff453a}
 `;
 (function(){const st=document.createElement('style');st.textContent=CSS105;document.head.appendChild(st)})();
@@ -13890,11 +13896,12 @@ function main105(){const num=String(4000+hs(myName())%6000);
  const nx=S.debt?S.debt+Math.round(S.debt*.03/Math.pow(Math.max(1,S.debt/(S.loanB||S.debt)),2)):0;
  const tax=+(iosGet(S.fiscal,'sum')||0);
  return `<div class="av bk5"><div class="ah"><h1>Банк</h1></div>${tabs105()}
- <div class="bk5c"><div class="nm">Перекуп Банк</div><div class="nf">))))</div><div class="chip"></div><div class="bl">${fm(S.money)}</div><div class="nr">•••• ${num}</div><div class="ow">${esc(myName().toUpperCase())}</div></div>
+ <div class="bk5c"><div class="nm">Перекуп Банк</div><div class="nf">))))</div><div class="chip"></div><div class="bl" style="font-size:${Math.max(18,Math.min(30,Math.floor(270/(fm(S.money).length*.62))))}px">${fm(S.money)}</div><div class="nr">•••• ${num}</div><div class="ow">${esc(myName().toUpperCase())}</div></div>
  <div class="bk5q"><button data-a="transfer92"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Перевести</button><button data-plus="taxes" data-key=""><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>${tax>0?'Налоги · '+fm(tax).replace(' ₽',''):'Налоги'}</button><button data-a="loan"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg></span>Кредит</button><button data-a="repay" ${S.debt?'':'disabled'}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Погасить</button><button data-a="bstat"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 19V11M12 19V5M18 19v-6"/></svg></span>Итоги дня</button></div>
  ${S.debt?`<div class="bk5b"><div class="bk5cr"><span style="font-weight:700">Кредит</span><b>${fm(S.debt)}</b></div><div style="color:var(--bk5sub);font-size:13px;margin-top:4px">3% за ночь · завтра будет ${fm(nx)}</div></div>`:''}
  <div class="bk5b"><h3>Траты за неделю<small>${fm(ws)}</small></h3><div class="bk5bars">${days.map((d,i)=>`<div class="${d===S.day?'on':''}"><i style="height:${Math.max(4,Math.round(ex[i]/mx*100))}%"></i>${wd105(d)}</div>`).join('')}</div></div>
  <div class="bk5b">${opsList105()}</div></div>`}
+const fs105=t=>Math.max(13,Math.min(27,Math.floor(150/(String(t).length*.62))));
 function donut105(list,tot){const L=2*Math.PI*90;let a=0;
  if(!tot)return `<circle cx="118" cy="118" r="90" fill="none" stroke="var(--bk5line)" stroke-width="26"/>`;
  return list.map(([k,v])=>{const p=v/tot,c=CM105[k][2];const s=`<circle cx="118" cy="118" r="90" fill="none" stroke="${c}" stroke-width="26" stroke-dasharray="${Math.max(.5,L*p-(list.length>1?3:0)).toFixed(1)} ${L.toFixed(1)}" stroke-dashoffset="${(-L*a).toFixed(1)}" transform="rotate(-90 118 118)"/>`;a+=p;return s}).join('')}
@@ -13904,7 +13911,7 @@ function an105v(){const P=V105.p,to=S.day,from=P?Math.max(1,S.day-P+1):1,cur=sum
  if(m!=='net'){const idx=m==='exp'?1:0,tot=m==='exp'?cur.exp:cur.inc;
   const list=Object.keys(cur.res).map(k=>[k,cur.res[k][idx]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   let cmp='';if(prev&&per){const pt=m==='exp'?prev.exp:prev.inc;if(pt>0&&tot>0){const pc=Math.round((tot/pt-1)*100),up=pc>=0,good=m==='exp'?!up:up;cmp=`<em style="color:${good?'#30d158':'#ff453a'}">${up?'▲':'▼'} ${Math.abs(pc)}%</em><i>к ${per}</i>`}}
-  body=`<div class="bk5dn"><svg viewBox="0 0 236 236">${donut105(list,tot)}</svg><div><small>${m==='exp'?'Потрачено':'Получено'}</small><b>${fm(tot)}</b>${cmp||(tot?'':'<em style="color:var(--bk5sub)">пока пусто</em>')}</div></div>
+  body=`<div class="bk5dn"><svg viewBox="0 0 236 236">${donut105(list,tot)}</svg><div><small>${m==='exp'?'Потрачено':'Получено'}</small><b style="font-size:${fs105(fm(tot))}px">${fm(tot)}</b>${cmp||(tot?'':'<em style="color:var(--bk5sub)">пока пусто</em>')}</div></div>
   ${list.length?`<div class="bk5lg">${list.map(([k,v])=>{const c=CM105[k];return `<div><i style="background:${c[2]}"></i><span>${c[1]}</span><u>${Math.max(1,Math.round(v/tot*100))}%</u><b>${fm(v)}</b></div>`}).join('')}</div>`:''}`}
  else{const net=cur.inc-cur.exp,N=Math.min(P||30,30),ds=[];for(let i=N-1;i>=0;i--){const d=S.day-i;if(d>=1)ds.push(d)}
   const nv=ds.map(d=>{const t=dayTot105(d);return t[0]-t[1]}),mx=Math.max(1,...nv.map(Math.abs));
@@ -13924,6 +13931,12 @@ A.bk105=v=>{V105.t=v==='an'?'an':'main';render();try{const a=document.querySelec
 A.bk105m=v=>{V105.m=v;render()};
 A.bk105p=v=>{V105.p=+v||0;render()};
 const _oa105=openApp;openApp=function(k,el){if(k==='bank')V105.t='main';return _oa105.apply(this,arguments)};
+(function(){let dr=null;const BX=9,BY=-10,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const set=(c,rx,ry)=>{c.style.transform=`perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(-2deg)`;c.style.setProperty('--gx',(50+ry*1.6).toFixed(0)+'%');c.style.setProperty('--gy',(50-rx*1.6).toFixed(0)+'%')};
+ document.addEventListener('pointerdown',e=>{const c=e.target&&e.target.closest&&e.target.closest('.bk5c');if(!c)return;dr={c,x:e.clientX,y:e.clientY,id:e.pointerId};c.style.transition='none';c.style.setProperty('--go','1');try{c.setPointerCapture(e.pointerId)}catch(_){}},true);
+ document.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;set(dr.c,cl(BX-dy*.22,-24,30),cl(BY+dx*.22,-34,34));try{LS127=Date.now()+200}catch(_){}},true);
+ const up=e=>{if(!dr||(e&&e.pointerId!==dr.id))return;const c=dr.c;dr=null;c.style.transition='transform .7s cubic-bezier(.2,1.5,.4,1)';c.style.transform='';c.style.setProperty('--go','0')};
+ document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)})();
 window.__bk105={cat105,an105,sum105};
 })()}catch(e){console.error('v105',e)}
 
