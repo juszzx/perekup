@@ -3512,7 +3512,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.123-beta';
+const BUILD='5.9.124-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -13010,6 +13010,29 @@ Object.assign(plusActions,{
   const D=defs(it);if(D.length){D.forEach(z=>z.d.kn=1);save();render();return toast('ПК неисправен: сначала почини','bench')}
   const r=rate123(it);S.inv=S.inv.filter(z=>z!==it);c.pcs.push({model:r<1500?0:r<2600?1:2,own:it,r,d:S.day});uiDone('Твой ПК стоит в клубе')},
  clubBack123(id){const c=club416(),j=c.pcs.findIndex(p=>p.own&&p.own.id===id);if(j<0)return;if(!cnFree())return toast('Склад забит');const p=c.pcs[j],w=Math.floor(Math.max(0,S.day-(p.d||S.day))/3);if(w)p.own.parts.forEach(z=>z.cond=Math.max(Math.min(z.cond,40),z.cond-w));c.pcs.splice(j,1);S.inv.unshift(p.own);uiDone(w?'ПК на складе, износ '+w+'%':'ПК на складе')}});
+
+/* ===== 5.9.124: бронь живёт, только пока есть встреча или покупатель стоит рядом; зависшая снимается сама ===== */
+const hold124=sid=>(S.meet||[]).some(m=>m.sid===sid)||S.chats.some(c=>c.sid===sid&&(c.booking||c.m88&&c.st==='open'));
+function heal124(){try{if(!S||!S.sale||!S.chats||travelling)return 0;let n=0;
+ for(const c of S.chats){if(c.k!=='buy')continue;
+  if(c.m88&&c.st==='open'){if(c.md124==null)c.md124=S.day;else if(S.day>c.md124){back88(c);c.ls.push({f:0,t:'Я не дождался и уехал'});n++}}
+  if(c.st==='meet'&&!c.booking&&!(S.meet||[]).some(m=>m.cid===c.id)){c.st='gone';c.ls.push({f:2,t:'Встреча отменена'});n++}}
+ for(const s of S.sale)if(s&&s.it&&s.res&&!hold124(s.it.id)){delete s.res;n++;toast('Бронь снята: '+s.it.m+' снова в продаже','market')}
+ return n}catch(e){return 0}}
+const run124=()=>{if(heal124()){save();render();if(sheetFn&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))drawSheet()}};
+setTimeout(run124,1800);setInterval(run124,4000);
+{const _e=plusActions.erase411;plusActions.erase411=function(){const r=_e.apply(this,arguments);run124();return r};
+ const _a=act;act=function(b,a,id){if(a==='unlist'){heal124();const s=S.sale.find(y=>y.it.id===id),c=s&&s.res&&S.chats.find(z=>z.sid===id&&z.m88&&z.st==='open');if(c){toast('Покупатель ждёт ответа. Продай или откажи, и бронь снимется','msg');return openChat(c.id)}}return _a.apply(this,arguments)};
+ /* цена, написанная прямо на встрече: раньше покупатель уходил, а бронь оставалась */
+ const at124=(c,v,t)=>{const say=(...a)=>c.ls.push({f:0,t:pick(a)});c.ls.push({f:1,t});
+  if(c.m88==='cash')return say(`Вот деньги, ровно ${fm(c.p88)}. Берёшь?`,`Договаривались за ${fm(c.p88)}, вот они. Пересчитай`);
+  const low=c.p88-c.d88;if(!(v>=100))return say('Ну что, по рукам? Мне ещё ехать',`Так что, ${fm(low)}?`);
+  if(v>c.p88)return say(`Мы же договорились за ${fm(c.p88)}`,`Какие ${fm(v)}? Было ${fm(c.p88)}`);
+  if(v<=low||!c.tr124&&R()<.6){say('По рукам, держи','Ладно, беру');return done88(c,v)}
+  if(c.tr124){say('Тогда не надо. Пока','Не сошлись. Бывай');back88(c);hap('err');return}
+  c.tr124=1;say(`Не, ${fm(low)}, и забираю`,`Больше ${fm(low)} не дам`)};
+ const _b=buyer94;buyer94=function(c,v,txt){if(c&&c.m88&&c.st==='open')return at124(c,v,txt||`Давайте за ${fm(v)}`);return _b.apply(this,arguments)};
+ const _t=buyerTalk94;buyerTalk94=function(c,t){if(c&&c.m88&&c.st==='open')return at124(c,price94(t,c.p88),t);return _t.apply(this,arguments)}}
 
 /* 5.9.89: все старые входы в ремонт телефона ведут в новую мастерскую */
 const go7=key=>{const [iid,oid]=String(key||'').split('|');const it=S.inv.find(y=>y.id===iid);if(it&&ok7(it)&&(!oid||oid===iid)&&jobs7(it).some(j=>!j.no)){open7(iid);return 1}return 0};
