@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.118-beta';
+const BUILD='5.9.119-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -10582,7 +10582,8 @@ const SK94={nom98:['91,140,255','#6f9bff','#3560dc'],work:['255,170,40','#ffb52e
 `;document.head.appendChild(st)})();
 /* --- скорость: фоновое сохранение реже, если игрок ничего не трогал --- */
 {let act94=1,last94=0;for(const t of ['pointerdown','keydown'])document.addEventListener(t,()=>{act94=1},{passive:true,capture:true});
- const _s94=save;save=function(){if(!act94&&Date.now()-last94<25000)return;act94=0;last94=Date.now();return _s94.apply(this,arguments)};save.now=_s94.now}
+ const _s94=save;let pn94=0;save=function(){if(!act94&&Date.now()-last94<25000){pn94=1;return}act94=0;pn94=0;last94=Date.now();return _s94.apply(this,arguments)};save.now=function(){pn94=0;act94=0;last94=Date.now();return (_s94.now||_s94).apply(this,arguments)};
+ window.__pf94=()=>{if(pn94)save.now()};document.addEventListener('visibilitychange',()=>{if(document.hidden)__pf94()},true);addEventListener('pagehide',()=>__pf94(),true)}
 
 var NC95=0;const has95=k=>!!C98[k],wait95=()=>false;
 function dirt95(x,z){if(x.prep72&&x.prep72.wash)return 0;if(x.barn)return 1;const q=mb32((x.seed||hsh(String(x.id)))+95)(),old=(x.km||0)>150000?.12:0;return Math.max(0,q<.34?.08:q<.62?.38:q<.84?.68:1)+old}
