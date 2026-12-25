@@ -763,7 +763,7 @@ body.nb #home{--safe53:0px}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.5.5: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.5.6: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -780,7 +780,7 @@ body.nb #home{--safe53:0px}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.5.5 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.5.6 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -3487,7 +3487,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.5.5';
+const BUILD='5.5.6';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6531,7 +6531,7 @@ function showOverview53(idx=0,refresh=false){
   strip.style.setProperty('--ch53',ch+'px');
   cards.forEach((card,i)=>{
    const view=recent53[i].copy;
-   view.style.cssText=`width:${w}px;height:${h}px;transform:scale(${scale})`;
+   view.style.cssText=(recent53[i].st||'')+`width:${w}px;height:${h}px;transform:scale(${scale})`;
    const pane=view.querySelector('.av');if(pane)pane.scrollTop=recent53[i].top
   });
   focusCard(selected,false)
@@ -13044,7 +13044,7 @@ setInterval(()=>{try{if(!S||!S.sale)return;
  for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<1){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
 }catch(e){}},5000);
 
-/* ===== 5.5.5: мошенник отвечает как мошенник; встретиться и продать ему нельзя ===== */
+/* ===== 5.5.6: мошенник отвечает как мошенник; встретиться и продать ему нельзя ===== */
 const isSc122=c=>!!c&&c.k==='buy'&&['fish','scr','sms'].includes(c.trick);
 const STEP122={fish:['Перейдите по ссылке, там кнопка «Получить деньги»','Ссылка выше, нажмите и заберите оплату','Осталось только подтвердить по ссылке'],scr:['Отдайте курьеру, он уже подъезжает','Чек выше, всё оплачено. Курьер у подъезда','Просто передайте товар курьеру'],sms:['Продиктуйте код из SMS, и деньги придут','Без кода перевод не проходит. Пришлите цифры','Код из SMS, пожалуйста, и я сразу перевожу']};
 function scReply122(c,t){if(t)c.ls.push({f:1,t});const s=String(t||'').toLowerCase().replace(/ё/g,'е'),n=c.sc122=(c.sc122||0)+1,step=pick(STEP122[c.trick].filter(z=>!c.ls.slice(-4).some(l=>String(l.t).includes(z)))),say=(...a)=>c.ls.push({f:0,t:pick(a)});
@@ -13063,6 +13063,30 @@ function scReply122(c,t){if(t)c.ls.push({f:1,t});const s=String(t||'').toLowerCa
 function drop122(c,t){const s=S.sale.find(y=>y.it.id===c.sid);if(s)delete s.res;delete c.booking;S.meet=(S.meet||[]).filter(m=>m.cid!==c.id);c.st='gone';c.ls.push({f:2,t})}
 /* встречи с мошенниками, назначенные в прошлой версии */
 const fix122=()=>{try{if(!S||!S.chats)return;let n=0;for(const c of S.chats)if(isSc122(c)&&(c.st==='meet'||c.booking)){drop122(c,'🚩 Покупатель удалил аккаунт, встреча отменена. Товар снова в продаже');n++}if(n){save();render()}}catch(e){}};setTimeout(fix122,1500);setInterval(fix122,5000);
+
+/* ===== 5.5.6: превью в «Недавних» с теми же стилями, что и сам экран ===== */
+{let seen=0,el=null;const AW=/(?:#aw|\.aw)(?![\w-])/;
+ const split=t=>{const o=[];let d=0,p=0;for(let i=0;i<t.length;i++){const c=t[i];if(c==='(')d++;else if(c===')')d--;else if(c===','&&!d){o.push(t.slice(p,i));p=i+1}}o.push(t.slice(p));return o};
+ const conv=q=>{if(!AW.test(q))return null;const id=/#aw(?![\w-])/.test(q);let m=q.trim().replace(/#scr\s*>?\s*|#apps\s*>?\s*/g,'').replace(/(?:#aw|\.aw)(?![\w-])/g,'.shot53').replace(/(\.shot53)+/g,'.shot53');const root=/\.shot53[^\s>+~]*$/.test(m);if(id)m=m.replace(/([^\s>+~,()]*\.shot53)/,'#recents53 $1');return [m,root]};
+ const body=t=>[...t.matchAll(/(?:^|;|\{)\s*(--[\w-]+|color|background(?:-color|-image)?|font[\w-]*)\s*:\s*([^;}]+)/g)].filter(x=>!x[2].includes('url(')).map(x=>x[1]+':'+x[2]).join(';');
+ const walk=(L,out)=>{for(const r of L){if(r.selectorText){const a=[],z=[];for(const q of split(r.selectorText)){const c=conv(q);if(c)(c[1]?z:a).push(c[0])}const t=r.style.cssText;if(a.length)out.push(a.join(',')+'{'+t+'}');if(z.length){const k=body(t);if(k)out.push(z.join(',')+'{'+k+'}')}}
+  else if(r.cssRules&&r.conditionText&&!/^@keyframes/.test(r.cssText)){const o=[];walk(r.cssRules,o);if(o.length)out.push((r.cssText.startsWith('@media')?'@media ':'@supports ')+r.conditionText+'{'+o.join('')+'}')}}};
+ function mirror123(){const n=document.styleSheets.length;if(seen===n&&el)return;const out=[];for(const s of document.styleSheets){if(el&&s.ownerNode===el)continue;let L;try{L=s.cssRules}catch(e){continue}walk(L,out)}if(!el){el=document.createElement('style');document.head.appendChild(el)}el.textContent=out.join('\n');seen=document.styleSheets.length}
+ const _sn=snapshot53;snapshot53=function(){const was=recent53[0];_sn.apply(this,arguments);const r=recent53[0],a=$('aw');if(r&&r!==was&&a){r.st=[...a.style].filter(n=>n.startsWith('--')).map(n=>n+':'+a.style.getPropertyValue(n)).join(';')+';';r.copy.className='shot53 '+[...a.classList].filter(c=>!['aw','out','in'].includes(c)).join(' ')}};
+ const _so=showOverview53;showOverview53=function(){try{mirror123()}catch(e){console.warn('m123',e)}return _so.apply(this,arguments)}}
+/* ===== 5.5.6: свои ПК в компьютерном клубе. Доход считается от реальной цены, как у готовых из магазина ===== */
+const rate123=it=>Math.max(300,Math.min(9000,Math.round(val(it,true)*.0278/50)*50));
+clubNet416=function(c){return c.pcs.reduce((s,p)=>s+(p.own?p.r||0:(CLUB_MODELS417[p.model]||{}).rate||0),0)};
+const mine123=()=>S.inv.filter(it=>it.cat==='pc'&&!S.sale.some(s=>s.it&&s.it.id===it.id));
+const row123=(it,rate,sub,btn)=>'<div class="card club417product"><div class="club417pc">🖥</div><div class="bx"><b>'+esc(it.m)+'</b><div class="sub">'+sub+'</div><div class="club417rate">+'+fm(rate)+' / день</div></div>'+btn+'</div>';
+{const _v=vClub417;vClub417=function(){let v=_v.apply(this,arguments);const c=club416();if(!c.level)return v;const k='<h2>Магазин компьютеров</h2>',i=v.indexOf(k);if(i<0)return v;
+ const full=c.pcs.length>=c.capacity,L=mine123(),own=c.pcs.map((p,j)=>[p,j]).filter(z=>z[0].own);
+ return v.slice(0,i)+'<h2>Свои компьютеры</h2>'+own.map(([p,j])=>row123(p.own,p.r,'Стоит в зале, место '+(j+1),uiBtn('clubBack123','Забрать',p.own.id,'s'))).join('')+L.slice(0,20).map(it=>row123(it,rate123(it),'Со склада · состояние '+cond(it)+'%',uiBtn('clubOwn123',full?'Нет мест':'Поставить',it.id))).join('')+(own.length||L.length?'':'<div class="card sub">Собери ПК на верстаке или купи на Барахолке, и сможешь поставить его в зал. Чем он дороже, тем больше доход.</div>')+v.slice(i)}}
+Object.assign(plusActions,{
+ clubOwn123(id){const c=club416(),it=mine123().find(z=>z.id===id);if(!c.level||!it)return;if(c.pcs.length>=c.capacity)return toast('Нет свободных мест. Расширь помещение ниже');
+  const D=defs(it);if(D.length){D.forEach(z=>z.d.kn=1);save();render();return toast('ПК неисправен: сначала почини','bench')}
+  const r=rate123(it);S.inv=S.inv.filter(z=>z!==it);c.pcs.push({model:r<1500?0:r<2600?1:2,own:it,r,d:S.day});uiDone('Твой ПК стоит в клубе')},
+ clubBack123(id){const c=club416(),j=c.pcs.findIndex(p=>p.own&&p.own.id===id);if(j<0)return;if(!cnFree())return toast('Склад забит');const p=c.pcs[j],w=Math.floor(Math.max(0,S.day-(p.d||S.day))/3);if(w)p.own.parts.forEach(z=>z.cond=Math.max(Math.min(z.cond,40),z.cond-w));c.pcs.splice(j,1);S.inv.unshift(p.own);uiDone(w?'ПК на складе, износ '+w+'%':'ПК на складе')}});
 
 /* 5.9.89: все старые входы в ремонт телефона ведут в новую мастерскую */
 const go7=key=>{const [iid,oid]=String(key||'').split('|');const it=S.inv.find(y=>y.id===iid);if(it&&ok7(it)&&(!oid||oid===iid)&&jobs7(it).some(j=>!j.no)){open7(iid);return 1}return 0};
@@ -13904,7 +13928,7 @@ const st22=document.createElement('style');st22.textContent=`
 .avx .cats{gap:8px;margin-bottom:6px}
 .avx .cat{width:96px;height:88px;border-radius:14px;font-size:13px;font-weight:600;color:var(--avfg);outline:0;border:0;background:var(--avfld)!important}
 .avx .cat img{right:-6px;bottom:-6px}
-.avx .cat.on{box-shadow:inset 0 0 0 2px var(--avfg)}
+.avx .cat.on{outline:2px solid var(--avfg)!important;outline-offset:-2px}
 .avx h2{font-size:22px;font-weight:800;letter-spacing:-.4px;margin:14px 0 10px}
 .avx .feed{gap:20px 10px}
 .avx .lc{display:flex;flex-direction:column}.avx .lc .ph{order:0;border-radius:12px;aspect-ratio:1/1}.avx .lc .nm{order:1;font-size:14.5px;line-height:1.3;margin-top:7px;font-weight:400}.avx .lc .pr{order:2;font-size:17px;font-weight:800;margin-top:3px}.avx .lc>div:not(.ph):not(.nm):not(.pr){order:3}
