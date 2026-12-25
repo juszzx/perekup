@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.115-beta';
+const BUILD='5.9.116-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9568,7 +9568,7 @@ var mdot6=k=>({msk:'#d9282f',spb:'#1f6fc4',nn:'#d9282f',kzn:'#c33a3a',ekb:'#2f9e
 function realty78(){const home=homeK77();if(!fc78)fc78=home;const k=fc78,cn=cname77(k),all=flats78(k).filter(x=>!taken78(x.id));
  const x=fp78&&all.find(z=>z.id===fp78);if(x)return detail78(x);
  const tabs=`<div class="q6t">${[['rent','Снять'],['sale','Купить'],['day','Посуточно']].map(([v,n])=>`<button data-plus="b_fm78" data-key="${v}" class="${fm78===v?'on':''}">${n}</button>`).join('')}</div>`;
- if(fm78==='day')return `<div class="q6">${tabs}<h1>Квартиры на 1–7 дней</h1><p class="q6p">Сними жильё, чтобы осмотреть несколько товаров в другом городе. Билеты на поезд в обе стороны берутся сразу.</p>${CITIES.filter(c=>c.k!==home).map(c=>{const d=demo6(1,c.k);return `<button class="q6d" data-plus="b_rentCity" data-key="${c.k}"><img alt="" loading="lazy" decoding="async" src="${flatPhoto78({...d,seed:d.seed|4},hsh(c.k)%3?0:2)}"><span><b>${c.n}</b><small>${eta97('msk',c.k)}</small><em>от ${fm(rentPrices52[c.k])} <i>за сутки</i></em><small>поезд ${fm(railFare(c))}</small></span></button>`}).join('')}</div>`;
+ if(fm78==='day')return `<div class="q6">${tabs}<h1>Квартиры на 1–7 дней</h1><p class="q6p">Сними жильё, чтобы осмотреть несколько товаров в другом городе. Билеты на поезд в обе стороны берутся сразу.</p>${CITIES.filter(c=>c.k!==home).map(c=>{return `<button class="q6d" data-plus="b_rentCity" data-key="${c.k}"><img alt="" loading="lazy" decoding="async" src="flats/city_${({spb:0,nn:1,kzn:2,rnd:3,krd:4,ekb:5,nsk:6})[c.k]||0}_0.webp"><span><b>${c.n}</b><small>${eta97('msk',c.k)}</small><em>от ${fm(rentPrices52[c.k])} <i>за сутки</i></em><small>поезд ${fm(railFare(c))}</small></span></button>`}).join('')}</div>`;
  const q=fq78.trim().toLowerCase(),list=all.filter(x=>(fm78==='sale')===x.sale&&(fr78==='all'||(fr78==='3'?x.rooms>=3:x.rooms===+fr78))&&(!q||q.split(/\s+/).every(w=>(x.st+' '+x.dist+' '+rname78(x)+' '+HT78[x.ht]+' '+RN78[x.reno]).toLowerCase().includes(w)))).sort((a,b)=>a.price-b.price);
  let h=`<div class="q6">${tabs}<div class="q6y">${['msk',...CITIES.map(c=>c.k)].map(c=>`<button class="${c===k?'on':''}" data-plus="b_fcity78" data-key="${c}">${c==='msk'?'Москва':CITYK[c].s}</button>`).join('')}</div>`;
  const mine=myFlat78();
@@ -10811,12 +10811,12 @@ function box98(c,W,H,col,open,r,cc){const Dw=2.44,Dh=2.59,L=5.2,A=.66,B=.17,sc=W
 const carOn95=(c,W,H,z,x,r,i)=>carOn98(c,W,H,z,x,r,i);
 var CS95=new Map();function salon95(k,col){const id=k+'|'+col;if(CS95.has(id))return CS95.get(id);const z=used54.find(u=>u.k===k)||{k,p:2e6},cv=mk98(600,330);carOn98(cv.getContext('2d'),600,330,z,{id:'cs_'+k,col,seed:hsh(k+'s'),year:2020,prep72:{wash:1}},mb32(hsh(k)),0,{bg:'show',v:VW105[0],gy:.84,w:.66});const u=cv.toDataURL('image/jpeg',.84);cv.width=0;CS95.set(id,u);return u}
 const CTP95=new Map(),CTC95=['#a8492a','#2f6d9c','#5a6975','#6a3f94','#b58a2a','#2f7d56','#8d3b2f','#c9ccd0','#2b2f36'];
-function ctImg95(t,open,cc){const k=t+'|'+open+(cc||'');if(CTP95.has(k))return CTP95.get(k);const W=640,H=360,cv=mk98(W,H),c=cv.getContext('2d'),r=mb32(t*77+5),G=218;
+function ctImg95(t,open,cc){/*ct6*/let c;const W=640,H=360,cv=mk98(W,H);c=cv.getContext('2d');const r=mb32(t*77+5),G=218;
  const s=c.createLinearGradient(0,0,0,G);s.addColorStop(0,'#8597a9');s.addColorStop(1,'#cfd6da');c.fillStyle=s;c.fillRect(0,0,W,H);
- c.save();c.filter='blur(2px)';for(let y=0;y<4;y++)for(let x=-1;x<6;x++){if(y>1+r()*2.6)continue;const X=x*126+(y%2)*30+r()*8,Y=G-(y+1)*46;c.fillStyle=mix98(CTC95[Math.floor(r()*6)],-.22);c.fillRect(X,Y,122,45);c.fillStyle='rgba(0,0,0,.18)';for(let q=0;q<15;q++)c.fillRect(X+q*8+3,Y+4,3,37);c.fillStyle='rgba(255,255,255,.10)';c.fillRect(X,Y,122,3)}c.restore();
+ const c0=c,cs6=mk98(W>>2,H>>2);c=cs6.getContext('2d');c.scale(.25,.25);c.fillStyle='#b3c0ca';c.fillRect(0,0,W,H);c.save();for(let y=0;y<4;y++)for(let x=-1;x<6;x++){if(y>1+r()*2.6)continue;const X=x*126+(y%2)*30+r()*8,Y=G-(y+1)*46;c.fillStyle=mix98(CTC95[Math.floor(r()*6)],-.22);c.fillRect(X,Y,122,45);c.fillStyle='rgba(0,0,0,.18)';for(let q=0;q<15;q++)c.fillRect(X+q*8+3,Y+4,3,37);c.fillStyle='rgba(255,255,255,.10)';c.fillRect(X,Y,122,3)}c.restore();c=c0;c.imageSmoothingQuality='high';c.drawImage(cs6,0,0,W,H);
  c.drawImage(bg98('brick'),0,250,640,190,0,G,W,H-G);box98(c,W,H,CTC95[t%9],open,r,cc);
  const v=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.36)');c.fillStyle=v;c.fillRect(0,0,W,H);try{fx(c,W,H,r,.6)}catch(e){}
- const u=cv.toDataURL('image/jpeg',.84);cv.width=0;CTP95.set(k,u);return u}
+ return TDU127(cv,'image/jpeg',.84)}
 function ctPic95(l,SIL){const o=l.sold==='me'&&l.open?(l.cars?(l.cars.length?2:3):1):0,u=ctImg95(l.t,o,o===2?l.cars[0].col||vehicle54(l.cars[0]).c:''),ic=o?'':`<div class="hn95"><small>Сканер</small>${l.hint.map(k=>`<svg viewBox="-34 -28 68 56"><g fill="#fff" stroke="#fff" stroke-width="1.5">${SIL[k]||SIL.other}</g></svg>`).join('')}<b>?</b></div>`;return `<div class="cp95"><img alt="" src="${u}">${ic}</div>`}
 /* витрина: сами гаджеты, без фона */
 function shelf95(it){try{return cut65(it,240)}catch(e){return photo(it,0,200)}}
@@ -14357,7 +14357,7 @@ const st=document.createElement('style');st.textContent=`
 window.__w113={TB113,feed113,car113};
 })()}catch(e){console.error('v113',e)}
 
-/* ---------- 5.9.115: свой образ у приложений, светлая и тёмная тема, сайт квартир, свечи в майнинге ---------- */
+/* ---------- 5.9.116: вокзал с картинками городов, меньше тормозов; свой образ у приложений, светлая и тёмная тема, сайт квартир, свечи в майнинге ---------- */
 try{(function(){
 const HR=k=>(hsh('r4'+k)%1000)/1000;
 const nn=n=>Math.round(n).toLocaleString('ru-RU');
@@ -14407,24 +14407,25 @@ vNews=function(){try{S.nun=0;const log=(S.newsLog||[]).length?S.newsLog:[{d:S.da
 const cap4=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 
 /* ===== вокзал: табло и билет ===== */
-let RC4='';
-const flap=(t,n,c)=>{t=String(t).toUpperCase();let s='';for(let i=0;i<n;i++)s+=`<i>${t[i]&&t[i]!==' '?esc(t[i]):''}</i>`;return `<span class="r4f ${c||''}">${s}</span>`};
-const _rail114=railView;
+const _rail114=railView;let RC4='';
+const RK6={spb:0,nn:1,kzn:2,rnd:3,krd:4,ekb:5,nsk:6},cimg6=k=>`flats/city_${RK6[k]??0}_0.webp`;
+const dur6=m=>`${Math.floor(m/60)} ч${m%60?' '+m%60+' мин':''}`;
 railView=function(){const h=_rail114.apply(this,arguments);try{
- const re=/<div class="card"><div class="row sb2"><b>([^<]+)<\/b><span class="bmoney">([^<]+)<\/span><\/div><div class="brail">([^<]*)<\/div>(<button[^>]*data-plus="b_rentCity"[\s\S]*?<\/button>)<\/div>/g,L=[...h.matchAll(re)];
- const hr=h.match(/<div class="bhero btrain">[\s\S]*?<strong>([^<]*)<\/strong><span>([^<]*)<\/span>[\s\S]*?<\/svg><\/div>/);
- let o=h;if(hr)o=o.replace(hr[0],'');
- if(L.length<2)return `<div class="r4st"><small>${hr?hr[2]:''}</small><b>${hr?hr[1]:''}</b></div>`+o;
- const rows=L.map(m=>{const k=(m[4].match(/data-key="([^"]*)"/)||[])[1],inf=m[3].split('·').map(x=>x.trim());return {k,n:m[1],p:m[2],km:inf[0],t:inf[1]||'',arr:(inf[2]||'').replace('прибытие в ',''),b:m[4]}});
- const sel=rows.find(r=>r.k===RC4)||rows[0],c0=CITYK[sel.k]||{};
- const nmS=r=>((CITYK[r.k]||{}).s||r.n);
- const board=`<div class="r4brd"><div class="r4bh"><span>Куда</span><span>В пути</span><span>Цена, ₽</span></div>${rows.map(r=>`<button class="r4rw ${r===sel?'on':''}" data-a="rc114" data-v="${r.k}">${flap(nmS(r),9)}${flap(r.t.replace(/ ч.*/,'ч'),3,'w')}${flap(r.p.replace(/\D/g,''),5,'w')}</button>`).join('')}</div>
- <div class="r4tk"><div><small>${hr?esc(hr[1]):'Москва'}</small><b>${esc(sel.n)}</b><p><span><small>Выезд</small><b>${hhmm(S.min)}</b></span><span><small>Прибытие</small><b>${sel.arr.replace(/\s*\(.*/,'')}</b></span><span><small>В пути</small><b>${sel.t}</b></span></p><p><span><small>Расстояние</small><b>${sel.km}</b></span><span><small>Туда и обратно</small><b>${sel.p}</b></span><span><small>Приедешь</small><b>${((sel.arr.match(/\((.*)\)/)||[])[1]||'').replace('день','день ')}</b></span></p></div><div class="r4bc"><svg viewBox="0 0 52 128" preserveAspectRatio="none">${Array.from({length:32},(_,i)=>`<rect x="0" y="${i*4}" width="52" height="${[1,2.6,1.6,3,1.2][(hsh(sel.k+i))%5]}" fill="#3a1505"/>`).join('')}</svg></div></div>${sel.b.replace('class="btn w bbtn s"','class="r4go"')}`;
- let first=1;for(const m of L){o=o.replace(m[0],first?'@@B4@@':'');first=0}
- o=o.replace(/<h2>Поездка с проживанием<\/h2>/,'').replace('@@B4@@',board);
- const iB=o.indexOf('<div class="r4brd">'),iC=o.indexOf('<div class="card"><b>За одной покупкой</b>');
- if(iC>=0&&iC<iB){const en=o.slice(iB).indexOf(sel.b.replace('class="btn w bbtn s"','class="r4go"')),e2=iB+en+sel.b.replace('class="btn w bbtn s"','class="r4go"').length;o=o.slice(iB,e2)+o.slice(0,iB)+o.slice(e2)}
- return o}catch(e){console.error('rail114',e);return h}};
+ const from=(h.match(/<div class="bhero btrain">[\s\S]*?<strong>([^<]*)<\/strong>/)||[])[1]||'Москва',hero=/<div class="bhero btrain">[\s\S]*?<\/svg><\/div>/;
+ let o=h.replace(hero,'').replace(/(<button class="mt83"[^>]*data-key="([^"]+)"[^>]*>)<i>[^<]*<\/i>/g,(_,b,k)=>`${b}<img alt="" loading="lazy" src="${k==='msk'?'flats/ext_3_0.webp':cimg6(k)}">`);
+ if(S.visit&&CITYK[S.visit]){return `<div class="t6"><div class="t6p"><img alt="" src="${cimg6(S.visit)}"><div><small>Ты сейчас здесь</small><b>${esc(from)}</b></div></div>${o}</div>`}
+ const re=/<div class="card"><div class="row sb2"><b>[^<]+<\/b><span class="bmoney">[^<]+<\/span><\/div><div class="brail">[^<]*<\/div><button[^>]*data-plus="b_rentCity"[\s\S]*?<\/button><\/div>/g;
+ if(!re.test(o))return `<div class="t6">${o}</div>`;
+ o=o.replace(re,'').replace(/<div class="card"><b>За одной покупкой<\/b>[\s\S]*?<\/button><\/div>/,'').replace(/<h2>Поездка с проживанием<\/h2>\s*(<(p|div) class="bnote">[\s\S]*?<\/\2>)?/,'');
+ const c=CITYK[RC4]||CITIES[0],r=route97('msk',c.k),fare=railFare(c),n=S.market.filter(x=>x.city===c.k&&!x.sold).length,dd=r.day-S.day;
+ return `<div class="t6"><div class="t6p"><img alt="" src="${cimg6(c.k)}"><div><small>${esc(from)}, день ${S.day}</small><b>${c.n}</b></div></div>
+ <div class="t6c">${CITIES.map(z=>`<button data-a="rc114" data-v="${z.k}" class="${z===c?'on':''}"><img alt="" src="${cimg6(z.k)}"><b>${z.s}</b><small>${fm(railFare(z))}</small></button>`).join('')}</div>
+ <div class="t6t"><div class="tm"><div><b>${hhmm(S.min)}</b><small>${esc(from)}<br>сегодня</small></div><div class="ln"><span>${dur6(r.mins)}</span><i></i><small>${nn(r.km)} км</small></div><div class="r"><b>${hhmm(r.min%1440)}</b><small>${c.s}<br>${dd===0?(r.min>=1440?'этой ночью':'сегодня'):dd===1?'завтра':'через '+dd+' '+plur(dd,'день','дня','дней')}</small></div></div>
+ <div class="pr"><span>Билеты туда и обратно</span><b>${fm(fare)}</b></div></div>
+ <button class="t6b" data-plus="b_rentCity" data-key="${c.k}">Выбрать квартиру и поехать</button><p class="t6n">Снимешь жильё на 1–7 дней и осмотришь сразу несколько товаров.</p>
+ <button class="t6o" data-plus="b_regional" data-key=""><span><b>Съездить за одной покупкой</b><small>${n?`В городе ${c.s} сейчас ${n} ${plur(n,'объявление','объявления','объявлений')}`:'Выбери объявление из другого города'}. Платишь только за дорогу.</small></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${o}</div>`}catch(e){console.error('rail116',e);return h}};
+{const _at6=applyTheme;applyTheme=function(){const r=_at6.apply(this,arguments);try{fix()}catch(e){}return r}}
+{const P=picQ94(ctImg95,(t,o,cc)=>['ct6',t,o,cc||''].join('|'),'data-x','16 9',1);ctImg95=(t,o,cc)=>P.fn(t,o,cc)}
 A.rc114=v=>{RC4=v;hap&&hap('light');render()};
 
 /* ===== биржа ===== */
@@ -14599,15 +14600,7 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 .r4up2{border-top:2px solid #121212;margin-top:12px;padding-top:9px;font-size:15px;line-height:1.36}.r4up2 b{display:block;font-size:18px;font-weight:900}.r4ads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border:1.5px solid #121212}#aw .r4ads button{display:flex;flex-direction:column;justify-content:flex-start;padding:9px;border-right:1px solid #121212;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere;text-align:left}#aw .r4ads button:last-child{border:0}.r4ads b{display:block;font-size:15.5px;font-weight:900}
 #aw .r4news .r4old{border-top:2px solid #121212;margin-top:16px;padding-top:9px}.r4on{font-size:14.5px;line-height:1.35;padding:8px 0;border-bottom:1px solid #b9b8b1}.r4on small{display:block;font-size:12px;color:#555}
 /* вокзал */
-#aw .av.screen52-rail{background:#22262b!important;color:#fff}#aw .av.screen52-rail .bhead h1::before{display:none}
-.r4st{background:#0c0d0f;border-radius:8px;padding:12px 14px;box-shadow:inset 0 0 0 3px #33383f;margin-bottom:12px}.r4st small{display:block;color:#8a9099;font-size:13px}.r4st b{font-size:24px;color:#ffd21f}
-.r4brd{background:#0c0d0f;margin:0 -6px;border-radius:8px;padding:10px 9px 5px;box-shadow:inset 0 0 0 3px #33383f,0 12px 24px rgba(0,0,0,.4)}.r4bh{display:flex;justify-content:space-between;color:#8a9099;font-size:12px;margin:0 2px 7px}
-#aw .r4rw{display:flex;justify-content:space-between;width:100%;padding:0;margin-bottom:9px;border-radius:4px}#aw .r4rw.on{outline:2px solid #ffd21f;outline-offset:3px}
 .r4f{display:flex;gap:1.5px}.r4f i{width:clamp(15px,4.75vw,19px);height:32px;background:linear-gradient(#26292e 49%,#000 49% 52%,#1c1e22 52%);border-radius:2.5px;color:#ffd21f;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center}.r4f.w i{color:#fff}
-.r4tk{margin:18px 0 0;background:#f7c9a6 repeating-linear-gradient(115deg,rgba(214,92,28,.13) 0 2px,transparent 2px 7px);color:#3a1505;border-radius:6px;position:relative;display:flex;filter:drop-shadow(0 10px 12px rgba(0,0,0,.4))}.r4tk>div{padding:14px}.r4tk>div:first-child{flex:1;min-width:0;border-right:2px dashed #b8622f}.r4tk small{font-size:11.5px;color:#7d3a17;display:block}.r4tk b{font-size:22px;font-weight:900;letter-spacing:-.5px;display:block;line-height:1.05}.r4tk p{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:12px!important;gap:5px}.r4tk p b{font-size:14.5px;letter-spacing:-.3px}
-.r4tk:before,.r4tk:after{content:'';position:absolute;right:63px;width:18px;height:18px;border-radius:50%;background:#22262b}.r4tk:before{top:-9px}.r4tk:after{bottom:-9px}.r4bc{width:73px;padding:12px 14px!important;flex:none}.r4bc svg{width:100%;height:100%;display:block}
-#aw .screen52-rail .r4go{width:100%;margin:16px 0 18px;height:52px;border:0;border-radius:10px;background:#ffd21f;color:#1b1600;font-weight:800;font-size:16.5px;text-align:center}
-#aw .screen52-rail .card,#aw:not(.dk) .screen52-rail .card{background:#2f353b!important;border:0!important;box-shadow:none!important;border-radius:10px!important;color:#fff}#aw .screen52-rail .bnote,#aw .screen52-rail .sub,#aw .screen52-rail small{color:#b4bbc4}#aw .screen52-rail .r4tk small{color:#7d3a17}#aw .screen52-rail .btn.s{background:#454c54!important;color:#fff!important;border:0!important}#aw .screen52-rail h2{color:#fff}#aw .screen52-rail h2::before{display:none}#aw .screen52-rail .mt83{color:#fff}
 /* биржа */
 #aw .av.r4stk{background:#0e1621!important;color:#dfe6ee;padding:44px 0 40px;font-variant-numeric:tabular-nums}.r4stk .u{color:#19c3a6}.r4stk .d{color:#ff6a72}
 .r4tp{overflow:hidden;background:#16202d;padding:8px 0;font-size:12.5px;font-weight:600;white-space:nowrap}.r4tp div{display:inline-block;animation:r4tp 46s linear infinite}.r4tp span{margin-left:18px}@keyframes r4tp{to{transform:translateX(-50%)}}
@@ -14651,7 +14644,6 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 .r4xm{margin:0 10px;background:#0f1214;border-radius:12px;padding:9px;box-shadow:inset 0 0 0 3px #454c53}.r4xm svg{width:100%;display:block;border-radius:5px;overflow:hidden}.r4sn{animation:r4sn 3.6s linear infinite alternate}@keyframes r4sn{to{transform:translateX(347px)}}#aw .r4xm p{display:flex;justify-content:space-between;font-size:12.5px;color:#8fd6a5;padding:7px 4px 0;font-weight:600}.r4tape{height:24px;margin-top:10px;background:repeating-linear-gradient(115deg,#ffcf33 0 16px,#17191b 16px 32px)}
 .r4xi{padding:14px 16px 0}#aw .r4xi>h2{font-size:23px;font-weight:900;letter-spacing:-.7px}.r4xi .g{display:flex;gap:22px;margin:8px 0 12px}.r4xi small{color:#b1b9c1;font-size:12.5px}.r4xi .g small{display:block}.r4xi .g b{font-size:18px;white-space:nowrap}.r4xi .q{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}#aw .r4xi .q button{background:#3b4248;border-radius:8px;height:62px;display:flex;align-items:center;justify-content:center}#aw .r4xi .q .on{box-shadow:0 0 0 2.5px #ffcf33}.r4xi .q .so{opacity:.35}.r4xi .q img{height:50px;max-width:100%;object-fit:contain}#aw .r4xi .b{width:100%;height:52px;background:#ffcf33;color:#1b1600;border-radius:9px;font-weight:800;font-size:16.5px;text-align:center}#aw .r4xi .t{color:#b9c1c9;font-size:13.5px;line-height:1.45;margin-top:14px}
 .r4way{margin-top:18px}#aw .r4way h2{font-size:19px;margin-bottom:8px}#aw .r4way .card{background:#3b4248!important;color:#fff;border:0!important;border-radius:10px!important;box-shadow:none!important}#aw .r4way .btn{background:#ffcf33!important;color:#1b1600!important;border-radius:8px!important;text-align:center}#aw .r4way .btn.s{background:#545c64!important;color:#fff!important}
-#aw .av.screen52-rail .bhead,#aw:not(.dk) .av.screen52-rail .bhead{background:#22262b!important;border-color:#33393f!important;box-shadow:none!important;color:#fff}#aw .av.screen52-rail .bhead h1,#aw .av.screen52-rail .bhead b,#aw .av.screen52-rail .bhead span{color:#fff!important}#aw .av.screen52-rail .bhead button{background:#3a4149!important;color:#fff!important}
 
 /* ===== светлая и тёмная тема ===== */
 #aw.dk .av.r4inv{background:linear-gradient(#1b1e23,#121417 420px)!important;color:#f0f2f5}#aw.dk .r4h>div,#aw.dk .r4note{color:#9aa1ab}#aw.dk .r4h>div b{color:#f0f2f5}#aw.dk .r4acts>button{background:#f0f2f5;color:#15181c}#aw.dk .r4seg{background:#262a30}#aw.dk .r4seg button{color:#9aa1ab}#aw.dk .r4seg .on{background:#454b54;color:#fff}
@@ -14661,8 +14653,6 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 #aw.dk .r4wc{background:#141a24;color:#e8edf5}#aw.dk .r4wk{border-color:#2a3342;color:#98a4b6}#aw.dk .r4wk b{color:#e8edf5}#aw.dk .r4wc p{color:#aab5c5}#aw.dk .r4tb div{color:#98a4b6}#aw.dk .r4tb .on i{outline-color:#e8edf5}.r4wc .tx{fill:#1c2636}.r4wc .ts{fill:#5d6a7d}.r4wc .ar{fill:#cfe0f7}#aw.dk .r4wc .tx{fill:#e8edf5}#aw.dk .r4wc .ts{fill:#98a4b6}#aw.dk .r4wc .ar{fill:#1f3352}
 .r4ch .gr{stroke:#1d2937}.r4ch .gt{fill:#7f8d9e}
 #aw:not(.dk) .av.r4stk{background:#fff!important;color:#141a22}#aw:not(.dk) .r4stk .u{color:#0b9a7f}#aw:not(.dk) .r4stk .d{color:#d93844}#aw:not(.dk) .r4tp{background:#f0f2f5}#aw:not(.dk) .r4ch .gr{stroke:#e8ebef}#aw:not(.dk) .r4ch .gt{fill:#7a8592}#aw:not(.dk) .r4per .on{background:#e6e9ee;color:#141a22}#aw:not(.dk) .r4pf div,#aw:not(.dk) .r4sl .on{background:#f0f2f5}#aw:not(.dk) .r4sl button,#aw:not(.dk) .r4nw div{border-color:#e8ebef}#aw:not(.dk) .r4sh small,#aw:not(.dk) .r4sl small:not(.u):not(.d),#aw:not(.dk) .r4pf small,#aw:not(.dk) .r4per button:not(.on),#aw:not(.dk) .r4per span,#aw:not(.dk) .r4ft{color:#66717e}
-#aw:not(.dk) .av.screen52-rail{background:#e9ecef!important;color:#15181c}#aw:not(.dk) .av.screen52-rail .bhead{background:#e9ecef!important;border-color:#d5dade!important;color:#15181c}#aw:not(.dk) .av.screen52-rail .bhead h1,#aw:not(.dk) .av.screen52-rail .bhead span{color:#15181c!important}#aw:not(.dk) .av.screen52-rail .bhead button{background:#fff!important;color:#15181c!important}#aw:not(.dk) .r4tk:before,#aw:not(.dk) .r4tk:after{background:#e9ecef}#aw:not(.dk) .r4brd{box-shadow:inset 0 0 0 3px #33383f,0 8px 18px rgba(20,30,45,.25)}#aw:not(.dk) .r4tk{filter:drop-shadow(0 6px 9px rgba(20,30,45,.22))}
-#aw:not(.dk) .screen52-rail .card{background:#fff!important;color:#15181c}#aw:not(.dk) .screen52-rail .bnote,#aw:not(.dk) .screen52-rail .sub,#aw:not(.dk) .screen52-rail small{color:#5b646e}#aw:not(.dk) .screen52-rail .r4tk small{color:#7d3a17}#aw:not(.dk) .screen52-rail .r4st small{color:#8a9099}#aw:not(.dk) .screen52-rail .btn.s{background:#e3e7eb!important;color:#15181c!important}#aw:not(.dk) .screen52-rail h2,#aw:not(.dk) .screen52-rail .mt83{color:#15181c}
 #aw:not(.dk) .av.r4smg{background:#eceff1!important;color:#15181c}#aw:not(.dk) .r4hl span{color:#8a5d00}#aw:not(.dk) .r4xi small{color:#5b646e}#aw:not(.dk) .r4xi .q button{background:#fff}#aw:not(.dk) .r4xi .q .on{box-shadow:0 0 0 2.5px #15181c}#aw:not(.dk) .r4xi .t{color:#5b646e}#aw:not(.dk) .r4way .card{background:#fff!important;color:#15181c}#aw:not(.dk) .r4way .btn.s{background:#e3e7eb!important;color:#15181c!important}
 /* ===== профиль ===== */
 #aw .av.r4me{--b:#e7eaee;--c:#fff;--t:#14171c;--m:#626b76;--l:#d9dee4;--a:#e4332b;background:var(--b)!important;color:var(--t);padding:0 16px 40px}#aw.dk .av.r4me{--b:#0f1114;--c:#1b1e23;--t:#f2f4f6;--m:#98a0ab;--l:#2d3238}
@@ -14699,6 +14689,20 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 
 #aw:not(.dk) .fm78 .lbls text{fill:rgba(40,50,62,.55)!important}
 .q6 .card .btn{text-align:center}
+/* ===== вокзал: билеты ===== */
+#aw .av.screen52-rail{--b:#f4f5f2;--c:#fff;--t:#14201b;--m:#647069;--l:#e1e5e0;--a:#0d7a55;background:var(--b)!important;color:var(--t)}#aw.dk .av.screen52-rail{--b:#101412;--c:#1b211e;--t:#eff3f0;--m:#95a19a;--l:#2c342f;--a:#12966a}
+#aw .av.screen52-rail .bhead,#aw:not(.dk) .av.screen52-rail .bhead{background:var(--b)!important;border:0!important;box-shadow:none!important;color:var(--t)}#aw .av.screen52-rail .bhead h1,#aw .av.screen52-rail .bhead b,#aw .av.screen52-rail .bhead span,#aw:not(.dk) .av.screen52-rail .bhead h1,#aw:not(.dk) .av.screen52-rail .bhead span{color:var(--t)!important}#aw .av.screen52-rail .bhead button,#aw:not(.dk) .av.screen52-rail .bhead button{background:var(--c)!important;color:var(--t)!important}
+.t6p{position:relative;margin:0 -14px;background:var(--l)}.t6p img{display:block;width:100%;aspect-ratio:16/11;object-fit:cover}.t6p div{position:absolute;left:0;right:0;top:0;padding:12px 16px 40px;color:#fff;background:linear-gradient(rgba(8,24,40,.55),transparent)}.t6p small{display:block;font-size:13.5px;opacity:.95}.t6p b{display:block;font-size:31px;font-weight:900;letter-spacing:-1.1px;line-height:1.05}
+.t6 button{font:inherit;color:inherit;border:0;text-align:left;cursor:pointer}
+.t6c{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:13px 14px 4px}.t6c::-webkit-scrollbar{display:none}.t6c button{flex:none;width:98px;padding:0;background:none}.t6c img{display:block;width:98px;height:66px;object-fit:cover;border-radius:11px}.t6c b{display:block;font-size:14px;margin-top:6px;white-space:nowrap}.t6c small{font-size:13px;color:var(--m)}.t6c .on img{outline:3px solid var(--a);outline-offset:-3px}.t6c .on b{color:var(--a)}#aw.dk .t6c .on b{color:#46d6a2}
+.t6t{background:var(--c);border-radius:16px;padding:17px 16px 0;margin-top:12px}.t6t .tm{display:flex;align-items:flex-start;gap:12px}.t6t .tm>div>b{display:block;font-size:27px;font-weight:900;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}.t6t small{display:block;font-size:13px;color:var(--m);line-height:1.3;margin-top:5px}.t6t .r{text-align:right}.t6t .ln{flex:1;text-align:center;padding-top:0}.t6t .ln span{font-size:13px;font-weight:700;white-space:nowrap}.t6t .ln i{display:block;height:3px;border-radius:2px;background:var(--a);position:relative;margin:6px 5px 0}.t6t .ln i:before,.t6t .ln i:after{content:'';position:absolute;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px var(--a)}.t6t .ln i:before{left:-5px}.t6t .ln i:after{right:-5px}
+.t6t .pr{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding:13px 0;border-top:1px solid var(--l);font-size:14.5px}.t6t .pr span{color:var(--m)}.t6t .pr b{font-size:20px;font-weight:900;letter-spacing:-.5px}
+#aw .t6b{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:14px;background:var(--a);color:#fff;font-weight:800;font-size:16.5px;text-align:center}.t6n{font-size:13.5px;color:var(--m);line-height:1.4;margin:8px 3px 14px}#aw .t6o{display:flex;align-items:center;gap:12px;width:100%;background:var(--c);border-radius:16px;padding:14px 15px;margin-bottom:12px}.t6o span{flex:1}.t6o b{display:block;font-size:15.5px}.t6o small{display:block;font-size:13px;color:var(--m);line-height:1.35;margin-top:2px}.t6o svg{flex:none;color:var(--m)}
+#aw .screen52-rail .card,#aw:not(.dk) .screen52-rail .card{background:var(--c)!important;color:var(--t);border:0!important;box-shadow:none!important;border-radius:16px!important}#aw .screen52-rail h2,#aw .screen52-rail .mt83{color:var(--t)}#aw .screen52-rail .bnote,#aw .screen52-rail .card small,#aw .screen52-rail .card .sub{color:var(--m)!important}#aw .screen52-rail .btn.s,#aw:not(.dk) .screen52-rail .btn.s{background:var(--l)!important;color:var(--t)!important}#aw .screen52-rail .btn:not(.s){background:var(--a)!important;color:#fff!important}.t6p+.card,.t6p+div{margin-top:12px}
+#aw .screen52-rail .mc83{padding:10px 12px!important;margin-bottom:9px}#aw .screen52-rail .mt83{display:flex;align-items:center;gap:12px;padding:0}.mt83 img{width:74px;height:56px;object-fit:cover;border-radius:10px;flex:none}#aw .screen52-rail .mt83 div{flex:1;min-width:0}#aw .screen52-rail .mt83 small{font-size:12.5px;line-height:1.35}
+.q6a{content-visibility:auto;contain-intrinsic-size:auto 440px}.q6my+*{margin-top:0}
+#aw .screen52-rail .card button:not(.mt83) small{color:inherit!important;opacity:.85}
+
 /* ТехноБокс и Импорт: тёмная тема */
 :is(#aw,#sh).dk .wbcat79 button{background-image:none;color:#f1f2f6}
 :is(#aw,#sh).dk .wbcat79 span{background-color:#1d1e24}
@@ -14892,6 +14896,25 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 .q6st{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:11px;display:block;margin-bottom:10px}`;document.head.appendChild(css);
 window.__r114={R4};
 })()}catch(e){console.error('v114',e)}
+
+/* ---------- 5.4.x: плавность — рабочий стол листается без перерисовки, главный экран не рисуется под приложением, фото не мешают касаниям, текстуры заранее ---------- */
+try{(function(){
+ const st=document.createElement('style');
+ st.textContent='@media (pointer:coarse){.pages{overflow-x:auto!important;scrollbar-width:none}.pages::-webkit-scrollbar{display:none}}.home.behind{visibility:hidden;transition:transform .19s ease-out,opacity .16s ease-out,visibility 0s linear .22s!important}';
+ document.head.appendChild(st);
+ const busy=()=>{try{LS127=performance.now()+180}catch(e){}};
+ for(const k of ['pointerdown','pointerup','touchstart','touchend'])addEventListener(k,busy,{capture:true,passive:true});
+ const ric=window.requestIdleCallback?(f,o)=>requestIdleCallback(f,o):f=>setTimeout(()=>f({timeRemaining:()=>10,didTimeout:false}),250);
+ let q=null;
+ const step=d=>{try{
+  if(!q){q=Object.keys(TX57).map(k=>()=>TX57[k]());
+   for(const x of (S&&S.market||[]).filter(z=>z&&z.it&&!z.sold).slice(0,8))q.push(()=>{if(R57[x.it.cat])bgCached57(env57(x.it),sdOf(x.it))})}
+  if(performance.now()-LS127<1500||cur&&cur!=='market'){setTimeout(()=>ric(step,{timeout:3000}),700);return}
+  let n=0;while(q.length&&(n===0||d.timeRemaining()>8)){const f=q.shift();n++;try{f()}catch(e){}}
+ }catch(e){q=[]}
+ if(q&&q.length)ric(step,{timeout:5000})};
+ setTimeout(()=>ric(step,{timeout:6000}),3000);
+})()}catch(e){console.error('v540',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
