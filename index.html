@@ -763,7 +763,7 @@ body.nb #home{--safe53:0px}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.0.24: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.5.3: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -780,7 +780,7 @@ body.nb #home{--safe53:0px}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.0.24 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.5.3 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -788,7 +788,23 @@ body.nb #home{--safe53:0px}
  window.addEventListener('unhandledrejection',function(e){if(e.reason)note(e.reason.message||String(e.reason));});
  window.__perekupBoot={note:note,check:check};
  if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{configurable:true,writable:true,value:function(fn,ctx){return Array.prototype.concat.apply([],this.map(fn,ctx))}});
- timer=setTimeout(check,9000);
+ /* пока страница качается, это не ошибка: показываем загрузку. Когда игра появилась, убираем заглушку сами */
+ var t0=Date.now(),scr=0;
+ function wait(){
+  if(document.getElementById('bootWait')||!document.body)return;
+  var d=document.createElement('div');d.id='bootWait';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0c0e13;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:10px;font:16px system-ui,sans-serif';
+  d.innerHTML='<strong style="font-size:20px">Загружаем игру…</strong><div style="opacity:.65;max-width:290px;line-height:1.4">После обновления первый запуск дольше. Не закрывай, сохранение на месте</div>';
+  document.body.appendChild(d);
+ }
+ function drop(id){var e=document.getElementById(id);if(e&&e.parentNode)e.parentNode.removeChild(e);}
+ timer=setInterval(function(){
+  var age=Date.now()-t0;
+  if(visible()){drop('bootWait');drop('bootRecovery');if(document.readyState!=='loading'&&age>15000)clearInterval(timer);return}
+  if(document.readyState==='loading'){scr=0;if(age>2500)wait();if(age>90000){drop('bootWait');errors.length||note('Медленная загрузка, больше 90 с');check()}return}
+  if(!scr)scr=Date.now();
+  if(Date.now()-scr>12000){drop('bootWait');check()}
+ },400);
 })();
 </script>
 <script>
@@ -1389,7 +1405,9 @@ function load(){
    if(!hasCloud()){migrate52();restoreFinished=true;delete S.fresh;keepStamp98=!!S.ts;try{save()}finally{keepStamp98=false}return;}
    let result;
    try{result=await readCloudSave()}catch{
-    cloudNotice('чтение недоступно, повтор через минуту');
+    window.__cr120=(window.__cr120||0)+1;if(__cr120===4)cloudNotice('чтение недоступно, 4 попытки');
+    /* на устройстве есть своё сохранение: играем с ним, облако Telegram дочитаем позже */
+    if(localAtBoot&&!restoreFinished){restoreFinished=true;delete S.fresh;keepStamp98=!!S.ts;try{save()}finally{keepStamp98=false}}
     setTimeout(restore,60000);return
    }
    const {c,broken}=result;
@@ -3469,7 +3487,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.5.2';
+const BUILD='5.5.3';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6941,6 +6959,7 @@ safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.pu
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
 
 if(!S.beta){S.beta=1}
+try{/* три запуска подряд зависли: возвращаем простые обои */const n=+localStorage.getItem('pk_boot120')||0;if(n>=3&&S){S.wp=S.lock52='graphite';S.homeDim52=S.lockDim52=0}localStorage.setItem('pk_boot120',n>=3?0:n+1);const ok=()=>{try{localStorage.removeItem('pk_boot120')}catch(e){}};setTimeout(()=>requestAnimationFrame(ok),6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)ok()});addEventListener('pagehide',ok)}catch(e){}
 migrate52();safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);keepStamp98=!!S.ts;safe('save',save);keepStamp98=false;safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home'),l=$('lock');if(locked&&l&&!l.firstElementChild&&h&&h.firstElementChild){try{showLock()}catch(e){if(window.__perekupBoot)window.__perekupBoot.note(e.message)}if(!l.firstElementChild){locked=0;l.classList.add('off')}}if(h&&!h.firstElementChild)safe('retry-render',render);if(BOOTERR.length&&window.__perekupBoot)window.__perekupBoot.note(BOOTERR.join(' ;; '))},3500);
@@ -12948,7 +12967,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const FL88=['dostavka-pay.online','safe-deal-pay.ru','poluchit-oplatu.site','oplata-sdelka.top'];
 const sw88=c=>c&&c.k==='ret'&&c.item&&(S.sw88||[]).includes(c.item.id);
 {const _nb=newBuyer;newBuyer=function(s){const V=val(s.it,true);
- if(S.day>=2&&V>=4000&&R()<.03&&!S.chats.some(c=>c.trick==='fish'&&c.st==='open')){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
+ if(V>=4000&&R()<.015&&scOK121()){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
   S.chats.unshift({id:uid(),k:'buy',trick:'fish',sid:s.it.id,it:s.it.m,who:pick(BUY),ls:[{f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link}],offer:p,max:p,bump:1,st:'open',un:1,link});
   hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${S.chats[0].who} готов купить «${s.it.m}» за ${fm(p)}`,'chat',S.chats[0].id);return}
  _nb(s);const c=S.chats[0];if(c&&c.sid===s.it.id&&c.k==='buy'&&!c.trick&&V>=2500){const r=R();if(r<.16)c.trick='haggle';else if(r<.27)c.trick='cash'}}}
@@ -13008,6 +13027,8 @@ setInterval(()=>{try{if(!S||!S.fk88||!S.fk88.length)return;const due=S.fk88.filt
  for(const z of due){addMoney(-z.sum,'Фальшивые купюры · '+z.it,'🚫');ev(`В банке не приняли фальшивки от ${z.who}: −${fm(z.sum)}`,'bank');toast(`🚫 Банк не принял фальшивые купюры: −${fm(z.sum)}`,'bank');hap('err')}save()}catch(e){}},5000);
 
 /* мошенники пишут сразу после публикации, как в жизни */
+/* новичкам в первый день не пишут, и двух мошенников сразу не бывает */
+const scOK121=()=>S.day>=2&&!S.chats.some(c=>c.st==='open'&&['fish','scr','sms'].includes(c.trick));
 function scam88(s,t){const p=s.price,who=pick(BUY),link=pick(FL88)+'/'+pick(['get','pay','deal','order'])+'/'+ri(10000,99999),c={id:uid(),k:'buy',trick:t,sid:s.it.id,it:s.it.m,who,offer:p,max:p,bump:1,st:'open',un:1,link,ls:[{f:2,t:'Профиль создан сегодня · 0 отзывов'}],at88:S.tk+ri(3,6),n88:0};
  if(t==='fish')c.ls.push({f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link});
  if(t==='scr')c.ls.push({f:0,t:pick([`Здравствуйте, беру! Уже перевёл ${fm(p)}, вот чек 👇`,`Добрый, забираю. Оплатил, проверяйте`])},{f:0,t:`🧾 Перевод выполнен · ${fm(p)} · получатель ${S.name||'Вы'} · ${hhmm(S.min)}`},{f:0,t:'Курьер приедет через 20 минут, отдайте ему, пожалуйста'});
@@ -13018,9 +13039,9 @@ setInterval(()=>{try{if(!S||!S.sale)return;
  if(!S.v88){S.v88=1;for(const s of S.sale)s.f88=-1}
  for(const s of S.sale){if(s.f88==null){s.f88=S.tk+ri(0,2);s.f88b=R()<.3?S.tk+ri(3,8):-1;continue}
   const V=val(s.it,true);if(V<2500||s.res)continue;
-  if(s.f88>=0&&S.tk>=s.f88){s.f88=-1;if(R()<.75)scam88(s,pick(['fish','fish','scr','sms']))}
-  if(s.f88b>=0&&S.tk>=s.f88b){s.f88b=-1;scam88(s,pick(['fish','scr','sms']))}}
- for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<3){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
+  if(s.f88>=0&&S.tk>=s.f88){s.f88=-1;if(R()<.25&&scOK121())scam88(s,pick(['fish','fish','scr','sms']))}
+  if(s.f88b>=0&&S.tk>=s.f88b){s.f88b=-1;if(R()<.17&&scOK121())scam88(s,pick(['fish','scr','sms']))}}
+ for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<1){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
 }catch(e){}},5000);
 
 /* 5.9.89: все старые входы в ремонт телефона ведут в новую мастерскую */
