@@ -3512,7 +3512,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.120-beta';
+const BUILD='5.9.121-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12890,7 +12890,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const FL88=['dostavka-pay.online','safe-deal-pay.ru','poluchit-oplatu.site','oplata-sdelka.top'];
 const sw88=c=>c&&c.k==='ret'&&c.item&&(S.sw88||[]).includes(c.item.id);
 {const _nb=newBuyer;newBuyer=function(s){const V=val(s.it,true);
- if(S.day>=2&&V>=4000&&R()<.03&&!S.chats.some(c=>c.trick==='fish'&&c.st==='open')){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
+ if(V>=4000&&R()<.015&&scOK121()){const p=s.price,link=pick(FL88)+'/get/'+ri(10000,99999);
   S.chats.unshift({id:uid(),k:'buy',trick:'fish',sid:s.it.id,it:s.it.m,who:pick(BUY),ls:[{f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link}],offer:p,max:p,bump:1,st:'open',un:1,link});
   hap('light');toast(`Новое сообщение по «${s.it.m}»`,'msg');ev(`${S.chats[0].who} готов купить «${s.it.m}» за ${fm(p)}`,'chat',S.chats[0].id);return}
  _nb(s);const c=S.chats[0];if(c&&c.sid===s.it.id&&c.k==='buy'&&!c.trick&&V>=2500){const r=R();if(r<.16)c.trick='haggle';else if(r<.27)c.trick='cash'}}}
@@ -12950,6 +12950,8 @@ setInterval(()=>{try{if(!S||!S.fk88||!S.fk88.length)return;const due=S.fk88.filt
  for(const z of due){addMoney(-z.sum,'Фальшивые купюры · '+z.it,'🚫');ev(`В банке не приняли фальшивки от ${z.who}: −${fm(z.sum)}`,'bank');toast(`🚫 Банк не принял фальшивые купюры: −${fm(z.sum)}`,'bank');hap('err')}save()}catch(e){}},5000);
 
 /* мошенники пишут сразу после публикации, как в жизни */
+/* новичкам в первый день не пишут, и двух мошенников сразу не бывает */
+const scOK121=()=>S.day>=2&&!S.chats.some(c=>c.st==='open'&&['fish','scr','sms'].includes(c.trick));
 function scam88(s,t){const p=s.price,who=pick(BUY),link=pick(FL88)+'/'+pick(['get','pay','deal','order'])+'/'+ri(10000,99999),c={id:uid(),k:'buy',trick:t,sid:s.it.id,it:s.it.m,who,offer:p,max:p,bump:1,st:'open',un:1,link,ls:[{f:2,t:'Профиль создан сегодня · 0 отзывов'}],at88:S.tk+ri(3,6),n88:0};
  if(t==='fish')c.ls.push({f:0,t:pick([`Здравствуйте! Беру за ${fm(p)} без торга. Я в другом городе, оформил безопасную сделку с доставкой`,`Добрый день, забираю за вашу цену. Оплатил через безопасную доставку, курьер сам заберёт`,`Здравствуйте, актуально? Беру. Деньги уже перевёл через сервис безопасной сделки`])},{f:0,t:'Получите оплату по ссылке 👇'},{f:0,t:link});
  if(t==='scr')c.ls.push({f:0,t:pick([`Здравствуйте, беру! Уже перевёл ${fm(p)}, вот чек 👇`,`Добрый, забираю. Оплатил, проверяйте`])},{f:0,t:`🧾 Перевод выполнен · ${fm(p)} · получатель ${S.name||'Вы'} · ${hhmm(S.min)}`},{f:0,t:'Курьер приедет через 20 минут, отдайте ему, пожалуйста'});
@@ -12960,9 +12962,9 @@ setInterval(()=>{try{if(!S||!S.sale)return;
  if(!S.v88){S.v88=1;for(const s of S.sale)s.f88=-1}
  for(const s of S.sale){if(s.f88==null){s.f88=S.tk+ri(0,2);s.f88b=R()<.3?S.tk+ri(3,8):-1;continue}
   const V=val(s.it,true);if(V<2500||s.res)continue;
-  if(s.f88>=0&&S.tk>=s.f88){s.f88=-1;if(R()<.75)scam88(s,pick(['fish','fish','scr','sms']))}
-  if(s.f88b>=0&&S.tk>=s.f88b){s.f88b=-1;scam88(s,pick(['fish','scr','sms']))}}
- for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<3){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
+  if(s.f88>=0&&S.tk>=s.f88){s.f88=-1;if(R()<.25&&scOK121())scam88(s,pick(['fish','fish','scr','sms']))}
+  if(s.f88b>=0&&S.tk>=s.f88b){s.f88b=-1;if(R()<.17&&scOK121())scam88(s,pick(['fish','scr','sms']))}}
+ for(const c of S.chats)if(c.st==='open'&&PR88[c.trick]&&c.at88&&S.tk>=c.at88&&(c.n88||0)<1){c.ls.push({f:0,t:PR88[c.trick][c.n88]});c.n88=(c.n88||0)+1;c.at88=S.tk+ri(4,9);c.un=1;toast(`${c.who}: ${PR88[c.trick][c.n88-1]}`,'msg')}
 }catch(e){}},5000);
 
 /* 5.9.89: все старые входы в ремонт телефона ведут в новую мастерскую */
