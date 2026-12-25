@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.117-beta';
+const BUILD='5.9.118-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12468,7 +12468,7 @@ Object.assign(plusActions,{
  b_pay136(id){const s=sm136(),z=s.sh.find(q=>q.id===id);if(!z||z.st!=='held'||S.money<z.fine)return;addMoney(-z.fine,'Таможня · '+z.n,'🛃');z.st='wait';const n=give136(z);if(!z.q)s.sh=s.sh.filter(q=>q!==z);betaDone(n?'Откупился, телефоны на складе':'Откупился. Освободи место на складе')},
  b_drop136(id){const s=sm136();s.sh=s.sh.filter(q=>q.id!==id);betaDone('Партию бросили')},
  b_take136(id){const s=sm136(),z=s.sh.find(q=>q.id===id);if(!z)return;const n=give136(z);if(!z.q)s.sh=s.sh.filter(q=>q!==z);n?betaDone('Забрал '+n+' шт.'):betaErr('На складе нет места')}});
-app94('smg136','Контрабанда','#3d4a5c','#141a24','<rect x="12" y="22" width="36" height="24" rx="3" fill="#c9a26a"/><path d="M12 30h36" stroke="#8a6a3c" stroke-width="2.5"/><path d="M24 22v-6h12v6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="41" cy="40" r="7" fill="#ff5f57"/><path d="M38 37l6 6M44 37l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',vSmg136,2);
+if(0)app94('smg136','Контрабанда','#3d4a5c','#141a24','<rect x="12" y="22" width="36" height="24" rx="3" fill="#c9a26a"/><path d="M12 30h36" stroke="#8a6a3c" stroke-width="2.5"/><path d="M24 22v-6h12v6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="41" cy="40" r="7" fill="#ff5f57"/><path d="M38 37l6 6M44 37l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',vSmg136,2);
 /* ---------- коллекция телефонов ---------- */
 const brn136=n=>{const w=n.split(' ')[0];return w==='Pocophone'?'POCO':w==='Galaxy'?'Samsung':w};
 const col136=()=>S.col136||(S.col136={m:{},cl:{},ms:{}});
@@ -12487,9 +12487,9 @@ Object.assign(plusActions,{
  b_cr136(k){const c=col136(),g=grp136().find(z=>z[0]===k);if(!g||c.cl[k]||!g[1].every(m=>c.m[m.n]))return;c.cl[k]=1;const r=rew136(g[1]);addMoney(r,'Коллекция · '+k,'🏆');gainXp(200);betaDone('Собрал все '+k+'!')},
  b_ms136(i){const c=col136(),z=MS136[+i];if(!z||c.ms[i])return;const N=M.phone.length,have=M.phone.filter(m=>c.m[m.n]).length;if(have<(z[0]||N))return;c.ms[i]=1;addMoney(z[1],'Коллекция · награда','🏆');if(!z[0])S.title136='Коллекционер';gainXp(500);betaDone(z[0]?'Награда получена':'Ты собрал все телефоны!',true)}});
 if(0)app94('col136','Коллекция','#f0b43c','#b5651d','<rect x="13" y="12" width="15" height="24" rx="3" fill="#fff" opacity=".6"/><rect x="22" y="16" width="15" height="24" rx="3" fill="#fff" opacity=".8"/><rect x="31" y="20" width="16" height="27" rx="3.500" fill="#fff"/><path d="M35 34l3 3 6-7" stroke="#e09520" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',vCol136,2);
-for(const k of ['smg136'])if(!PAGES55.some(p=>p.includes(k))){PAGES55[PAGES55.length-1].push(k);if(!defaultGrid.includes(k))defaultGrid.splice(defaultGrid.length-4,0,k)}
+for(const k of [])if(!PAGES55.some(p=>p.includes(k))){PAGES55[PAGES55.length-1].push(k);if(!defaultGrid.includes(k))defaultGrid.splice(defaultGrid.length-4,0,k)}
 SK94.smg136=['120,140,170','#8aa0c0','#3d4a5c'];SK94.col136=['240,180,60','#f5c25a','#c27a1d'];
-{let lc=0;const _t=tick;tick=function(){_t.apply(this,arguments);if(++lc%20===0)try{const n=scan136();if(n&&!document.hidden){const c=col136(),h=M.phone.filter(m=>c.m[m.n]).length;toast('Новый телефон в коллекции · '+h+' из '+M.phone.length,'col136')}}catch(e){}}}
+{let lc=0;const _t=tick;tick=function(){_t.apply(this,arguments);if(++lc%20===0)try{const n=scan136();if(0){const c=col136(),h=M.phone.filter(m=>c.m[m.n]).length;toast('Новый телефон в коллекции · '+h+' из '+M.phone.length,'col136')}}catch(e){}}}
 {const _bd=brandDay;brandDay=function(){_bd.apply(this,arguments);try{day136();scan136()}catch(e){console.error('smg136',e)}}}
 {const st=document.createElement('style');st.textContent='.cl136{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cl136 span{font-size:12.5px;padding:5px 9px;border-radius:9px;background:var(--chip);opacity:.5}.cl136 span.on{opacity:1;background:rgba(var(--c),.18);font-weight:600}';document.head.appendChild(st)}
 
@@ -14357,39 +14357,19 @@ const st=document.createElement('style');st.textContent=`
 window.__w113={TB113,feed113,car113};
 })()}catch(e){console.error('v113',e)}
 
-/* ---------- 5.9.117: вокзал — табло и билет из любого города; свой образ у приложений, светлая и тёмная тема, сайт квартир, свечи в майнинге ---------- */
+/* ---------- 5.9.118: старый склад, без контрабанды; вокзал — табло и билет из любого города; свой образ у приложений, светлая и тёмная тема, сайт квартир, свечи в майнинге ---------- */
 try{(function(){
 const HR=k=>(hsh('r4'+k)%1000)/1000;
 const nn=n=>Math.round(n).toLocaleString('ru-RU');
 const shm=n=>n>=1e6?String(+(n/1e6).toFixed(1)).replace('.',',')+' млн':n>=1000?Math.round(n/1e3)+' тыс.':String(n);
 const cimg=(it,w)=>{try{return cut65(it,w||240)||photo(it,0,240)}catch(e){try{return photo(it,0,240)}catch(e2){return catImg(it.cat)}}};
 const mimg=(c,m)=>{try{return cut65(it65(c,m),300)}catch(e){return catImg(c)}};
-const R4={inv:1,news:1,rail:1,stk:1,me:1,orders:1,shop:1,wth:1,smg136:1,home52:1};
+const R4={news:1,rail:1,stk:1,me:1,orders:1,shop:1,wth:1,smg136:1,home52:1};
 const fix=()=>{try{const w=$('aw');if(!w||!cur||!R4[cur])return;w.classList.remove('n94');if(!sheetFn){const a0=document.querySelector('#aw .av'),y0=a0?a0.scrollTop:0,d=!w.classList.contains('dk')&&!(cur==='wth'&&y0<390)&&!(cur==='shop'&&y0<310);$('sb').classList.toggle('dark',d)}}catch(e){}};
 const _r114=render;render=function(){const r=_r114.apply(this,arguments);fix();return r};
 const _o114=openApp;openApp=function(){const r=_o114.apply(this,arguments);fix();return r};
 document.addEventListener('scroll',e=>{if((cur==='wth'||cur==='shop')&&e.target.classList&&e.target.classList.contains('av'))fix()},{capture:true,passive:true});
 const top0=()=>{try{const a=document.querySelector('#aw .av');if(a)a.scrollTo({top:0,behavior:'smooth'})}catch(e){}};
-
-/* ===== склад ===== */
-const _inv114=vInv;
-function shelf4(cells){return `<div class="r4s">${cells.map(c=>c?`<div ${c.at}><img alt="" src="${c.im}"></div>`:'<button data-plus="b_nav" data-key="market" class="r4em">пусто</button>').join('')}</div><div class="r4b">${cells.map(c=>c?`<div ${c.at} style="--c:${c.c}">${c.p}<small>${c.s}</small></div>`:'<div class="z" style="--c:#c3c8ce">свободно</div>').join('')}</div>`}
-vInv=function(){let html;try{html=inv4()}catch(e){console.error('inv114',e);return _inv114.apply(this,arguments)}return html};
-function inv4(){const b=bizStats(),list=S.shl114===0;let inv=0,pot=0;for(const it of S.inv){const c=it.paid+it.spent;inv+=c;pot+=val(it,true)-c}
- const cells=S.inv.map(it=>{const bad=defs(it).some(z=>z.d.kn);return {at:`data-i="${it.id}"`,im:cimg(it),p:'≈'+fm(val(it,true)),s:bad?'с дефектом':it.diag?'проверен':'ждёт',c:bad?'#e2342b':it.diag?'#2f7cf6':'#f2a600'}})
-  .concat(S.sale.map(s=>({at:`data-s="${s.it.id}"`,im:cimg(s.it),p:fm(s.price),s:'на продаже',c:'#1fa34a'})));
- const free=Math.max(0,S.cap-used());let pad=(3-cells.length%3)%3;if(!pad&&free&&!cells.length)pad=3;else if(!pad&&free)pad=3;pad=Math.min(pad,Math.max(free,(3-cells.length%3)%3));for(let i=0;i<pad;i++)cells.push(null);
- while(cells.length%3)cells.push(null);let rows='';for(let i=0;i<cells.length;i+=3)rows+=shelf4(cells.slice(i,i+3));
- const dl=S.deliv||[];
- return `<div class="av r4 r4inv"><div class="r4h"><h1>Склад</h1><div>занято ${used()} из ${S.cap}<b>${fm(b.value)}</b></div></div>
- <div class="r4acts"><button data-plus="b_nav" data-key="bench"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6l-4 4-2-2 4-4a6 6 0 0 0-8 7L3 18l3 3 7-7a6 6 0 0 0 7-8z"/></svg>Верстак</button><div class="r4seg"><button data-a="shl114" data-v="1" class="${list?'':'on'}">Полки</button><button data-a="shl114" data-v="0" class="${list?'on':''}">Список</button></div></div>
- ${list?`<div class="r4li">${S.inv.map(rowInv).join('')}${S.sale.map(s=>`<div class="li" data-s="${s.it.id}"><div class="ti"><img alt="" src="${photo(s.it,0,200)}"></div><div class="bx"><div class="t1">${esc(s.it.m)}</div><div class="t2">на продаже, просмотров ${s.v||0}</div></div><div class="rt">${fm(s.price)}</div></div>`).join('')||(S.inv.length?'':'<div class="r4note">Склад пуст. Открой Барахолку и найди выгодное объявление.</div>')}</div>`:`<div class="r4rack">${rows}</div>`}
- ${free>3&&!list?`<div class="r4note">Свободно ещё ${free} ${plur(free,'место','места','мест')}. Вещи на продаже тоже занимают место.</div>`:''}
- ${dl.length?`<h2>Едут на склад</h2><div class="r4bx">${dl.map(d=>`<div><svg viewBox="0 0 64 52"><path d="M4 14L32 4l28 10v28L32 50 4 42z" fill="#c99a5f"/><path d="M4 14l28 9 28-9M32 23v27" stroke="#8f6434" stroke-width="2" fill="none"/><path d="M17 9l28 10v9l-5-2V20L13 11z" fill="#f0d9b0" opacity=".85"/></svg><span><b>${esc(d.it.m)}</b><small>${d.day<=S.day?'ждёт места на складе':d.day-S.day>1?`через ${d.day-S.day} дн.`:'завтра утром'}</small></span></div>`).join('')}</div>`:''}
- <div class="r4sum"><div><small>Вложено</small><b>${fm(inv)}</b></div><div><small>Потенциал</small><b class="${pot>=0?'g':'r'}">${pot>=0?'+':''}${fm(pot)}</b></div></div>
- <button class="r4up" data-a="upg"><span>Добавить полку<small>+3 места</small></span><b>${fm(upCost())}</b></button>
- <h2>Оборудование</h2><div class="r4eq">${EQ.map(e=>{const own=(S.eq||{})[e.k];return `<div><span><b>${e.n}</b><small>${e.d}</small></span>${own?'<em>есть</em>':`<button data-a="buyeq" data-v="${e.k}" ${S.money<e.p?'disabled':''}>${fm(e.p)}</button>`}</div>`}).join('')}</div></div>`}
-A.shl114=v=>{S.shl114=+v;save();render()};
 
 /* ===== новости: газета ===== */
 const _news114=vNews;
@@ -14554,23 +14534,8 @@ vWth=function(){try{const w=wxNow(),d=w.d,tr=trafficAt(S.min),nt=S.min>=1080||S.
  <h2>Пробки: ${tr} ${plur(tr,'балл','балла','баллов')}</h2><p>${cap4(TRN(tr))}${weekend(S.day)?', выходной':''}</p><div class="r4tb">${trs.map(h=>{const n=trafficAt(h*60);return `<div class="${h===Math.floor(S.min/60)?'on':''}"><i style="height:${8+n*7}px;background:${TRC(n)}"></i><span>${h%3===0?h:''}</span></div>`}).join('')}</div>
  <h2>Как это влияет на дела</h2><p>${w.k==='snow'?'Снег: пешком идти в полтора раза дольше, автобусы тормозят.':w.k==='rain'?'Дождь: пешком медленнее, такси дороже.':'Погода не мешает, можно и пешком.'} Такси в пробках едет дольше${tr>=6?' и стоит дороже':''}, автобус чуть дольше. Утром с 8 до 10 и вечером с 17 до 20 город стоит, выезжай на встречи заранее.</p></div></div>`}catch(e){console.error('wth114',e);return _wth114.apply(this,arguments)}};
 
-/* ===== контрабанда: рентген ===== */
-let SM4='';
-const xph=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><rect x="-23" y="-46" width="46" height="92" rx="8" fill="#2f6fd0" fill-opacity=".42" stroke="#123f8f" stroke-width="2.2"/><rect x="-15" y="-12" width="22" height="48" rx="2" fill="#0d2f73" fill-opacity=".72"/><rect x="-16" y="-39" width="17" height="19" rx="4" fill="#123f8f" fill-opacity=".62"/><circle cx="-11" cy="-34" r="3.2" fill="#0a1f4d"/><circle cx="-4" cy="-27" r="3.2" fill="#0a1f4d"/><rect x="10" y="-22" width="8" height="38" fill="#2aa35c" fill-opacity=".65"/><path d="M-12 40H12" stroke="#0a1f4d" stroke-width="3"/></g>`;
-function xray4(x){const n=x.sold?0:x.q,r1=n>5?Math.ceil(n/2):n,r2=n-r1,row=(c,y,s)=>Array.from({length:c},(_,i)=>xph((176+(i-(c-1)/2)*54).toFixed(0),(y+HR(s+x.id+i)*8-4).toFixed(0),(HR('r'+s+x.id+i)*12-6).toFixed(1),1)).join('');
- const w=Math.max(r1*54+12,130),one=!r2,y0=one?118:64,h0=one?104:212;
- return `<svg viewBox="0 0 352 330"><rect width="352" height="330" fill="#f1f6f3"/><path d="M0 304H352" stroke="#b7c9bf" stroke-width="2"/><path d="M130 50V28Q130 16 142 16H210Q222 16 222 28V50" fill="none" stroke="#2f6fd0" stroke-width="7" stroke-opacity=".6"/><rect x="22" y="48" width="308" height="244" rx="24" fill="#f0a03c" fill-opacity=".22" stroke="#d17a14" stroke-width="4" stroke-opacity=".7"/><rect x="32" y="58" width="288" height="224" rx="17" fill="none" stroke="#d17a14" stroke-width="1.6" stroke-dasharray="3 5"/><path d="M44 82Q100 60 150 92T250 78Q300 70 310 118L300 190Q250 210 200 186T90 200Q40 200 42 150Z" fill="#f08a1c" fill-opacity=".26"/><path d="M50 210Q120 190 180 226T306 214V268H50Z" fill="#e86f0c" fill-opacity=".24"/><rect x="24" y="290" width="22" height="14" rx="6" fill="#123f8f" fill-opacity=".6"/><rect x="306" y="290" width="22" height="14" rx="6" fill="#123f8f" fill-opacity=".6"/>
- ${one?row(r1,170,'a'):row(r1,117,'a')+row(r2,223,'b')}${n?`<rect x="${176-w/2}" y="${y0}" width="${w}" height="${h0}" fill="none" stroke="#e2231a" stroke-width="2.5"/><rect x="${176-w/2}" y="${y0-19}" width="122" height="20" fill="#e2231a"/><text x="${176-w/2+7}" y="${y0-4.5}" font-size="12.5" font-weight="700" fill="#fff">Телефоны, ${n} шт.</text>`:'<text x="176" y="178" text-anchor="middle" font-size="17" font-weight="800" fill="#a85c0c">Чемодан уже забрали</text>'}<rect class="r4sn" x="0" y="0" width="5" height="330" fill="#19c36b" opacity=".45"/></svg>`}
-const _smg114=vSmg136;
-betaViews52.smg136=function(){return vSmg136()};
-vSmg136=function(){const h=_smg114.apply(this,arguments);try{const L=lots136(),x=L.find(z=>z.id===SM4)||L.find(z=>!z.sold)||L[0];if(!x)return h;
- const a=h.indexOf('<h2>В пути</h2>'),b=h.indexOf('<h2>Партии на сегодня</h2>'),way=a>=0&&b>a?h.slice(a,b):'',im=q=>cut65({cat:'phone',m:q.n,col:q.col,cond:100,def:[],id:'s136'+q.id},240);
- return `<div class="av r4 r4smg"><div class="r4hl"><h1>Контрабанда</h1><span>${fm(S.money)}</span></div><div class="r4xm">${xray4(x)}<p><span>Снимок таможни</span><span>Шэньчжэнь, Москва</span></p></div><div class="r4tape"></div>
- <div class="r4xi"><h2>${esc(x.n)}</h2><div class="g"><div><small>В чемодане</small><b>${x.q} шт.</b></div><div><small>За штуку</small><b>${fm(x.u)}</b></div><div><small>Вся партия</small><b>${fm(x.u*x.q)}</b></div></div>
- <div class="q">${L.map(z=>`<button data-a="sm114" data-v="${z.id}" class="${z===x?'on':''} ${z.sold?'so':''}"><img alt="" src="${im(z)}"></button>`).join('')}</div>
- <button class="b" data-plus="b_lt136" data-key="${x.id}" ${x.sold?'disabled':''}>${x.sold?'Уже взял':'Везти за '+fm(x.u*x.q)}</button>${way?`<div class="r4way">${way}</div>`:''}
- <p class="t">Новые телефоны с рынка в Шэньчжэне дешевле, чем у нас, но не намного. Если таможня поймает, партию заберут или придётся откупаться. Новые партии каждый день.</p></div></div>`}catch(e){console.error('smg114',e);return h}};
-A.sm114=v=>{SM4=v;hap('light');render()};
+/* ===== контрабанда пока убрана: деньги за партии в пути возвращаем ===== */
+{const _r118=render;let bz=0;render=function(){if(!bz&&S.smg136&&S.smg136.sh&&S.smg136.sh.length&&!S.fresh){bz=1;try{const t=S.smg136.sh.reduce((q,z)=>q+z.u*z.q,0);S.smg136.sh=[];if(t>0){addMoney(t,'Контрабанда закрыта · возврат','📦');ev('Контрабанду пока закрыли. За партии в пути вернули '+fm(t),'bank')}save()}catch(e){}bz=0}return _r118.apply(this,arguments)}}
 
 const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2,#aw .r4 h3,#aw .r4 p{margin:0}
 .r4 button,.screen52-rail .r4brd button{font:inherit;color:inherit;border:0;background:none;text-align:inherit;cursor:pointer}
