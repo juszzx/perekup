@@ -790,7 +790,23 @@ body.nb #home{--safe53:0px}
  window.addEventListener('unhandledrejection',function(e){if(e.reason)note(e.reason.message||String(e.reason));});
  window.__perekupBoot={note:note,check:check};
  if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{configurable:true,writable:true,value:function(fn,ctx){return Array.prototype.concat.apply([],this.map(fn,ctx))}});
- timer=setTimeout(check,9000);
+ /* пока страница качается, это не ошибка: показываем загрузку. Когда игра появилась, убираем заглушку сами */
+ var t0=Date.now(),scr=0;
+ function wait(){
+  if(document.getElementById('bootWait')||!document.body)return;
+  var d=document.createElement('div');d.id='bootWait';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0c0e13;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:10px;font:16px system-ui,sans-serif';
+  d.innerHTML='<strong style="font-size:20px">Загружаем игру…</strong><div style="opacity:.65;max-width:290px;line-height:1.4">После обновления первый запуск дольше. Не закрывай, сохранение на месте</div>';
+  document.body.appendChild(d);
+ }
+ function drop(id){var e=document.getElementById(id);if(e&&e.parentNode)e.parentNode.removeChild(e);}
+ timer=setInterval(function(){
+  var age=Date.now()-t0;
+  if(visible()){drop('bootWait');drop('bootRecovery');if(document.readyState!=='loading'&&age>15000)clearInterval(timer);return}
+  if(document.readyState==='loading'){scr=0;if(age>2500)wait();if(age>90000){drop('bootWait');errors.length||note('Медленная загрузка, больше 90 с');check()}return}
+  if(!scr)scr=Date.now();
+  if(Date.now()-scr>12000){drop('bootWait');check()}
+ },400);
 })();
 </script>
 <script>
@@ -1333,7 +1349,9 @@ function load(){
    if(!hasCloud()){migrate52();restoreFinished=true;delete S.fresh;save();return;}
    let result;
    try{result=await readCloudSave()}catch{
-    cloudNotice('чтение недоступно, повтор через минуту');
+    window.__cr120=(window.__cr120||0)+1;if(__cr120===4)cloudNotice('чтение недоступно, 4 попытки');
+    /* на устройстве есть своё сохранение: играем с ним, облако Telegram дочитаем позже */
+    if(localAtBoot&&!restoreFinished){restoreFinished=true;delete S.fresh;keepStamp98=!!S.ts;try{save()}finally{keepStamp98=false}}
     setTimeout(restore,60000);return
    }
    const {c,broken}=result;
@@ -3494,7 +3512,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.119-beta';
+const BUILD='5.9.120-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6967,6 +6985,7 @@ safe('load',load);if(!S||!S.market){try{S=NEW();for(let i=0;i<10;i++)S.market.pu
 safe('migrate',migrate);for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])safe(f,()=>{const g=MIGF()[f];if(g)g()});
 
 if(!S.beta){S.beta=1}
+try{/* три запуска подряд зависли: возвращаем простые обои */const n=+localStorage.getItem('pk_boot120')||0;if(n>=3&&S){S.wp=S.lock52='graphite';S.homeDim52=S.lockDim52=0}localStorage.setItem('pk_boot120',n>=3?0:n+1);const ok=()=>{try{localStorage.removeItem('pk_boot120')}catch(e){}};setTimeout(()=>requestAnimationFrame(ok),6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)ok()});addEventListener('pagehide',ok)}catch(e){}
 migrate52();safe('ctl',applyCtl);safe('theme',applyTheme);safe('wall',setWall);safe('save',save);safe('lock',showLock);safe('render',render);
 if(BOOTERR.length)errRep('Запуск: '+BOOTERR.join(' ;; '));
 setTimeout(()=>{const h=$('home'),l=$('lock');if(locked&&l&&!l.firstElementChild&&h&&h.firstElementChild){try{showLock()}catch(e){if(window.__perekupBoot)window.__perekupBoot.note(e.message)}if(!l.firstElementChild){locked=0;l.classList.add('off')}}if(h&&!h.firstElementChild)safe('retry-render',render);if(BOOTERR.length&&window.__perekupBoot)window.__perekupBoot.note(BOOTERR.join(' ;; '))},3500);
