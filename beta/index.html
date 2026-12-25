@@ -3494,7 +3494,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.116-beta';
+const BUILD='5.9.117-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -9775,7 +9775,7 @@ Object.assign(plusActions,{
   addMoney(-m,'Аренда на месяц · '+cn83(k),'🏠');addMoney(-f,'Билет на поезд · '+cn83(k),'🚆');S.rents77=S.rents77||{};S.rents77[k]=Math.max(S.rents77[k]||0,S.day)+30;go83(k)},
  b_mvq83(k){mvo83='';betaGo('home52');try{plusActions.b_fcity78(k)}catch(e){}}
 });
-const _rv83=railView;railView=function(){start83();const t=S.trip52;
+var RL83={home83,fare83,open(k){mvo83=k}};const _rv83=railView;railView=function(){start83();const t=S.trip52;
  if(t&&t.home&&S.visit&&home83()!=='msk'){const c=CITYK[S.visit];
   return `<div class="bhero btrain"><div><div class="bcap">СТАНЦИЯ ОТПРАВЛЕНИЯ</div><strong>${c?c.n:''}</strong><span>День ${S.day} · ${hhmm(S.min)}</span></div></div>
   <div class="card"><b>Ты живёшь в ${in83(home83())}</b>${bNote('Товары из других городов можно заказать с доставкой: открой объявление и выбери доставку.')}${betaButton('regional','Найти товар в другом городе','','s')}</div>`+moveList83()}
@@ -14357,7 +14357,7 @@ const st=document.createElement('style');st.textContent=`
 window.__w113={TB113,feed113,car113};
 })()}catch(e){console.error('v113',e)}
 
-/* ---------- 5.9.116: вокзал с картинками городов, меньше тормозов; свой образ у приложений, светлая и тёмная тема, сайт квартир, свечи в майнинге ---------- */
+/* ---------- 5.9.117: вокзал — табло и билет из любого города; свой образ у приложений, светлая и тёмная тема, сайт квартир, свечи в майнинге ---------- */
 try{(function(){
 const HR=k=>(hsh('r4'+k)%1000)/1000;
 const nn=n=>Math.round(n).toLocaleString('ru-RU');
@@ -14407,23 +14407,23 @@ vNews=function(){try{S.nun=0;const log=(S.newsLog||[]).length?S.newsLog:[{d:S.da
 const cap4=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 
 /* ===== вокзал: табло и билет ===== */
+const flap=(t,n,c)=>{t=String(t).toUpperCase();let s='';for(let i=0;i<n;i++)s+=`<i>${t[i]&&t[i]!==' '?esc(t[i]):''}</i>`;return `<span class="r4f ${c||''}">${s}</span>`};
 const _rail114=railView;let RC4='';
-const RK6={spb:0,nn:1,kzn:2,rnd:3,krd:4,ekb:5,nsk:6},cimg6=k=>`flats/city_${RK6[k]??0}_0.webp`;
-const dur6=m=>`${Math.floor(m/60)} ч${m%60?' '+m%60+' мин':''}`;
-railView=function(){const h=_rail114.apply(this,arguments);try{
- const from=(h.match(/<div class="bhero btrain">[\s\S]*?<strong>([^<]*)<\/strong>/)||[])[1]||'Москва',hero=/<div class="bhero btrain">[\s\S]*?<\/svg><\/div>/;
- let o=h.replace(hero,'').replace(/(<button class="mt83"[^>]*data-key="([^"]+)"[^>]*>)<i>[^<]*<\/i>/g,(_,b,k)=>`${b}<img alt="" loading="lazy" src="${k==='msk'?'flats/ext_3_0.webp':cimg6(k)}">`);
- if(S.visit&&CITYK[S.visit]){return `<div class="t6"><div class="t6p"><img alt="" src="${cimg6(S.visit)}"><div><small>Ты сейчас здесь</small><b>${esc(from)}</b></div></div>${o}</div>`}
- const re=/<div class="card"><div class="row sb2"><b>[^<]+<\/b><span class="bmoney">[^<]+<\/span><\/div><div class="brail">[^<]*<\/div><button[^>]*data-plus="b_rentCity"[\s\S]*?<\/button><\/div>/g;
- if(!re.test(o))return `<div class="t6">${o}</div>`;
- o=o.replace(re,'').replace(/<div class="card"><b>За одной покупкой<\/b>[\s\S]*?<\/button><\/div>/,'').replace(/<h2>Поездка с проживанием<\/h2>\s*(<(p|div) class="bnote">[\s\S]*?<\/\2>)?/,'');
- const c=CITYK[RC4]||CITIES[0],r=route97('msk',c.k),fare=railFare(c),n=S.market.filter(x=>x.city===c.k&&!x.sold).length,dd=r.day-S.day;
- return `<div class="t6"><div class="t6p"><img alt="" src="${cimg6(c.k)}"><div><small>${esc(from)}, день ${S.day}</small><b>${c.n}</b></div></div>
- <div class="t6c">${CITIES.map(z=>`<button data-a="rc114" data-v="${z.k}" class="${z===c?'on':''}"><img alt="" src="${cimg6(z.k)}"><b>${z.s}</b><small>${fm(railFare(z))}</small></button>`).join('')}</div>
- <div class="t6t"><div class="tm"><div><b>${hhmm(S.min)}</b><small>${esc(from)}<br>сегодня</small></div><div class="ln"><span>${dur6(r.mins)}</span><i></i><small>${nn(r.km)} км</small></div><div class="r"><b>${hhmm(r.min%1440)}</b><small>${c.s}<br>${dd===0?(r.min>=1440?'этой ночью':'сегодня'):dd===1?'завтра':'через '+dd+' '+plur(dd,'день','дня','дней')}</small></div></div>
- <div class="pr"><span>Билеты туда и обратно</span><b>${fm(fare)}</b></div></div>
- <button class="t6b" data-plus="b_rentCity" data-key="${c.k}">Выбрать квартиру и поехать</button><p class="t6n">Снимешь жильё на 1–7 дней и осмотришь сразу несколько товаров.</p>
- <button class="t6o" data-plus="b_regional" data-key=""><span><b>Съездить за одной покупкой</b><small>${n?`В городе ${c.s} сейчас ${n} ${plur(n,'объявление','объявления','объявлений')}`:'Выбери объявление из другого города'}. Платишь только за дорогу.</small></span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${o}</div>`}catch(e){console.error('rail116',e);return h}};
+railView=function(){const cur=RL83.home83(),L=['msk',...CITIES.map(c=>c.k)].filter(k=>k!==cur),sel=L.includes(RC4)?RC4:L[0],tr=S.trip52&&!S.trip52.home;
+ try{RL83.open(tr?'':sel)}catch(e){}
+ const h=_rail114.apply(this,arguments);try{
+ const nm=k=>k==='msk'?'Москва':CITYK[k].n,sn=k=>k==='msk'?'Москва':CITYK[k].s,home=cur==='msk',fare=k=>home?railFare(CITYK[k]):RL83.fare83(cur,k),rt=(a,b)=>route97(a,b),dur=m=>`${Math.floor(m/60)} ч${m%60?' '+m%60+' мин':''}`;
+ const board=ks=>`<div class="r4brd"><div class="r4bh"><span>Куда</span><span>В пути</span><span>Цена, ₽</span></div>${ks.map(k=>`<button class="r4rw ${k===sel?'on':''}" data-a="rc114" data-v="${k}">${flap(sn(k),9)}${flap(Math.floor(rt(cur,k).mins/60)+'ч',3,'w')}${flap(String(fare(k)),5,'w')}</button>`).join('')}</div>`;
+ const bar=s=>`<div class="r4bc"><svg viewBox="0 0 52 128" preserveAspectRatio="none">${Array.from({length:32},(_,i)=>`<rect x="0" y="${i*4}" width="52" height="${[1,2.6,1.6,3,1.2][(hsh(s+i))%5]}" fill="#3a1505"/>`).join('')}</svg></div>`,c=(t,v)=>`<span><small>${t}</small><b>${v}</b></span>`;
+ let o=h.replace(/<div class="bhero btrain">[\s\S]*?<\/span><\/div>(\s*<svg[\s\S]*?<\/svg>)?<\/div>/,'');
+ if(tr&&S.visit&&CITYK[S.visit]){const k=S.visit;return `<div class="r4brd"><div class="r4bh"><span>Ты сейчас здесь</span><span>День ${S.day}, ${hhmm(S.min)}</span></div><div class="r4rw one">${flap(sn(k),17)}</div></div>
+  <div class="r4tk"><div><small>${nm(k)}</small><b>${nm(cur)}</b><p>${c('Обратный билет','оплачен')}${c('Выезд','до дня '+S.trip52.until)}${c('В пути',dur(rt(k,cur).mins))}</p></div>${bar(k)}</div><div style="height:16px"></div>${o}`}
+ const r=rt(cur,sel),i=o.indexOf('Переехать в другой город'),i0=i<0?-1:o.lastIndexOf('<h2',i),mv=i0<0?'':o.slice(i0),card=mv.match(/<div class="card mc83 on">\s*<button class="mt83"[\s\S]*?<\/button>([\s\S]*?)<\/div>(?=\s*(?:<div class="card mc83|$))/);
+ const dd=r.day-S.day;
+ const tk=`<div class="r4tk"><div><small>${nm(cur)}</small><b>${nm(sel)}</b><p>${c('Выезд',hhmm(S.min))}${c('Прибытие',hhmm(r.min%1440))}${c('В пути',dur(r.mins))}</p><p>${c('Расстояние',nn(r.km)+' км')}${c(home?'Туда и обратно':'В одну сторону',fm(fare(sel)))}${c('Приедешь','день '+r.day)}</p></div>${bar(sel)}</div>`;
+ const go=home?`<button class="r4go" data-plus="b_rentCity" data-key="${sel}">Квартиры от ${fm(rentPrices52[sel])} в сутки</button>`:'<div style="height:16px"></div>';
+ const act=card&&card[1].trim()?`<div class="card r4mv">${card[1]}</div>`:'',one=home?`<div class="card"><b>За одной покупкой</b>${bNote('Выбери объявление из другого города и нажми «Поезд туда и обратно». Платишь только за дорогу.')}${betaButton('regional','Найти товар в другом городе','','s')}</div>`:(o.slice(0,i0<0?o.length:i0));
+ return board(L)+tk+go+act+one}catch(e){console.error('rail117',e);return h}};
 {const _at6=applyTheme;applyTheme=function(){const r=_at6.apply(this,arguments);try{fix()}catch(e){}return r}}
 {const P=picQ94(ctImg95,(t,o,cc)=>['ct6',t,o,cc||''].join('|'),'data-x','16 9',1);ctImg95=(t,o,cc)=>P.fn(t,o,cc)}
 A.rc114=v=>{RC4=v;hap&&hap('light');render()};
@@ -14689,19 +14689,23 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 
 #aw:not(.dk) .fm78 .lbls text{fill:rgba(40,50,62,.55)!important}
 .q6 .card .btn{text-align:center}
-/* ===== вокзал: билеты ===== */
-#aw .av.screen52-rail{--b:#f4f5f2;--c:#fff;--t:#14201b;--m:#647069;--l:#e1e5e0;--a:#0d7a55;background:var(--b)!important;color:var(--t)}#aw.dk .av.screen52-rail{--b:#101412;--c:#1b211e;--t:#eff3f0;--m:#95a19a;--l:#2c342f;--a:#12966a}
-#aw .av.screen52-rail .bhead,#aw:not(.dk) .av.screen52-rail .bhead{background:var(--b)!important;border:0!important;box-shadow:none!important;color:var(--t)}#aw .av.screen52-rail .bhead h1,#aw .av.screen52-rail .bhead b,#aw .av.screen52-rail .bhead span,#aw:not(.dk) .av.screen52-rail .bhead h1,#aw:not(.dk) .av.screen52-rail .bhead span{color:var(--t)!important}#aw .av.screen52-rail .bhead button,#aw:not(.dk) .av.screen52-rail .bhead button{background:var(--c)!important;color:var(--t)!important}
-.t6p{position:relative;margin:0 -14px;background:var(--l)}.t6p img{display:block;width:100%;aspect-ratio:16/11;object-fit:cover}.t6p div{position:absolute;left:0;right:0;top:0;padding:12px 16px 40px;color:#fff;background:linear-gradient(rgba(8,24,40,.55),transparent)}.t6p small{display:block;font-size:13.5px;opacity:.95}.t6p b{display:block;font-size:31px;font-weight:900;letter-spacing:-1.1px;line-height:1.05}
-.t6 button{font:inherit;color:inherit;border:0;text-align:left;cursor:pointer}
-.t6c{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:13px 14px 4px}.t6c::-webkit-scrollbar{display:none}.t6c button{flex:none;width:98px;padding:0;background:none}.t6c img{display:block;width:98px;height:66px;object-fit:cover;border-radius:11px}.t6c b{display:block;font-size:14px;margin-top:6px;white-space:nowrap}.t6c small{font-size:13px;color:var(--m)}.t6c .on img{outline:3px solid var(--a);outline-offset:-3px}.t6c .on b{color:var(--a)}#aw.dk .t6c .on b{color:#46d6a2}
-.t6t{background:var(--c);border-radius:16px;padding:17px 16px 0;margin-top:12px}.t6t .tm{display:flex;align-items:flex-start;gap:12px}.t6t .tm>div>b{display:block;font-size:27px;font-weight:900;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}.t6t small{display:block;font-size:13px;color:var(--m);line-height:1.3;margin-top:5px}.t6t .r{text-align:right}.t6t .ln{flex:1;text-align:center;padding-top:0}.t6t .ln span{font-size:13px;font-weight:700;white-space:nowrap}.t6t .ln i{display:block;height:3px;border-radius:2px;background:var(--a);position:relative;margin:6px 5px 0}.t6t .ln i:before,.t6t .ln i:after{content:'';position:absolute;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px var(--a)}.t6t .ln i:before{left:-5px}.t6t .ln i:after{right:-5px}
-.t6t .pr{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding:13px 0;border-top:1px solid var(--l);font-size:14.5px}.t6t .pr span{color:var(--m)}.t6t .pr b{font-size:20px;font-weight:900;letter-spacing:-.5px}
-#aw .t6b{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:14px;background:var(--a);color:#fff;font-weight:800;font-size:16.5px;text-align:center}.t6n{font-size:13.5px;color:var(--m);line-height:1.4;margin:8px 3px 14px}#aw .t6o{display:flex;align-items:center;gap:12px;width:100%;background:var(--c);border-radius:16px;padding:14px 15px;margin-bottom:12px}.t6o span{flex:1}.t6o b{display:block;font-size:15.5px}.t6o small{display:block;font-size:13px;color:var(--m);line-height:1.35;margin-top:2px}.t6o svg{flex:none;color:var(--m)}
-#aw .screen52-rail .card,#aw:not(.dk) .screen52-rail .card{background:var(--c)!important;color:var(--t);border:0!important;box-shadow:none!important;border-radius:16px!important}#aw .screen52-rail h2,#aw .screen52-rail .mt83{color:var(--t)}#aw .screen52-rail .bnote,#aw .screen52-rail .card small,#aw .screen52-rail .card .sub{color:var(--m)!important}#aw .screen52-rail .btn.s,#aw:not(.dk) .screen52-rail .btn.s{background:var(--l)!important;color:var(--t)!important}#aw .screen52-rail .btn:not(.s){background:var(--a)!important;color:#fff!important}.t6p+.card,.t6p+div{margin-top:12px}
-#aw .screen52-rail .mc83{padding:10px 12px!important;margin-bottom:9px}#aw .screen52-rail .mt83{display:flex;align-items:center;gap:12px;padding:0}.mt83 img{width:74px;height:56px;object-fit:cover;border-radius:10px;flex:none}#aw .screen52-rail .mt83 div{flex:1;min-width:0}#aw .screen52-rail .mt83 small{font-size:12.5px;line-height:1.35}
-.q6a{content-visibility:auto;contain-intrinsic-size:auto 440px}.q6my+*{margin-top:0}
-#aw .screen52-rail .card button:not(.mt83) small{color:inherit!important;opacity:.85}
+#aw .av.screen52-rail{background:#22262b!important;color:#fff}#aw .av.screen52-rail .bhead h1::before{display:none}
+.r4st{background:#0c0d0f;border-radius:8px;padding:12px 14px;box-shadow:inset 0 0 0 3px #33383f;margin-bottom:12px}.r4st small{display:block;color:#8a9099;font-size:13px}.r4st b{font-size:24px;color:#ffd21f}
+.r4brd{background:#0c0d0f;margin:0 -6px;border-radius:8px;padding:10px 9px 5px;box-shadow:inset 0 0 0 3px #33383f,0 12px 24px rgba(0,0,0,.4)}.r4bh{display:flex;justify-content:space-between;color:#8a9099;font-size:12px;margin:0 2px 7px}
+#aw .r4rw{display:flex;justify-content:space-between;width:100%;padding:0;margin-bottom:9px;border-radius:4px}#aw .r4rw.on{outline:2px solid #ffd21f;outline-offset:3px}
+.r4tk{margin:18px 0 0;background:#f7c9a6 repeating-linear-gradient(115deg,rgba(214,92,28,.13) 0 2px,transparent 2px 7px);color:#3a1505;border-radius:6px;position:relative;display:flex;filter:drop-shadow(0 10px 12px rgba(0,0,0,.4))}.r4tk>div{padding:14px}.r4tk>div:first-child{flex:1;min-width:0;border-right:2px dashed #b8622f}.r4tk small{font-size:11.5px;color:#7d3a17;display:block}.r4tk b{font-size:22px;font-weight:900;letter-spacing:-.5px;display:block;line-height:1.05}.r4tk p{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:12px!important;gap:5px}.r4tk p b{font-size:14.5px;letter-spacing:-.3px}
+.r4tk:before,.r4tk:after{content:'';position:absolute;right:63px;width:18px;height:18px;border-radius:50%;background:#22262b}.r4tk:before{top:-9px}.r4tk:after{bottom:-9px}.r4bc{width:73px;padding:12px 14px!important;flex:none}.r4bc svg{width:100%;height:100%;display:block}
+#aw .screen52-rail .r4go{width:100%;margin:16px 0 18px;height:52px;border:0;border-radius:10px;background:#ffd21f;color:#1b1600;font-weight:800;font-size:16.5px;text-align:center}
+#aw .screen52-rail .card,#aw:not(.dk) .screen52-rail .card{background:#2f353b!important;border:0!important;box-shadow:none!important;border-radius:10px!important;color:#fff}#aw .screen52-rail .bnote,#aw .screen52-rail .sub,#aw .screen52-rail small{color:#b4bbc4}#aw .screen52-rail .r4tk small{color:#7d3a17}#aw .screen52-rail .btn.s{background:#454c54!important;color:#fff!important;border:0!important}#aw .screen52-rail h2{color:#fff}#aw .screen52-rail h2::before{display:none}#aw .screen52-rail .mt83{color:#fff}
+#aw .av.screen52-rail .bhead,#aw:not(.dk) .av.screen52-rail .bhead{background:#22262b!important;border-color:#33393f!important;box-shadow:none!important;color:#fff}#aw .av.screen52-rail .bhead h1,#aw .av.screen52-rail .bhead b,#aw .av.screen52-rail .bhead span{color:#fff!important}#aw .av.screen52-rail .bhead button{background:#3a4149!important;color:#fff!important}
+#aw:not(.dk) .av.screen52-rail{background:#e9ecef!important;color:#15181c}#aw:not(.dk) .av.screen52-rail .bhead{background:#e9ecef!important;border-color:#d5dade!important;color:#15181c}#aw:not(.dk) .av.screen52-rail .bhead h1,#aw:not(.dk) .av.screen52-rail .bhead span{color:#15181c!important}#aw:not(.dk) .av.screen52-rail .bhead button{background:#fff!important;color:#15181c!important}#aw:not(.dk) .r4tk:before,#aw:not(.dk) .r4tk:after{background:#e9ecef}#aw:not(.dk) .r4brd{box-shadow:inset 0 0 0 3px #33383f,0 8px 18px rgba(20,30,45,.25)}#aw:not(.dk) .r4tk{filter:drop-shadow(0 6px 9px rgba(20,30,45,.22))}
+#aw:not(.dk) .screen52-rail .card{background:#fff!important;color:#15181c}#aw:not(.dk) .screen52-rail .bnote,#aw:not(.dk) .screen52-rail .sub,#aw:not(.dk) .screen52-rail small{color:#5b646e}#aw:not(.dk) .screen52-rail .r4tk small{color:#7d3a17}#aw:not(.dk) .screen52-rail .r4st small{color:#8a9099}#aw:not(.dk) .screen52-rail .btn.s{background:#e3e7eb!important;color:#15181c!important}#aw:not(.dk) .screen52-rail h2,#aw:not(.dk) .screen52-rail .mt83{color:#15181c}
+/* вокзал: действия под билетом */
+#aw .screen52-rail .r4go{margin:16px 0 12px}#aw .screen52-rail .r4mv{padding:14px!important}#aw .screen52-rail .r4mv>*:first-child{margin-top:0}#aw .screen52-rail .card button:not(.r4go) small{color:inherit!important;opacity:.85}
+#aw .r4rw .wd{display:block}
+.q6a{content-visibility:auto;contain-intrinsic-size:auto 440px}
+#aw .screen52-rail .r4rw.one{pointer-events:none}
+#aw .screen52-rail .r4mv .tl84,#aw .screen52-rail .r4mv .tr84,#aw .screen52-rail .r4mv .tb84{margin-left:0!important;margin-right:0!important;padding-left:0;padding-right:0}
 
 /* ТехноБокс и Импорт: тёмная тема */
 :is(#aw,#sh).dk .wbcat79 button{background-image:none;color:#f1f2f6}
@@ -14896,25 +14900,6 @@ const css=document.createElement('style');css.textContent=`#aw .r4 h1,#aw .r4 h2
 .q6st{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:11px;display:block;margin-bottom:10px}`;document.head.appendChild(css);
 window.__r114={R4};
 })()}catch(e){console.error('v114',e)}
-
-/* ---------- 5.4.x: плавность — рабочий стол листается без перерисовки, главный экран не рисуется под приложением, фото не мешают касаниям, текстуры заранее ---------- */
-try{(function(){
- const st=document.createElement('style');
- st.textContent='@media (pointer:coarse){.pages{overflow-x:auto!important;scrollbar-width:none}.pages::-webkit-scrollbar{display:none}}.home.behind{visibility:hidden;transition:transform .19s ease-out,opacity .16s ease-out,visibility 0s linear .22s!important}';
- document.head.appendChild(st);
- const busy=()=>{try{LS127=performance.now()+180}catch(e){}};
- for(const k of ['pointerdown','pointerup','touchstart','touchend'])addEventListener(k,busy,{capture:true,passive:true});
- const ric=window.requestIdleCallback?(f,o)=>requestIdleCallback(f,o):f=>setTimeout(()=>f({timeRemaining:()=>10,didTimeout:false}),250);
- let q=null;
- const step=d=>{try{
-  if(!q){q=Object.keys(TX57).map(k=>()=>TX57[k]());
-   for(const x of (S&&S.market||[]).filter(z=>z&&z.it&&!z.sold).slice(0,8))q.push(()=>{if(R57[x.it.cat])bgCached57(env57(x.it),sdOf(x.it))})}
-  if(performance.now()-LS127<1500||cur&&cur!=='market'){setTimeout(()=>ric(step,{timeout:3000}),700);return}
-  let n=0;while(q.length&&(n===0||d.timeRemaining()>8)){const f=q.shift();n++;try{f()}catch(e){}}
- }catch(e){q=[]}
- if(q&&q.length)ric(step,{timeout:5000})};
- setTimeout(()=>ric(step,{timeout:6000}),3000);
-})()}catch(e){console.error('v540',e)}
 
 /* ===== старые Android (WebView без cqh/inset/dvh): док и иконки на своих местах ===== */
 (function(){try{
