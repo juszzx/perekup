@@ -763,7 +763,7 @@ body.nb #home{--safe53:0px}
  function report(message){
   if(sent)return;sent=true;
   try{var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData||!window.fetch)return;
-   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.5.9: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
+   fetch('https://perekup-bot.denis26999.workers.dev/bug',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:w.initData,text:'АВТО-ОТЧЁТ: ошибка запуска 5.6.0: '+message.slice(0,1000),info:navigator.userAgent.slice(0,200)+' · tg '+(w.version||'?')})}).catch(function(){});
   }catch(e){}
  }
  function visible(){
@@ -780,7 +780,7 @@ body.nb #home{--safe53:0px}
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:#101521;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;font:16px system-ui,sans-serif;overflow:auto';
   var h=document.createElement('strong');h.textContent='Не удалось загрузить игру';d.appendChild(h);
   var p=document.createElement('p');p.textContent='Ваши сохранения не удалены. Перезапустите мини-приложение.';d.appendChild(p);
-  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.5.9 · '+msg;d.appendChild(pre);
+  var pre=document.createElement('div');pre.style.cssText='font-size:12px;opacity:.65;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap';pre.textContent='5.6.0 · '+msg;d.appendChild(pre);
   var b=document.createElement('button');b.style.cssText='background:#268aff;color:white;border:0;border-radius:12px;padding:13px 22px;font:600 16px system-ui';b.textContent='Перезапустить';b.onclick=function(){location.reload()};d.appendChild(b);
   document.body.appendChild(d);
  }
@@ -1266,7 +1266,14 @@ async function readParts(prefix,n){
  }
  return data
 }
-/* 5.5.9: сейв, исправленный вручную, не принимаем */
+/* 5.6.0: античит. Казино тоже идёт в доходы и расходы, чтобы сервер сверял баланс до рубля.
+ Баланс хранится в памяти в изменённом виде: программы, которые ищут число на телефоне, его не находят */
+function fin10(){return S.fin||(S.fin={inc:0,exp:0})}
+(function(){const K=Math.pow(2,8+Math.floor(Math.random()*20));
+ function lock10(o){if(!o||typeof o!=='object')return;const d=Object.getOwnPropertyDescriptor(o,'money');if(!d||!('value' in d))return;let a=-Number(d.value)*K;
+  Object.defineProperty(o,'money',{configurable:true,enumerable:true,get(){return a/-K},set(x){a=-Number(x)*K}})}
+ setInterval(()=>{try{lock10(S)}catch(e){}},300)})();
+/* 5.6.0: сейв, исправленный вручную, не принимаем */
 function enc9(o){const f=o.fin||{},t=JSON.stringify([o.ts||0,o.money,(o.st||{}).p||0,(o.st||{}).s||0,f.inc||0,f.exp||0]);let h=2166136261,k=40503,r='';for(let i=0;i<t.length;i++){h=Math.imul(h^t.charCodeAt(i)^i*31,16777619)>>>0;k=(k*75+74)%65537;r+=((t.charCodeAt(i)^k)&255).toString(16).padStart(2,'0')}return h.toString(36)+'.'+r}
 function dec9(q){try{const x=q.slice(q.indexOf('.')+1);let k=40503,t='';for(let i=0;i<x.length;i+=2){k=(k*75+74)%65537;t+=String.fromCharCode((parseInt(x.substr(i,2),16)^k)&255)}const a=JSON.parse(t),o={ts:a[0],money:a[1],st:{p:a[2],s:a[3]},fin:{inc:a[4],exp:a[5]}};return enc9(o)===q?o:null}catch(e){return null}}
 function pack9(){return JSON.stringify({...S,q9:enc9(S)})}
@@ -3498,7 +3505,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.5.9';
+const BUILD='5.6.0';
 (function autoUpd(){try{const k='pk_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -8825,7 +8832,7 @@ plusActions.b_pcBench72=()=>{if(S.bench51)return betaGo('bench');benchTab='pc';b
 let casTab72='21',crT72=0;
 const BETS72=[1000,5000,25000,100000,500000];const bet72=()=>{const g=bag51();return BETS72.includes(g.bet72)?g.bet72:1000};
 function op72(net,n){S.ops.unshift({a:Math.round(net),d:'Казино · '+n+(net>0?' · выигрыш':net===0?' · ставка вернулась':' · проигрыш'),ic:'🎰',day:S.day,m:S.min});if(S.ops.length>200)S.ops.length=200}
-const pay72=(win,b,n)=>{if(win)S.money+=win;op72(win-b,n)};
+const pay72=(win,b,n)=>{if(win){S.money+=win;fin10().inc+=Math.round(win)}op72(win-b,n)};
 function later72(win,b,n,ms){const g=bag51();(g.pend72=g.pend72||[]).push({win,b,n,at:Date.now()+ms});setTimeout(settle72,ms+30)}
 function settle72(){const g=bag51();if(!g.pend72||!g.pend72.length)return;const now=Date.now(),due=g.pend72.filter(p=>p.at<=now);if(!due.length)return;g.pend72=g.pend72.filter(p=>p.at>now);for(const p of due)pay72(p.win,p.b,p.n);save();if(cur==='cards')render()}
 const won72=(g,w,bet)=>{g.st72=g.st72||{best:0,games:0};g.st72.games++;if(w-bet>g.st72.best)g.st72.best=w-bet};
@@ -8875,7 +8882,7 @@ function casino72(){try{settle72()}catch(e){}const g=bag51(),b=bet72(),busy=(g.c
   bNote('Собери больше очков, чем дилер, не перебрав 21. Победа ×1.85, блэкджек с раздачи ×2.2, ничья — ставка возвращается.')}
  return tabs+head+(casTab72==='21'?'':msg)+body}
 const _cv72=cardsView;cardsView=casino72;
-const take72=b=>{if(S.money<b){betaErr('Не хватает денег');return false}S.money-=b;return true};
+const take72=b=>{if(S.money<b){betaErr('Не хватает денег');return false}S.money-=b;fin10().exp+=Math.round(b);return true};
 function bjEnd72(){const g=bag51(),r=g.bj72;if(!r||r.msg)return;const a=count51(r.hand),nat=a===21&&r.hand.length===2;
  if(a<=21&&!nat)while(count51(r.house)<17)r.house.push(r.deck.pop());const h=count51(r.house),hn=h===21&&r.house.length===2;
  const win=a>21?0:nat&&!hn?Math.floor(r.bet*2.2):a===h?r.bet:(h>21||a>h)?Math.round(r.bet*1.85):0;pay72(win,r.bet,'21');won72(g,win,r.bet);
@@ -10144,11 +10151,12 @@ Object.assign(plusActions,{b_cm93(id){buy93(id)},b_cm93ok(){CM93=null;render(1)}
   clearTimeout(uploadTimer);uploadTimer=0;lastPush=Date.now();
   flush();if(S.ts===base&&flushed===version){dirty=false;return true}
   put('pkSent98',[...[...sentM()].filter(x=>x[0]!==S.ts).map(x=>x.join(':')),S.ts+':'+sig98()].slice(-6).join(','));
-  const stamp=S.ts,day=S.day,json=pack9(),v=version;
+  const stamp=S.ts,day=S.day,json=pack9(),v=version,m10=S.money,p10=(S.st||{}).p||0,s10=(S.st||{}).s||0,i10=(S.fin||{}).inc||0;
   writing=(async()=>{
    try{
     const data=await cloudPack(json);
-    const j=await post('/sync-save',{ts:stamp,day,data});
+    const j=await post('/sync-save',{ts:stamp,day,data,lv:2});
+    if(j.fixed)setTimeout(()=>{try{S.money=Math.max(0,S.money-(m10-j.fixed.m));if(S.st){S.st.p-=p10-j.fixed.p;S.st.s=Math.max(0,S.st.s-(s10-j.fixed.s))}if(S.fin&&j.fixed.i!=null&&i10>j.fixed.i)S.fin.inc-=i10-j.fixed.i;toast('Античит: баланс исправлен','bank');save.now();if(cur)render(1)}catch(e){}},0);
     if(j.stale||j.newer||j.ts>stamp||j.saved===false){ready=false;update('В облаке новая копия');setTimeout(()=>check(true),100);return false}
     lastRead=Date.now();mark(stamp);dirty=version!==v;update('Сохранено в облаке · день '+day);return true
    }catch{update('Нет связи. Копия на устройстве');return false}
@@ -13100,7 +13108,7 @@ Object.assign(plusActions,{
   const r=rate123(it);S.inv=S.inv.filter(z=>z!==it);c.pcs.push({model:r<1500?0:r<2600?1:2,own:it,r,d:S.day});uiDone('Твой ПК стоит в клубе')},
  clubBack123(id){const c=club416(),j=c.pcs.findIndex(p=>p.own&&p.own.id===id);if(j<0)return;if(!cnFree())return toast('Склад забит');const p=c.pcs[j],w=Math.floor(Math.max(0,S.day-(p.d||S.day))/3);if(w)p.own.parts.forEach(z=>z.cond=Math.max(Math.min(z.cond,40),z.cond-w));c.pcs.splice(j,1);S.inv.unshift(p.own);uiDone(w?'ПК на складе, износ '+w+'%':'ПК на складе')}});
 
-/* ===== 5.5.9: бронь живёт, только пока есть встреча или покупатель стоит рядом; зависшая снимается сама ===== */
+/* ===== 5.6.0: бронь живёт, только пока есть встреча или покупатель стоит рядом; зависшая снимается сама ===== */
 const hold124=sid=>(S.meet||[]).some(m=>m.sid===sid)||S.chats.some(c=>c.sid===sid&&(c.booking||c.m88&&c.st==='open'));
 function heal124(){try{if(!S||!S.sale||!S.chats||travelling)return 0;let n=0;
  for(const c of S.chats){if(c.k!=='buy')continue;
