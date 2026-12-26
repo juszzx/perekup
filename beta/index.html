@@ -3512,7 +3512,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.127-beta';
+const BUILD='5.9.128-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -15316,15 +15316,14 @@ function vScr127(x,it){const T=TST;T.ci=T.ci||0;T.f=T.f||[];T.ph=T.ph||'fill';T.
  const ar=((PL[it.m]||{}).ar||.485)*1.02,fill=T.ph==='fill',brk=hasD(it,'brk');
  if(brk&&!T.f.includes('brk')){T.f.push('brk');revealDef(x,it,['brk'],1)}
  setTimeout(mnt127,0);
- return `<div style="font-size:20px;font-weight:800">📱 Экран: заливки и сенсор</div>
- <div class="sub" style="margin:4px 0 10px">${brk?'Телефон висит на загрузке — экран так не проверить.':fill?'Ищи точки, пятна, полосы и странный оттенок. Увидел — нажми прямо на это место.':'Проведи пальцем по всем клеткам. Клетки, которые не загораются или вспыхивают сами, — поломка сенсора.'}</div>
- <div style="text-align:center;font-weight:700;margin-bottom:6px">${fill?`Цвет ${T.ci+1} из 6 · ${COL127[T.ci][1]}`:`Сенсор · ${T.lit.length} из ${24-(T.dead||[]).length}`}</div>
- <div id="s127" style="margin:0 auto;width:min(100%,240px);aspect-ratio:${ar.toFixed(3)};padding:7px;box-sizing:border-box;border-radius:32px;background:linear-gradient(145deg,#41454d,#111216);box-shadow:0 8px 24px rgba(0,0,0,.3)"><canvas style="display:block;width:100%;height:100%;border-radius:25px;touch-action:none;background:#000"></canvas></div>
- <div id="s127m" class="sub" style="text-align:center;min-height:18px;margin-top:8px"></div>
- ${fill?`<div style="display:flex;gap:7px;justify-content:center;margin:4px 0 2px">${COL127.map(([k],i)=>`<i style="width:16px;height:16px;border-radius:50%;background:${FILL127[k]};box-shadow:0 0 0 2px ${i===T.ci?'#4c8dff':'rgba(128,128,128,.35)'};opacity:${i<=T.ci?1:.4}"></i>`).join('')}</div>`:''}
- <div id="s127f">${found127(T.f)}</div>
- ${brk?`<button class="btn w" style="margin-top:8px" data-plus="s127n" data-key="2">Закончить проверку</button>`:fill?`<button class="btn w" style="margin-top:8px" data-plus="s127n" data-key="1">${T.ci<5?'Следующий цвет ›':'Проверить сенсор ›'}</button>`:`<button class="btn s w" style="margin-top:8px" data-plus="s127n" data-key="2">Закончить проверку</button>`}
- ${back127(x,T)}`}
+ const H='clamp(220px,calc(100vh - 300px),470px)',dots=fill?`<span style="display:flex;gap:5px">${COL127.map(([k],i)=>`<i style="width:13px;height:13px;border-radius:50%;background:${FILL127[k]};box-shadow:0 0 0 2px ${i===T.ci?'#4c8dff':'rgba(128,128,128,.35)'};opacity:${i<=T.ci?1:.4}"></i>`).join('')}</span>`:'';
+ return `<div style="font-size:19px;font-weight:800">📱 Экран: заливки и сенсор</div>
+ <div class="sub" style="margin:2px 0 6px;font-size:12.5px">${brk?'Телефон висит на загрузке — экран так не проверить.':fill?'Увидел точку, пятно, полосу или оттенок — нажми туда.':'Проведи пальцем по всем клеткам.'}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13.5px;margin-bottom:6px"><span id="s127h">${fill?`Цвет ${T.ci+1} из 6 · ${COL127[T.ci][1]}`:`Сенсор · ${T.lit.length} из ${24-(T.dead||[]).length}`}</span>${dots}</div>
+ <div id="s127" style="margin:0 auto;height:${H};width:calc(${H} * ${ar.toFixed(3)});max-width:100%;padding:6px;box-sizing:border-box;border-radius:30px;background:linear-gradient(145deg,#41454d,#111216);box-shadow:0 8px 24px rgba(0,0,0,.3)"><canvas style="display:block;width:100%;height:100%;border-radius:24px;touch-action:none;background:#000"></canvas></div>
+ <div id="s127m" class="sub" style="text-align:center;min-height:18px;margin-top:6px"></div>
+ <div style="display:flex;gap:8px;margin-top:4px">${brk||!fill?`<button class="btn" style="flex:2" data-plus="s127n" data-key="2">Закончить проверку</button>`:`<button class="btn" style="flex:2" data-plus="s127n" data-key="1">${T.ci<5?'Следующий цвет ›':'Проверить сенсор ›'}</button>`}<button class="btn s" style="flex:1" data-plus="tback" data-key="${x.id}">‹ Назад</button></div>
+ <div id="s127f">${found127(T.f)}</div>`}
 plusActions.s127n=k=>{const [x,it]=cur127(),T=TST;if(!x||!it||T.res)return;
  if(k==='2')return finish127(x,it);
  if(T.ci<5){T.ci++;hap('light');drawSheet();return}
@@ -15334,7 +15333,7 @@ plusActions.s127n=k=>{const [x,it]=cur127(),T=TST;if(!x||!it||T.res)return;
 function touch127(x,it,T,cv,e){const b=cv.getBoundingClientRect(),i=Math.floor((e.clientX-b.left)/b.width*4)+4*Math.floor((e.clientY-b.top)/b.height*6);if(i<0||i>23)return;
  if(T.dead.includes(i)){T.tap[i]=performance.now();scrDraw127(cv,it,T);setTimeout(()=>scrDraw127(cv,it,T),520);return}
  if(T.lit.includes(i))return;T.lit.push(i);hap('light');scrDraw127(cv,it,T);
- const left=24-T.dead.length-T.lit.length,h=cv.closest('#s127').previousElementSibling;if(h)h.textContent=`Сенсор · ${T.lit.length} из ${24-T.dead.length}`;
+ const left=24-T.dead.length-T.lit.length,h=document.getElementById('s127h');if(h)h.textContent=`Сенсор · ${T.lit.length} из ${24-T.dead.length}`;
  if(left<=0){if(T.dead.length)find127(x,it,'tch');if(hasD(it,'gst'))find127(x,it,'gst');setTimeout(()=>finish127(x,it),350)}}
 
 /* ---------- осмотр в руках ---------- */
@@ -15344,7 +15343,7 @@ function screw127(c,x,y,r,cross){const g=c.createRadialGradient(x-r*.3,y-r*.3,0,
  if(cross){c.fillRect(x-r*.6,y-r*.12,r*1.2,r*.24);c.fillRect(x-r*.12,y-r*.6,r*.24,r*1.2)}else{c.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,rr=i%2?r*.28:r*.58;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}}
 /* вид: возвращает список мест, где можно что-то найти (координаты в пикселях холста) */
 function view127(c,it,v,W,H,on){const hs=[],sd=sdOf(it),q=mb32(sd+12701),has=k=>hasD(it,k),pm=PL[it.m]||{},ar=pm.ar||.485,ip=/iPhone/.test(it.m),cond=it.cond||85,frame=fr127(it),add=(k,x,y,r,o)=>hs.push(Object.assign({k,x,y,r},o||{}));
- const h=H*.9,w=h*ar,cx=W/2,cy=H/2,T=h*(v==='left'||v==='right'?.075:.056),rg=mb32(sd);
+ const h=H*.84,w=h*ar,cx=W/2,cy=H*.53,T=h*(v==='left'||v==='right'?.075:.056),rg=mb32(sd);
  if(v==='front'||v==='back'){drawPhone(c,it,v,cx,cy,h,0,rg,v==='front'&&!!on);
   if(v==='front'){const ex=cx,ey=cy-h/2+h*.016;c.fillStyle='#16171a';c.beginPath();c.roundRect(ex-w*.09,ey-h*.003,w*.18,h*.006,h*.003);c.fill();
    if(has('ear')){const qq=mb32(sd+5);for(let i=0;i<14;i++){c.fillStyle=`rgba(${120+qq()*40|0},${100+qq()*30|0},70,.9)`;c.beginPath();c.arc(ex-w*.08+qq()*w*.16,ey+(qq()-.5)*h*.004,h*.0025,0,7);c.fill()}add('ear',ex,ey,w*.1,{tiny:1})}
@@ -15412,19 +15411,21 @@ function lkTap127(cvx,cvy){const [x,it]=cur127(),T=TST,cv=document.querySelector
  else{msg127('lk127m','Здесь всё в порядке',0);hap('light')}
  lkDraw127()}
 function lkTurn127(dir){const T=TST;if(T.anim)return;T.anim=1;const t0=performance.now(),next=(T.v+dir+VW127.length)%VW127.length;
- const step=()=>{const p=Math.min(1,(performance.now()-t0)/260);if(p<.5)T.sq=1-p*2;else{if(T.v!==next){T.v=next;T.bk=null;T.z=1;T.px=T.py=0;if(T.v===0||next===1||next===5){T.sq=null;T.anim=0;drawSheet();return}const t=document.getElementById('lk127t');if(t)[...t.children].forEach((b,i)=>b.style.outline=i===T.v?'2px solid #4c8dff':'');msg127('lk127m',LK127[VW127[T.v]],0)}T.sq=(p-.5)*2}
+ const step=()=>{const p=Math.min(1,(performance.now()-t0)/260);if(p<.5)T.sq=1-p*2;else{if(T.v!==next){T.v=next;T.bk=null;T.z=1;T.px=T.py=0;if(T.v===0||next===1||next===5){T.sq=null;T.anim=0;drawSheet();return}const n=document.getElementById('lk127n');if(n)n.textContent=LK127[VW127[T.v]]+' · '+(T.v+1)+' из 6';msg127('lk127m','',0)}T.sq=(p-.5)*2}
   lkDraw127();if(p<1)requestAnimationFrame(step);else{T.sq=null;T.anim=0;lkDraw127()}};requestAnimationFrame(step)}
 function vLook127(x,it){const T=TST;T.v=T.v||0;T.z=T.z||1;T.f=T.f||[];T.mk=T.mk||[];
  if(T.res)return `<div style="font-size:20px;font-weight:800">🔍 Осмотреть в руках</div><div class="card" style="margin-top:10px">${esc(T.res)}</div>${back127(x,T)}`;
  setTimeout(mnt127,0);
- return `<div style="font-size:20px;font-weight:800">🔍 Осмотреть в руках</div><div class="sub" style="margin:4px 0 8px">Свайп — повернуть телефон, двумя пальцами — приблизить. Нажми на подозрительное место.</div>
- <div id="lk127t" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding:2px">${VW127.map((k,i)=>`<button class="btn s" style="flex:0 0 auto;width:auto;padding:7px 11px;${i===T.v?'outline:2px solid #4c8dff':''}" data-plus="lk127v" data-key="${i}">${LK127[k]}</button>`).join('')}</div>
- <div id="lk127" style="position:relative;width:100%;aspect-ratio:.8;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4f545d,#18191d 75%)"><canvas style="display:block;width:100%;height:100%;touch-action:none"></canvas>
- ${T.v===0?`<button class="btn s" data-plus="lk127o" data-key="1" style="position:absolute;left:10px;bottom:10px;width:auto;height:40px;padding:0 12px">${T.on?'🌑 Выключить':'💡 Включить экран'}</button>`:''}<div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button class="btn s" aria-label="Отдалить" data-plus="lk127z" data-key="-1" style="width:40px;height:40px;padding:0;font-size:20px">−</button><button class="btn s" aria-label="Приблизить" data-plus="lk127z" data-key="1" style="width:40px;height:40px;padding:0;font-size:20px">+</button></div></div>
- <div id="lk127m" class="sub" style="text-align:center;min-height:18px;margin-top:8px">${LK127[VW127[T.v]]}</div>
- <div id="lk127f">${found127(T.f)}</div>
- <button class="btn w" style="margin-top:8px" data-plus="lk127e" data-key="1">Закончить осмотр</button>${back127(x,T)}`}
-Object.assign(plusActions,{lk127o(){const T=TST;if(!T||T.k!=='look127')return;T.on=!T.on;T.bk=null;hap('light');drawSheet()},lk127v(k){const T=TST;if(!T||T.k!=='look127')return;T.v=+k||0;T.z=1;T.px=T.py=0;T.bk=null;hap('light');drawSheet()},
+ const nav=(d,side,t)=>`<button aria-label="${t}" data-plus="lk127s" data-key="${d}" style="position:absolute;${side}:6px;top:50%;transform:translateY(-50%);width:38px;height:56px;border:0;border-radius:14px;background:rgba(0,0,0,.38);color:#fff;font-size:28px;line-height:1">${d<0?'‹':'›'}</button>`;
+ return `<div style="font-size:19px;font-weight:800">🔍 Осмотреть в руках</div><div class="sub" style="margin:2px 0 8px;font-size:12.5px">Свайп — повернуть, двумя пальцами — приблизить, тап — проверить место.</div>
+ <div id="lk127" style="position:relative;width:100%;height:clamp(240px,calc(100vh - 290px),125vw);border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4f545d,#18191d 75%)"><canvas style="display:block;width:100%;height:100%;touch-action:none"></canvas>
+ <div id="lk127n" style="position:absolute;left:0;right:0;top:10px;text-align:center;pointer-events:none;font-weight:700;font-size:13.5px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)">${LK127[VW127[T.v]]} · ${T.v+1} из 6</div>
+ ${nav(-1,'left','Повернуть назад')}${nav(1,'right','Повернуть дальше')}
+ ${T.v===0?`<button class="btn s" data-plus="lk127o" data-key="1" style="position:absolute;left:10px;bottom:10px;width:auto;height:40px;padding:0 12px">${T.on?'🌑 Выключить':'💡 Включить'}</button>`:''}<div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><button class="btn s" aria-label="Отдалить" data-plus="lk127z" data-key="-1" style="width:40px;height:40px;padding:0;font-size:20px">−</button><button class="btn s" aria-label="Приблизить" data-plus="lk127z" data-key="1" style="width:40px;height:40px;padding:0;font-size:20px">+</button></div></div>
+ <div id="lk127m" class="sub" style="text-align:center;min-height:18px;margin-top:6px"></div>
+ <div style="display:flex;gap:8px;margin-top:4px"><button class="btn" style="flex:2" data-plus="lk127e" data-key="1">Закончить осмотр</button><button class="btn s" style="flex:1" data-plus="tback" data-key="${x.id}">‹ Назад</button></div>
+ <div id="lk127f">${found127(T.f)}</div>`}
+Object.assign(plusActions,{lk127s(k){const T=TST;if(!T||T.k!=='look127'||T.res)return;hap('light');lkTurn127(k==='-1'?-1:1)},lk127o(){const T=TST;if(!T||T.k!=='look127')return;T.on=!T.on;T.bk=null;hap('light');drawSheet()},lk127v(k){const T=TST;if(!T||T.k!=='look127')return;T.v=+k||0;T.z=1;T.px=T.py=0;T.bk=null;hap('light');drawSheet()},
  lk127z(k){const T=TST;if(!T||T.k!=='look127')return;T.z=Math.max(1,Math.min(4,(T.z||1)*(k==='1'?1.6:1/1.6)));if(T.z===1)T.px=T.py=0;lkDraw127()},
  lk127e(){const [x,it]=cur127();if(x&&it)finish127(x,it)}});
 
