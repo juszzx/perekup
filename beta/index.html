@@ -15893,7 +15893,7 @@ function initL9(){const w=RP7.w,s=w.steps[w.si],it=it7(),G=gL9(it);if(!s)return;
   if(has('reball'))w.tst.push({k:'game',n:'Запусти игру'});
   if(has('paste'))w.tst.push({k:'temp',n:'Запусти стресс-тест'})}}
 function hitHole9(p,L,G,w,g,want){const P=holesL9(G,w,g),A=w.sg[g];let best=-1,bd=1e9;P.forEach(([x,y],i)=>{if(!want(A[i].st))return;const [px,py]=PX9(L,x,y),d=Math.hypot(p.x-px,p.y-py);if(d<bd){bd=d;best=i}});return bd<L.bh*.06?best:-1}
-function hitMatScr9(p,L,w){const R=(w.Rm||L.bh*.02)*2.4;for(let i=w.mat.scr.length-1;i>=0;i--){const s=w.mat.scr[i],x=L.sz.x+s.u*L.sz.w,y=L.sz.y+s.v*L.sz.h;if(Math.hypot(p.x-x-R*.4,p.y-y)<R)return s}return null}
+function hitMatScr9(p,L,w){const Rm=w.Rm||L.bh*.02,R=Rm*2.4;let best=null,bd=R;for(const s of w.mat.scr){const x=L.sz.x+s.u*L.sz.w,y=L.sz.y+s.v*L.sz.h,d=Math.hypot(p.x-x-Rm,p.y-y);if(d<bd){bd=d;best=s}}return best}
 function hitSlot9(p,w,pred){for(const q of (w.pslot||[])){const o=w.mat.parts.find(z=>z.id===q.id);if(o&&pred(o)&&inR9(p,q.x,q.y,q.w,q.h,8))return o}return null}
 const inZ9=(p,z)=>z&&inR9(p,z.x,z.y,z.w,z.h);
 function free9(L,w,u,v,skip){const R=(w.Rm||L.bh*.02)*2.3,ok=(u,v)=>w.mat.scr.every(s=>s===skip||Math.hypot((s.u-u)*L.sz.w,(s.v-v)*L.sz.h)>R);if(ok(u,v))return [u,v];
