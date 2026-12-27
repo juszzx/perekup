@@ -15860,18 +15860,60 @@ function drawOn9(c,L,G,it,w,T,now,pulse,ring){const U=L.bh;
    const tb=sh*.1;c.fillStyle='rgba(10,12,16,.82)';c.fillRect(sx,sy+sh-tb,sw,tb);for(let i=0;i<5;i++){c.fillStyle=['#64d2ff','#ffd60a','#30d158','#ff9f0a','#bf5af2'][i];rr7(c,sx+sw*.38+i*tb*1.05,sy+sh-tb*.82,tb*.64,tb*.64,tb*.15);c.fill()}
    const bi={x:sx+sw-tb*2.2,y:sy+sh-tb*.8,w:tb*1.4,h:tb*.6};w.bico=bi;c.strokeStyle='#fff';c.lineWidth=Math.max(1,U*.003);c.strokeRect(bi.x,bi.y,bi.w,bi.h);c.fillStyle='#30d158';c.fillRect(bi.x+2,bi.y+2,(bi.w-4)*Math.min(1,(w.pct||30)/100),bi.h-4);
    c.fillStyle='#fff';c.font=`600 ${tb*.42}px Inter,Arial`;c.textAlign='right';c.textBaseline='middle';c.fillText(String(Math.floor(9+((now/60000)%50))).padStart(2,'0')+':'+String(Math.floor((now/1000)%60)).padStart(2,'0'),sx+sw-tb*.2,sy+sh-tb*.5);
-   /* ярлыки */const ic=[];if(w.tst.some(t=>t.k==='game'))ic.push(['game','🎮','Игра']);if(w.tst.some(t=>t.k==='temp'))ic.push(['temp','🌡','Стресс-тест']);w.ico=[];
-   ic.forEach(([k,e,n],i)=>{const x=sx+sw*.05,y=sy+sh*.08+i*sh*.24,s=sh*.16;c.fillStyle='rgba(255,255,255,.12)';rr7(c,x,y,s,s,s*.2);c.fill();c.font=`${s*.6}px Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x+s/2,y+s/2);c.fillStyle='#fff';c.font=`600 ${s*.22}px Inter,Arial`;c.fillText(n,x+s/2,y+s*1.18);w.ico.push({k,x,y,w:s,h:s});if(tt&&tt.k===k&&!w.run)ring(x+s/2,y+s/2,s*.75)});
-   if(w.run&&tt){const ox=sx+sw*.24,oy=sy+sh*.08,ow=sw*.7,oh=sh*.74;c.fillStyle='rgba(16,18,22,.95)';rr7(c,ox,oy,ow,oh,U*.01);c.fill();const p=Math.min(1,(now-w.run)/1700);
-    if(tt.k==='game'){c.save();rr7(c,ox,oy,ow,oh,U*.01);c.clip();const g=c.createLinearGradient(0,oy,0,oy+oh);g.addColorStop(0,'#5aa9e6');g.addColorStop(.55,'#cfe4f2');g.addColorStop(.56,'#4c7a3a');g.addColorStop(1,'#2d4d22');c.fillStyle=g;c.fillRect(ox,oy,ow,oh);
-     c.fillStyle='#3b3f46';c.beginPath();c.moveTo(ox+ow*.46,oy+oh*.56);c.lineTo(ox+ow*.54,oy+oh*.56);c.lineTo(ox+ow*.85,oy+oh);c.lineTo(ox+ow*.15,oy+oh);c.fill();c.strokeStyle='#fff';c.lineWidth=U*.004;c.setLineDash([U*.02,U*.02]);c.lineDashOffset=-now/20;c.beginPath();c.moveTo(ox+ow*.5,oy+oh*.57);c.lineTo(ox+ow*.5,oy+oh);c.stroke();c.setLineDash([]);
-     c.fillStyle='#e63946';rr7(c,ox+ow*.44,oy+oh*.78,ow*.12,oh*.12,U*.006);c.fill();c.restore();c.fillStyle='#30d158';c.font=`800 ${oh*.08}px Inter,Arial`;c.textAlign='left';c.textBaseline='top';c.fillText((58+Math.floor(now/300)%4)+' FPS',ox+ow*.03,oy+oh*.03)}
-    else{c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;for(let i=1;i<5;i++){c.beginPath();c.moveTo(ox,oy+oh*i/5);c.lineTo(ox+ow,oy+oh*i/5);c.stroke()}c.strokeStyle='#ff9f0a';c.lineWidth=U*.006;c.beginPath();for(let i=0;i<=40*p;i++){const t=i/40,v=38+34*(1-Math.exp(-t*5))+Math.sin(i)*1.2;const x=ox+ow*t,y=oy+oh*(1-(v-20)/80);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
-     c.fillStyle='#fff';c.font=`800 ${oh*.1}px Inter,Arial`;c.textAlign='right';c.textBaseline='top';c.fillText(Math.round(38+34*(1-Math.exp(-p*5)))+' °C',ox+ow*.96,oy+oh*.04)}}
+   /* ярлыки */const ic=[];if(w.tst.some(t=>t.k==='game'))ic.push(['game','🔥','GPU-тест']);if(w.tst.some(t=>t.k==='temp'))ic.push(['temp','🧮','CPU-тест']);w.ico=[];
+   ic.forEach(([k,e,n],i)=>{const x=sx+sw*.035,y=sy+sh*.08+i*sh*.26,s=sh*.15;c.fillStyle='rgba(255,255,255,.12)';rr7(c,x,y,s,s,s*.2);c.fill();c.font=`${s*.6}px Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x+s/2,y+s/2);c.fillStyle='#fff';c.font=`600 ${s*.22}px Inter,Arial`;c.fillText(n,x+s/2,y+s*1.18);w.ico.push({k,x,y,w:s,h:s});if(tt&&tt.k===k&&!w.run)ring(x+s/2,y+s/2,s*.75)});
+   if(w.run&&tt)stressWin9(c,w,tt,sx+sw*.2,sy+sh*.05,sw*.78,sh*.83,U,now);
    if(w.chg){const ox=sx+sw*.55,oy=sy+sh*.5,ow=sw*.42,oh=sh*.36;c.fillStyle='rgba(16,18,22,.95)';rr7(c,ox,oy,ow,oh,U*.01);c.fill();c.fillStyle='#fff';c.font=`800 ${oh*.28}px Inter,Arial`;c.textAlign='left';c.textBaseline='top';c.fillText(Math.round(w.pct)+'%',ox+ow*.08,oy+oh*.12);c.font=`600 ${oh*.14}px Inter,Arial`;c.fillStyle='#30d158';c.fillText('⚡ Подключено, заряжается',ox+ow*.08,oy+oh*.55)}
-   if(tt){c.fillStyle='rgba(0,0,0,.55)';const t=tt.n;c.font=`700 ${sh*.07}px Inter,Arial`;const tw=c.measureText(t).width+sh*.08;rr7(c,sx+(sw-tw)/2,sy+sh*.02,tw,sh*.11,sh*.05);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,sx+sw/2,sy+sh*.075)}}
+   if(tt&&!w.run){c.fillStyle='rgba(0,0,0,.55)';const t=tt.n;c.font=`700 ${sh*.07}px Inter,Arial`;const tw=c.measureText(t).width+sh*.08;rr7(c,sx+(sw-tw)/2,sy+sh*.02,tw,sh*.11,sh*.05);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,sx+sw/2,sy+sh*.075)}}
   c.restore()}
  if(!w.boot)ring(...PX9(L,.905,.045),U*.035)}
+
+/* ---------- стресс-тесты на экране ноутбука ---------- */
+const DUR9=5200;
+function tcur9(p,t0,t1){return t0+(t1-t0)*(1-Math.exp(-p*5))}
+function stressWin9(c,w,tt,ox,oy,ow,oh,U,now){const p=Math.min(1,(now-w.run)/DUR9),f=v=>`${Math.max(7,oh*v)}px Inter,Arial`,gpu=tt.k==='game',bad=gpu&&w.rbOk===false,stop=bad&&p>.62;
+ c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=U*.02;c.fillStyle='#1b1e24';rr7(c,ox,oy,ow,oh,U*.008);c.fill();c.restore();
+ const tb=oh*.075;c.fillStyle='#2a2f38';rr7(c,ox,oy,ow,tb,U*.008);c.fill();c.fillRect(ox,oy+tb*.5,ow,tb*.5);
+ c.fillStyle='#e8eaed';c.font='700 '+f(.045);c.textAlign='left';c.textBaseline='middle';c.fillText(gpu?'GPU стресс-тест · 1920×1080 · MSAA 8×':'Тест стабильности системы',ox+ow*.02,oy+tb*.52);
+ for(let i=0;i<3;i++){c.fillStyle=['#ff5f57','#febc2e','#28c840'][i];c.beginPath();c.arc(ox+ow-tb*(.55+i*.75),oy+tb*.5,tb*.22,0,7);c.fill()}
+ const sec=Math.round((stop?.62:p)*600),tm=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+ if(gpu){const rx=ox+ow*.015,ry=oy+tb+oh*.02,rw=ow*.6,rh=oh-tb-oh*.04;c.fillStyle='#050608';c.fillRect(rx,ry,rw,rh);
+  c.save();c.beginPath();c.rect(rx,ry,rw,rh);c.clip();
+  if(!stop){const cx=rx+rw/2,cy=ry+rh/2,R=Math.min(rw,rh)*.24,r=R*.58,a=now/900,tl=.55+.18*Math.sin(now/1300),wy=.35*Math.sin(now/1700),ct=Math.cos(tl),st=Math.sin(tl),cw=Math.cos(wy),sw2=Math.sin(wy),L=[],N=1300;const rot=q=>{const y=q[1]*ct-q[2]*st,z=q[1]*st+q[2]*ct,x=q[0]*cw+z*sw2,z2=-q[0]*sw2+z*cw;return [x,y,z2]};
+   for(let i=0;i<N;i++){const u=(i*.7548776662%1)*Math.PI*2+a,v=(i*.5698402910%1)*Math.PI*2,cu=Math.cos(u),su=Math.sin(u),cv=Math.cos(v),sv=Math.sin(v);
+    const P=[(R+r*cv)*cu,(R+r*cv)*su,r*sv],n=[cv*cu,cv*su,sv],k=r*(.42+.16*Math.sin(i*7.3+now/260));
+    const A=rot(P),B=rot([P[0]+n[0]*k,P[1]+n[1]*k,P[2]+n[2]*k]),nn=rot(n);L.push([A,B,nn[2]])}
+   /* тело бублика: трубка из кругов, дальние сначала */const C=[];for(let j=0;j<72;j++){const u=j/72*Math.PI*2+a,q=rot([R*Math.cos(u),R*Math.sin(u),0]);C.push(q)}C.sort((x,y)=>x[2]-y[2]);
+   for(const q of C){const g=c.createRadialGradient(cx+q[0]-r*.25,cy+q[1]-r*.3,r*.1,cx+q[0],cy+q[1],r*1.05);const lv=cl(.5+q[2]/(R*1.6),.15,.85);g.addColorStop(0,`hsl(92,55%,${18+lv*30}%)`);g.addColorStop(1,`hsl(100,60%,${5+lv*8}%)`);c.fillStyle=g;c.beginPath();c.arc(cx+q[0],cy+q[1],r,0,7);c.fill()}
+   L.sort((x,y)=>x[0][2]-y[0][2]);c.lineCap='round';c.lineWidth=Math.max(1,U*.003);
+   for(const [A,B,nz] of L){if(nz<-.35)continue;const li=cl(.35+nz*.75,0,1),h=86+li*20;c.strokeStyle=`hsl(${h},${50+li*25}%,${16+li*52}%)`;c.beginPath();c.moveTo(cx+A[0],cy+A[1]);c.lineTo(cx+B[0],cy+B[1]);c.stroke()}}
+  if(bad&&p>.42){const rn=RN8(Math.floor(now/90));for(let i=0;i<(stop?40:16);i++){c.fillStyle=`hsl(${rn()*360},90%,${40+rn()*30}%)`;c.fillRect(rx+rn()*rw,ry+rn()*rh,rw*(.02+rn()*.12),rh*(.005+rn()*.03))}
+   if(stop){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(rx,ry,rw,rh)}}
+  c.restore();c.fillStyle='#7CFC00';c.font='800 '+f(.05);c.textAlign='left';c.textBaseline='top';c.fillText(stop?'FPS 0':'FPS '+(bad&&p>.42?(8+Math.floor(now/150)%19):(58+Math.floor(now/400)%5)),rx+rw*.03,ry+rh*.03);
+  /* панель датчиков */
+  const px=rx+rw+ow*.02,pw=ox+ow-px-ow*.015,T=stop?tcur9(.62,42,w.gT||74):tcur9(p,42,w.gT||74);
+  const rows=[['Температура',Math.round(T)+' °C',T>85?'#ff6961':T>75?'#ffd60a':'#30d158'],['Загрузка',stop?'0%':'99%','#e8eaed'],['Частота',stop?'210 МГц':(1845-Math.round(Math.max(0,T-80)*25)).toLocaleString('ru-RU')+' МГц','#e8eaed'],['Вентилятор',Math.round(1800+(T-42)*95).toLocaleString('ru-RU')+' об/мин','#e8eaed'],['Видеопамять','5,8 / 8 ГБ','#e8eaed'],['Ошибок',bad&&p>.42?String(Math.floor((Math.min(p,.62)-.42)*900)):'0',bad&&p>.42?'#ff6961':'#30d158']];
+  rows.forEach(([k,v,col],i)=>{const y=ry+oh*.005+i*oh*.085;c.fillStyle='#8b919b';c.font='600 '+f(.036);c.textAlign='left';c.textBaseline='top';c.fillText(k,px,y);c.fillStyle=col;c.font='800 '+f(.046);c.fillText(v,px,y+oh*.036)});
+  const gy=ry+oh*.53,gh=oh*.24;c.fillStyle='#0f1115';c.fillRect(px,gy,pw,gh);c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;for(let i=1;i<4;i++){c.beginPath();c.moveTo(px,gy+gh*i/4);c.lineTo(px+pw,gy+gh*i/4);c.stroke()}
+  c.strokeStyle='#ff9f0a';c.lineWidth=Math.max(1,U*.004);c.beginPath();const pe=stop?.62:p;for(let i=0;i<=60*pe;i++){const t=i/60,v=tcur9(t,42,w.gT||74)+Math.sin(i*1.7)*.8,x=px+pw*t,y=gy+gh*(1-(v-30)/70);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  c.fillStyle='#8b919b';c.font='600 '+f(.034);c.textAlign='left';c.textBaseline='top';c.fillText('Температура GPU',px,gy+gh+oh*.01);c.fillStyle='#e8eaed';c.font='700 '+f(.04);c.fillText(tm+' / 10:00',px,gy+gh+oh*.06);
+  if(stop){const dw=rw*.86,dh=rh*.34,dx=rx+(rw-dw)/2,dy=ry+(rh-dh)/2;c.fillStyle='#2a2f38';rr7(c,dx,dy,dw,dh,U*.008);c.fill();c.fillStyle='#ff6961';c.font='800 '+f(.05);c.textAlign='center';c.textBaseline='middle';c.fillText('⚠ Драйвер видеокарты',dx+dw/2,dy+dh*.32);c.fillText('перестал отвечать',dx+dw/2,dy+dh*.55);c.fillStyle='#e8eaed';c.font='600 '+f(.036);c.fillText('Тест остановлен',dx+dw/2,dy+dh*.8)}
+  else if(p>=1){c.fillStyle='rgba(48,209,88,.92)';rr7(c,rx+rw*.15,ry+rh*.8,rw*.7,rh*.12,U*.008);c.fill();c.fillStyle='#04230f';c.font='800 '+f(.045);c.textAlign='center';c.textBaseline='middle';c.fillText('10 минут без ошибок ✓',rx+rw/2,ry+rh*.86)}
+  return}
+ /* процессор */
+ const ix=ox+ow*.02;let y=oy+tb+oh*.025;const chk=['Процессор','FPU','Кэш','Память','Диск'];c.font='600 '+f(.036);c.textAlign='left';c.textBaseline='middle';let x=ix;
+ chk.forEach((t,i)=>{const s=oh*.035;c.strokeStyle='#8b919b';c.lineWidth=1;c.strokeRect(x,y,s,s);if(i<4){c.fillStyle='#0a84ff';c.fillRect(x+2,y+2,s-4,s-4);c.strokeStyle='#fff';c.lineWidth=Math.max(1,s*.15);c.beginPath();c.moveTo(x+s*.22,y+s*.52);c.lineTo(x+s*.42,y+s*.72);c.lineTo(x+s*.78,y+s*.3);c.stroke()}c.fillStyle='#e8eaed';c.fillText(t,x+s*1.4,y+s/2);x+=s*1.4+c.measureText(t).width+ow*.03});
+ y+=oh*.07;const gw=ow*.96,gh1=oh*.38,cT=w.cT||72,pe=p;
+ c.fillStyle='#0b0d10';c.fillRect(ix,y,gw,gh1);c.strokeStyle='rgba(120,255,120,.12)';c.lineWidth=1;for(let i=1;i<5;i++){c.beginPath();c.moveTo(ix,y+gh1*i/5);c.lineTo(ix+gw,y+gh1*i/5);c.stroke()}for(let i=1;i<10;i++){c.beginPath();c.moveTo(ix+gw*i/10,y);c.lineTo(ix+gw*i/10,y+gh1);c.stroke()}
+ c.fillStyle='rgba(232,234,237,.6)';c.font='600 '+f(.03);c.textAlign='left';c.textBaseline='top';c.fillText('100 °C',ix+3,y+2);c.textBaseline='bottom';c.fillText('20 °C',ix+3,y+gh1-2);
+ const lines=[['#ff9f0a',0,'Процессор'],['#64d2ff',-3,'Ядро 1'],['#bf5af2',-1,'Ядро 2'],['#30d158',-4,'Ядро 3'],['#ffd60a',-2,'Ядро 4']];
+ lines.forEach(([col,off])=>{c.strokeStyle=col;c.lineWidth=Math.max(1,U*(off?.0025:.004));c.beginPath();for(let i=0;i<=80*pe;i++){const t=i/80,v=tcur9(t,38,cT+off)+Math.sin(i*2.1+off)*1.1,xx=ix+gw*t,yy=y+gh1*(1-(v-20)/80);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()});
+ const Tn=tcur9(pe,38,cT);c.fillStyle=Tn>85?'#ff6961':'#e8eaed';c.font='800 '+f(.05);c.textAlign='right';c.textBaseline='top';c.fillText('Процессор '+Math.round(Tn)+' °C',ix+gw-4,y+4);
+ let lx=ix;c.font='600 '+f(.03);c.textAlign='left';c.textBaseline='top';lines.forEach(([col,,n])=>{c.fillStyle=col;c.fillRect(lx,y+gh1+oh*.012,oh*.022,oh*.022);c.fillStyle='#c7cbd1';c.fillText(n,lx+oh*.03,y+gh1+oh*.008);lx+=oh*.03+c.measureText(n).width+ow*.025});
+ y+=gh1+oh*.06;const gh2=oh*.17;c.fillStyle='#0b0d10';c.fillRect(ix,y,gw,gh2);const thr=Tn>92;
+ c.strokeStyle='#30d158';c.lineWidth=Math.max(1,U*.004);c.beginPath();for(let i=0;i<=80*pe;i++){const t=i/80,v=t<.03?20:100-(thr&&i%7<2?30:0),xx=ix+gw*t,yy=y+gh2*(1-v/105);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
+ c.fillStyle='#e8eaed';c.font='700 '+f(.036);c.textAlign='left';c.textBaseline='top';c.fillText('Загрузка процессора '+(pe<.03?'20':'100')+'%',ix+4,y+3);c.textAlign='right';c.fillStyle=thr?'#ff6961':'#30d158';c.fillText(thr?'Троттлинг!':'Троттлинг: нет',ix+gw-4,y+3);
+ y+=gh2+oh*.03;c.fillStyle='#c7cbd1';c.font='600 '+f(.038);c.textAlign='left';c.textBaseline='top';c.fillText('Прошло '+tm+' / 10:00',ix,y);c.textAlign='right';c.fillStyle=p>=1?'#30d158':'#e8eaed';c.fillText(p>=1?'Стабильно ✓':'Тест идёт…',ix+gw,y)}
 
 /* ---------- касания ---------- */
 function locL9(e){const r=CV7.getBoundingClientRect(),dp=CV7._dp||1;return {x:(e.clientX-r.left)*dp,y:(e.clientY-r.top)*dp}}
@@ -15890,8 +15932,10 @@ function initL9(){const w=RP7.w,s=w.steps[w.si],it=it7(),G=gL9(it);if(!s)return;
   if(has('kb')){const K=keys9(G,1,1),pool=K.map((k,i)=>[k,i]).filter(([k])=>k.j>=2&&k.j<=4&&k.lg).map(x=>x[1]),ks=[];while(ks.length<5&&pool.length)ks.push(pool.splice(ri(0,pool.length-1),1)[0]);w.tst.push({k:'keys',n:'Нажми подсвеченные клавиши',keys:ks,hit:ks.map(()=>0)})}
   if(has('bat'))w.tst.push({k:'chg',n:'Нажми на батарейку внизу экрана'});
   if(has('hinge'))w.tst.push({k:'lid',n:'Прикрой крышку и открой обратно'});
-  if(has('reball'))w.tst.push({k:'game',n:'Запусти игру'});
-  if(has('paste'))w.tst.push({k:'temp',n:'Запусти стресс-тест'})}}
+  if(has('reball'))w.tst.push({k:'game',n:'Запусти стресс-тест видеокарты'});
+  if(has('paste'))w.tst.push({k:'temp',n:'Запусти стресс-тест процессора'});
+  /* исход прогрева решается до теста: тест его и показывает */const sb=w.sbad||0;w.rbOk=has('reball')?R()<(sb>=2?0:sb===1?.5:.78):true;
+  w.gT=74+(w.ord?6:0)+(w.pBad?4:0);w.cT=72+(w.ord?7:0)+(w.pBad?5:0)+(hasD(it,'lhot')&&!has('paste')?16:0)}}
 function hitHole9(p,L,G,w,g,want){const P=holesL9(G,w,g),A=w.sg[g];let best=-1,bd=1e9;P.forEach(([x,y],i)=>{if(!want(A[i].st))return;const [px,py]=PX9(L,x,y),d=Math.hypot(p.x-px,p.y-py);if(d<bd){bd=d;best=i}});return bd<L.bh*.06?best:-1}
 function hitMatScr9(p,L,w){const Rm=w.Rm||L.bh*.02,R=Rm*2.4;let best=null,bd=R;for(const s of w.mat.scr){const x=L.sz.x+s.u*L.sz.w,y=L.sz.y+s.v*L.sz.h,d=Math.hypot(p.x-x-Rm,p.y-y);if(d<bd){bd=d;best=s}}return best}
 function hitSlot9(p,w,pred){for(const q of (w.pslot||[])){const o=w.mat.parts.find(z=>z.id===q.id);if(o&&pred(o)&&inR9(p,q.x,q.y,q.w,q.h,8))return o}return null}
@@ -15927,7 +15971,7 @@ function downL9(e){const w=RP7.w,s=w.steps[w.si];if(!s)return;const it=it7(),G=g
  if(T==='test'){const tt=w.tst&&w.tst[w.ti];if(!w.boot||w.boot<1||!tt)return;
   if(tt.k==='keys'){const K=keys9(G,1,1);const ix=K.findIndex(k=>inN9(p,L,k,0));if(ix<0)return;const j=tt.keys.indexOf(ix);if(j<0||tt.hit[j])return;tt.hit[j]=1;hap('light');if(tt.hit.every(Boolean)){log7('Все клавиши работают');tnL9()}return drawL9()}
   if(tt.k==='chg'){const b=w.bico;if(!b||!inR9(p,b.x,b.y,b.w,b.h,L.bh*.05))return;if(w.chg)return;w.chg=1;const f=()=>{if(!RP7||!RP7.w)return;w.pct+=.6;drawL9();if(w.pct<(w.pct0||(w.pct0=w.pct))+12)requestAnimationFrame(f);else{log7('Батарея заряжается');w.chg=0;tnL9()}};f();return}
-  if(tt.k==='game'||tt.k==='temp'){const ic=(w.ico||[]).find(q=>q.k===tt.k);if(!ic||!inR9(p,ic.x,ic.y,ic.w,ic.h,L.bh*.03)||w.run)return;w.run=performance.now();hap('light');const f=()=>{if(!RP7||!RP7.w)return;drawL9();if(performance.now()-w.run<1800)requestAnimationFrame(f);else{log7(tt.k==='game'?'Игра идёт ровно, без артефактов':'Температура держится около 72 °C');w.run=0;tnL9()}};f();return}
+  if(tt.k==='game'||tt.k==='temp'){const ic=(w.ico||[]).find(q=>q.k===tt.k);if(!ic||!inR9(p,ic.x,ic.y,ic.w,ic.h,L.bh*.03)||w.run)return;w.run=performance.now();hap('light');const fail=tt.k==='game'&&w.rbOk===false,end=fail?DUR9*.62+1400:DUR9+900;const f=()=>{if(!RP7||!RP7.w||!w.run)return;drawL9();if(performance.now()-w.run<end)requestAnimationFrame(f);else{if(fail)log7('Стресс-тест: артефакты и вылет драйвера',1);else log7(tt.k==='game'?'Видеокарта: 10 минут без ошибок, '+w.gT+' °C':'Процессор: '+w.cT+' °C, троттлинга нет');w.run=0;tnL9()}};f();return}
   if(tt.k==='lid'){w.lidDrag={y:p.y,l:w.lid};return}}}
 function pressTick9(){const w=RP7&&RP7.w;if(!w||!w.press)return;const it=it7(),G=gL9(it),pr=w.press;if(performance.now()-pr.t0>=380){const P=holesL9(G,w,pr.g);w.sg[pr.g][pr.i].st='held';w.drag={k:'scr',g:pr.g,i:pr.i,len:P[pr.i][2],x:pr.x,y:pr.y};w.press=null;hap('light');drawL9();return}
  drawL9();requestAnimationFrame(pressTick9)}
@@ -15966,7 +16010,7 @@ function holdL9(on){const w=RP7.w;const s=w.steps[w.si];if(!s)return;const T=s.t
    if(T==='paste')w.newp=Math.min(1.25,h.v*1.6);drawL9();if(h.v>=1.08)holdL9(false)},40);return}
  clearInterval(HO7);const h=w.hold;w.hold=null;if(!h)return;const z=HZL9[T],v=h.v;
  if(v<z[0]){msgL9(T==='test'?'Держи дольше':'Слабо, ещё раз',1);if(T==='paste')w.newp=0;html7();return}
- if(v>z[1]){if(T==='solder'){w.sbad=(w.sbad||0)+1;hurt7(4,'Перегрел — подложка вздулась')}if(T==='paste')hurt7(1,'Пасты слишком много, полезла на подложку');if(T==='press')hurt7(1,'Передавил — одна клавиша западает',R()<.4?'lkey':null)}
+ if(v>z[1]){if(T==='solder'){w.sbad=(w.sbad||0)+1;hurt7(4,'Перегрел — подложка вздулась')}if(T==='paste'){w.pBad=1;hurt7(1,'Пасты слишком много, полезла на подложку')}if(T==='press')hurt7(1,'Передавил — одна клавиша западает',R()<.4?'lkey':null)}
  else log7({solder:'Чип прогрет ровно, шары встали',paste:'Паста легла ровным слоем',press:'Защёлки встали на место',test:'Ноутбук включился'}[T]);
  if(T==='test'){bootL9();return}nextL9()}
 function bootL9(){const w=RP7.w;const t0=performance.now();const f=()=>{if(!RP7||!RP7.w)return;w.boot=Math.min(1,(performance.now()-t0)/1500);drawL9();if(w.boot<1)requestAnimationFrame(f);else{html7();if(!w.tst.length)setTimeout(()=>RP7&&finishL9(),500)}};f()}
@@ -15976,7 +16020,7 @@ function finishL9(){const w=RP7.w,it=it7();if(!it){RP7.view='res';RP7.res={bad:1
  for(const j of sel){let good=1,why='';
   if(j.p){const pk=RP7.pk[j.id];if(!pk){good=0;why='Не было детали'}else{const g=pk.src==='inv'?'u':pk.p.g;if(g==='c'&&R()<.08){good=0;why='Копия оказалась бракованной'}rpUse(pk);it.spent+=pk.src==='inv'?(pk.p.paid+pk.p.spent):(pk.p.price||0);
     if(good){const pc=pk.src==='inv'?pk.p.cond:(g==='c'?ri(80,90):ri(95,99));it.cond=Math.round((it.cond*1.4+pc)/2.4);if(j.p==='bat')it.bh=g==='u'?cl(Math.round(pk.p.cond||80),1,100):g==='c'?ri(89,96):100;if(g==='c'){it.cp19=it.cp19||{};it.cp19[j.p]=1}else if(it.cp19)delete it.cp19[j.p]}}}
-  else if(j.b==='reball'){const sb=w.sbad||0,pOk=sb>=2?0:sb===1?.5:.78;if(R()>pOk){good=0;why=sb>=2?'Слишком много ошибок при прогреве':'Прогрев не помог: через пару минут снова полосы'}}
+  else if(j.b==='reball'){const sb=w.sbad||0,ok2=w.rbOk!=null?w.rbOk:R()<(sb>=2?0:sb===1?.5:.78);if(!ok2){good=0;why=sb>=2?'Слишком много ошибок при прогреве':'Стресс-тест: артефакты и вылет драйвера — прогрев не помог'}}
   else if(j.b==='paste'){if(w.dust.some(z=>z.v>.3)){good=0;why='Пыль осталась, всё равно греется'}}
   if(good){const ks=j.p?Object.keys(D2P.laptop).filter(k=>D2P.laptop[k]===j.p):j.ks;it.def=(it.def||[]).filter(d=>!ks.includes(d.k)&&!j.ks.includes(d.k));ok++;qp('fix');gainXp(70);S.st.fix19=(S.st.fix19||0)+1}
   res.push({n:jnL9(j),ok:good,why})}
