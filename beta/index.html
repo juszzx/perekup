@@ -3512,7 +3512,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.128-beta';
+const BUILD='5.9.129-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -15231,7 +15231,7 @@ function scrFx127(c,it,x,y,w,h,mode){const has=k=>hasD(it,k);if(has('brk')||has(
 
 /* --- фото как в объявлениях: в руке, блики, тёмные кадры, «идеальные» фото у мошенников --- */
 const fold127=it=>{const pm=PL[it.m]||{};return /^(duo|flip)$/.test(pm.k)||/Fold|Flip|Razr|Find N|Magic V|Mix Fold|Open/.test(it.m)};
-{const _e=env57;env57=function(it){const e=_e(it);if(it&&it.cat==='phone'&&!e.pq){const r=mb32(sdOf(it)*31+127);e.glare127=r()<.24;e.dark127=r()<.13;e.hand127=r()<.32&&!fold127(it);if(e.dark127){e.q=Math.min(e.q,.42);e.flash=false}}return e}}
+{const _e=env57;env57=function(it){const e=_e(it);if(it&&it.cat==='phone'&&!e.pq){const r=mb32(sdOf(it)*31+127);e.glare127=r()<.24;e.dark127=r()<.13;e.hand127=false;r();if(e.dark127){e.q=Math.min(e.q,.42);e.flash=false}}return e}}
 {const _l=light57;light57=function(c,W,H,e){_l.apply(this,arguments);if(e.pq)return;
  if(e.dark127){c.save();c.globalCompositeOperation='multiply';c.fillStyle='rgb(112,104,96)';c.fillRect(0,0,W,H);c.restore();const g=c.createRadialGradient(W*.3,H*.2,0,W*.3,H*.2,W*.8);g.addColorStop(0,'rgba(255,190,120,.16)');g.addColorStop(1,'rgba(255,190,120,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
  if(e.glare127){const r=mb32(Math.round(e.hue*7+e.la*100)),a=-.9+r()*.5,x0=W*(.15+r()*.6);c.save();c.globalCompositeOperation='screen';c.translate(x0,H/2);c.rotate(a);
