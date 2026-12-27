@@ -3512,7 +3512,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.129-beta';
+const BUILD='5.9.130-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -15347,11 +15347,11 @@ function view127(c,it,v,W,H,on){const hs=[],sd=sdOf(it),q=mb32(sd+12701),has=k=>
  if(v==='front'||v==='back'){drawPhone(c,it,v,cx,cy,h,0,rg,v==='front'&&!!on);
   if(v==='front'){const ex=cx,ey=cy-h/2+h*.016;c.fillStyle='#16171a';c.beginPath();c.roundRect(ex-w*.09,ey-h*.003,w*.18,h*.006,h*.003);c.fill();
    if(has('ear')){const qq=mb32(sd+5);for(let i=0;i<14;i++){c.fillStyle=`rgba(${120+qq()*40|0},${100+qq()*30|0},70,.9)`;c.beginPath();c.arc(ex-w*.08+qq()*w*.16,ey+(qq()-.5)*h*.004,h*.0025,0,7);c.fill()}add('ear',ex,ey,w*.1,{tiny:1})}
-   if(has('scr'))add('scr',cx,cy,w*.5,{big:1});if(on)for(const k of ['brk','bkl','mtx','lin','grn','tnt','ylw','brn','vir'])if(has(k))add(k,cx,cy,w*.5,{big:1});
-   for(let i=0,n=Math.max(0,Math.round((92-cond)/7));i<n;i++){const x0=cx+(q()-.5)*w*.8,y0=cy+(q()-.5)*h*.85,a=q()*3,l=w*(.08+q()*.18);c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=Math.max(1,h*.0015);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+Math.cos(a)*l,y0+Math.sin(a)*l);c.stroke();add('cos',x0+Math.cos(a)*l/2,y0+Math.sin(a)*l/2,l*.6,{m:'Царапина на стекле — на работу не влияет'})}}
-  else{if(has('bck'))add('bck',cx,cy+h*.1,w*.55,{big:1});if(has('swb'))add('swb',cx,cy,w*.5,{big:1});if(has('lod'))add('lod',cx+w*.45,cy+h*.2,w*.2);
+   if(has('scr'))add('scr',cx,cy,w*.5,{big:1,rect:[cx-w/2,cy-h/2,w,h]});if(on)for(const k of ['brk','bkl','mtx','lin','grn','tnt','ylw','brn','vir'])if(has(k))add(k,cx,cy,w*.5,{big:1,rect:[cx-w/2,cy-h/2,w,h]});
+   for(let i=0,n=Math.max(0,Math.round((92-cond)/7));i<n;i++){const x0=cx+(q()-.5)*w*.8,y0=cy+(q()-.5)*h*.85,a=q()*3,l=w*(.08+q()*.18);c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=Math.max(1,h*.0015);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+Math.cos(a)*l,y0+Math.sin(a)*l);c.stroke();add('cos',x0+Math.cos(a)*l/2,y0+Math.sin(a)*l/2,l*.5,{m:'Царапина на стекле — на работу не влияет',seg:[x0,y0,x0+Math.cos(a)*l,y0+Math.sin(a)*l]})}}
+  else{if(has('bck'))add('bck',cx,cy,w*.5,{big:1,rect:[cx-w/2,cy-h/2,w,h]});if(has('swb'))add('swb',cx,cy,w*.5,{big:1,rect:[cx-w/2,cy-h/2,w,h]});if(has('lod'))add('lod',cx+w*.45,cy+h*.2,w*.2);
    for(const t of(TC102[CAM102[it.m]]||'L.18,.18,.09').split(' '))if(t[0]==='L'){const [lx,ly,R]=t.slice(1).split(',').map(Number);const px=cx+(lx-.5)*w,py=cy-h/2+ly*w;if(has('len'))add('len',px,py,R*w*1.3);if(has('dst'))add('dst',px,py,R*w*1.3)}
-   for(let i=0,n=Math.max(0,Math.round((90-cond)/8));i<n;i++){const x0=cx+(q()-.5)*w*.85,y0=cy+(q()-.2)*h*.7,a=q()*3,l=w*(.06+q()*.14);c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=Math.max(1,h*.0016);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+Math.cos(a)*l,y0+Math.sin(a)*l);c.stroke();add('cos',x0,y0,l*.7,{m:'Потёртость на крышке — на работу не влияет'})}}
+   for(let i=0,n=Math.max(0,Math.round((90-cond)/8));i<n;i++){const x0=cx+(q()-.5)*w*.85,y0=cy+(q()-.2)*h*.7,a=q()*3,l=w*(.06+q()*.14);c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=Math.max(1,h*.0016);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+Math.cos(a)*l,y0+Math.sin(a)*l);c.stroke();add('cos',x0+Math.cos(a)*l/2,y0+Math.sin(a)*l/2,l*.5,{m:'Потёртость на крышке — на работу не влияет',seg:[x0,y0,x0+Math.cos(a)*l,y0+Math.sin(a)*l]})}}
   return {hs,box:[cx-w/2,cy-h/2,w,h]}}
  if(v==='left'||v==='right'){const x0=cx-T/2,y0=cy-h/2,bow=has('bnt')?T*.55:0;
   c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=T*.8;c.shadowOffsetY=T*.3;c.fillStyle=frame;c.beginPath();c.moveTo(x0+T*.5,y0);c.quadraticCurveTo(x0-bow,cy,x0+T*.5,y0+h);c.quadraticCurveTo(x0+T-bow,cy,x0+T*.5,y0);c.fill();c.restore();
@@ -15369,7 +15369,7 @@ function view127(c,it,v,W,H,on){const hs=[],sd=sdOf(it),q=mb32(sd+12701),has=k=>
    if(has('wat')){crust127(c,x0+T*.5,sy+sl*.05,T*.45,16,mb32(sd+77));crust127(c,x0+T*.5,sy+sl*.95,T*.45,14,mb32(sd+78));add('wat',cx,sy+sl/2,T*1.8,{tiny:1})}}
   if(has('lod')||has('swb')){c.fillStyle='rgba(0,0,0,.85)';c.beginPath();c.moveTo(v==='left'?x0+T*.88:x0+T*.12,cy+h*.05);c.lineTo(v==='left'?x0+T*.96:x0+T*.04,cy+h*.25);c.lineTo(v==='left'?x0+T*.88:x0+T*.12,cy+h*.42);c.fill();add(has('swb')?'swb':'lod',cx,cy+h*.25,T*2.2)}
   const nc=Math.max(0,Math.round((95-cond)/9));for(let i=0;i<nc;i++){const y=y0+h*(.05+q()*.9),x=x0+T*(.25+q()*.5);c.fillStyle='rgba(235,238,242,.85)';c.beginPath();c.ellipse(x,y,T*.1,T*.05+q()*T*.08,q()*3,0,7);c.fill();add('cos',x,y,T*.7,{m:'Скол на рамке — на работу не влияет'})}
-  c.restore();if(bow)add('bnt',cx,cy,T*2.5,{big:1});
+  c.restore();if(bow)add('bnt',cx,cy,T*2.5,{big:1,rect:[x0-T,y0,T*3,h]});
   return {hs,box:[x0,y0,T,h]}}
  /* низ и верх: полоска во всю ширину */
  const L=Math.min(W*.9,h*.9),k=L/w,TT=T*k*1.25,x0=cx-L/2,y0=cy-TT/2,u=L/100;
@@ -15394,7 +15394,7 @@ function view127(c,it,v,W,H,on){const hs=[],sd=sdOf(it),q=mb32(sd+12701),has=k=>
  c.restore();return {hs,box:[x0,y0,L,TT]}}
 function lkBase127(it,T,W,H){const K=2,key=[it.id,T.v,W,H,T.on?1:0].join('|');if(T.bc&&T.bk===key)return T.bc;const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const c=cv.getContext('2d');
  let r={hs:[]};try{r=view127(c,it,VW127[T.v],W*K,H*K,T.on)}catch(e){console.warn('view127',e)}
- T.hs=r.hs.map(p=>({...p,x:p.x/K,y:p.y/K,r:p.r/K}));if(T.bc)T.bc.width=0;T.bc=cv;T.bk=key;return cv}
+ T.hs=r.hs.map(p=>({...p,x:p.x/K,y:p.y/K,r:p.r/K,rect:p.rect&&p.rect.map(v=>v/K),seg:p.seg&&p.seg.map(v=>v/K)}));if(T.bc)T.bc.width=0;T.bc=cv;T.bk=key;return cv}
 function lkDraw127(){const cv=document.querySelector('#lk127 canvas');if(!cv)return;const [x,it]=cur127(),T=TST;if(!it||!T||T.k!=='look127')return;
  const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(!W||!H)return;if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
  const b=lkBase127(it,T,W,H),c=cv.getContext('2d'),z=T.z||1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
@@ -15403,11 +15403,12 @@ function lkDraw127(){const cv=document.querySelector('#lk127 canvas');if(!cv)ret
  c.restore()}
 function lkTap127(cvx,cvy){const [x,it]=cur127(),T=TST,cv=document.querySelector('#lk127 canvas');if(!cv||!it||T.res)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.width,H=cv.height,z=T.z||1;
  const bx=(cvx*dpr-(W/2+(T.px||0)*dpr))/z+W/2,by=(cvy*dpr-(H/2+(T.py||0)*dpr))/z+H/2;
- let best=null;for(const p of T.hs||[]){const d=Math.hypot(bx-p.x,by-p.y);if(d<p.r+8*dpr/z&&(!best||p.k!=='cos'&&best.k==='cos'||d<best.d&&(p.k==='cos')===(best.k==='cos')))best={...p,d}}
- if(best&&best.k!=='cos'&&T.f.includes(best.k))best=null;
- if(best&&best.tiny&&z<1.6){msg127('lk127m','Отсюда не разглядеть — приблизь',0);return}
- if(best&&best.k==='cos'){T.mk.push({v:T.v,x:best.x,y:best.y,r:best.r,ok:0});msg127('lk127m',best.m,0);hap('light')}
- else if(best){T.mk.push({v:T.v,x:best.x,y:best.y,r:best.big?best.r*.35:best.r,ok:1});find127(x,it,best.k);msg127('lk127m','⚠️ '+(MSG127[best.k]||best.k),1)}
+ const dist=p=>{if(p.rect){const [rx,ry,rw,rh]=p.rect,dx=Math.max(rx-bx,0,bx-rx-rw),dy=Math.max(ry-by,0,by-ry-rh);return Math.hypot(dx,dy)}
+  if(p.seg){const [x1,y1,x2,y2]=p.seg,vx=x2-x1,vy=y2-y1,t=Math.max(0,Math.min(1,((bx-x1)*vx+(by-y1)*vy)/(vx*vx+vy*vy||1)));return Math.hypot(bx-x1-vx*t,by-y1-vy*t)}return Math.max(0,Math.hypot(bx-p.x,by-p.y)-p.r)};
+ const tol=(p)=>(p.seg?16:10)*dpr/z;let best=null;for(const p of T.hs||[]){if(p.k!=='cos'&&T.f.includes(p.k))continue;const d=dist(p);if(d>tol(p))continue;const pr=p.k==='cos'?1:p.big?2:0;if(!best||pr<best.pr||pr===best.pr&&d<best.d)best={...p,d,pr}}
+  if(best&&best.tiny&&z<1.6){msg127('lk127m','Отсюда не разглядеть — приблизь',0);return}
+ if(best&&best.k==='cos'){T.mk.push({v:T.v,x:bx,y:by,r:14,ok:0});msg127('lk127m',best.m,0);hap('light')}
+ else if(best){T.mk.push({v:T.v,x:best.big?bx:best.x,y:best.big?by:best.y,r:best.big?best.r*.35:best.r,ok:1});find127(x,it,best.k);msg127('lk127m','⚠️ '+(MSG127[best.k]||best.k),1)}
  else{msg127('lk127m','Здесь всё в порядке',0);hap('light')}
  lkDraw127()}
 function lkTurn127(dir){const T=TST;if(T.anim)return;T.anim=1;const t0=performance.now(),next=(T.v+dir+VW127.length)%VW127.length;
