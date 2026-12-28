@@ -719,6 +719,8 @@ body.nb #home{--safe53:0px}
 .module54{position:absolute;inset:38% 10% 7%;border-radius:8px;background:linear-gradient(135deg,#333d46,#080a0c);border:1px solid #7d858d;box-shadow:0 0 0 2px #1c1e27;display:grid;align-content:center;justify-items:center;text-align:center;color:#ddd;gap:3px;font-size:12px;touch-action:none;overflow:hidden;user-select:none}
 .module54>*{z-index:1}.module54 strong{font-size:27px}.module54 .btn{font-size:13px;height:29px;padding:0 8px;min-height:29px}
 .module54.fresh54{border-color:#63e7af;color:#96ffd1}
+.module54 b,.module54 small{max-width:94%;overflow-wrap:break-word;hyphens:auto;line-height:1.15}.module54 b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.module54.pick54 small{display:none}.module54 b{font-size:min(12px,3.2vw)}.module54 small{font-size:min(11px,2.9vw)}.module54 strong{font-size:min(27px,6vw)}
+.module54.pick54{cursor:pointer;border:2px solid #63e7af;animation:pick54 1.2s ease-in-out infinite}@keyframes pick54{50%{box-shadow:0 0 0 2px #1c1e27,0 0 18px #63e7af99}}
 .module54.vacant54{background:#5b626e;border:2px dashed #7eeeb6}
 .glue54{position:absolute;inset:0;background:repeating-linear-gradient(22deg,#c59d64aa 1px 6px,#58473488 6px 11px);pointer-events:none}
 .screw54{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:34px;height:34px;background:radial-gradient(#e9f1fb 40%,#687f97 41% 48%,#62cdf95c 49%);font:bold 20px/1 monospace;color:#172135}
@@ -3512,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.132-beta';
+const BUILD='5.9.133-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6915,15 +6917,16 @@ function repair54(o,hd){
  const stage=`<div class="mat54">
  <div class="unit54 ${wide?'wide54':''}">
  <div class="pcb54"><i></i><i></i><b></b></div>
- <div class="module54 ${newPart?'fresh54':''} ${empty?'vacant54':''}" ${st==='pad'?'data-scrub54="1"':''}>
+ <div class="module54 ${newPart?'fresh54':''} ${empty?'vacant54':''} ${st==='remove'?'pick54':''}" ${st==='pad'?'data-scrub54="1"':''} ${st==='remove'?`data-plus="b_rep54" data-key="${r.si}|remove" role="button"`:''}>
  ${empty?(st==='pad'?`<div style="opacity:${1-r.clean54}" class="glue54"></div><b id="pct54">${Math.round(100*r.clean54)}%</b>`:`<b>Метка корпуса</b><strong>${['◀','▲','▶'][r.slot54]}</strong>`):`<strong>${bat?'ϟ':r.pk==='scr'?'▣':'⚙'}</strong><b>${bat?'Li-ion':part}</b><small>${newPart?type:'Исходный модуль'}</small>`}
- ${st==='remove'?button('remove','Снять'):''}</div>
+ </div>
  ${screw?positions.map(([x,y],i)=>`<button class="screw54 ${r.mask54&(1<<i)?'fixed54':''}" style="left:${x}%;top:${y}%" data-plus="b_rep54" data-key="${r.si}|s${i}" aria-label="Винт ${i+1}">${r.mask54&(1<<i)?'✓':'+'}</button>`).join(''):''}
  </div></div>`;
  let controls='';
  if(st==='off')controls=`<div class="row54">${part}<b>${bat&&o.bh?'Ресурс '+o.bh+'%':'Неисправность'}</b></div>${button('off','Выключить устройство')}`;
  if(link)controls=`<div class="twice54">${['Питание','Шлейф'].map((t,i)=>button('l'+i,(r.mask54&(1<<i)?'✓ ':'')+t,'s')).join('')}</div>`;
  if(st==='strips')controls=r.film54.map((v,i)=>`<label class="film54">Лента ${i+1}<input type="range" min="0" max="100" value="${v}" data-film54="${i}" ${v===100?'disabled':''}></label>`).join('');
+ if(st==='remove')controls=button('remove','Снять модуль','g');
  if(st==='place')controls=`<div class="twice54">${button('rotate','Повернуть '+['◀','▲','▶'][r.turn54],'s')}${button('place','Установить')}</div>`;
  if(st==='test'){
   const tests=bat?['Зарядка','Тест нагрузки']:r.pk==='scr'?['Изображение','Сенсор']:['Включение','Самотест'];
