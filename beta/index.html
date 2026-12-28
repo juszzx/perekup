@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.136-beta';
+const BUILD='5.9.137-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -17202,6 +17202,13 @@ function mig9(){if(!S||!S.st||S.pAll9||S.fresh)return;let add=0;
  if(!Number.isFinite(add))add=0;S.st.p=Math.round((S.st.p||0)+add);S.pAll9={add,ts:Date.now(),day:S.day||1};try{save()}catch(e){}}
 {const _r=render;render=function(){try{mig9()}catch(e){}return _r.apply(this,arguments)}}
 }catch(e){console.error('pAll9',e)}
+
+/* ===== рефералка: бонус за друга приходит с понятной подписью, кнопка в рейтинге ===== */
+try{
+{const _g=grantPack;grantPack=function(pid,charge){if(typeof charge==='string'&&charge.startsWith('ref:')&&/^comp_\d+$/.test(pid)){S.paidC=S.paidC||[];if(S.paidC.includes(charge))return;const v=+pid.slice(5);S.paidC.push(charge);addMoney(v,'Бонус за друга','👥');try{toast('👥 Бонус за друга: +'+fm(v),'bank');ev('Бонус за приглашённого друга: +'+fm(v),'bank')}catch(e){}save();render();return}return _g.apply(this,arguments)}}
+plusActions.refInv9=function(){const u='https://t.me/perekup_tech_bot?start=ref';try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.openTelegramLink)W.openTelegramLink(u);else window.open(u,'_blank')}catch(e){try{window.open(u,'_blank')}catch(e2){}}};
+if(typeof vTop==='function'){const _v=vTop;vTop=function(){const h=_v.apply(this,arguments);try{const i=h.indexOf('🏆 Топ-20');if(i<0)return h;const j=h.indexOf('</div></div>',i);if(j<0)return h;const k=j+'</div></div>'.length;return h.slice(0,k)+'<button class="btn w" data-plus="refInv9" style="margin:0 0 10px">👥 Пригласить друга · +200 000 ₽ и кейс</button>'+h.slice(k)}catch(e){return h}}}
+}catch(e){console.error('ref9',e)}
 
 try{render()}catch(e){}
 
