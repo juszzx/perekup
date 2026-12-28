@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.135-beta';
+const BUILD='5.9.136-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -12160,8 +12160,8 @@ Object.assign(plusActions,{
  b_uspin127(){if(US127&&!US127.done)return;const b=ubet127(),t=UT127;if(!b||!t)return;const v=uv127(b),tv=uv127(t);if(!uok127(v,tv))return betaErr('Выбери цель подороже');const mb=b.cash!=null,mt=t.cash!=null,m0=S.money;if(mb&&S.money<v)return betaErr('Не хватает денег');if(mb&&!mt&&S.inv.length>=S.cap)return betaErr('На складе нет места');const n0=un127(b),up=UP127,g0=[us127().n,us127().w],p=uch127(v,tv),r=Math.random(),win=r<p,sv=!win&&UP127&&un127(b)>0,h=us127(),i=S.inv.indexOf(b);
   /* итог записываем сразу, стрелка только показывает его */
   h.n++;if(sv){const z=UPT131[own131(b)];S.fcase[z.k]--;if(!un127(b))UP127=0}
-  else if(mb){if(win){h.w++;gainXp(30);if(mt)addMoney(tv-v,'Апгрейдер · выигрыш','🎯');else{addMoney(-v,'Апгрейдер · ставка на '+t.m,'🎯');t.paid=v;t.spent=0;S.inv.unshift(t)}}else{addMoney(-v,'Апгрейдер · ставка сгорела','🎯');if(!mt)S.st.p-=v}}
-  else if(win){h.w++;gainXp(30);if(mt){S.inv.splice(i,1);addMoney(tv,'Апгрейдер · выигрыш','🎯');S.st.p+=Math.round(tv-(b.paid||0)-(b.spent||0))}else{t.paid=b.paid||0;t.spent=b.spent||0;S.inv[i]=t}}else{S.inv.splice(i,1);S.st.p-=Math.round((b.paid||0)+(b.spent||0))}
+  else if(mb){if(win){h.w++;gainXp(30);if(mt)addMoney(tv-v,'Апгрейдер · выигрыш','🎯');else{addMoney(-v,'Апгрейдер · ставка на '+t.m,'🎯');t.paid=v;t.spent=0;t.gv=Math.round(tv);S.inv.unshift(t)}}else{addMoney(-v,'Апгрейдер · ставка сгорела','🎯');if(!mt&&!S.pAll9)S.st.p-=v}}
+  else if(win){h.w++;gainXp(30);if(mt){S.inv.splice(i,1);addMoney(tv,'Апгрейдер · выигрыш','🎯');if(!S.pAll9)S.st.p+=Math.round(tv-(b.paid||0)-(b.spent||0))}else{t.paid=b.paid||0;t.spent=b.spent||0;t.gv=Math.round(tv);S.inv[i]=t}}else{S.inv.splice(i,1);if(!S.pAll9)S.st.p-=Math.round((b.paid||0)+(b.spent||0))}
   h.h.unshift({a:b.m,b:t.m,p,r:win?1:sv?2:0,c:mb?1:0});h.h.length=Math.min(12,h.h.length);
   const id=US127={bet:b,tar:t,v,tv,p,win,sv,n0,up,m0,g:g0,t0:performance.now(),ang:360*6+r*360,done:0};(save.now||save)();hap('light');render(1);
   urun127(id,()=>{if(US127!==id)return;id.done=1;hap(win||sv?'ok':'err');if(cur==='up127')render();else toast(win?(mt?'+'+fm(tv)+' на баланс':t.m+' теперь твой'):mb?(sv?'Защита спасла ставку '+fm(v):'Ставка сгорела: −'+fm(v)):sv?'Защита спасла '+b.m:b.m+' сгорел','up127')})}});
@@ -17169,6 +17169,39 @@ const goC9=id=>{const it=S.inv.find(y=>y.id===id);if(!it||it.clean||!kC9(it))ret
 {const _r=render;render=function(){try{const t=S&&S.bench51;if(t&&t.mode==='clean'){const it=S.inv.find(z=>z.id===t.id);if(it&&(kC9(it)||it.cat==='phone'&&ok7(it)))delete S.bench51}}catch(e){}return _r.apply(this,arguments)}}
 
 }catch(e){console.error("vL9",e)}
+
+/* ===== прибыль считается со всего, кроме казино и азарта (кейсы, апгрейдер, прокрутка номеров, автокейс) ===== */
+try{
+const PAL9=/^(Доход: |Открытие компьютерного клуба|ПК для клуба|Расширение клуба|Доход компьютерного клуба|Клуб · |СТО · |Открытие своего СТО|Подработка в сервисе|Сортировка посылок|Для блога · |Клипы · просмотры|Реклама · |Разработка · |Реклама бренда|Гарантия · |Фокус-группа|Краш-тест|Тест на нагрев|Презентация · |Обновление · |Новый цвет · |Лаборатория · |Зарплаты и свет · |Поиск завода · |Проверка завода · |Запуск линии · |Пресс-формы · |Стройка завода|Завод · |Аренда магазинов |Выход на рынок · |Ещё завод |Выход на биржу · |Продажа 5% |Выкуп 5% |Открытие автосалона|Расширение салона|Перевод на карту |Вход в Банк с нового устройства|Фальшивые купюры · |Награда за задание|Все заказы дня|Коллекция · )/;
+const ICO9={'⛏':1,'💡':1,'🏚':1,'🗄':1,'🌀':1,'🔇':1,'💼':1};
+function cntP9(x,d,ic){d=String(d||'');
+ if(ICO9[ic])return true;if(PAL9.test(d))return true;
+ if(ic==='🏪'&&/^(Аренда|Аренда и залог|Переезд): /.test(d))return true;
+ if(ic==='🏬'&&/^Магазин /.test(d))return true;
+ if(ic==='📦'&&/^(Курьер|Пункт выдачи)$/.test(d))return true;
+ if(/^Покупка: /.test(d)){try{const n=d.slice(9);return BIZ.some(z=>z.n===n&&z.e===ic)}catch(e){return false}}
+ return false}
+const addP9=v=>{if(!S||!S.st||!S.pAll9||!Number.isFinite(v)||!v)return;S.st.p=Math.round((S.st.p||0)+v)};
+/* деньги, которые идут мимо продаж техники */
+{const _a=addMoney;addMoney=function(x,d,ic){const r=_a.apply(this,arguments);try{const v=Math.round(x);if(v&&cntP9(v,d,ic))addP9(v)}catch(e){}return r}}
+/* продажи своего бренда: прибыль после налога и себестоимости; номера с прокрутки — без выигрыша рулетки */
+{const _p=pricedSale;pricedSale=function(name,value,cost,ic){let r=_p.apply(this,arguments);try{if(ic==='📱'||ic==='🏢'||ic==='📦')addP9(r);
+  if(S.pAll9&&/^Номер /.test(name)&&S.pgv98){const k=String(name).slice(6),g=S.pgv98[k];if(g!=null){r+=Math.round((cost||0)-g);delete S.pgv98[k]}}}catch(e){}return r}}
+/* вещь, выигранная в кейсе или апгрейдере, считается по своей цене: прибыль только с перепродажи, а не с удачи */
+{const _f=finish;finish=function(it,price){const adj=it&&it.gv!=null&&S.pAll9?Math.round((it.paid||0)-it.gv):0;const r=_f.apply(this,arguments);try{if(adj)addP9(adj)}catch(e){}return r}}
+try{const _t=A.ctake;A.ctake=function(){try{if(CS&&CS.it&&CS.ph==='done')CS.it.gv=Math.round(val(CS.it,true))}catch(e){}return _t.apply(this,arguments)}}catch(e){}
+try{const _n=plusActions.b_ng98;plusActions.b_ng98=function(){const o=pls98(),l0=o.last;const r=_n.apply(this,arguments);try{if(o.last&&o.last!==l0){const q=o.own.find(z=>z.id===o.last);if(q){S.pgv98=S.pgv98||{};S.pgv98[q.p]=Math.round(plInfo98(q.p).v||0)}}}catch(e){}return r}}catch(e){}
+try{const _ac=plusActions.b_ac107take;plusActions.b_ac107take=function(){try{const x=S.ac107;if(x)x.cost=Math.max(x.cost||0,quick96(x))}catch(e){}return _ac.apply(this,arguments)}}catch(e){}
+/* акции: прибыль при продаже, от средней цены покупки */
+try{const _act=act;act=function(b,a,id){if(a!=='ssell'||!S.stk||!S.pAll9)return _act.apply(this,arguments);const o=(S.stk.own||{})[id],n0=o?o.n:0,a0=o?o.a:0,m0=S.money;const r=_act.apply(this,arguments);try{const o2=(S.stk.own||{})[id],q=n0-(o2?o2.n:0);if(q>0)addP9(Math.round(S.money-m0-q*a0))}catch(e){}return r}}catch(e){}
+/* один раз досчитываем то, что уже заработано бизнесом, брендом и майнингом */
+function mig9(){if(!S||!S.st||S.pAll9||S.fresh)return;let add=0;
+ try{const own=BIZ.filter(z=>(S.biz||{})[z.k]);add+=Math.round((S.bizT||0)-own.reduce((a,z)=>a+z.p,0))}catch(e){}
+ try{const b=S.brand51;if(b){add+=Math.round(b.gain||0);for(const p of b.models||[])add+=Math.round(p.gain||0)}}catch(e){}
+ try{if(S.mine126)add+=Math.round(S.mine126.tot||0)}catch(e){}
+ if(!Number.isFinite(add))add=0;S.st.p=Math.round((S.st.p||0)+add);S.pAll9={add,ts:Date.now(),day:S.day||1};try{save()}catch(e){}}
+{const _r=render;render=function(){try{mig9()}catch(e){}return _r.apply(this,arguments)}}
+}catch(e){console.error('pAll9',e)}
 
 try{render()}catch(e){}
 
