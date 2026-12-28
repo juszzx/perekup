@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.138-beta';
+const BUILD='5.9.139-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -17222,6 +17222,12 @@ plusActions.refInv9=function(){const u='https://t.me/perekup_tech_bot?start=ref'
  return h.slice(0,i)+card+h.slice(i)}catch(e){return h}}}
 if(typeof vTop==='function'){const _v=vTop;vTop=function(){const h=_v.apply(this,arguments);try{const i=h.indexOf('🏆 Топ-20');if(i<0)return h;const j=h.indexOf('</div></div>',i);if(j<0)return h;const k=j+'</div></div>'.length;return h.slice(0,k)+'<button class="btn w" data-plus="refInv9" style="margin:0 0 10px">👥 Пригласить друга · Реферальный кейс</button>'+h.slice(k)}catch(e){return h}}}
 }catch(e){console.error('ref9',e)}
+
+/* реферальный кейс: шансы по ценам (40–80к 9%, 80–150к 3%, 150к+ 0,3%) */
+try{const _cp=casePool;casePool=function(cs){if(!cs||cs.id!=='ref')return _cp.apply(this,arguments);if(cs.ref9p)return cs.pool;_cp.apply(this,arguments);
+ const T=[[0,1e4,12.6],[1e4,2e4,41.5],[2e4,4e4,33.6],[4e4,8e4,9],[8e4,15e4,3],[15e4,1e12,.3]];
+ for(const[a,z,t]of T){const g=cs.pool.filter(x=>x.m.b>=a&&x.m.b<z),sw=g.reduce((s,x)=>s+x.w,0);if(sw)for(const x of g)x.w=x.w/sw*t}
+ cs.ref9p=1;return cs.pool}}catch(e){console.error('ref9p',e)}
 
 try{render()}catch(e){}
 
