@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.139-beta';
+const BUILD='5.9.140-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -17218,7 +17218,7 @@ plusActions.refInv9=function(){const u='https://t.me/perekup_tech_bot?start=ref'
  h=h.replace(/<div class="card csc" style="background:linear-gradient\(135deg,#2ea6ff,#30d158\)">[\s\S]*?data-v="ref">[^<]*<\/button><\/div>/,'');
  const cs=CASES.find(c=>c.id==='ref'),n=(S.fcase||{}).ref||0,k='<h2>⭐ Донат-кейсы</h2>',i=h.indexOf(k);if(!cs||i<0)return h;
  let pic='👥';try{pic=casePic65(cs)}catch(e){}
- const card=`<h2>👥 За друзей</h2><div class="card csc" style="background:linear-gradient(135deg,#2ea6ff,#30d158)"><div class="cse">${pic}</div><div style="flex:1"><b style="font-size:19px;color:#fff">Реферальный</b><div style="color:#ffffffcc;font-size:13px">Не продаётся. Тебе и другу, когда он сделает 10 продаж</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="ref">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm" style="background:#fff;color:#111" data-plus="refInv9">Пригласить</button>`}</div>`;
+ const card=`<h2>👥 За друзей</h2><div class="card csc" style="background:linear-gradient(135deg,#2ea6ff,#30d158)"><div class="cse">${pic}</div><div style="flex:1"><b style="font-size:19px;color:#fff">Реферальный</b><div style="color:#ffffffcc;font-size:13px">Только за друзей — не продаётся</div></div>${n?`<button class="btn sm" style="background:#fff;color:#111" data-a="cfree" data-v="ref">Открыть${n>1?' ×'+n:''}</button>`:`<button class="btn sm" style="background:#fff;color:#111" data-plus="refInv9">Пригласить</button>`}</div><div class="card" style="margin-top:-4px;padding:12px 14px;font-size:14px;line-height:1.5"><b>Как получить</b><br>1. Отправь другу свою ссылку — кнопка «Пригласить»<br>2. Друг заходит в игру и делает 10 продаж<br>3. Кейс получаете <b>вы оба</b>: и ты, и твой друг</div>`;
  return h.slice(0,i)+card+h.slice(i)}catch(e){return h}}}
 if(typeof vTop==='function'){const _v=vTop;vTop=function(){const h=_v.apply(this,arguments);try{const i=h.indexOf('🏆 Топ-20');if(i<0)return h;const j=h.indexOf('</div></div>',i);if(j<0)return h;const k=j+'</div></div>'.length;return h.slice(0,k)+'<button class="btn w" data-plus="refInv9" style="margin:0 0 10px">👥 Пригласить друга · Реферальный кейс</button>'+h.slice(k)}catch(e){return h}}}
 }catch(e){console.error('ref9',e)}
