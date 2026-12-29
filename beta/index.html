@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.150-beta';
+const BUILD='5.9.151-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -17959,6 +17959,13 @@ const sh9=vShop;vShop=function(){const h=sh9.apply(this,arguments);if(!NY())retu
 /* ---------- Новогодний кейс: за игровые деньги, только в праздники ---------- */
 if(SEAS()&&!CASES.some(c=>c.id==='ny'))CASES.unshift({id:'ny',n:'Новогодний',price:20270,cats:['phone','gpu','laptop','console','tablet','hp'],c:['#d3233f','#0f6b4a'],e:'🎄',min:7000});
 const vc9=vCase;vCase=function(){let h=vc9.apply(this,arguments);if(!SEAS())return h;return h.replace('<div class="card csc" style="background:linear-gradient(135deg,#d3233f,#0f6b4a)">','<div class="card csc nycs" style="background:linear-gradient(135deg,#d3233f,#0f6b4a)">').replace(/(>Новогодний<\/b><div[^>]*>)/,'$1До 14 января · ')};
+/* ---------- Новогодний набор за 99 звёзд: один раз, до 14 января ---------- */
+if(!PACKS.some(p=>p.id==='ny_set'))PACKS.push({id:'ny_set',n:'Новогодний набор',e:'🎄',st:99,g:{money:500000,cap:10,cs:'dia'},hide:1});
+const gp9=grantPack;grantPack=function(pid,charge){if(pid!=='ny_set')return gp9.apply(this,arguments);S.paidC=S.paidC||[];if(!charge||S.paidC.includes(charge))return;S.paidC.push(charge);S.nySet=1;addMoney(500000,'Донат: Новогодний набор','⭐');S.cap+=10;S.fcase=S.fcase||{};S.fcase.dia=(S.fcase.dia||0)+1;S.fcase.gold=(S.fcase.gold||0)+1;
+ hap('ok');toast('🎄 Новогодний набор твой! Кейсы ждут в «Кейсах»','don');ev('Новогодний набор: 500 000 ₽, +10 мест, Алмазный и Золотой кейсы','don');save();render()};
+const setCard=()=>!SEAS()||S.nySet?'':`<div class="card nycs" style="background:linear-gradient(135deg,#0f6b4a,#0b3b52);color:#fff"><div class="row sb2" style="align-items:flex-start"><div><b style="font-size:19px">🎄 Новогодний набор</b><div style="font-size:13px;color:#ffffffcc;margin-top:2px">Один раз · до 14 января · по отдельности <s>⭐ 202</s></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0;font-size:14px;font-weight:600">${['💰 500 000 ₽','💎 Алмазный кейс','📦 +10 мест','🏆 Золотой кейс'].map(x=>`<div style="background:#ffffff1f;border-radius:10px;padding:8px 10px">${x}</div>`).join('')}</div><button class="btn w dnb" style="background:#fff;color:#0b3b2a" data-a="don" data-v="ny_set" ${DONB?'disabled':''}>Забрать за ⭐ 99</button></div>`;
+const vd9=vDon;vDon=function(){const h=vd9.apply(this,arguments),c=setCard();if(!c)return h;const i=h.search(/<div class="card/);return i<0?h:h.slice(0,i)+c+h.slice(i)};
+const vc8=vCase;vCase=function(){const h=vc8.apply(this,arguments),c=setCard(),i=h.indexOf('<div class="card csc');return !c||i<0?h:h.slice(0,i)+c+h.slice(i)};
 /* ---------- выключатель ---------- */
 A.ny9t=()=>{S.nyOff=S.nyOff?0:1;hap('ok');save();render()};
 const vs=vSet;vSet=function(){let h=vs.apply(this,arguments);if(SEAS()){const q=`<div class="card row sb2"><div><div>Новогодний дизайн</div><div class="sub" style="font-size:12px">Снег, гирлянда и праздничные обои</div></div><button class="tgl ${S.nyOff?'':'on'}" data-a="ny9t"><i></i></button></div>`,m=h.match(/<[^>]*data-a="anim"/),i=m?h.lastIndexOf('<div class="card',m.index):-1;h=i>=0?h.slice(0,i)+q+h.slice(i):h.replace(/<\/div>\s*$/,q+'</div>')}return h};
