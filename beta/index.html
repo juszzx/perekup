@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.156-beta';
+const BUILD='5.9.157-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18224,7 +18224,7 @@ function fw(it){const ap=/iPhone/.test(it.m),r=hsh(it.id+'fw');
   return {k:'no',v:'iOS '+IOSNEW[~~(r*13)%5],ok:0,why:'Для этой модели публичного джейлбрейка нет',b:0,t:''}}
  const m=it.m.toLowerCase();
  if(/^(huawei|honor|vivo|oppo|realme|iqoo)/.test(m))return {k:'no',v:'Android',ok:0,why:'Производитель закрыл загрузчик — кастом не поставить',b:0,t:''};
- if(/^(xiaomi|redmi|poco)/.test(m))return {k:'xi',v:'Android',ok:1,why:'Загрузчик откроется через 7 дней после заявки — так требует производитель',b:.05,t:'Кастомная прошивка'};
+ if(/^(xiaomi|redmi|poco)/.test(m))return {k:'xi',v:'Android',ok:1,why:'Сначала заявка, потом 7 дней ожидания',b:.05,t:'Кастомная прошивка'};
  if(/^samsung|^galaxy/.test(m))return {k:'ss',v:'Android',ok:1,why:'Можно, но навсегда сработает защита Knox: оплата телефоном и защищённая папка отключатся',b:-.05,t:'Кастом, Knox сработал'};
  return {k:'an',v:'Android',ok:1,why:'Загрузчик открывается сразу',b:.05,t:'Кастомная прошивка'}}
 const can=it=>it.cat==='phone'&&!(it.def||[]).some(d=>['pwd','brk','lck','fak','rom'].includes(d.k));
@@ -18236,16 +18236,15 @@ const row=it=>{const f=fw(it),done=it.jb9,wait=it.ubl9&&it.ubl9>S.day;
 {const _lab=vLab;vLab=function(){const h=_lab.apply(this,arguments);try{const L=S.inv.filter(it=>it.cat==='phone'&&(can(it)||it.jb9)).sort((a,b)=>(fw(b).ok-fw(a).ok)).slice(0,14);
  const sec=`<h2>🧬 Джейлбрейк и кастомные прошивки</h2>${L.length?L.map(row).join(''):'<div class="card sub">Нужен исправный телефон без пароля и привязки.</div>'}<div class="sub" style="margin:4px 4px 14px">Около 45 минут: подключаешь к ноутбуку и делаешь всё руками. Ошибки по ходу могут подвесить телефон на логотипе — тогда поможет обычная перепрошивка. Привязку к чужому аккаунту джейлбрейк не снимает.</div>`;
  const i=h.indexOf('<h2>🧬 Вернуть заводскую прошивку</h2>');if(i>0)return h.slice(0,i)+sec+h.slice(i);return h.replace(/<\/div>\s*$/,sec+'</div>')}catch(e){console.error('jb9',e);return h}}}
-plusActions.b_jb9req=id=>{const it=S.inv.find(z=>z.id===id);if(!it||fw(it).k!=='xi'||it.ubl9)return;if(S.min+10>TMAX)return betaErr('Сегодня уже не успеть');S.min+=10;
- mgOpen120({name:it.m,seq:[['order','Заявка на разблокировку','Нажимай шаги в правильном порядке.',{l:['Войти в аккаунт на телефоне','Включить режим разработчика','Привязать аккаунт к телефону','Отправить заявку на разблокировку']}]],end(){it.ubl9=S.day+7;save();return {ok:1,t:'Заявка принята',s:'Производитель откроет загрузчик через 7 дней. Телефон можно пока держать на складе — потом вернись сюда и прошей.'}}})};
+plusActions.b_jb9req=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!can(it)||fw(it).k!=='xi'||it.ubl9)return;if(S.min+10>TMAX)return betaErr('Сегодня уже не успеть');jbStart(it,fw(it),1)};
 /* ---- симулятор взлома: ноутбук + телефон, всё руками ---- */
 let J=null,JT=null;
 const jlog=(t,c)=>{J.log.push([t,c||'']);if(J.log.length>60)J.log.shift()};
 const later=(ms,fn)=>{const k=J;setTimeout(()=>{if(J===k&&sheetFn===jbView){fn();drawSheet()}},ms)};
 const IOS=it=>/iPhone/.test(it.m);
-function jbStart(it,f){J={it,f,st:'plug',log:[['Ожидание устройства…','m']],e:0,hold:{},ph:null,taps:0,tog:{},sel:0,cmd:[],boot:[],res:null,t:Date.now()};
+function jbStart(it,f,rq){J={rq:rq||0,it,f,st:'plug',log:[['Ожидание устройства…','m']],e:0,hold:{},ph:null,taps:0,tog:{},sel:0,cmd:[],boot:[],res:null,t:Date.now()};
  jlog(f.k==='hw'||f.k==='sw'?'Подключи телефон кабелем':'Сначала включи режим разработчика на телефоне','m');if(f.k==='an'||f.k==='xi'||f.k==='ss')J.st='dev';
- openSheet(jbView);clearInterval(JT);JT=setInterval(()=>{if(sheetFn!==jbView){clearInterval(JT);return}if(jbTick())drawSheet()},120)}
+ if(rq){J.st='x1';J.log=[['Ожидание телефона…','m']]}openSheet(jbView);clearInterval(JT);JT=setInterval(()=>{if(sheetFn!==jbView){clearInterval(JT);return}if(jbTick())drawSheet()},120)}
 /* ---------- кнопки на корпусе (зажатие) ---------- */
 function press(k,dn){if(!J)return;J.hold[k]=dn?Date.now():0;const h=J.hold,now=Date.now();
  if(J.st==='dfu'){
@@ -18256,7 +18255,9 @@ function press(k,dn){if(!J)return;J.hold[k]=dn?Date.now():0;const h=J.hold,now=D
   else if(!dn&&k==='vd'&&J.ph&&J.ph.b){const b=(now-J.ph.b)/1000;J.ph=null;if(b<7){J.e++;jlog('Громкость− отпущена через '+b.toFixed(1)+' с — рано, телефон остался в режиме восстановления','r')}}}
  if(J.st==='fbsel'&&dn){if(k==='vu'||k==='vd')J.sel=1-J.sel;else if(k==='pw')fbPick()}
  drawSheet()}
+function xSend(){J.st='xsend';jlog('Проверка аккаунта…','m');later(900,()=>jlog('Аккаунт и телефон совпадают ✓','g'));later(1900,()=>{const it=J.it;jlog('Отказано: подождите 168 часов','r');J.st='xdone';if(!S.inv.includes(it))return;it.ubl9=S.day+7;S.min=Math.min(TMAX,S.min+10);hap('ok');save();J.res={ok:2,t:'Заявка принята',s:'Производитель откроет загрузчик через 7 игровых дней. Телефон пусть лежит на складе, потом вернись в Мастерскую и нажми «Прошить».'}})}
 function jbTick(){if(!J)return 0;const now=Date.now();
+ if(J.st==='xfb'){const h=J.hold;if(!(h.pw&&h.vd))return 0;if(now-Math.max(h.pw,h.vd)>=2000){J.st='xfast';jlog('Телефон в режиме загрузчика','g')}return 1}
  if(J.st==='dfu'&&J.ph){if(!J.ph.b&&(now-J.ph.a)>9000){J.ph=null;J.e++;jlog('Держал слишком долго — телефон перезагрузился. Ещё раз','r');return 1}
   if(J.ph.b&&J.hold.vd&&(now-J.ph.b)>=8000){J.ph=null;J.st='dfuok';jlog('Устройство в режиме DFU ✓','g');later(600,exploit);return 1}return 1}
  if(J.st==='flash'&&J.hold.sw){J.prog=Math.min(1,(J.prog||0)+.045);if(J.prog>=1){J.hold.sw=0;J.st='flashing';flashRun()}return 1}
@@ -18313,8 +18314,14 @@ function screen(){const s=J.st,f=J.f,ap=IOS(J.it);
   if(s==='kernel')return `<div class="j9app">${stb()}<div class="ic">JB</div>${verbose()}</div>`;
   if(s==='home')return home('<i class="new tw">'+svg9('<path d="M5 9h4a2.500 2.500 0 1 1 5 0h5v4a2.500 2.500 0 1 0 0 3v4H5z" fill="#fff"/>')+'</i>',1,'Менеджер твиков установлен');
   return home()}
+ const row=(k,t,d)=>`<div class="r tap" data-j9="${k}"><div>${t}<small>${d}</small></div><span style="color:#a5a8b0">›</span></div>`;
+ if(s==='x1')return `<div class="j9set">${stb(1)}<h4>Настройки</h4>${row('xlog','Аккаунт','Вход не выполнен')}<div class="r"><div>Wi-Fi<small>Выключен</small></div></div></div>`;
+ if(s==='x3')return `<div class="j9set">${stb(1)}<h4>Для разработчиков</h4>${row('xst','Статус разблокировки','Загрузчик закрыт')}</div>`;
+ if(s==='x4')return `<div class="j9set">${stb(1)}<h4>Статус разблокировки</h4><div class="r"><div>Телефон заблокирован<small>Привяжи аккаунт, чтобы подать заявку</small></div></div><button data-j9="xbind">Привязать аккаунт</button></div>`;
+ if(s==='xfb')return home('',0,'Аккаунт привязан');
+ if(s==='xfast'||s==='xsend'||s==='xdone')return `<div class="j9fb"><b class="go">FASTBOOT</b><p>Загрузчик: <b class="go2">закрыт</b></p><p>USB: ${J.usb?'подключён':'нет кабеля'}</p></div>`;
  if(s==='dev')return `<div class="j9set">${stb(1)}<h4>О телефоне</h4><div class="r"><div>Модель<small>${esc(J.it.m)}</small></div></div><div class="r"><div>Версия Android<small>13</small></div></div><div class="r tap" data-j9="build"><div>Номер сборки<small>TQ3A.230805.001</small></div></div>${J.taps>0?`<div class="ts">${plur9(7-J.taps)} до режима разработчика</div>`:''}</div>`;
- if(s==='devopts')return `<div class="j9set">${stb(1)}<h4>Для разработчиков</h4><div class="r tap" data-j9="oem"><div>Разблокировка OEM<small>Разрешить открыть загрузчик</small></div><span class="tg ${J.tog.oem?'on':''}"></span></div><div class="r tap" data-j9="usbdbg"><div>Отладка по USB<small>Доступ с компьютера</small></div><span class="tg ${J.tog.usb?'on':''}"></span></div></div>${J.usbAsk?al('Разрешить отладку по USB?','Ключ компьютера 3F:9A:C1:07','allow','Разрешить'):''}`;
+ if(s==='devopts')return `<div class="j9set">${stb(1)}<h4>Для разработчиков</h4><div class="r tap" data-j9="oem"><div>Разблокировка OEM</div><span class="tg ${J.tog.oem?'on':''}"></span></div><div class="r tap" data-j9="usbdbg"><div>Отладка по USB</div><span class="tg ${J.tog.usb?'on':''}"></span></div></div>${J.usbAsk?al('Разрешить отладку по USB?','Ключ компьютера 3F:9A:C1:07','allow','Разрешить'):''}`;
  if(s==='fastboot'||s==='fbsel')return `<div class="j9fb">${s==='fbsel'?`<b class="w">Разблокировать загрузчик?</b><p>Все данные будут удалены${f.k==='ss'?'. Knox сработает навсегда':''}</p><div class="op ${J.sel===0?'on':''}">Не разблокировать</div><div class="op ${J.sel===1?'on':''}">Разблокировать</div><p>Громкость — выбор<br>Питание — подтвердить</p>`:`<b class="go">START</b><p class="ln">Fastboot Mode</p><p>Загрузчик: <b class="${J.unl?'rd':'go2'}">${J.unl?'открыт':'закрыт'}</b></p><p>USB: подключён</p>`}</div>`;
  if(s==='recovery_a'||s==='flash')return `<div class="j9tw"><h4>Рекавери</h4><div class="fl">custom-rom.zip<small>1,4 ГБ · /sdcard</small></div><div class="sl" data-j9h="sw"><i style="width:${Math.round((J.prog||0)*100)}%"></i><span>${(J.prog||0)>0?'Держи… '+Math.round(J.prog*100)+'%':'Зажми, чтобы прошить'}</span></div></div>`;
  if(s==='flashing'||s==='recdone')return `<div class="j9tw"><h4>Рекавери</h4>${verbose()}${s==='recdone'?'<button data-j9="reboot">Перезагрузить</button>':''}</div>`;
@@ -18323,20 +18330,20 @@ function screen(){const s=J.st,f=J.f,ap=IOS(J.it);
  return home()}
 function jbView(){if(!J)return '';const f=J.f,ap=IOS(J.it),s=J.st;
  const hint={plug:'Подключи кабель — ноутбук увидит телефон',start:f.k==='hw'?'Нажми «Начать» на ноутбуке':'Нажми «Установить приложение» на ноутбуке',dfu:'Зажми вместе Питание и Громкость−',exploit:'Программа взламывает загрузчик…',sideload:'Ставим приложение…',untrusted:'Открой на телефоне новое приложение JB',settings:'Разреши разработчика',app:'Нажми Jailbreak на телефоне',panic:'Нажми Jailbreak ещё раз',kernel:'Ждём эксплойт…',
-  dev:'Тапни «Номер сборки» 7 раз',devopts:J.usbAsk?'Разреши компьютер на телефоне':!(J.tog.oem&&J.tog.usb)?'Включи оба переключателя':!J.usb?'Теперь подключи кабель':'Перезагрузи телефон в загрузчик командой',fastboot:!J.unl?'Разблокируй загрузчик командой':!J.recf?'Прошей рекавери командой':'Перезагрузи в рекавери командой',fbsel:'Громкость — выбор, Питание — подтвердить',recovery_a:'Зажми полосу на экране телефона',flash:'Держи до конца',flashing:'Прошивается…',recdone:'Перезагрузи телефон',boot:'Загружается…'}[s]||'';
+  dev:'Тапни «Номер сборки» 7 раз',x1:'Войди в аккаунт на телефоне',x3:'Открой «Статус разблокировки»',x4:'Привяжи аккаунт к телефону',xfb:J.hold.pw&&J.hold.vd?'Держи…':'Зажми вместе Питание и Громкость− на 2 секунды',xfast:J.usb?'Отправь заявку с ноутбука':'Подключи кабель',xsend:'Отправляем заявку…',devopts:J.usbAsk?'Разреши компьютер на телефоне':!(J.tog.oem&&J.tog.usb)?'Включи оба переключателя':!J.usb?'Теперь подключи кабель':'Перезагрузи телефон в загрузчик командой',fastboot:!J.unl?'Разблокируй загрузчик командой':!J.recf?'Прошей рекавери командой':'Перезагрузи в рекавери командой',fbsel:'Громкость — выбор, Питание — подтвердить',recovery_a:'Зажми полосу на экране телефона',flash:'Держи до конца',flashing:'Прошивается…',recdone:'Перезагрузи телефон',boot:'Загружается…'}[s]||'';
  let hb=hint?`<div class="j9hint">${esc(hint)}</div>`:'';
  if(s==='dfu'&&J.ph){const b=!!J.ph.b,v=(Date.now()-(b?J.ph.b:J.ph.a))/1000,m=b?8:4,ok=!b&&v>=3;
   hb=`<div class="j9hint ${ok?'ok':''}">${b?'Держи только Громкость−':ok?'Отпускай Питание, Громкость− держи!':'Держи обе кнопки'} · ${Math.min(v,m).toFixed(1).replace('.',',')} из ${m} с<u><i style="width:${Math.min(100,v/m*100)}%"></i></u></div>`}
  const cm=!ap&&J.usb&&!J.usbAsk&&(s==='fastboot'||(s==='devopts'&&J.tog.usb&&J.tog.oem));
- const act=ap&&J.usb&&s==='start'?(f.k==='hw'?'<button data-j9="go">Начать</button>':'<button data-j9="side">Установить приложение</button>'):cm?CMDS.map(([t,k])=>`<button class="cm" data-j9="cmd" data-v="${k}">${t.replace(' custom-recovery.img','')}</button>`).join(''):!J.usb&&s!=='dev'?'<button data-j9="usb">Подключить кабель</button>':'';
- const res=J.res?`<div class="card" style="margin:0 0 10px"><b style="font-size:17px">${J.res.ok?'✅ ':'⚠️ '}${esc(J.res.t)}</b><div class="sub" style="margin-top:6px;line-height:1.45">${J.res.ok?cons(f).map(x=>'• '+esc(x)).join('<br>'):esc(J.res.s)}</div><button class="btn w" data-j9="close" style="margin-top:10px">Готово</button></div>`:'';
- const laptop=`<div class="j9lap"><div class="j9bar"><i></i><i></i><i></i><span>${ap?'JB Toolkit':'Терминал'}</span></div><div class="j9log ${cm?'sm':''}"><div>${J.log.slice(-10).map(([t,c])=>`<p class="${c}">${esc(t)}</p>`).join('')}</div></div>${act?`<div class="j9ac">${act}</div>`:''}</div>`;
+ const act=ap&&J.usb&&s==='start'?(f.k==='hw'?'<button data-j9="go">Начать</button>':'<button data-j9="side">Установить приложение</button>'):cm?CMDS.map(([t,k])=>`<button class="cm" data-j9="cmd" data-v="${k}">${t.replace(' custom-recovery.img','')}</button>`).join(''):J.rq&&s==='xfast'&&J.usb?'<button data-j9="xsend">Отправить заявку</button>':(J.rq?s==='xfast':!J.usb&&s!=='dev')?'<button data-j9="usb">Подключить кабель</button>':'';
+ const res=J.res?`<div class="card" style="margin:0 0 10px"><b style="font-size:17px">${J.res.ok?'✅ ':'⚠️ '}${esc(J.res.t)}</b><div class="sub" style="margin-top:6px;line-height:1.45">${J.res.ok===1?cons(f).map(x=>'• '+esc(x)).join('<br>'):esc(J.res.s)}</div><button class="btn w" data-j9="close" style="margin-top:10px">Готово</button></div>`:'';
+ const laptop=`<div class="j9lap"><div class="j9bar"><i></i><i></i><i></i><span>${J.rq?'Разблокировка загрузчика':ap?'JB Toolkit':'Терминал'}</span></div><div class="j9log ${cm?'sm':''}"><div>${J.log.slice(-10).map(([t,c])=>`<p class="${c}">${esc(t)}</p>`).join('')}</div></div>${act?`<div class="j9ac">${act}</div>`:''}</div>`;
  const btn=(k,t)=>`<div class="j9k ${k} ${J.hold[k]?'dn':''}" data-j9b="${k}"><em>${t}</em></div>`;
- return `<div class="j9"><div class="sub">${esc(J.it.m)} · ${esc(f.v)}${J.e?` · ошибок: ${J.e}`:''}</div><h2 style="margin:2px 0 8px">${ap?'Джейлбрейк':'Кастомная прошивка'}</h2>${res||laptop+hb}<div class="j9ph">${btn('vu','Громк. +')}${btn('vd','Громк. −')}${btn('pw','Питание')}<div class="j9sc">${screen()}</div>${J.usb&&!J.res?'<div class="cab"></div>':''}</div></div>`}
+ return `<div class="j9"><div class="sub">${esc(J.it.m)} · ${esc(f.v)}${J.e?` · ошибок: ${J.e}`:''}</div><h2 style="margin:2px 0 8px">${J.rq?'Заявка на разблокировку':ap?'Джейлбрейк':'Кастомная прошивка'}</h2>${res||laptop+hb}<div class="j9ph">${btn('vu','Громк. +')}${btn('vd','Громк. −')}${btn('pw','Питание')}<div class="j9sc">${screen()}</div>${J.usb&&!J.res?'<div class="cab"></div>':''}</div></div>`}
 try{document.head.insertAdjacentHTML('beforeend',`<style>
 .j9{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.j9 *{box-sizing:border-box}
 .j9lap{background:#1b1d22;border-radius:12px;overflow:hidden;border:1px solid #33363d;margin-bottom:8px;color:#d6d8dc}.j9bar{display:flex;gap:6px;align-items:center;height:28px;padding:0 10px;background:#2a2d33}.j9bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.j9bar i+i{background:#febc2e}.j9bar i+i+i{background:#28c840}.j9bar span{color:#a9adb5;font-size:12px;margin-left:6px}
-.j9log{height:109px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 10px 7px;font:12px/17px ui-monospace,Menlo,Consolas,monospace}.j9log.sm{height:75px}.j9log p{margin:0;overflow-wrap:anywhere}.j9log .g{color:#30d158}.j9log .r{color:#ff7b72}.j9log .c{color:#64d2ff}
+.j9log{height:109px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 10px 7px;font:12px/17px ui-monospace,Menlo,Consolas,monospace}.j9log.sm{height:75px}@media(max-height:740px){.j9log{height:58px}.j9log.sm{height:41px}.j9hint{padding:6px 10px;margin-bottom:8px}.j9ac .cm{font-size:9.500px}.j9ph{margin-bottom:24px}.j9ph .cab{bottom:-23px;height:21px}}.j9log p{margin:0;overflow-wrap:anywhere}.j9log .g{color:#30d158}.j9log .r{color:#ff7b72}.j9log .c{color:#64d2ff}
 .j9ac{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 10px}.j9ac button{flex:1 1 auto;border:0;border-radius:9px;min-height:36px;padding:7px 10px;background:#0a84ff;color:#fff;font-weight:700;font-size:14px}.j9ac .cm{flex:1 1 calc(50% - 3px);min-height:32px;padding:5px 4px;background:#2c2f36;color:#7fd8ff;font:600 10.500px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
 .j9hint{background:rgba(10,132,255,.15);color:#4a9dff;border-radius:10px;padding:8px 11px;font-size:13.500px;font-weight:650;margin:0 0 10px;text-align:center}.j9hint.ok{background:rgba(48,209,88,.18);color:#28b34c}.j9hint u{display:block;height:5px;border-radius:5px;background:rgba(127,127,127,.25);margin-top:6px;overflow:hidden}.j9hint u i{display:block;height:100%;background:currentColor}
 .j9ph{position:relative;width:186px;height:372px;margin:0 auto 30px;border-radius:34px;background:#08090b;border:3px solid #6a6e76;box-shadow:0 10px 26px rgba(0,0,0,.35)}.j9sc{position:absolute;inset:5px;border-radius:26px;overflow:hidden;background:#000;color:#fff;font-size:12px;line-height:1.3}
@@ -18358,6 +18365,8 @@ try{document.head.insertAdjacentHTML('beforeend',`<style>
 .j9tw{height:100%;background:#16202c;padding:22px 11px 13px;display:flex;flex-direction:column;gap:9px}.j9tw h4{margin:0;color:#64d2ff}.j9tw .fl{background:#233243;border-radius:10px;padding:10px;font-weight:600}.j9tw .fl small{display:block;opacity:.65;font-weight:400;font-size:10.500px;margin-top:2px}.j9tw .j9vb{flex:1;min-height:0;padding:2px 0}
 .j9tw .sl{position:relative;height:46px;border-radius:23px;background:#2a3c50;overflow:hidden;cursor:pointer;touch-action:none;margin-top:auto}.j9tw .sl i{position:absolute;inset:0 auto 0 0;background:#0a84ff}.j9tw .sl span{position:relative;display:block;text-align:center;line-height:46px;font-weight:700;font-size:11.500px;pointer-events:none}
 </style>`)}catch(e){}
+function fit9(){try{const p=document.querySelector('.j9ph'),b=$('shB');if(!p||!b||sheetFn!==jbView)return;p.style.height='372px';for(let k=0;k<2;k++){const o=b.scrollHeight-b.clientHeight;if(o<=0)break;p.style.height=Math.max(236,p.offsetHeight-o)+'px'}}catch(e){}}
+{const _ds=drawSheet;drawSheet=function(){const r=_ds.apply(this,arguments);if(J)fit9();return r}}window.addEventListener('resize',fit9);
 /* ---------- ввод ---------- */
 /* касание: каждый палец держит свою кнопку; мышью — щелчок нажимает, второй щелчок отпускает */
 const PT=new Map();
@@ -18369,12 +18378,14 @@ const up=e=>{if(!J)return;const k=PT.get(e.pointerId);if(!k)return;PT.delete(e.p
  if(J.hold[k])press(k,0)};
 window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-j9]');if(!b||!J)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.j9,s=J.st;hap('light');
- if(k==='usb'){J.usb=1;if(IOS(J.it)){jlog('Найден '+J.it.m+' · '+J.f.v+' · обычный режим','g');J.st='start'}else{jlog(J.tog.usb?'Устройство подключено':'Телефон подключён, но отладка по USB выключена','m');if(J.tog.usb&&J.st==='devopts')J.usbAsk=1}}
+ if(k==='xlog'){J.st='dev';jlog('Вход в аккаунт выполнен','g')}else if(k==='xst')J.st='x4';else if(k==='xbind'){J.st='xfb';jlog('Аккаунт привязан к телефону','g')}else if(k==='xsend'&&s==='xfast')xSend();
+ else if(k==='usb'&&J.rq){J.usb=1;jlog('Телефон найден','g')}
+ else if(k==='usb'){J.usb=1;if(IOS(J.it)){jlog('Найден '+J.it.m+' · '+J.f.v+' · обычный режим','g');J.st='start'}else{jlog(J.tog.usb?'Устройство подключено':'Телефон подключён, но отладка по USB выключена','m');if(J.tog.usb&&J.st==='devopts')J.usbAsk=1}}
  else if(k==='go'&&s==='start'){jlog('Перевод в режим восстановления…','m');later(900,()=>{J.st='recovery';jlog('Телефон в режиме восстановления. Теперь DFU кнопками на корпусе','m');J.st='dfu'})}
  else if(k==='side'&&s==='start')swInstall();
  else if(k==='openapp'&&s==='untrusted'){J.alert=1}else if(k==='toset'){J.alert=0;J.st='settings'}else if(k==='trust'){J.st='app';jlog('Разработчик разрешён на телефоне','g')}
  else if(k==='jbgo'&&(s==='app'||s==='panic'))swRun();
- else if(k==='build'&&s==='dev'){J.taps++;if(J.taps>=7){J.st='devopts';jlog('На телефоне включён режим разработчика','g')}}
+ else if(k==='build'&&s==='dev'){J.taps++;if(J.taps>=7){J.st=J.rq?'x3':'devopts';jlog('На телефоне включён режим разработчика','g')}}
  else if(k==='oem'&&s==='devopts'){J.tog.oem=!J.tog.oem}else if(k==='usbdbg'&&s==='devopts'){J.tog.usb=!J.tog.usb;if(J.tog.usb&&J.usb)J.usbAsk=1}else if(k==='allow'){J.usbAsk=0;jlog('Компьютер авторизован для отладки','g')}
  else if(k==='cmd'){if(J.usbAsk)return;run(b.dataset.v)}
  else if(k==='reboot'&&s==='recdone')done('Кастомная прошивка стоит');
