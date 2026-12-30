@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.154-beta';
+const BUILD='5.9.155-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18225,28 +18225,155 @@ function fw(it){const ap=/iPhone/.test(it.m),r=hsh(it.id+'fw');
  const m=it.m.toLowerCase();
  if(/^(huawei|honor|vivo|oppo|realme|iqoo)/.test(m))return {k:'no',v:'Android',ok:0,why:'Производитель закрыл загрузчик — кастом не поставить',b:0,t:''};
  if(/^(xiaomi|redmi|poco)/.test(m))return {k:'xi',v:'Android',ok:1,why:'Загрузчик откроется через 7 дней после заявки — так требует производитель',b:.05,t:'Кастомная прошивка'};
- if(/^samsung|^galaxy/.test(m))return {k:'ss',v:'Android',ok:1,why:'Можно, но навсегда сработает защита Knox: оплата телефоном и защищённая папка отключатся',b:.02,t:'Кастом, Knox сработал'};
+ if(/^samsung|^galaxy/.test(m))return {k:'ss',v:'Android',ok:1,why:'Можно, но навсегда сработает защита Knox: оплата телефоном и защищённая папка отключатся',b:-.05,t:'Кастом, Knox сработал'};
  return {k:'an',v:'Android',ok:1,why:'Загрузчик открывается сразу',b:.05,t:'Кастомная прошивка'}}
 const can=it=>it.cat==='phone'&&!(it.def||[]).some(d=>['pwd','brk','lck','fak','rom'].includes(d.k));
 /* цена: энтузиасты платят больше за телефоны с джейлбрейком и свежим кастомом */
 {const _v=val;val=function(it){const v=_v.apply(this,arguments);try{if(it&&it.jb9&&typeof v==='number')return Math.round(v*(1+(it.jb9.b||0)))}catch(e){}return v}}
 const row=it=>{const f=fw(it),done=it.jb9,wait=it.ubl9&&it.ubl9>S.day;
  const btn=done?'':!f.ok?'':f.k==='xi'&&!it.ubl9?betaButton('jb9req','Подать заявку',it.id,'s'):wait?`<button class="btn w s" disabled>Ещё ${it.ubl9-S.day} дн.</button>`:betaButton('jb9go',/iPhone/.test(it.m)?'Взломать':'Прошить',it.id,'s');
- return `<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${done?'✅ '+esc(done.t)+(done.b>0?' · +'+Math.round(done.b*100)+'% к цене':''):esc(f.v)+' · '+esc(f.why)+(f.ok&&f.b?' · +'+Math.round(f.b*100)+'% к цене':'')}</small></div>${btn}</div>`};
+ return `<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${done?'✅ '+esc(done.t)+(done.b?' · '+(done.b>0?'+':'−')+Math.abs(Math.round(done.b*100))+'% к цене':''):esc(f.v)+' · '+esc(f.why)+(f.ok&&f.b?' · '+(f.b>0?'+':'−')+Math.abs(Math.round(f.b*100))+'% к цене':'')}</small></div>${btn}</div>`};
 {const _lab=vLab;vLab=function(){const h=_lab.apply(this,arguments);try{const L=S.inv.filter(it=>it.cat==='phone'&&(can(it)||it.jb9)).sort((a,b)=>(fw(b).ok-fw(a).ok)).slice(0,14);
- const sec=`<h2>🧬 Джейлбрейк и кастомные прошивки</h2>${L.length?L.map(row).join(''):'<div class="card sub">Нужен исправный телефон без пароля и привязки.</div>'}<div class="sub" style="margin:4px 4px 14px">Около 45 минут. Ошибки при прошивке могут подвесить телефон на логотипе — тогда поможет обычная перепрошивка. Привязку к чужому аккаунту джейлбрейк не снимает.</div>`;
+ const sec=`<h2>🧬 Джейлбрейк и кастомные прошивки</h2>${L.length?L.map(row).join(''):'<div class="card sub">Нужен исправный телефон без пароля и привязки.</div>'}<div class="sub" style="margin:4px 4px 14px">Около 45 минут: подключаешь к ноутбуку и делаешь всё руками. Ошибки по ходу могут подвесить телефон на логотипе — тогда поможет обычная перепрошивка. Привязку к чужому аккаунту джейлбрейк не снимает.</div>`;
  const i=h.indexOf('<h2>🧬 Вернуть заводскую прошивку</h2>');if(i>0)return h.slice(0,i)+sec+h.slice(i);return h.replace(/<\/div>\s*$/,sec+'</div>')}catch(e){console.error('jb9',e);return h}}}
 plusActions.b_jb9req=id=>{const it=S.inv.find(z=>z.id===id);if(!it||fw(it).k!=='xi'||it.ubl9)return;if(S.min+10>TMAX)return betaErr('Сегодня уже не успеть');S.min+=10;
  mgOpen120({name:it.m,seq:[['order','Заявка на разблокировку','Нажимай шаги в правильном порядке.',{l:['Войти в аккаунт на телефоне','Включить режим разработчика','Привязать аккаунт к телефону','Отправить заявку на разблокировку']}]],end(){it.ubl9=S.day+7;save();return {ok:1,t:'Заявка принята',s:'Производитель откроет загрузчик через 7 дней. Телефон можно пока держать на складе — потом вернись сюда и прошей.'}}})};
-plusActions.b_jb9go=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!can(it)||it.jb9)return;const f=fw(it);if(!f.ok||(f.k==='xi'&&(!it.ubl9||it.ubl9>S.day)))return;if(S.min+45>TMAX)return betaErr('Сегодня уже не успеть');S.min+=45;save();
- const seq=f.k==='hw'?[['swing','Введи телефон в DFU','Режим ловится долю секунды. Жми, когда бегунок в зелёной зоне.',{n:2,b:'Войти в DFU'}],['order','Запусти джейлбрейк','Нажимай шаги в правильном порядке.',{l:['Подключить к компьютеру','Запустить эксплойт загрузчика','Загрузить пропатченное ядро','Установить менеджер твиков','Перезагрузить телефон']}],['hex','Подбери адрес','Нажми байты в том порядке, что показан сверху.',{n:4,sec:20}]]
-  :f.k==='sw'?[['order','Поставь джейлбрейк','Нажимай шаги в правильном порядке.',{l:['Установить приложение-джейлбрейк','Доверять сертификату разработчика','Запустить эксплойт ядра','Перезапустить интерфейс']}],['simon','Поймай окно эксплойта','Повтори последовательность — эксплойт срабатывает не с первого раза.',{n:2}]]
-  :[['order','Открой загрузчик и поставь кастом','Нажимай шаги в правильном порядке.',{l:['Включить отладку по USB','Перезагрузить в режим загрузчика','Разблокировать загрузчик','Прошить своё рекавери','Установить кастомную прошивку','Получить root-права']}],['sectors','Запись прошивки','Битые сектора загораются красным. Жми на них, пока не погасли.'],['hex','Проверь подпись','Нажми байты в том порядке, что показан сверху.',{n:4,sec:20}]];
- mgOpen120({name:it.m,seq,end(e){if(!S.inv.includes(it))return;if(Math.random()<Math.min(.6,.03+e*.09)){it.def=(it.def||[]).filter(d=>d.k!=='brk');it.def.push({k:'brk',kn:1});hap('err');save();return {ok:0,t:'Повис на логотипе',s:'Прошивка сбилась'+(e?' из-за ошибок':'')+'. Оживить можно обычной перепрошивкой в Мастерской, потом попробуй ещё раз.'}}
-  it.jb9={k:f.k,b:f.b,t:f.t,v:f.v};gainXp(80);hap('ok');save();
-  return {ok:1,t:f.k==='hw'||f.k==='sw'?'Джейлбрейк стоит':'Кастомная прошивка стоит',s:(f.k==='ss'?'Knox сработал навсегда, зато стоит свежий Android с root. ':f.k==='hw'||f.k==='sw'?'Твики, темы и полный доступ к системе. ':'Свежий Android, root и никаких лишних приложений. ')+(f.b?'Энтузиасты заплатят примерно на '+Math.round(f.b*100)+'% больше.':'')}}})};
+/* ---- симулятор взлома: ноутбук + телефон, всё руками ---- */
+let J=null,JT=null;
+const jlog=(t,c)=>{J.log.push([t,c||'']);if(J.log.length>60)J.log.shift()};
+const later=(ms,fn)=>{const k=J;setTimeout(()=>{if(J===k&&sheetFn===jbView){fn();drawSheet()}},ms)};
+const IOS=it=>/iPhone/.test(it.m);
+function jbStart(it,f){J={it,f,st:'plug',log:[['Ожидание устройства…','m']],e:0,hold:{},ph:null,taps:0,tog:{},sel:0,cmd:[],boot:[],res:null,t:Date.now()};
+ jlog(f.k==='hw'||f.k==='sw'?'Подключи телефон кабелем':'Сначала включи режим разработчика на телефоне','m');if(f.k==='an'||f.k==='xi'||f.k==='ss')J.st='dev';
+ openSheet(jbView);clearInterval(JT);JT=setInterval(()=>{if(sheetFn!==jbView){clearInterval(JT);return}if(jbTick())drawSheet()},120)}
+/* ---------- кнопки на корпусе (зажатие) ---------- */
+function press(k,dn){if(!J)return;J.hold[k]=dn?Date.now():0;const h=J.hold,now=Date.now();
+ if(J.st==='dfu'){
+  if(dn&&h.pw&&h.vd&&!J.ph){J.ph={a:now};jlog('Держишь Питание + Громкость−…','m')}
+  if(!dn&&J.ph&&!J.ph.b){const a=(now-J.ph.a)/1000;
+   if(k==='pw'&&h.vd){if(a<3){J.ph=null;J.e++;jlog('Рано отпустил Питание ('+a.toFixed(1)+' с). Нужно около 4 с','r')}else{J.ph.b=now;jlog('Теперь держи только Громкость− …','m')}}
+   else{J.ph=null;J.e++;jlog('Отпустил не ту кнопку — начни заново','r')}}
+  else if(!dn&&k==='vd'&&J.ph&&J.ph.b){const b=(now-J.ph.b)/1000;J.ph=null;if(b<7){J.e++;jlog('Громкость− отпущена через '+b.toFixed(1)+' с — рано, телефон остался в режиме восстановления','r')}}}
+ if(J.st==='fbsel'&&dn){if(k==='vu'||k==='vd')J.sel=1-J.sel;else if(k==='pw')fbPick()}
+ drawSheet()}
+function jbTick(){if(!J)return 0;const now=Date.now();
+ if(J.st==='dfu'&&J.ph){if(!J.ph.b&&(now-J.ph.a)>9000){J.ph=null;J.e++;jlog('Держал слишком долго — телефон перезагрузился. Ещё раз','r');return 1}
+  if(J.ph.b&&J.hold.vd&&(now-J.ph.b)>=8000){J.ph=null;J.st='dfuok';jlog('Устройство в режиме DFU ✓','g');later(600,exploit);return 1}return 1}
+ if(J.st==='flash'&&J.hold.sw){J.prog=Math.min(1,(J.prog||0)+.045);if(J.prog>=1){J.hold.sw=0;J.st='flashing';flashRun()}return 1}
+ return J.st==='exploit'||J.st==='flashing'||J.st==='boot'}
+/* ---------- iPhone: дыра в загрузчике ---------- */
+function exploit(){J.st='exploit';J.boot=[];const fail=Math.random()<.25;
+ const L=[['Запуск эксплойта загрузчика…','m',700]];if(fail)L.push(['Эксплойт не сработал (так бывает). Переведи телефон в DFU ещё раз','r',900]);
+ else L.push(['Эксплойт сработал ✓','g',800],['Загрузка мини-системы…','m',900],['Загрузка пропатченного ядра…','m',900],['Монтирование разделов…','m',700],['Установка менеджера твиков…','m',1100],['Перезагрузка в режим джейлбрейка…','m',900]);
+ let t=0;L.forEach(([s,c,d],i)=>{t+=d;later(t,()=>{jlog(s,c);if(!fail)for(let k=0;k<4;k++)J.boot.push(`[${(i*1.37+k*.21).toFixed(4)}] ${pick(['AppleARMPE: probing','IOAPFS: mounting /','sandbox: patched','amfi: bypass enabled','launchd: started','kext: loaded','pmap: remapped','nvram: boot-args set'])}`);
+  if(i===L.length-1){if(fail){J.st='dfu';J.e++}else done('Джейлбрейк стоит')}})})}
+/* ---------- iPhone: старая iOS, через приложение ---------- */
+function swInstall(){J.st='sideload';J.prog=0;jlog('Подписываю и устанавливаю приложение-джейлбрейк…','m');[300,700,1100,1500].forEach((d,i)=>later(d,()=>{J.prog=(i+1)/4;if(i===3){jlog('Установлено ✓ Подпись действует 7 дней','g');J.st='untrusted'}}))}
+function swRun(){J.st='kernel';J.boot=[];const fail=Math.random()<.35;jlog('Запуск эксплойта ядра на телефоне…','m');
+ ['Поиск смещений ядра…','Эксплойт ядра…'].forEach((s,i)=>later(500+i*700,()=>J.boot.push(s)));
+ later(1900,()=>{if(fail){J.e++;J.st='panic';jlog('Паника ядра — телефон перезагрузился. Открой приложение и попробуй снова','r')}else{J.boot.push('Права root получены ✓','Установка менеджера твиков…','Перезапуск интерфейса…');jlog('Эксплойт сработал ✓','g');later(1400,()=>done('Джейлбрейк стоит'))}})}
+/* ---------- Android: загрузчик, рекавери, прошивка ---------- */
+const CMDS=[['adb devices','dev'],['adb reboot bootloader','rb'],['fastboot flashing unlock','unl'],['fastboot flash recovery custom-recovery.img','rec'],['fastboot reboot recovery','rr']];
+function run(c){const out=t=>jlog(t,'m'),err=t=>{jlog(t,'r');J.e++};jlog('$ '+CMDS.find(x=>x[1]===c)[0],'c');const s=J.st;
+ if(c==='dev'){if(!J.usb)return err('Устройств не найдено');if(!J.tog.usb)return err('Устройство не авторизовано — включи отладку по USB');return out('R58'+String(J.it.id).slice(-6).toUpperCase()+'   device')}
+ if(c==='rb'){if(!J.usb||!J.tog.usb)return err('error: no devices/emulators found');if(s==='fastboot')return err('Уже в режиме загрузчика');J.st='fastboot';return out('Перезагрузка в режим загрузчика…')}
+ if(c==='unl'){if(s!=='fastboot')return err("< waiting for any device >  (сначала перезагрузи в режим загрузчика)");if(J.unl)return out('Загрузчик уже разблокирован');
+  if(!J.tog.oem)return err("FAILED (remote: 'Flashing Unlock is not allowed') — включи OEM-разблокировку в настройках");
+  if(J.f.k==='xi'&&(!J.it.ubl9||J.it.ubl9>S.day))return err('Отказано: до разблокировки ещё '+Math.max(1,(J.it.ubl9||S.day+7)-S.day)+' дн.');
+  J.st='fbsel';J.sel=0;return out('Подтверди на телефоне кнопками громкости и питания')}
+ if(c==='rec'){if(s!=='fastboot')return err('< waiting for any device >');if(!J.unl)return err("FAILED (remote: 'Flashing is not allowed in Lock State')");J.recf=1;return out('Sending recovery… OKAY  Writing recovery… OKAY')}
+ if(c==='rr'){if(s!=='fastboot')return err('< waiting for any device >');if(!J.recf){J.e++;return err('Своё рекавери не прошито — загрузилось стандартное, там ничего не поставить')}J.st='recovery_a';return out('Перезагрузка в рекавери…')}}
+function fbPick(){if(J.sel===1){J.unl=1;J.st='fastboot';jlog('Загрузчик разблокирован. Все данные на телефоне стёрты','g');if(J.f.k==='ss')jlog('⚠ Knox сработал навсегда: оплата телефоном и защищённая папка больше не работают','r')}else{J.st='fastboot';jlog('Разблокировка отменена','m')}}
+function flashRun(){J.boot=[];jlog('Установка custom-rom.zip…','m');const L=['Проверка архива…','Распаковка системы…','Запись раздела system…','Запись раздела vendor…','Установка root…','Готово ✓'];
+ L.forEach((s,i)=>later(450*(i+1),()=>{J.boot.push(s);if(i===L.length-1){J.st='recdone'}}))}
+/* ---------- итог ---------- */
+function done(t){J.st='boot';J.boot=[];later(1600,()=>{const it=J.it,f=J.f;
+ if(!S.inv.includes(it)){J.st='home';return}
+ if(Math.random()<Math.min(.5,.02+J.e*.04)){it.def=(it.def||[]).filter(d=>d.k!=='brk');it.def.push({k:'brk',kn:1});J.res={ok:0,t:'Повис на логотипе',s:'Слишком много ошибок по ходу — система не загрузилась. Оживить можно обычной перепрошивкой в Мастерской.'};J.st='brick';hap('err');save();return}
+ it.jb9={k:f.k,b:f.b,t:f.t,v:f.v};gainXp(80);hap('ok');save();J.st='home';J.res={ok:1,t}})}
+function cons(f){return f.k==='hw'||f.k==='sw'?['Банковские приложения замечают джейлбрейк и могут не запускаться','Обновление iOS снесёт джейлбрейк','Энтузиасты платят больше: +'+Math.round(f.b*100)+'%']
+ :f.k==='ss'?['Knox сработал навсегда: оплата телефоном и защищённая папка не работают','При включении предупреждение о разблокированном загрузчике','Обычные покупатели платят меньше: '+Math.round(f.b*100)+'%']
+ :['При включении предупреждение о разблокированном загрузчике','Банки и оплата требуют скрыть root','Свежий Android и root — энтузиасты платят больше: +'+Math.round(f.b*100)+'%']}
+/* ---------- экран телефона ---------- */
+function screen(){const s=J.st,f=J.f,ap=IOS(J.it);
+ const home=(extra,dark)=>`<div class="j9home ${dark?'d':''}">${['📞','✉️','🧭','🎵','📷','⚙️','🗓','📝'].map(e=>`<i>${e}</i>`).join('')}${extra||''}</div>`;
+ const verbose=()=>`<div class="j9vb">${J.boot.slice(-14).map(x=>`<div>${esc(x)}</div>`).join('')}<div class="cur">▌</div></div>`;
+ if(ap){if(s==='plug'||s==='start')return home();if(s==='recovery'||s==='dfu')return `<div class="j9rec"><div class="cb">⌁</div><div>Подключите к компьютеру</div></div>`;
+  if(s==='dfuok')return '<div class="j9blk"></div>';if(s==='exploit'||s==='boot')return verbose();
+  if(s==='sideload')return home();if(s==='untrusted')return home(`<i class="new" data-j9="openapp">JB</i>`)+(J.alert?`<div class="j9al"><b>Ненадёжный разработчик</b><span>Сначала разреши разработчика в Настройках</span><button data-j9="toset">Открыть Настройки</button></div>`:'');
+  if(s==='settings')return `<div class="j9set"><div class="h">Управление устройством</div><div class="r">Разработчик «JB Dev»</div><button data-j9="trust">Доверять «JB Dev»</button></div>`;
+  if(s==='app'||s==='panic')return `<div class="j9app"><div class="lg">JB</div><div class="sub2">iOS ${esc(f.v.replace('iOS ',''))} поддерживается</div><button data-j9="jbgo">Jailbreak</button>${s==='panic'?'<div class="er">Телефон перезагрузился после паники ядра</div>':''}</div>`;
+  if(s==='kernel')return `<div class="j9app"><div class="lg">JB</div>${verbose()}</div>`;
+  if(s==='home')return home(`<i class="new tw">🧩</i>`,1)+`<div class="j9tag">Менеджер твиков установлен</div>`;
+  if(s==='brick')return '<div class="j9logo">◐</div>';return home()}
+ /* Android */
+ if(s==='dev')return `<div class="j9set"><div class="h">О телефоне</div><div class="r">Модель<span>${esc(J.it.m)}</span></div><div class="r">Версия Android<span>13</span></div><div class="r tap" data-j9="build">Номер сборки<span>TQ3A.230805.001</span></div>${J.taps>0&&J.taps<7?`<div class="toast">Осталось ${7-J.taps} шагов, и вы станете разработчиком</div>`:''}</div>`;
+ if(s==='devopts')return `<div class="j9set"><div class="h">Для разработчиков</div><div class="r tap" data-j9="oem">Разблокировка OEM<span class="tg ${J.tog.oem?'on':''}"></span></div><div class="r tap" data-j9="usbdbg">Отладка по USB<span class="tg ${J.tog.usb?'on':''}"></span></div>${J.usbAsk?`<div class="j9al"><b>Разрешить отладку по USB?</b><span>Отпечаток ключа компьютера: 3F:9A:…</span><button data-j9="allow">Разрешить</button></div>`:''}</div>`;
+ if(s==='fastboot'||s==='fbsel')return `<div class="j9fb"><div class="st">${s==='fbsel'?'':'START'}</div><div class="ln">FASTBOOT MODE</div><div class="ln">LOCK STATE - ${J.unl?'<b style="color:#ff453a">unlocked</b>':'locked'}</div>${s==='fbsel'?`<div class="q">Разблокировать загрузчик?<br><small>Все данные будут удалены${f.k==='ss'?'. Knox сработает навсегда':''}</small></div><div class="op ${J.sel===0?'on':''}">Не разблокировать</div><div class="op ${J.sel===1?'on':''}">Разблокировать</div><div class="hint">Громкость — выбор, Питание — подтвердить</div>`:''}</div>`;
+ if(s==='recovery_a'||s==='flash')return `<div class="j9tw"><div class="h">Рекавери</div><div class="fl">/sdcard/custom-rom.zip</div><div class="sl" data-j9h="sw"><i style="width:${Math.round((J.prog||0)*100)}%"></i><span>${(J.prog||0)>0?'Держи…':'Зажми и держи, чтобы прошить'}</span></div></div>`;
+ if(s==='flashing'||s==='recdone')return `<div class="j9tw"><div class="h">Рекавери</div>${verbose()}${s==='recdone'?'<button data-j9="reboot">Перезагрузить систему</button>':''}</div>`;
+ if(s==='boot')return `<div class="j9blk"><div class="j9warn">Загрузчик разблокирован.<br>Устройство не может проверить ПО</div></div>`;
+ if(s==='home')return home(`<i class="new tw">#</i>`,1)+`<div class="j9tag">Кастомная прошивка · root</div>`;
+ if(s==='brick')return '<div class="j9logo">◐</div>';return home()}
+function jbView(){if(!J)return '';const f=J.f,ap=IOS(J.it),s=J.st;
+ const MOUSE=!matchMedia('(pointer:coarse)').matches;const hint={plug:'Подключи кабель — ноутбук увидит телефон',start:'Нажми «Начать» в программе',recovery:'Переведи телефон в DFU кнопками на корпусе',dfu:'1) Зажми Питание + Громкость− на ~4 с  2) Отпусти Питание, держи Громкость− ещё ~8 с'+(MOUSE?' (мышью: щелчок — нажать, ещё щелчок — отпустить)':''),
+  dfuok:'',exploit:'Программа взламывает загрузчик…',sideload:'Ставим приложение…',untrusted:'Открой новое приложение на телефоне',settings:'Разреши разработчика',app:'Нажми Jailbreak',panic:'Ещё раз Jailbreak',kernel:'Ждём эксплойт…',
+  dev:'Тапни «Номер сборки» 7 раз',devopts:'Включи OEM-разблокировку и отладку по USB, потом подключи кабель',fastboot:'Вводи команды в терминале в правильном порядке',fbsel:'Выбери «Разблокировать» громкостью и подтверди питанием',recovery_a:'Зажми полосу на экране, чтобы прошить',flash:'Держи…',flashing:'Прошивается…',recdone:'Перезагрузи систему',boot:'Первая загрузка…',home:'',brick:''}[s]||'';
+ const laptop=`<div class="j9lap"><div class="bar"><i></i><i></i><i></i><span>${ap?'JB Toolkit':'Терминал'}</span></div><div class="lg">${J.log.slice(-9).map(([t,c])=>`<div class="${c}">${esc(t)}</div>`).join('')}</div>
+  <div class="ac">${ap&&J.usb&&s==='start'?(f.k==='hw'?'<button data-j9="go">Начать</button>':'<button data-j9="side">Установить приложение</button>'):''}${!ap&&J.usb&&['devopts','fastboot','fbsel','recovery_a'].includes(s)?CMDS.map(([t,k])=>`<button class="cm" data-j9="cmd" data-v="${k}">$ ${t}</button>`).join(''):''}${!J.usb&&s!=='dev'?'<button data-j9="usb">🔌 Подключить кабель</button>':''}</div></div>`;
+ const btn=(k,cls,t)=>`<div class="j9k ${cls} ${J.hold[k]?'dn':''}" data-j9b="${k}" title="${t}"></div>`;
+ const phone=`<div class="j9ph">${btn('vu','vu','Громкость+')}${btn('vd','vd','Громкость−')}${btn('pw','pw','Питание')}<div class="scr">${screen()}</div>${J.usb?'<div class="cab"></div>':''}</div>`;
+ const res=J.res?`<div class="card" style="margin-top:10px"><b>${esc(J.res.t)}</b>${J.res.ok?`<div class="sub" style="margin-top:6px">${cons(f).map(x=>'• '+esc(x)).join('<br>')}</div>`:`<div class="sub" style="margin-top:6px">${esc(J.res.s)}</div>`}</div><button class="btn w" data-j9="close" style="margin-top:8px">Готово</button>`:'';
+ return `<div class="j9"><div class="sub">${esc(J.it.m)} · ${esc(f.v)}${J.e?` · ошибок: ${J.e}`:''}</div><h2 style="margin:2px 0 8px">${ap?'Джейлбрейк':'Кастомная прошивка'}</h2>${laptop}${hint?`<div class="j9hint">${esc(hint)}</div>`:''}${phone}<div class="j9lbl"><span>Громкость+</span><span>Громкость−</span><span>Питание</span></div>${res}</div>`}
+try{document.head.insertAdjacentHTML('beforeend',`<style>
+.j9 .j9lap{background:#1b1d22;border-radius:12px;overflow:hidden;border:1px solid #333;margin-bottom:8px}.j9 .j9lap .bar{display:flex;gap:6px;align-items:center;padding:7px 10px;background:#2a2d33}.j9 .j9lap .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.j9 .j9lap .bar i+i{background:#febc2e}.j9 .j9lap .bar i+i+i{background:#28c840}.j9 .j9lap .bar span{color:#aaa;font-size:12px;margin-left:6px}
+.j9 .lg{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d0d0d0;padding:8px 10px;min-height:118px}.j9 .lg .g{color:#30d158}.j9 .lg .r{color:#ff6961}.j9 .lg .c{color:#64d2ff}.j9 .lg .m{color:#d0d0d0}
+.j9 .ac{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}.j9 .ac button{border:0;border-radius:9px;padding:8px 11px;background:#0a84ff;color:#fff;font-weight:700;font-size:13px}.j9 .ac .cm{background:#2c2f36;color:#64d2ff;font:12px ui-monospace,Menlo,monospace;text-align:left}
+.j9hint{background:rgba(10,132,255,.14);color:#64a8ff;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin:6px 0 10px}
+.j9ph{position:relative;width:178px;height:356px;margin:4px auto 0;border-radius:30px;background:#111;border:3px solid #5a5d63;box-shadow:0 8px 24px rgba(0,0,0,.35)}.j9ph .scr{position:absolute;inset:7px;border-radius:24px;overflow:hidden;background:#000;color:#fff}
+.j9k{position:absolute;width:9px;border-radius:3px;background:#6f737a;cursor:pointer;touch-action:none}.j9k.dn{background:#0a84ff;box-shadow:0 0 0 3px rgba(10,132,255,.35)}.j9k.vu{left:-14px;top:78px;height:40px}.j9k.vd{left:-14px;top:128px;height:40px}.j9k.pw{right:-14px;top:100px;height:58px}
+.j9k:after{content:'';position:absolute;inset:-12px -16px}.j9ph .cab{position:absolute;bottom:-26px;left:50%;width:10px;height:28px;margin-left:-5px;background:#ddd;border-radius:3px}
+.j9lbl{display:flex;justify-content:space-between;width:240px;margin:30px auto 0;font-size:11px;opacity:.55}
+.j9home{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:34px 12px;background:linear-gradient(160deg,#3a4f8c,#a35b8c);height:100%;box-sizing:border-box;align-content:start}.j9home.d{background:linear-gradient(160deg,#101a2c,#33204a)}.j9home i{font-style:normal;font-size:19px;width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.j9home i.new{background:#111;color:#30d158;font-weight:900;font-size:13px;box-shadow:0 0 0 2px #30d158;cursor:pointer}.j9home i.tw{background:#ff9f0a;color:#fff;font-size:16px;box-shadow:0 0 12px #ff9f0a}
+.j9tag{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#30d158}
+.j9rec{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:11px;color:#ddd;background:#000}.j9rec .cb{font-size:38px}.j9blk{height:100%;background:#000;display:flex;align-items:flex-end}.j9warn{font-size:9.5px;color:#ff9f0a;padding:12px;text-align:center;width:100%}
+.j9vb{font:8.5px/1.35 ui-monospace,Menlo,monospace;color:#e5e5e5;padding:10px 8px;height:100%;box-sizing:border-box;overflow:hidden;background:#000}.j9vb .cur{animation:j9b 1s steps(2) infinite}@keyframes j9b{50%{opacity:0}}
+.j9al{position:absolute;left:12px;right:12px;top:110px;background:rgba(40,40,46,.97);border-radius:14px;padding:10px;text-align:center;font-size:11px;display:flex;flex-direction:column;gap:6px}.j9al button,.j9set button,.j9app button,.j9tw button{border:0;border-radius:9px;padding:7px;background:#0a84ff;color:#fff;font-weight:700;font-size:12px}
+.j9set{background:#f2f2f7;color:#111;height:100%;padding:30px 0 0;box-sizing:border-box;font-size:11px;position:relative}.j9set .h{font-weight:800;font-size:13px;padding:0 10px 8px}.j9set .r{background:#fff;padding:9px 10px;border-bottom:1px solid #e5e5ea;display:flex;justify-content:space-between;align-items:center;gap:6px}.j9set .r span{color:#8e8e93}.j9set .tap{cursor:pointer}.j9set button{margin:10px}
+.j9set .tg{width:30px;height:18px;border-radius:9px;background:#d1d1d6;position:relative}.j9set .tg:after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}.j9set .tg.on{background:#30d158}.j9set .tg.on:after{left:14px}
+.j9set .toast{position:absolute;bottom:20px;left:10px;right:10px;background:#333;color:#fff;border-radius:16px;padding:7px;text-align:center}
+.j9app{height:100%;background:#0d0d10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box}.j9app .lg{width:54px;height:54px;border-radius:14px;background:#30d158;color:#000;font-weight:900;display:grid;place-items:center;min-height:0;font-size:18px;padding:0}.j9app .sub2{font-size:10px;opacity:.7}.j9app .er{font-size:10px;color:#ff6961;text-align:center}.j9app .j9vb{height:auto;background:none}
+.j9fb{height:100%;background:#000;padding:26px 10px;box-sizing:border-box;font:9.5px/1.5 ui-monospace,monospace;color:#ccc}.j9fb .st{color:#30d158;font-weight:800;font-size:13px;margin-bottom:8px}.j9fb .ln{color:#ff453a}.j9fb .q{color:#fff;margin:12px 0 8px;font-size:10px}.j9fb .op{padding:5px;border:1px solid #444;margin:4px 0}.j9fb .op.on{background:#0a84ff;color:#fff;border-color:#0a84ff}.j9fb .hint{opacity:.6;margin-top:8px}
+.j9tw{height:100%;background:#16202c;padding:28px 10px;box-sizing:border-box;font-size:11px;display:flex;flex-direction:column;gap:10px}.j9tw .h{font-weight:800;font-size:13px;color:#64d2ff}.j9tw .fl{background:#22303f;border-radius:8px;padding:8px;font-family:ui-monospace,monospace;font-size:9.5px}
+.j9tw .sl{position:relative;height:38px;border-radius:19px;background:#22303f;overflow:hidden;cursor:pointer;touch-action:none;margin-top:auto}.j9tw .sl i{position:absolute;inset:0 auto 0 0;background:#0a84ff}.j9tw .sl span{position:relative;display:block;text-align:center;line-height:38px;font-weight:700;font-size:11px}.j9tw .j9vb{height:auto;background:none;padding:0}
+.j9logo{height:100%;display:grid;place-items:center;font-size:44px;color:#fff;background:#000;animation:j9b 1.4s infinite}</style>`)}catch(e){}
+/* ---------- ввод ---------- */
+/* касание: каждый палец держит свою кнопку; мышью — щелчок нажимает, второй щелчок отпускает */
+const PT=new Map();
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-j9b],[data-j9h]');if(!b||!J)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.j9h){if(J.st==='recovery_a'||J.st==='flash'){J.st='flash';J.hold.sw=1;PT.set(e.pointerId,'sw')}drawSheet();return}
+ const k=b.dataset.j9b;if(e.pointerType==='mouse'){press(k,!J.hold[k]);return}PT.set(e.pointerId,k);press(k,1)},true);
+const up=e=>{if(!J)return;const k=PT.get(e.pointerId);if(!k)return;PT.delete(e.pointerId);
+ if(k==='sw'){J.hold.sw=0;if(J.st==='flash'&&(J.prog||0)<1){J.prog=0;J.st='recovery_a';jlog('Отпустил раньше времени — прошивка не началась','r')}drawSheet();return}
+ if(J.hold[k])press(k,0)};
+window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-j9]');if(!b||!J)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.j9,s=J.st;hap('light');
+ if(k==='usb'){J.usb=1;if(IOS(J.it)){jlog('Найден '+J.it.m+' · '+J.f.v+' · обычный режим','g');J.st='start'}else{jlog(J.tog.usb?'Устройство подключено':'Телефон подключён, но отладка по USB выключена','m');if(J.tog.usb&&J.st==='devopts')J.usbAsk=1}}
+ else if(k==='go'&&s==='start'){jlog('Перевод в режим восстановления…','m');later(900,()=>{J.st='recovery';jlog('Телефон в режиме восстановления. Теперь DFU кнопками на корпусе','m');J.st='dfu'})}
+ else if(k==='side'&&s==='start')swInstall();
+ else if(k==='openapp'&&s==='untrusted'){J.alert=1}else if(k==='toset'){J.alert=0;J.st='settings'}else if(k==='trust'){J.st='app';jlog('Разработчик разрешён на телефоне','g')}
+ else if(k==='jbgo'&&(s==='app'||s==='panic'))swRun();
+ else if(k==='build'&&s==='dev'){J.taps++;if(J.taps>=7){J.st='devopts';jlog('На телефоне включён режим разработчика','g')}}
+ else if(k==='oem'&&s==='devopts'){J.tog.oem=!J.tog.oem}else if(k==='usbdbg'&&s==='devopts'){J.tog.usb=!J.tog.usb;if(J.tog.usb&&J.usb)J.usbAsk=1}else if(k==='allow'){J.usbAsk=0;jlog('Компьютер авторизован для отладки','g')}
+ else if(k==='cmd'){if(J.usbAsk)return;run(b.dataset.v)}
+ else if(k==='reboot'&&s==='recdone')done('Кастомная прошивка стоит');
+ else if(k==='close'){clearInterval(JT);J=null;closeSheet();render();return}
+ drawSheet()},true);
+plusActions.b_jb9go=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!can(it)||it.jb9)return;const f=fw(it);if(!f.ok)return;if(S.min+45>TMAX)return betaErr('Сегодня уже не успеть');S.min+=45;save();jbStart(it,f)};
+
 /* пометка в карточке вещи */
-{const _oi=openItem;openItem=function(id){const r=_oi.apply(this,arguments);try{const it=S.inv.find(y=>y.id===id);if(it&&it.jb9&&sheetFn){const f=sheetFn;sheetFn=()=>{const h=f();const tag=`<div class="card sub" style="margin:8px 0">🧬 ${esc(it.jb9.t)}${it.jb9.v?' · '+esc(it.jb9.v):''}${it.jb9.b>0?' · энтузиасты платят на '+Math.round(it.jb9.b*100)+'% больше':''}</div>`;const k=h.indexOf('<div class="row wr"');return k>=0?h.slice(0,k)+tag+h.slice(k):tag+h};drawSheet()}}catch(e){}return r}}
+{const _oi=openItem;openItem=function(id){const r=_oi.apply(this,arguments);try{const it=S.inv.find(y=>y.id===id);if(it&&it.jb9&&sheetFn){const f=sheetFn;sheetFn=()=>{const h=f();const tag=`<div class="card sub" style="margin:8px 0">🧬 ${esc(it.jb9.t)}${it.jb9.v?' · '+esc(it.jb9.v):''}${it.jb9.b>0?' · энтузиасты платят на '+Math.round(it.jb9.b*100)+'% больше':it.jb9.b<0?' · обычные покупатели платят на '+Math.abs(Math.round(it.jb9.b*100))+'% меньше':''}</div>`;const k=h.indexOf('<div class="row wr"');return k>=0?h.slice(0,k)+tag+h.slice(k):tag+h};drawSheet()}}catch(e){}return r}}
 })()}catch(e){console.error('jb9',e)}
 
 try{render()}catch(e){}
