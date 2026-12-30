@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.165-beta';
+const BUILD='5.9.166-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18812,15 +18812,17 @@ function chips(id){const d=st(),P=PPL[id],a=d.ask[id],off=d.off>S.day;const z=zf
 function stockMsg(id){const L=stock(id),d=st();them(id,L.length?pick(['Вот что могу отдать сегодня.','Свежее, сегодня с завода.','Смотри.']):'Сегодня пусто, напиши завтра.');if(L.length)them(id,['cards',{k:id+S.day,L}]);if(lv5()===0&&!d.lim){d.lim=1;them(id,'Больше чем на '+sh(LIM[0])+' пока не дам, мы ещё не работали.')}}
 const capq=(by,x)=>Math.floor(WAY[by].cap/(VOL[x.c]||2));
 function ship0(id){const d=st(),a=d.ask[id];DR={id,by:'gen',pp:1,chk:0};if(!okw('gen',a))DR.by=Object.keys(WAY).find(k=>okw(k,a))||'gen';setTimeout(()=>openSheet(ship5),60)}
-const okw=(k,a)=>lv5()>=WAY[k].lv&&capq(k,a)>=a.q;
+/* один человек везёт один груз; у Марины фирма, контейнеров много */
+const onway=k=>k!=='mar'&&st().z.some(z=>z.by===k);
+const okw=(k,a)=>lv5()>=WAY[k].lv&&!onway(k)&&capq(k,a)>=a.q;
 const bill=()=>{const a=st().ask[DR.id],W=WAY[DR.by],g=a.u*a.q,all=a.half?g:rk(g*.95),now=a.half?rk(g/2):all;return {g:all,now,rest:all-now,fee:rk(Math.max(W.min,g*W.fee)),pap:rk(g*PAP[DR.pp].fee),chk:DR.chk?rk(Math.max(3e3,g*.015)):0}};
 const B5=(a,t,k='',c='',off=0)=>`<button type="button" class="m5b ${c}" data-plus="${a}" data-key="${esc(String(k))}" ${off?'disabled':''}>${nb(t)}</button>`;
 function ship5(){const d=st(),a=DR&&d.ask[DR.id];if(!a||a.s!=='pay')return '';const b=bill(),t=b.now+b.fee+b.pap+b.chk,full=d.z.length>=RUN[lv5()],ok=okw(DR.by,a);
- return `<div class="m5 m5h"><img class="m5mp" alt="Маршрут" src="${map5(361,150,{by:[DR.by],pad:[30,20]})}"><h2>Кто повезёт</h2><div class="m5w">${Object.entries(WAY).filter(([k,w])=>lv5()>=w.lv).map(([k,w])=>{const lk=lv5()<w.lv,no=!lk&&capq(k,a)<a.q;return `<button type="button" class="${DR.by===k?'on':''}" data-plus="m5by" data-key="${k}" ${lk||no?'disabled':''}>${av5(k)}<span><b>${esc(PPL[k].n)}</b><small>${lk?'Ещё не знаком с тобой':no?'Увезёт только '+capq(k,a)+' шт.':PPL[k].s}</small></span><em>${pl132(tot(k),'день','дня','дней')}<small>${fm(rk(Math.max(w.min,a.u*a.q*w.fee)))}</small></em></button>`}).join('')}</div>${lv5()<2?`<p class="m5no">${lv5()<1?'Марина и Тимур пока тебя не знают':'Тимур пока тебя не знает'}</p>`:''}
+ return `<div class="m5 m5h"><img class="m5mp" alt="Маршрут" src="${map5(361,150,{by:[DR.by],pad:[30,20]})}"><h2>Кто повезёт</h2><div class="m5w">${Object.entries(WAY).filter(([k,w])=>lv5()>=w.lv).map(([k,w])=>{const lk=onway(k),no=!lk&&capq(k,a)<a.q;return `<button type="button" class="${DR.by===k?'on':''}" data-plus="m5by" data-key="${k}" ${lk||no?'disabled':''}>${av5(k)}<span><b>${esc(PPL[k].n)}</b><small>${lk?'Уже везёт твой груз':no?'Увезёт только '+capq(k,a)+' шт.':PPL[k].s}</small></span><em>${pl132(tot(k),'день','дня','дней')}<small>${fm(rk(Math.max(w.min,a.u*a.q*w.fee)))}</small></em></button>`}).join('')}</div>${lv5()<2?`<p class="m5no">${lv5()<1?'Марина и Тимур пока тебя не знают':'Тимур пока тебя не знает'}</p>`:''}
  <h2>Бумаги</h2><div class="m5sg">${PAP.map((p,i)=>`<button type="button" class="${DR.pp===i?'on':''}" data-plus="m5pp" data-key="${i}">${p.n}<small>${p.fee?fm(rk(a.u*a.q*p.fee)):'0 ₽'}</small></button>`).join('')}</div>
  <button type="button" class="m5ck ${DR.chk?'on':''}" data-plus="m5chk"><i></i><span><b>Проверить каждую коробку до отправки</b><small>${fm(rk(Math.max(3e3,a.u*a.q*.015)))}. Подделки поменяют на месте</small></span></button>
  <div class="m5r"><span>${esc(a.n)} × ${a.q}</span><b>${fm(b.g)}</b></div>${b.rest?`<div class="m5r"><span>Из них завтра при погрузке</span><b>${fm(b.rest)}</b></div>`:''}<div class="m5r"><span>Дорога и бумаги</span><b>${fm(b.fee+b.pap+b.chk)}</b></div>
- ${B5('m5go',full?'Больше грузов сразу пока не потянуть':!ok?'Выбери, кто повезёт':S.money<t?'Не хватает '+fm(t-S.money):'Заплатить '+fm(t),'','g',full||!ok||S.money<t)}</div>`}
+ ${B5('m5go',full?'Больше грузов сразу пока не потянуть':!ok?(Object.keys(WAY).some(k=>okw(k,a))?'Выбери, кто повезёт':'Сейчас везти некому, подожди'):S.money<t?'Не хватает '+fm(t-S.money):'Заплатить '+fm(t),'','g',full||!ok||S.money<t)}</div>`}
 /* ---------- аватарки ---------- */
 const AVS={wei:['#e8a15c','#9c3b4a','<path d="M0 44h48v4H0zM4 44V26h7v18zM13 44V16h9v28zM24 44V9l5-5 5 5v35zM36 44V22h8v22z" fill="#2a1420" opacity=".85"/><circle cx="36" cy="13" r="5" fill="#ffe2b0"/>'],
 chj:['#3d4454','#171a22','<rect x="5" y="15" width="38" height="19" rx="3" fill="#5b6374"/><circle cx="15" cy="24.500" r="7" fill="#1b1e27"/><circle cx="33" cy="24.500" r="7" fill="#1b1e27"/><path d="M15 18v13M8.500 24.500h13M33 18v13M26.500 24.500h13" stroke="#8a93a6" stroke-width="2"/>'],
