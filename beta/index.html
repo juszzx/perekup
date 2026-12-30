@@ -1130,10 +1130,12 @@ function mkPC(parts){
  return {id:uid(),cat:'pc',clean:+parts.every(p=>p.clean),m:`ПК ${c.m.startsWith('Ryzen')?'R'+sh(c.m):sh(c.m)} + ${sh(g.m)}`,parts,paid:0,spent:0,def:[]};
 }
 function genPC(){
- const cpu=genItem('cpu',null,.5),mb=genItem('mb',pick(M.mb.filter(x=>x.s===cpu.s)),.5);
- const ram=genItem('ram',pick(M.ram.filter(x=>x.t===mb.t)),.5),gpu=genItem('gpu',null,.5);
+ /* к дорогой видеокарте и остальное железо под стать */
+ const gpu=genItem('gpu',null,.5),top=gpu.b>=180000,mid=top||gpu.b>=95000,F=(l,f)=>{const q=l.filter(f);return q.length?q:l};
+ const cpu=genItem('cpu',pick(top?F(M.cpu,x=>x.b>=18000):mid?F(M.cpu,x=>x.b>=8500):gpu.b<30000?F(M.cpu,x=>x.b<16000):M.cpu),.5),mb=genItem('mb',pick(M.mb.filter(x=>x.s===cpu.s)),.5);
+ const ram=genItem('ram',pick(F(M.ram.filter(x=>x.t===mb.t),x=>{const g=+(x.n.match(/ (\d+) ГБ/)||[])[1];return top?g>=32:mid?g>=16:g<=32})),.5);
  const need=cpu.tdp+gpu.tdp+150,ps=M.psu.filter(x=>x.w>=need);
- return mkPC([cpu,mb,ram,gpu,genItem('ssd',null,.5),genItem('psu',ps.length?pick(ps):M.psu[M.psu.length-1],.5),genItem('case',null,.5)]);
+ return mkPC([cpu,mb,ram,gpu,genItem('ssd',pick(mid?F(M.ssd,x=>/NVMe/.test(x.n)&&(!top||/ТБ/.test(x.n))):M.ssd),.5),genItem('psu',ps.length?pick(ps):M.psu[M.psu.length-1],.5),genItem('case',pick(F(M.case,x=>/Корпус/.test(x.n)&&(!top||x.b>=2000))),.5)]);
 }
 const cond=it=>it.cat==='pc'?Math.round(it.parts.reduce((s,p)=>s+p.cond,0)/it.parts.length):it.cond;
 const condF=c=>.5+.5*c/100;
@@ -1337,7 +1339,7 @@ function save(){
  // в облако пишем только после того, как прочитали, что там лежит, — иначе новая игра затрёт прогресс
  if(hasCloud()&&cloudOK&&(!recoveryMode||progressed(S)))cloudQueue(s)
 }
-function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])try{const g=MIGF()[f];if(g)g()}catch(e){}}
+function fullMig(){migrate();for(const f of ['fixData','v32mig','v33mig','v34mig','v35mig','v36mig','v41mig','v43mig','v431mig','v432mig','v46mig','v47mig','v48mig','v49mig','v491mig','priceMean26','fixData','v412mig','v413mig','v414mig','v415mig','v419mig','v55mig','applyLG'])try{const g=MIGF()[f];if(g)g()}catch(e){}try{px91mig()}catch(e){console.error('px91',e)}}
 function load(){
  try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s)}catch(e){}
  if(!parseCloud(JSON.stringify(S)))S=null;
@@ -3518,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.159-beta';
+const BUILD='5.9.160-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -4016,6 +4018,22 @@ for(const items of Object.values(M))for(const model of items){
  if(price>0)model.b=Math.round(price/condF(80));
 }
 M.gpu.sort((a,b)=>a.b-b.b);
+
+/* ===== 5.9.160: железо по ценам декабря 2026. Числа — цена почти новой детали с рук; состояние снижает её как обычно ===== */
+const PX91={'RX 580 8 ГБ':8000,'GTX 1060 6 ГБ':10500,'GTX 1650 4 ГБ':14000,'GTX 1660 Super':17000,'RTX 2060':23000,'RX 6600':26000,'RTX 3060 12 ГБ':36000,'RTX 3060 Ti':38000,'RTX 3070':42000,'RX 6700 XT':43000,'RTX 4060':47000,'RTX 5060':60000,'RTX 4060 Ti':63000,'RTX 3080':64000,'RTX 4070':100000,'RX 7800 XT':102000,'RTX 5060 Ti 16 ГБ':103000,'RTX 4070 Super':114000,'RTX 5070':122000,'RX 9070 XT':133000,'RTX 4070 Ti Super':165000,'RTX 5070 Ti':182000,'RTX 4080':200000,'RTX 5080':228000,'RTX 4090':340000,'RTX 5090':900000,
+'DDR4 8 ГБ 2666':6500,'DDR4 16 ГБ 2666':12500,'DDR4 16 ГБ 3200':13800,'DDR4 32 ГБ 3600':30000,'DDR5 16 ГБ 5600':27500,'DDR5 32 ГБ 6000':58000,'DDR5 64 ГБ 6000':115000,
+'SSD 256 ГБ SATA':4300,'NVMe 512 ГБ':10500,'NVMe 1 ТБ':17000,'NVMe 1 ТБ Samsung 980':18500,'NVMe 2 ТБ':30000,'HDD 1 ТБ':2600,'HDD 1 ТБ WD Blue':3300,'HDD 2 ТБ':5500,'HDD 4 ТБ Seagate':11000};
+for(const c of ['gpu','ram','ssd'])for(const m of M[c])if(PX91[m.n])m.b=PX91[m.n];
+M.gpu.sort((a,b)=>a.b-b.b);
+/* старые сохранения: всё железо и его ценники пересчитываем вместе, чтобы не скупали по старой цене */
+function px91mig(){if(!S||S.px91)return;S.px91=1;
+ const HC={gpu:1,ram:1,ssd:1},one=it=>{if(it&&HC[it.cat]&&PX91[it.m]&&typeof it.b==='number')it.b=PX91[it.m]};
+ const all=x=>[x.it,...(Array.isArray(x.kit)?x.kit:[])].filter(z=>z&&z.cat),sum=l=>l.reduce((a,z)=>{try{return a+val(z,true)}catch(e){return a}},0);
+ const W=[];for(const l of [S.market,S.sale,iosGet(S.shop,'items')])for(const x of l||[])if(x&&x.it)W.push([x,sum(all(x))]);
+ const seen=new Set(),walk=(o,d)=>{if(!o||typeof o!=='object'||d>9||seen.has(o))return;seen.add(o);if(!Array.isArray(o))one(o);for(const k in o)if(o[k]&&typeof o[k]==='object')walk(o[k],d+1)};walk(S,0);
+ for(const [x,v0] of W){const v1=sum(all(x));if(!(v0>0)||v1===v0)continue;const k=v1/v0;for(const p of ['ask','ctr','deal','price'])if(typeof x[p]==='number'&&x[p]>0)x[p]=rp(x[p]*k)}
+ delete S.cnCat;
+ S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:'Дефицит памяти: RTX 5090 подобралась к миллиону, оперативка и SSD подорожали вдвое'});S.news=S.newsLog[0].t;S.nun=1}
 for(const cs of CASES){delete cs.pool;delete cs.pool46}
 function commonAsk(){return .9+.1*(R()+R())}
 function priceMean26(){
@@ -4049,7 +4067,7 @@ function priceMean26(){
  S.priceMean26=1;
 }
 function retailDec26(c,m){
- const ref={'RTX 5060':57079,'RTX 5070':90348,'RTX 5060 Ti 16 ГБ':81730,'RTX 5070 Ti':144255,'RTX 5090':420530};
+ const ref={'RTX 5060':70000,'RTX 5070':139000,'RTX 5060 Ti 16 ГБ':116000,'RTX 5070 Ti':204000,'RTX 5080':255000,'RTX 5090':1010000,'RX 9070 XT':151000,'DDR4 8 ГБ 2666':7600,'DDR4 16 ГБ 2666':14500,'DDR4 16 ГБ 3200':15900,'DDR4 32 ГБ 3600':34500,'DDR5 16 ГБ 5600':31500,'DDR5 32 ГБ 6000':65000,'DDR5 64 ГБ 6000':129000,'NVMe 512 ГБ':12300,'NVMe 1 ТБ':19700,'NVMe 1 ТБ Samsung 980':21500,'NVMe 2 ТБ':34500};
  return (ref[m.n]||m.b*(c==='phone'?1.55:1.4))*S.mkt;
 }
 function v491mig(){v491fix()}
