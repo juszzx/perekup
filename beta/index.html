@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.161-beta';
+const BUILD='5.9.162-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -5175,7 +5175,7 @@ function serviceView418(){const g=serviceGame416;if(!g)return '';const j=service
 function serviceAnswer418(key){const g=serviceGame416;if(!g||sheetFn!==serviceView418)return;const j=service416[g.i],[step,answer]=String(key).split(':').map(Number);if(step!==g.step||!Number.isInteger(answer))return;if(g.day!==S.day||iosGet(S.services416,g.i)===S.day||S.min<540||S.min+j.time>1200||S.money<j.cost){serviceGame416=null;closeSheet();return toast('Условия заказа изменились','work')}if(answer!==j.steps[g.step][1]){serviceGame416=null;(S.services416||(S.services416={}))[g.i]=S.day;addMoney(-j.cost,'Расходники · '+j.name,'🔧');S.min+=j.time;save();closeSheet();hap('err');return toast('Заказ сорван: неправильное действие','work')}g.step++;if(g.step<j.steps.length){hap('ok');drawSheet();return}serviceGame416=null;(S.services416||(S.services416={}))[g.i]=S.day;addMoney(-j.cost,'Расходники · '+j.name,'🔧');S.min+=j.time;addMoney(j.pay,j.name,'💼');gainXp(32);uiDone('Подработка выполнена')}
 
 
-const CLUB_MODELS417=[{name:'Бюджетный',spec:'Core i3 · RX 580 · 8 ГБ',price:38000,rate:1050},{name:'Игровой',spec:'Core i5 · GTX 1660 Super · 16 ГБ',price:68000,rate:1900},{name:'VIP',spec:'Ryzen 5 · RTX 3060 · 16 ГБ',price:115000,rate:3200}];
+const CLUB_MODELS417=[{name:'Бюджетный',spec:'Core i3 · RX 580 · 8 ГБ',price:38000,rate:1050},{name:'Игровой',spec:'Core i5 · GTX 1660 Super · 16 ГБ',price:68000,rate:1900},{name:'VIP',spec:'Ryzen 5 · RTX 3060 · 16 ГБ',price:115000,rate:3200},{name:'Мощный',spec:'Ryzen 5 7600 · RTX 5060 · 16 ГБ',price:190000,rate:5200},{name:'Топовый',spec:'Ryzen 7 7800X3D · RTX 5070 · 32 ГБ',price:350000,rate:9000},{name:'Ультра',spec:'Ryzen 7 9800X3D · RTX 5090 · 64 ГБ',price:1500000,rate:20000}];
 function club416(){const c=S.club416||(S.club416={level:0,total:0});if(!Array.isArray(c.pcs)){c.pcs=Array.from({length:[0,5,10,20][c.level]||0},()=>({model:0}));c.capacity=c.level?Math.max(5,c.pcs.length):5;c.lastIncome=0}return c}
 function clubNet416(c){return c.pcs.reduce((sum,p)=>sum+(iosGet(CLUB_MODELS417[p.model],'rate')||0),0)}
 APPS.club417={n:'Комп. клуб',bg:'#4148b9',svg:IB('#4148b9','<rect x="10" y="12" width="40" height="29" rx="4" fill="white"/><rect x="14" y="16" width="32" height="21" rx="2" fill="#22265c"/><path d="M30 41v7M21 49h18" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="m23 25 4 4 9-9" stroke="#7cf2ca" fill="none" stroke-width="3"/>')};
@@ -13256,7 +13256,8 @@ const fix122=()=>{try{if(!S||!S.chats)return;let n=0;for(const c of S.chats)if(i
  const _sn=snapshot53;snapshot53=function(){const was=recent53[0];_sn.apply(this,arguments);const r=recent53[0],a=$('aw');if(r&&r!==was&&a){r.st=[...a.style].filter(n=>n.startsWith('--')).map(n=>n+':'+a.style.getPropertyValue(n)).join(';')+';';r.copy.className='shot53 '+[...a.classList].filter(c=>!['aw','out','in'].includes(c)).join(' ')}};
  const _so=showOverview53;showOverview53=function(){try{mirror123()}catch(e){console.warn('m123',e)}return _so.apply(this,arguments)}}
 /* ===== 5.9.123: свои ПК в компьютерном клубе. Доход считается от реальной цены, как у готовых из магазина ===== */
-const rate123=it=>Math.max(300,Math.min(9000,Math.round(val(it,true)*.0278/50)*50));
+/* до 320 тысяч доход растёт как у магазинных, дальше медленнее */
+const rate123=it=>{const v=val(it,true);return Math.max(300,Math.round((Math.min(v,320000)*.0278+Math.max(0,v-320000)*.0095)/50)*50)};
 clubNet416=function(c){return c.pcs.reduce((s,p)=>s+(p.own?p.r||0:(CLUB_MODELS417[p.model]||{}).rate||0),0)};
 const mine123=()=>S.inv.filter(it=>it.cat==='pc'&&!S.sale.some(s=>s.it&&s.it.id===it.id));
 const row123=(it,rate,sub,btn)=>'<div class="card club417product"><div class="club417pc">🖥</div><div class="bx"><b>'+esc(it.m)+'</b><div class="sub">'+sub+'</div><div class="club417rate">+'+fm(rate)+' / день</div></div>'+btn+'</div>';
@@ -13271,7 +13272,7 @@ Object.assign(plusActions,{
  clubBack123(id){const c=club416(),j=c.pcs.findIndex(p=>p.own&&p.own.id===id);if(j<0)return;if(!cnFree())return toast('Склад забит');const p=c.pcs[j],w=Math.floor(Math.max(0,S.day-(p.d||S.day))/3);if(w)p.own.parts.forEach(z=>z.cond=Math.max(Math.min(z.cond,40),z.cond-w));c.pcs.splice(j,1);seat161(c,j);S.inv.unshift(p.own);uiDone(w?'ПК на складе, износ '+w+'%':'ПК на складе')}});
 
 /* ===== 5.9.161: снять магазинный ПК на склад и продать клуб ===== */
-const PCS161=[['Intel i3-10100F','H410M (LGA1200, DDR4)','DDR4 8 ГБ 2666','RX 580 8 ГБ','HDD 1 ТБ','БП 500 Вт noname','Корпус noname'],['Intel i5-10400F','B560M (LGA1200, DDR4)','DDR4 16 ГБ 2666','GTX 1660 Super','SSD 256 ГБ SATA','БП 550 Вт Bronze','Корпус Zalman'],['Ryzen 5 5600','B550 (AM4, DDR4)','DDR4 16 ГБ 2666','RTX 3060 12 ГБ','NVMe 512 ГБ','БП 600 Вт Bronze','Корпус DeepCool']];
+const PCS161=[['Intel i3-10100F','H410M (LGA1200, DDR4)','DDR4 8 ГБ 2666','RX 580 8 ГБ','HDD 1 ТБ','БП 500 Вт noname','Корпус noname'],['Intel i5-10400F','B560M (LGA1200, DDR4)','DDR4 16 ГБ 2666','GTX 1660 Super','SSD 256 ГБ SATA','БП 550 Вт Bronze','Корпус Zalman'],['Ryzen 5 5600','B550 (AM4, DDR4)','DDR4 16 ГБ 2666','RTX 3060 12 ГБ','NVMe 512 ГБ','БП 600 Вт Bronze','Корпус DeepCool'],['Ryzen 5 7600','B650 (AM5, DDR5)','DDR5 16 ГБ 5600','RTX 5060','NVMe 1 ТБ','БП 650 Вт Gold','Корпус DeepCool'],['Ryzen 7 7800X3D','B650 (AM5, DDR5)','DDR5 32 ГБ 6000','RTX 5070','NVMe 1 ТБ','БП 850 Вт Gold','Корпус DeepCool'],['Ryzen 7 9800X3D','B650 (AM5, DDR5)','DDR5 64 ГБ 6000','RTX 5090','NVMe 2 ТБ','БП 1000 Вт Platinum','Корпус-аквариум']];
 /* магазинный ПК как настоящий: из деталей, с износом. Купленные до обновы изношены сильнее */
 function pc161(p){const cd=p.d==null?70:Math.max(45,90-Math.floor(Math.max(0,S.day-p.d)/3)),L=PCS161[p.model]||PCS161[0],K=['cpu','mb','ram','gpu','ssd','psu','case'];
  return mkPC(L.map((n,i)=>{const it=genItem(K[i],M[K[i]].find(m=>m.n===n)||M[K[i]][0],0);it.cond=cd;it.def=[];it.diag=1;return it}))}
