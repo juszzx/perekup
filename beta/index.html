@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.153-beta';
+const BUILD='5.9.154-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18209,6 +18209,45 @@ try{(()=>{const o=$('ovx');if(!o)return;
  o.addEventListener('touchmove',e=>{if(!t0||t0.bri||!OVX)return;const dy=e.touches[0].clientY-t0.y,dx=e.touches[0].clientX-t0.x;if(dy<-55&&Math.abs(dx)<-dy&&(t0.bot||(Date.now()-t0.t<260&&dy<-80))){if(OVX==='sp'&&e.target.closest&&e.target.closest('.spq'))return;t0=null;ovxClose()}},{passive:true});
  o.addEventListener('touchend',()=>{t0=null},{passive:true});
 })()}catch(e){console.error('ovx9',e)}
+
+/* ===== 5.9.154: джейлбрейк и кастомные прошивки — как в жизни =====
+ iPhone до X — дыра в загрузчике, работает на любой iOS. XS–14 — только на старой iOS. 15 и новее — публичного нет.
+ Android: Pixel/OnePlus/Nothing/Motorola/Sony — загрузчик открывается сразу; Xiaomi/Redmi/POCO — ждать 7 дней после заявки;
+ Samsung — можно, но навсегда срабатывает Knox; Huawei/HONOR/vivo/OPPO/realme — загрузчик закрыт. */
+try{(()=>{
+const hsh=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296};
+const IOSOLD=['15.1','15.4.1','16.1.2','16.3','16.5'],IOSNEW=['17.4','17.6.1','18.1','18.3.2','18.5'];
+function fw(it){const ap=/iPhone/.test(it.m),r=hsh(it.id+'fw');
+ if(ap){const m=it.m.match(/iPhone (\d+|X[RS]?|SE)/);const g=m?m[1]:'';const n=/^\d+$/.test(g)?+g:g==='X'?10:g==='XR'||g==='XS'?10.5:g==='SE'?(/SE 20(20|22)/.test(it.m)?11:9):99;
+  if(n<=10)return {k:'hw',v:'iOS '+(r<.5?'16.7.10':'15.8.3'),ok:1,why:'Дыра в загрузчике — джейлбрейк ставится на любую версию iOS',b:.1,t:'Джейлбрейк'};
+  if(n<=14){const old=r<.38;return {k:'sw',v:'iOS '+(old?IOSOLD[~~(r*13)%5]:IOSNEW[~~(r*13)%5]),ok:old,why:old?'Старая iOS — для неё есть джейлбрейк':'На этой версии iOS публичного джейлбрейка нет',b:.07,t:'Джейлбрейк'}}
+  return {k:'no',v:'iOS '+IOSNEW[~~(r*13)%5],ok:0,why:'Для этой модели публичного джейлбрейка нет',b:0,t:''}}
+ const m=it.m.toLowerCase();
+ if(/^(huawei|honor|vivo|oppo|realme|iqoo)/.test(m))return {k:'no',v:'Android',ok:0,why:'Производитель закрыл загрузчик — кастом не поставить',b:0,t:''};
+ if(/^(xiaomi|redmi|poco)/.test(m))return {k:'xi',v:'Android',ok:1,why:'Загрузчик откроется через 7 дней после заявки — так требует производитель',b:.05,t:'Кастомная прошивка'};
+ if(/^samsung|^galaxy/.test(m))return {k:'ss',v:'Android',ok:1,why:'Можно, но навсегда сработает защита Knox: оплата телефоном и защищённая папка отключатся',b:.02,t:'Кастом, Knox сработал'};
+ return {k:'an',v:'Android',ok:1,why:'Загрузчик открывается сразу',b:.05,t:'Кастомная прошивка'}}
+const can=it=>it.cat==='phone'&&!(it.def||[]).some(d=>['pwd','brk','lck','fak','rom'].includes(d.k));
+/* цена: энтузиасты платят больше за телефоны с джейлбрейком и свежим кастомом */
+{const _v=val;val=function(it){const v=_v.apply(this,arguments);try{if(it&&it.jb9&&typeof v==='number')return Math.round(v*(1+(it.jb9.b||0)))}catch(e){}return v}}
+const row=it=>{const f=fw(it),done=it.jb9,wait=it.ubl9&&it.ubl9>S.day;
+ const btn=done?'':!f.ok?'':f.k==='xi'&&!it.ubl9?betaButton('jb9req','Подать заявку',it.id,'s'):wait?`<button class="btn w s" disabled>Ещё ${it.ubl9-S.day} дн.</button>`:betaButton('jb9go',/iPhone/.test(it.m)?'Взломать':'Прошить',it.id,'s');
+ return `<div class="ci94"><img alt="" src="${photo(it,0,200)}"><div><b>${esc(it.m)}</b><small>${done?'✅ '+esc(done.t)+(done.b>0?' · +'+Math.round(done.b*100)+'% к цене':''):esc(f.v)+' · '+esc(f.why)+(f.ok&&f.b?' · +'+Math.round(f.b*100)+'% к цене':'')}</small></div>${btn}</div>`};
+{const _lab=vLab;vLab=function(){const h=_lab.apply(this,arguments);try{const L=S.inv.filter(it=>it.cat==='phone'&&(can(it)||it.jb9)).sort((a,b)=>(fw(b).ok-fw(a).ok)).slice(0,14);
+ const sec=`<h2>🧬 Джейлбрейк и кастомные прошивки</h2>${L.length?L.map(row).join(''):'<div class="card sub">Нужен исправный телефон без пароля и привязки.</div>'}<div class="sub" style="margin:4px 4px 14px">Около 45 минут. Ошибки при прошивке могут подвесить телефон на логотипе — тогда поможет обычная перепрошивка. Привязку к чужому аккаунту джейлбрейк не снимает.</div>`;
+ const i=h.indexOf('<h2>🧬 Вернуть заводскую прошивку</h2>');if(i>0)return h.slice(0,i)+sec+h.slice(i);return h.replace(/<\/div>\s*$/,sec+'</div>')}catch(e){console.error('jb9',e);return h}}}
+plusActions.b_jb9req=id=>{const it=S.inv.find(z=>z.id===id);if(!it||fw(it).k!=='xi'||it.ubl9)return;if(S.min+10>TMAX)return betaErr('Сегодня уже не успеть');S.min+=10;
+ mgOpen120({name:it.m,seq:[['order','Заявка на разблокировку','Нажимай шаги в правильном порядке.',{l:['Войти в аккаунт на телефоне','Включить режим разработчика','Привязать аккаунт к телефону','Отправить заявку на разблокировку']}]],end(){it.ubl9=S.day+7;save();return {ok:1,t:'Заявка принята',s:'Производитель откроет загрузчик через 7 дней. Телефон можно пока держать на складе — потом вернись сюда и прошей.'}}})};
+plusActions.b_jb9go=id=>{const it=S.inv.find(z=>z.id===id);if(!it||!can(it)||it.jb9)return;const f=fw(it);if(!f.ok||(f.k==='xi'&&(!it.ubl9||it.ubl9>S.day)))return;if(S.min+45>TMAX)return betaErr('Сегодня уже не успеть');S.min+=45;save();
+ const seq=f.k==='hw'?[['swing','Введи телефон в DFU','Режим ловится долю секунды. Жми, когда бегунок в зелёной зоне.',{n:2,b:'Войти в DFU'}],['order','Запусти джейлбрейк','Нажимай шаги в правильном порядке.',{l:['Подключить к компьютеру','Запустить эксплойт загрузчика','Загрузить пропатченное ядро','Установить менеджер твиков','Перезагрузить телефон']}],['hex','Подбери адрес','Нажми байты в том порядке, что показан сверху.',{n:4,sec:20}]]
+  :f.k==='sw'?[['order','Поставь джейлбрейк','Нажимай шаги в правильном порядке.',{l:['Установить приложение-джейлбрейк','Доверять сертификату разработчика','Запустить эксплойт ядра','Перезапустить интерфейс']}],['simon','Поймай окно эксплойта','Повтори последовательность — эксплойт срабатывает не с первого раза.',{n:2}]]
+  :[['order','Открой загрузчик и поставь кастом','Нажимай шаги в правильном порядке.',{l:['Включить отладку по USB','Перезагрузить в режим загрузчика','Разблокировать загрузчик','Прошить своё рекавери','Установить кастомную прошивку','Получить root-права']}],['sectors','Запись прошивки','Битые сектора загораются красным. Жми на них, пока не погасли.'],['hex','Проверь подпись','Нажми байты в том порядке, что показан сверху.',{n:4,sec:20}]];
+ mgOpen120({name:it.m,seq,end(e){if(!S.inv.includes(it))return;if(Math.random()<Math.min(.6,.03+e*.09)){it.def=(it.def||[]).filter(d=>d.k!=='brk');it.def.push({k:'brk',kn:1});hap('err');save();return {ok:0,t:'Повис на логотипе',s:'Прошивка сбилась'+(e?' из-за ошибок':'')+'. Оживить можно обычной перепрошивкой в Мастерской, потом попробуй ещё раз.'}}
+  it.jb9={k:f.k,b:f.b,t:f.t,v:f.v};gainXp(80);hap('ok');save();
+  return {ok:1,t:f.k==='hw'||f.k==='sw'?'Джейлбрейк стоит':'Кастомная прошивка стоит',s:(f.k==='ss'?'Knox сработал навсегда, зато стоит свежий Android с root. ':f.k==='hw'||f.k==='sw'?'Твики, темы и полный доступ к системе. ':'Свежий Android, root и никаких лишних приложений. ')+(f.b?'Энтузиасты заплатят примерно на '+Math.round(f.b*100)+'% больше.':'')}}})};
+/* пометка в карточке вещи */
+{const _oi=openItem;openItem=function(id){const r=_oi.apply(this,arguments);try{const it=S.inv.find(y=>y.id===id);if(it&&it.jb9&&sheetFn){const f=sheetFn;sheetFn=()=>{const h=f();const tag=`<div class="card sub" style="margin:8px 0">🧬 ${esc(it.jb9.t)}${it.jb9.v?' · '+esc(it.jb9.v):''}${it.jb9.b>0?' · энтузиасты платят на '+Math.round(it.jb9.b*100)+'% больше':''}</div>`;const k=h.indexOf('<div class="row wr"');return k>=0?h.slice(0,k)+tag+h.slice(k):tag+h};drawSheet()}}catch(e){}return r}}
+})()}catch(e){console.error('jb9',e)}
 
 try{render()}catch(e){}
 
