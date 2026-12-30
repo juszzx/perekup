@@ -3514,7 +3514,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.152-beta';
+const BUILD='5.9.153-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18196,6 +18196,19 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(k==='star'){C.rs=+v;const i=$('mk9r');if(i)C.rt=i.value;drawSheet()}else if(k==='rev')review();
  else if(k==='rep'){api('report',{msg:+v}).then(()=>toast('Жалоба отправлена модератору','market')).catch(()=>toast(ERR.offline,'market'))}},true);
 })()}catch(e){console.error('mk9',e)}
+
+/* ===== шторки сверху: закрываются свайпом вверх и тапом по пустому месту ===== */
+try{(()=>{const o=$('ovx');if(!o)return;
+ try{document.head.insertAdjacentHTML('beforeend','<style>#ovx .ovgrab{position:sticky;bottom:-40px;display:flex;justify-content:center;padding:18px 0 6px;margin-top:10px}#ovx .ovgrab i{width:120px;height:5px;border-radius:5px;background:rgba(255,255,255,.55)}#ovx .in{overscroll-behavior:contain}</style>')}catch(e){}
+ const _d=drawOvx;drawOvx=function(){const r=_d.apply(this,arguments);try{const i=o.querySelector('.in');if(i&&OVX!=='sp'&&!i.querySelector('.ovgrab'))i.insertAdjacentHTML('beforeend','<div class="ovgrab" data-ox="close"><i></i></div>')}catch(e){}return r};
+ /* тап мимо кнопок — закрыть */
+ o.addEventListener('click',e=>{if(!OVX||OVX==='sp')return;const t=e.target;if(t.closest('button,input,a,select,textarea,#ccbri,.ccs,[data-ox]:not([data-ox="bgin"])'))return;e.stopImmediatePropagation();ovxClose()},true);
+ /* свайп вверх: работает и когда шторка прокручивается — закрывает, если долистали до низа или её нечего листать */
+ let t0=null;
+ o.addEventListener('touchstart',e=>{if(!OVX||e.touches.length!==1)return;const i=o.querySelector('.in');t0={y:e.touches[0].clientY,x:e.touches[0].clientX,t:Date.now(),bot:!i||i.scrollTop+i.clientHeight>=i.scrollHeight-4,bri:!!(e.target.closest&&e.target.closest('#ccbri'))}},{passive:true});
+ o.addEventListener('touchmove',e=>{if(!t0||t0.bri||!OVX)return;const dy=e.touches[0].clientY-t0.y,dx=e.touches[0].clientX-t0.x;if(dy<-55&&Math.abs(dx)<-dy&&(t0.bot||(Date.now()-t0.t<260&&dy<-80))){if(OVX==='sp'&&e.target.closest&&e.target.closest('.spq'))return;t0=null;ovxClose()}},{passive:true});
+ o.addEventListener('touchend',()=>{t0=null},{passive:true});
+})()}catch(e){console.error('ovx9',e)}
 
 try{render()}catch(e){}
 
