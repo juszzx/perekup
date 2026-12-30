@@ -1107,9 +1107,13 @@ const NEW=()=>({v:1,v33:1,v43:1,v46:1,v47:1,min:540,money:25000,day:1,xp:35000,r
 let S;
 
 /* ================== предметы ================== */
+var VT9=[];
+const mpool9=c=>c==='phone'&&VT9.length?M[c].filter(m=>!m.vt):M[c];
+/* Vertu появляется только отдельным объявлением на Барахолке: в кейсы, контейнеры и заказы не попадает */
+function vtItem9(){if(!VT9.length||R()>=.025)return null;const r=R(),L=VT9.filter(m=>m.b<1.3e5),H=VT9.filter(m=>m.b>=1.3e5&&m.b<5e5),X=VT9.filter(m=>m.b>=5e5),it=genItem('phone',pick(r<.62?L:r<.95?H:X));it.cond=Math.max(it.cond,55);if(!it.def.some(d=>d.k==='fak')&&R()<.32)it.def=[{k:'fak',kn:0}];return it}
 function genItem(cat,mdl,pf){
  pf=pf==null?1:pf;
- const m=mdl||pick(M[cat]);
+ const m=mdl||pick(mpool9(cat));
  const it={id:uid(),cat,m:m.n,b:m.b,cond:ri(38,98),def:[],paid:0,spent:0};
  for(const k of ['s','t','tdp','w'])if(m[k]!=null)it[k]=m[k];
  for(const d of DEF[cat])if(!isLock(d)&&R()<d.p*pf)it.def.push({k:d.k,kn:d.v?1:0});
@@ -2398,7 +2402,7 @@ function genListing(){
  let cat;
  if(open.length===1)cat='phone';
  else{const r=R();cat=r<.35?'phone':(open.includes('pc')&&r>.82)?'pc':pick(open.filter(c=>c!=='phone'&&c!=='pc'))}
- const it=cat==='pc'?genPC():genItem(cat);
+ const it=cat==='pc'?genPC():cat==='phone'&&vtItem9()||genItem(cat);
  const hid=defs(it).filter(x=>!x.d.kn);
  let honest='';
  if(hid.length&&R()<.3){const x=hid[0];x.d.kn=1;honest='Честно: '+DK[x.o.cat][x.d.k].n.toLowerCase()+'.'}
@@ -2894,7 +2898,7 @@ const SHIP={air:{n:'✈️ Авиа',d:[6,8],k:.06,f:900,risk:0},car:{n:'🚚 К
 const CNST=['Оплачен, ждёт отправки','Отправлен со склада в Гуанчжоу','В пути к границе','На таможне','Едет в Москву','Прибыл в Москву'];
 function cnRate(){return S.cny||12.6}
 function cnCatalog(){if(S.cnCat&&S.cnCat.d===S.day)return S.cnCat.l;
- const l=[];for(const c of Object.keys(CN_CATS)){if(!M[c])continue;for(const m of M[c]){
+ const l=[];for(const c of Object.keys(CN_CATS)){if(!M[c])continue;for(const m of mpool9(c)){
   const k=rnd(.5,.64);l.push({id:c+'|'+m.n,c,n:m.n,b:m.b,k,sold:ri(80,9800),rt:+rnd(4.3,4.9).toFixed(1),moq:m.b<3000?3:1})}}
  S.cnCat={d:S.day,l};return l}
 const cnUnit=p=>rp(p.b*p.k*(S.mkt||1));
@@ -3389,7 +3393,7 @@ const CASES=[
 ];
 const RAR=[[.6,'Обычный','#8e8e93'],[1.2,'Редкий','#2f8cff'],[2.5,'Эпический','#bf5af2'],[1e9,'Легендарный','#ffd60a']];
 const rarOf=r=>RAR.find(x=>r<x[0]);
-function casePool(cs){if(cs.pool)return cs.pool;const ms=[];for(const c of cs.cats)if(M[c])for(const m of M[c])if(!cs.min||m.b>=cs.min)ms.push({cat:c,m});
+function casePool(cs){if(cs.pool)return cs.pool;const ms=[];for(const c of cs.cats)if(M[c])for(const m of M[c])if(!m.vt&&(!cs.min||m.b>=cs.min))ms.push({cat:c,m});
  // подбираем «крутость» так, чтобы в среднем кейс возвращал ~88% цены
  const ev=k=>{let sw=0,sv=0;for(const x of ms){const w=Math.exp(-k*x.m.b/cs.price);sw+=w;sv+=w*x.m.b*.94}return sv/sw};
  let lo=0,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(ev(md)>cs.price*(cs.evt||.58))lo=md;else hi=md}
@@ -3514,7 +3518,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.158-beta';
+const BUILD='5.9.159-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -7664,7 +7668,7 @@ function cams56(c,k,col,w,h,o){const ox=-w/2,oy=-h/2,lc=o.crack,r=o.r;const L=(x
 
 drawPhone=function(c,it,side,cx,cy,h,ang,r,on){if(side==='back'&&HD142&&HD142[it.m])return hdBack142(c,it,cx,cy,h,ang,r);
  const pm=PL[it.m]||{k:'s3',f:'punch'},col=/^#[0-9a-f]{6}$/i.test(pcol(it))?pcol(it):'#2b2d31',w=h*(pm.ar||.485),R=h*(HDR142&&HDR142[it.m]||.088),pro=/Pro|Ultra|S2|X100|Find|OnePlus 12|iQOO 12/.test(it.m);
- const frame=pro?(/iPhone/.test(it.m)?mix56(col,'#b9b6ae',.55):'#9ea2a9'):dk56(col,.12);
+ const frame=pm.vt?HD142[it.m].fr:pro?(/iPhone/.test(it.m)?mix56(col,'#b9b6ae',.55):'#9ea2a9'):dk56(col,.12);
  /* контактная тень на полу */
  if(ST56){c.save();c.filter='blur(10px)';c.fillStyle='rgba(30,35,50,.28)';c.beginPath();c.ellipse(cx+h*.02,cy+h*.5,w*.62,h*.03,0,0,7);c.fill();c.filter='none';c.restore()}
  c.save();c.translate(cx,cy);c.rotate(ang);
@@ -10413,7 +10417,7 @@ const app94=(k,n,c1,c2,g,v,page)=>{APPS[k]={n,bg:c1,svg:`<svg viewBox="0 0 60 60
 const CT94=[['Гаражный бокс',['phone','kbd','mouse','other','hp','monitor'],[3,5],'#7a5a3a'],['Невостребованные посылки',['phone','hp','tablet','other','mic'],[4,6],'#3a6a8a'],['Списанная серверная',['cpu','ram','ssd','mb','gpu'],[5,8],'#3a4a5a'],
  ['Геймерская кладовка',['gpu','console','monitor','kbd','mouse','laptop'],[3,5],'#5a3a8a'],['Морской контейнер',['phone','tablet','laptop','console','other'],[6,9],'#a4502a'],['Конфискат таможни',['phone','laptop','tablet','gpu'],[5,7],'#2a7a5a'],['Гараж под снос',[],[1,2],'#8d3b2f'],['Контейнер из Японии',[],[1,2],'#d8dadd'],['Премиум под брезентом',[],[1,1],'#23262b']];
 const EST94={};
-function cItem94(t){const c=pick(CT94[t][1].filter(k=>M[k]&&M[k].length));let m=pick(M[c]);if(t===5)for(let i=0;i<2;i++){const z=pick(M[c]);if(z.b>m.b)m=z}const it=genItem(c,m,.8);if(isLockOnly94(it))it.def=it.def.filter(d=>d.k!=='lck');return it}
+function cItem94(t){const c=pick(CT94[t][1].filter(k=>M[k]&&M[k].length));let m=pick(mpool9(c));if(t===5)for(let i=0;i<2;i++){const z=pick(mpool9(c));if(z.b>m.b)m=z}const it=genItem(c,m,.8);if(isLockOnly94(it))it.def=it.def.filter(d=>d.k!=='lck');return it}
 function isLockOnly94(it){return (it.def||[]).some(d=>d.k==='lck')}
 function est94(t){if(EST94[t])return EST94[t];let s=0;for(let i=0;i<40;i++)s+=val(cItem94(t),false);const [a,b]=CT94[t][2];return EST94[t]=s/40*(a+b)/2}
 function conts94(){const c=S.cont94||(S.cont94={day:-1,lots:[],won:0});if(c.day!==S.day){const keep=c.lots.filter(l=>l.sold==='me'&&(l.items.length||(l.cars||[]).length));c.day=S.day;c.lots=[...keep,...Array.from({length:6},(_,i)=>{const t=i<5?i:ri(0,5),n=ri(...CT94[t][2]),items=Array.from({length:n},()=>cItem94(t));
@@ -12133,7 +12137,7 @@ let UB127='',UT127=null,US127=null,UM127=2,UP127=0,UQ127='';
 const UMS127=5200,UMX127=[1.5,2,3,5,10],us127=()=>S.up127||(S.up127={n:0,w:0,best:0,h:[]}),un127=(b=ubet127())=>{const i=need131(b);return i<0?0:UPT131.reduce((a,z,j)=>a+(j>=i?(S.fcase||{})[z.k]||0:0),0)},ucash127=v=>({id:'$',cash:v,m:fm(v)}),ubet127=()=>UB127==='$'?(Math.min(UC127,S.money)>=500?ucash127(Math.min(UC127,S.money)):undefined):S.inv.find(z=>z.id===UB127),uv127=it=>it.cash!=null?it.cash:val(it,true);
 let UC127=0,UTM127=0;
 /* весь список целей: исправная техника из открытых категорий */
-function ucat127(){const L=lvl(S.xp),o=[];for(const c of Object.keys(M)){if(c==='pc'||!CATS[c]||CATS[c].lvl>L||!Array.isArray(M[c]))continue;for(const m of M[c])if(m&&m.n&&m.b)o.push({c,m,v:Math.round(m.b*S.mkt*((S.cm||{})[c]||1)*condF(92))})}return o}
+function ucat127(){const L=lvl(S.xp),o=[];for(const c of Object.keys(M)){if(c==='pc'||!CATS[c]||CATS[c].lvl>L||!Array.isArray(M[c]))continue;for(const m of mpool9(c))if(m&&m.n&&m.b)o.push({c,m,v:Math.round(m.b*S.mkt*((S.cm||{})[c]||1)*condF(92))})}return o}
 const uch127=(v,t)=>Math.max(0,Math.min(.75,.92*v/t)),uok127=(v,t)=>t>=v*1.2&&uch127(v,t)>=.01,upc127=p=>(p*100).toFixed(p<.1?1:0).replace('.',',')+'%';
 function umk127(t){const it=genItem(t.c,t.m,0);it.def=[];it.cond=92;it.paid=0;it.spent=0;return it}
 function upick127(x){UM127=x;UT127=null;const b=ubet127();if(!b)return;const v=uv127(b);if(UTM127){UT127=ucash127(Math.round(v*x));return}const L=ucat127().filter(t=>uok127(v,t.v));if(!L.length)return;let N=L.filter(t=>Math.abs(t.v/(v*x)-1)<.07);if(N.length<3)N=L.sort((a,b)=>Math.abs(Math.log(a.v/(v*x)))-Math.abs(Math.log(b.v/(v*x)))).slice(0,4);UT127=umk127(N[Math.floor(Math.random()*N.length)])}
@@ -12479,7 +12483,7 @@ make133=(_m=>function(p){const f=fac133();if(!f||p.tw||p.tl!==f.id)return _m.app
 /* ---------- контрабанда ---------- */
 const RT136=[['Морем через Владивосток',10,.2,.02],['Поездом через Казахстан',6,.28,.03],['Авиакарго',3,.38,.06]];
 const sm136=()=>S.smg136||(S.smg136={d:-1,lots:[],sh:[]});
-function lots136(){const s=sm136();if(s.d===S.day&&s.lots.length)return s.lots;s.d=S.day;const P=M.phone.filter(m=>m.b>=9000),r=mb32(hsh('smg'+S.day+(S.city72||'')));const pk=()=>P[Math.floor(r()*P.length)];
+function lots136(){const s=sm136();if(s.d===S.day&&s.lots.length)return s.lots;s.d=S.day;const P=M.phone.filter(m=>m.b>=9000&&!m.vt),r=mb32(hsh('smg'+S.day+(S.city72||'')));const pk=()=>P[Math.floor(r()*P.length)];
  s.lots=Array.from({length:6},(_,i)=>{const m=pk(),it=genItem('phone',m,0);it.cond=100;it.def=[];const v=val(it,true),n=[3,4,5,6,8,10][Math.floor(r()*6)];return {id:'l'+S.day+'_'+i,n:m.n,q:n,u:Math.round(v*(.66+r()*.12)/100)*100,v,col:it.col}});return s.lots}
 let SL136='',SR136=1,SB136=0;
 function vSmg136(){const s=sm136(),L=lots136();let o=`<div class="av"><div class="ah"><h1>Контрабанда</h1><span class="sub">${fm(S.money)}</span></div><div class="card" style="line-height:1.45">Новые телефоны с рынка в Шэньчжэне дешевле, чем у нас, но не намного. Но если таможня поймает, партию заберут или придётся откупаться.</div>`;
@@ -17828,6 +17832,36 @@ for(const m of cand){if(N142>=LIM)break;const n=m.n,pro=/Pro|Ultra|\+|Plus|GT|Ed
  HD142[n]={R:RAD(n),fr:/iPhone (6|7)|Pixel|Redmi|POCO|A\d\d/.test(n)?'c':pro?undefined:'c',fin:/iPhone (6|7)/.test(n)?'al':/Nothing/.test(n)?'gl':pro?'mt':'gl',bt:BT(n),txt:/Samsung|Redmi|POCO|realme/.test(n)&&!/Flip/.test(n)?1:0,cam:GEN(st)};HDR142[n]=HD142[n].R;N142++}
 try{GEO7.clear()}catch(e){}try{PHC.clear()}catch(e){}try{CUT65.clear()}catch(e){}
 })()}catch(e){console.error('hd142',e);HD142={};HDR142={}}
+
+/* ===== 5.9.159: Vertu — редкий люкс на Барахолке: кожа, титан, рубиновая кнопка, много реплик ===== */
+try{(()=>{
+const gold='#c9a259',steel='#b9bcc2',ruby='#c4152f';
+/* рубиновая кнопка сбоку */
+const key=(c,w,h,y)=>{const x=w/2-h*.0285,H=h*.066,g=c.createLinearGradient(x,0,x+h*.016,0);g.addColorStop(0,'#5d0615');g.addColorStop(.45,'#ff5a70');g.addColorStop(1,ruby);c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(x-h*.003,y*h-h*.003,h*.022,H+h*.006,h*.007);c.fill();c.fillStyle=g;c.beginPath();c.roundRect(x,y*h,h*.016,H,h*.005);c.fill()};
+/* полированная металлическая вставка */
+const bar=(c,x,y,W,H,k,rd,vert)=>{const g=vert?c.createLinearGradient(x,0,x+W,0):c.createLinearGradient(0,y,0,y+H);[[0,dk56(k,.35)],[.14,lt56(k,.6)],[.35,k],[.55,lt56(k,.35)],[.82,dk56(k,.2)],[1,dk56(k,.5)]].forEach(z=>g.addColorStop(z[0],z[1]));c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=Math.min(W,H)*.35;c.shadowOffsetY=Math.min(W,H)*.1;c.fillStyle=g;c.beginPath();c.roundRect(x,y,W,H,rd||0);c.fill();c.restore();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=Math.max(.4,W*.002);c.beginPath();c.roundRect(x,y,W,H,rd||0);c.stroke()};
+/* строчка по коже */
+const stitch=(c,pts,w,k)=>{c.save();c.lineCap='round';c.setLineDash([w*.022,w*.015]);c.lineWidth=w*.0085;for(const [d,s] of [[w*.004,'rgba(0,0,0,.45)'],[0,k]]){c.strokeStyle=s;c.beginPath();pts.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]+d,p[1]+d));c.stroke()}c.restore()};
+/* крокодил: крупная чешуя по центру, мелкая к краям */
+const croc=(c,w,h,y0,y1,k)=>{const r=mb32(77);c.save();c.beginPath();c.rect(-w/2,y0,w,y1-y0);c.clip();const rh=w*.1;for(let y=y0-rh*.3,j=0;y<y1;y+=rh,j++){let x=-w/2-(j%2?w*.05:0);while(x<w/2){const m=1-Math.min(1,Math.abs(x+w*.05)/(w*.5)),W=w*(.07+.12*m)*(.85+r()*.3),g=c.createLinearGradient(x,y,x+W*.6,y+rh);g.addColorStop(0,lt56(k,.2+r()*.08));g.addColorStop(.5,k);g.addColorStop(1,dk56(k,.38));c.fillStyle=dk56(k,.6);c.fillRect(x,y,W,rh);c.fillStyle=g;c.beginPath();c.roundRect(x+w*.004,y+w*.004,W-w*.008,rh-w*.008,rh*.26);c.fill();c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=w*.003;c.beginPath();c.moveTo(x+W*.2,y+rh*.16);c.lineTo(x+W*.7,y+rh*.16);c.stroke();x+=W}}c.restore()};
+const V=(c,x,y,s,k)=>{/* гранёный камень-ромб */c.save();const P=[[0,-1],[.72,0],[0,1],[-.72,0]],F=[lt56(k,.15),dk56(k,.35),dk56(k,.1),lt56(k,.55)];for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];c.fillStyle=F[i];c.beginPath();c.moveTo(x,y);c.lineTo(x+a[0]*s,y+a[1]*s);c.lineTo(x+b[0]*s,y+b[1]*s);c.fill()}c.fillStyle=lt56(k,.4);c.beginPath();P.forEach((p,i)=>c[i?'lineTo':'moveTo'](x+p[0]*s*.42,y+p[1]*s*.42));c.fill();c.restore()};
+const L={
+'Vertu Constellation':{u:48000,c:['#1d1d1f','#5a2c1e','#e4d9c6'],s:{R:.05,fr:steel,fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{bar(c,-w/2,-h/2,w,h*.085,steel);bar(c,-w/2,h*.425,w,h*.075,steel);const a=w*.45;stitch(c,[[-a,-h*.4],[-a,h*.41]],w,lt56(k,.4));stitch(c,[[a,-h*.4],[a,h*.41]],w,lt56(k,.4));key(c,w,h,-.18)},cam:q=>{q.P(.33,.27,.34,.17,.085,'#17181b',{black:1,b:q.w*.012});q.L(.43,.355,.058,{t:'ss',ring:steel,coat:0});q.F(.57,.355,.026)}}},
+'Vertu Ti':{u:62000,c:['#1b1b1d','#2c2f35','#6d4a30'],s:{R:.036,fr:'#8f9298',fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{bar(c,-w/2,-h/2,w*.085,h,'#8f9298',0,1);bar(c,w/2-w*.085,-h/2,w*.085,h,'#8f9298',0,1);bar(c,-w*.415,-h*.5,w*.83,h*.19,'#5c5f65');bar(c,-w*.415,h*.36,w*.83,h*.14,'#5c5f65');for(const x of [-.32,.32])for(const y of [-.47,.47]){c.fillStyle='#2a2c30';c.beginPath();c.arc(x*w,y*h,w*.02,0,7);c.fill()}key(c,w,h,-.14)},cam:q=>{q.L(.5,.2,.085,{t:'pro',ring:'#8f9298',coat:0,txt:'1:2.2/28'});q.F(.29,.2,.024);q.F(.71,.2,.024)}}},
+'Vertu Aster':{u:95000,c:['#202126','#7a2230','#2f4a3e','#d8c3a5'],s:{R:.045,fr:'#a7a9ae',fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{bar(c,-w*.03,-h/2,w*.06,h,'#a7a9ae',0,1);stitch(c,[[-w*.065,-h*.27],[-w*.065,h*.47]],w,lt56(k,.45));stitch(c,[[w*.065,-h*.27],[w*.065,h*.47]],w,lt56(k,.45));V(c,0,h*.36,w*.055,'#d6d8dc');key(c,w,h,-.16)},cam:q=>{q.P(.2,.14,.6,.25,.045,'#a7a9ae',{b:q.w*.016});q.P(.235,.175,.53,.18,.03,'#121316',{black:1,b:q.w*.006});q.L(.5,.265,.073,{t:'bk',ring:'#7d8087',g:.52,coat:0});q.F(.33,.265,.027);q.F(.67,.265,.027)}}},
+'Vertu Metavertu 2':{u:130000,c:['#17181a','#6b1f2a','#1f3f63','#e8e4da'],s:{R:.05,fr:'#33353a',fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{const y=-h*.16;c.fillStyle='#101113';c.fillRect(-w/2,-h/2,w,y+h/2);c.fillStyle='rgba(255,255,255,.05)';c.beginPath();c.moveTo(-w*.1,-h/2);c.lineTo(w*.3,-h/2);c.lineTo(-w*.05,y);c.lineTo(-w*.45,y);c.fill();bar(c,-w/2,y,w,h*.009,gold);stitch(c,[[-w*.44,h*.47],[-w*.44,y+h*.03],[w*.44,y+h*.03],[w*.44,h*.47]],w,lt56(k,.45));V(c,0,h*.3,w*.07,gold);key(c,w,h,-.1)},cam:q=>{const a={t:'pro',ring:gold};q.L(.24,.22,.115,{...a,coat:0,txt:'1:1.8/24'});q.L(.24,.49,.095,{...a,coat:3});q.L(.52,.22,.095,{...a,coat:1});q.F(.5,.46,.027);q.M(.5,.55,.008)}}},
+'Vertu Signature Touch':{u:160000,c:['#151517','#4b2a1c','#1f2c4a','#8d1b2b'],s:{R:.04,fr:'#c8cace',fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{const M='#c8cace';bar(c,-w/2,-h/2,w*.07,h,M,0,1);bar(c,w/2-w*.07,-h/2,w*.07,h,M,0,1);const P=(s)=>{c.fillStyle=s<0?lt56(M,.25):dk56(M,.12);c.beginPath();c.moveTo(-w*.43,s*h*.5);c.lineTo(w*.43,s*h*.5);c.lineTo(w*.43,s*h*.29);c.lineTo(0,s*h*.22);c.lineTo(-w*.43,s*h*.29);c.closePath();c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=w*.006;c.stroke();c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(-w*.43,s*h*.5);c.lineTo(0,s*h*.5);c.lineTo(0,s*h*.22);c.lineTo(-w*.43,s*h*.29);c.fill()};P(-1);P(1);stitch(c,[[-w*.39,-h*.255],[0,-h*.19],[w*.39,-h*.255]],w,lt56(k,.4));stitch(c,[[-w*.39,h*.255],[0,h*.19],[w*.39,h*.255]],w,lt56(k,.4));key(c,w,h,-.13)},cam:q=>{q.L(.5,.23,.1,{t:'pro',ring:'#8d9096',coat:0,txt:'1:2.0/26'});q.F(.27,.23,.03);q.F(.73,.23,.03)}}},
+'Vertu Quantum Flip':{u:240000,k:'flip',c:['#19191b','#7b4a2e','#e6dfd2','#24443a'],s:{R:.06,fr:gold,fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{bar(c,-w/2,-h*.014,w,h*.028,gold);stitch(c,[[-w*.42,h*.04],[-w*.42,h*.455],[w*.42,h*.455],[w*.42,h*.04]],w,lt56(k,.45));V(c,0,h*.27,w*.075,gold);key(c,w,h,.09)},cam:q=>{q.P(.05,.05,.9,.88,.1,'#0c0d0f',{black:1,b:q.w*.014});const a={t:'pro',ring:gold};q.L(.21,.21,.105,{...a,coat:0});q.L(.46,.21,.105,{...a,coat:3});q.F(.65,.21,.026)}}},
+'Vertu Agent Q':{u:290000,c:['#1a1a1c','#6a3b22','#1d3a33','#efe9dd'],s:{R:.055,fr:'#9b9ea4',fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{croc(c,w,h,-h*.13,h*.5,k);bar(c,-w/2,-h*.14,w,h*.012,'#c4c6cb');V(c,0,h*.36,w*.07,'#d2d4d8');key(c,w,h,-.08)},cam:q=>{const {c,w}=q;q.P(.2,.12,.6,.5,.24,'#101114',{black:1,b:w*.018});const a={t:'pro',ring:'#b4b7bd'};q.L(.36,.28,.105,{...a,coat:0,txt:'1:1.7/35'});q.L(.64,.28,.105,{...a,coat:3,peri:1});q.L(.5,.49,.09,{...a,coat:1});q.F(.5,.2,.022)}}},
+'Vertu Agent Q Gold':{u:780000,c:['#141415','#5e1420','#123a2c'],s:{R:.055,fr:gold,fin:'le',bt:'cn',an:[],tx:[],top:(c,w,h,k)=>{croc(c,w,h,-h*.13,h*.5,k);bar(c,-w/2,-h/2,w*.035,h,gold,0,1);bar(c,w/2-w*.035,-h/2,w*.035,h,gold,0,1);bar(c,-w/2,-h*.143,w,h*.018,gold);for(let i=0;i<22;i++){const x=-w*.46+i*w*.0438,y=-h*.134;c.fillStyle='#fff';c.beginPath();c.arc(x,y,w*.0125,0,7);c.fill();c.fillStyle='rgba(150,190,240,.75)';c.beginPath();c.arc(x+w*.003,y+w*.003,w*.007,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-w*.003,y-w*.003,w*.0035,0,7);c.fill()}V(c,0,h*.36,w*.085,gold);key(c,w,h,-.08)},cam:q=>{const {w}=q;q.P(.18,.1,.64,.54,.26,gold,{b:w*.02});q.P(.215,.135,.57,.47,.225,'#0e0f11',{black:1,b:w*.008});const a={t:'pro',ring:gold};q.L(.36,.28,.105,{...a,coat:0,txt:'1:1.7/35'});q.L(.64,.28,.105,{...a,coat:3,peri:1});q.L(.5,.48,.09,{...a,coat:1});q.F(.5,.2,.022)}}}};
+for(const n in L){const z=L[n];if(PL[n])continue;const o={n,b:Math.round(z.u/condF(80)/100)*100,k:z.k||'s3',f:'punch',c:z.c,vt:1};M.phone.push(o);PL[n]=o;HD142[n]=z.s;HDR142[n]=z.s.R}
+VT9=M.phone.filter(m=>m.vt);
+try{FL103['Vertu Quantum Flip']='analog'}catch(e){}
+FORUM.unshift({id:'vt9',s:'Телефоны',t:'Как отличить настоящий Vertu от реплики',p:[['vip_gsm','Половина Vertu на Барахолке — реплики. Причём кожа и «рубин» на фото смотрятся нормально, по картинке не поймёшь.'],['iFixer','Пробей IMEI до встречи, это 199 рублей. На встрече залезь в «Об устройстве»: у копии модель и прошивка левые.'],['Лиса','Цена вдвое ниже остальных таких же? Это не удача.'],['Барыга_77','Один раз взял «Agent Q Gold» без проверки. До сих пор больно.']]});
+/* первым фото у Vertu идёт спинка */
+{const _p=photo;photo=function(it,i,w){if(it&&it.cat==='phone'&&(i===0||i===1)&&PL[it.m]&&PL[it.m].vt)i=1-i;return _p.call(this,it,i,w)}}
+try{GEO7.clear()}catch(e){}try{PHC.clear()}catch(e){}try{CUT65.clear()}catch(e){}
+})()}catch(e){console.error('vt9',e)}
 
 /* ===== Новогодний дизайн: зимний двор, гирлянда, снег, шапки на иконках. Сам включается 15 декабря и уходит после 14 января ===== */
 try{(()=>{
