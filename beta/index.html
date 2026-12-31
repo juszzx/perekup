@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.174-beta';
+const BUILD='5.9.175-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -17431,7 +17431,7 @@ try{const _ac=plusActions.b_ac107take;plusActions.b_ac107take=function(){try{con
 /* акции: прибыль при продаже, от средней цены покупки */
 try{const _act=act;act=function(b,a,id){if(a!=='ssell'||!S.stk||!S.pAll9)return _act.apply(this,arguments);const o=(S.stk.own||{})[id],n0=o?o.n:0,a0=o?o.a:0,m0=S.money;const r=_act.apply(this,arguments);try{const o2=(S.stk.own||{})[id],q=n0-(o2?o2.n:0);if(q>0)addP9(Math.round(S.money-m0-q*a0))}catch(e){}return r}}catch(e){}
 /* один раз досчитываем то, что уже заработано бизнесом, брендом и майнингом */
-function mig9(){if(!S||!S.st||S.pAll9||S.fresh)return;let add=0;
+function mig9(){if(!S||!S.st||S.fresh)return;if(S.pAll9){if(!S.pAll9.rb){const v=Math.round(+S.pAll9.add||0);S.pAll9.rb=1;S.st.p=Math.round((S.st.p||0)-v);try{save()}catch(e){}}return}S.pAll9={add:0,rb:1,ts:Date.now(),day:S.day||1};try{save()}catch(e){}return;let add=0;
  try{const own=BIZ.filter(z=>(S.biz||{})[z.k]);add+=Math.round((S.bizT||0)-own.reduce((a,z)=>a+z.p,0))}catch(e){}
  try{const b=S.brand51;if(b){add+=Math.round(b.gain||0);for(const p of b.models||[])add+=Math.round(p.gain||0)}}catch(e){}
  try{if(S.mine126)add+=Math.round(S.mine126.tot||0)}catch(e){}
@@ -18235,7 +18235,7 @@ const apk9=/PerekupAPK/.test(navigator.userAgent);
 const auth9=()=>{if(apk9){let id='';try{id=localStorage.getItem('perekup_apk_id')||''}catch(e){}return id?{apk:id}:null}return nativeShell&&nativeShell.initData?{initData:nativeShell.initData}:null};
 let D9=null,busy9=false,msg9='',tab9='send',to9='',who9=null,sum9='',note9='',emo9='💸',sure9=false,rec9=null,lastIn9=0;
 const ERR9={auth:'Открой игру через Telegram',nolink:'Привяжи приложение к Telegram в настройках',banned:'Аккаунт заблокирован',off:'Переводы временно выключены',missing:'Игрок не найден. Он должен хоть раз открыть «Переводы» в Банке',self:'Себе переводить нельзя',amount:'Сумма вне лимита',
- nosave:'Дождись сохранения в облаке и попробуй ещё раз',flag:'Переводы недоступны: аккаунт на проверке',young:'Переводы откроются с 3-го игрового дня',poor:'Переводы откроются с 100 000 ₽ прибыли',count:'Сегодня переводов уже максимум',day:'Дневной лимит отправки исчерпан',recv:'Получатель уже получил максимум за сутки',pair:'Этому игроку сегодня больше перевести нельзя',money:'Не хватает денег (с учётом комиссии)',offline:'Нет связи с сервером, попробуй позже',key:'Ошибка, попробуй ещё раз'};
+ nosave:'Дождись сохранения в облаке и попробуй ещё раз',flag:'Переводы недоступны: аккаунт на проверке',young:'Переводы откроются с 3-го игрового дня',poor:'Переводы откроются с 1 000 000 ₽ прибыли',dpoor:'У этого игрока меньше 1 000 000 ₽ прибыли, перевести ему пока нельзя',count:'Сегодня переводов уже максимум',day:'Дневной лимит отправки исчерпан',recv:'Получатель уже получил максимум за сутки',pair:'Этому игроку сегодня больше перевести нельзя',money:'Не хватает денег (с учётом комиссии)',offline:'Нет связи с сервером, попробуй позже',key:'Ошибка, попробуй ещё раз'};
 async function api9(op,d={}){const a=auth9();if(!a)throw Error(apk9?'nolink':'auth');const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);
  try{const r=await fetch('https://perekup-bot.denis26999.workers.dev/beta-pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...a,...d,op,bm:Math.floor(S.money)}),signal:c.signal});const j=await r.json();if(!j.ok)throw Error(j.error||'offline');return j}catch(e){throw Error(ERR9[e.message]?e.message:'offline')}finally{clearTimeout(t)}}
 const key9=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -18439,7 +18439,7 @@ function chatSheet(){const d=C.d;if(!d)return '<div class="sub" style="padding:3
  const lastIn=[...d.msgs].reverse().find(m=>!m.me);
  const rev=l.bought&&!d.rev?`<div class="card" style="margin:8px 0" data-o9k="rv"><b>Оцени продавца</b><div class="rs9" style="display:flex;gap:2px;margin:6px 0">${[1,2,3,4,5].map(i=>`<button data-o9="star" data-v="${i}">${i<=C.rs?'★':'☆'}</button>`).join('')}</div><input id="mk9r" placeholder="Отзыв (необязательно)" maxlength="200" value="${esc(C.rt)}" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:10px;margin:2px 0 6px"><button class="btn9" data-o9="rev" ${C.rs?'':'disabled'}>Оставить отзыв</button></div>`:d.rev?`<div class="msys" data-o9k="rv2">Твой отзыв: ${'★'.repeat(d.rev.stars)}${d.rev.text?' «'+esc(d.rev.text)+'»':''}</div>`:'';
  return `${head}<div class="chat">${bub||'<div class="msys" data-o9k="e">Напиши первым — продавцу сразу придёт уведомление в Telegram</div>'}${sys}</div>${rev}
- <div class="cmpw">${L.msg?`<div class="msys" style="color:#ff453a">${esc(L.msg)}</div>`:''}<div class="qch">${!l.mine&&l.status===0?`<button data-o9="buyc" style="background:#0a84ff;color:#fff;border-color:#0a84ff">Купить за ${fm(l.p)}</button>`:''}${qs.map(t=>`<button data-o9="q" data-v="${esc(t)}">${esc(t)}</button>`).join('')}${lastIn?`<button data-o9="rep" data-v="${lastIn.id}" style="color:#ff453a">Пожаловаться</button>`:''}</div>
+ <div class="cmpw">${L.msg?`<div class="msys" style="color:#ff453a">${esc(L.msg)}</div>`:''}<div class="qch">${!l.mine&&l.status===0?`<button data-o9="buyc" style="background:#0a84ff;color:#fff;border-color:#0a84ff">Купить за ${fm(l.p)}</button>`:''}${qs.map(t=>`<button data-o9="q" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
  <div class="cmp"><input id="mk9t" placeholder="Сообщение" maxlength="300" value="${esc(C.txt)}" autocomplete="off" enterkeyhint="send"><button class="snd" data-o9="snd"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div></div>`}
 
 async function thread(){if(!C.lot)return;try{const j=await api('thread',{lot:C.lot,b:C.b});if(sheetFn!==chatSheet)return;const n=C.d?C.d.msgs.length:-1;C.d=j;if(j.msgs.length!==n){drawSheet();const b=$('shB');if(b)b.scrollTop=b.scrollHeight}const cv=L.convs.find(c=>c.lot===C.lot&&c.b===(j.lot.mine?C.b:null));if(cv)cv.un=0}catch(e){}}
