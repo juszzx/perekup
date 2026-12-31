@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.178-beta';
+const BUILD='5.9.179-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18375,10 +18375,19 @@ function apply(j){const s=M9(),ack={paid:[],got:[],ret:[]};let ch=0;
  for(const l of j.got||[]){ack.got.push(l.id);if(!s.got.includes(l.id)&&l.it){s.got.push(l.id);take(l);ch=1}}
  for(const k of ['paid','got','ret'])if(s[k].length>300)s[k]=s[k].slice(-300);
  clean9();
- if(j.convs){const H=s.hid||{};L.convs=j.convs.filter(c=>!(H[c.lot+'_'+c.b]>=c.ts))}
+ if(j.convs){const H=s.hid||{};L.convs=j.convs.filter(c=>!(H[c.lot+'_'+c.b]+0>=c.ts));note9()}
  if(ch){save.now();try{if(cur)render()}catch(e){}}
  for(const k in ack)if(ack[k].length)api('ack',{kind:k,ids:ack[k]}).catch(()=>{})}
 function take(l){const it=l.it;it.id=uid();it.paid=l.p;it.spent=0;delete it.gv;S.inv.unshift(it);addMoney(-l.p,'Покупка у игрока: '+l.m,'🛒');S.st.b++}
+/* новое сообщение: баннер поверх любого экрана, по тапу открывается чат */
+let NT9=null,NF9=0;
+function note9(){const s=M9(),now=Date.now();if(!NF9){NF9=1;s.nt=Math.max(s.nt||0,now-120000)}
+ const N=L.convs.filter(c=>c.un>0&&!c.lme&&c.ts>(s.nt||0)&&!(sheetFn===chatSheet&&C.lot===c.lot&&(!c.mine||C.b===c.b))).sort((a,b)=>a.ts-b.ts);if(!N.length)return;
+ s.nt=Math.max(...N.map(c=>c.ts));const c=N[N.length-1];if(N.length>1)toast('🟢 Новые сообщения от игроков: '+N.length,'market');else{const x=String(c.last);toast('🟢 '+c.other+': '+(x.length>70?x.slice(0,70)+'…':x),'market')}
+ NT9={lot:c.lot,b:c.mine?c.b:null,many:N.length>1,t:now};hap('light')}
+{const b=$('ban');if(b){b.style.pointerEvents='auto';b.addEventListener('click',()=>{const n=NT9;if(!n||Date.now()-n.t>9000||!/🟢/.test(b.textContent))return;NT9=null;b.classList.remove('on');if(sheetFn)closeSheet();if(n.many){openApp('market');TAB.market='chats';CHF='sell';render();return}setTimeout(()=>openChat(n.lot,n.b),60)})}}
+const live9=()=>L.convs.some(c=>Date.now()-c.ts<12e5);
+setInterval(()=>{if(document.hidden||!restoreFinished||!S.mk9||!(L.convs.length||Object.keys(S.mk9.lots).length))return;if(Date.now()-L.mAt>(live9()?14000:60000))loadMy(true)},5000);
 async function loadMy(force){if(!restoreFinished||!auth9()||(!force&&Date.now()-L.mAt<20000))return;L.mAt=Date.now();try{const j=await api('my');L.my=j;apply(j);redraw()}catch(e){}}
 async function loadFeed(force){if(!auth9()||(!force&&Date.now()-L.fAt<25000))return;L.fAt=Date.now();try{const j=await api('feed');L.feed=j.lots||[];if(cur==='market')render()}catch(e){}}
 setInterval(()=>{if(document.hidden||!restoreFinished)return;if(cur==='market'){loadFeed();loadMy()}else if(S.mk9&&(Object.keys(S.mk9.lots).length||L.convs.length)&&Date.now()-L.mAt>180000)loadMy(true)},15000);
@@ -18443,15 +18452,19 @@ function chatSheet(){const d=C.d;if(!d)return '<div class="sub" style="padding:3
  <div class="cmpw">${L.msg?`<div class="msys" style="color:#ff453a">${esc(L.msg)}</div>`:''}<div class="qch">${!l.mine&&l.status===0?`<button data-o9="buyc" style="background:#0a84ff;color:#fff;border-color:#0a84ff">Купить за ${fm(l.p)}</button>`:''}${qs.map(t=>`<button data-o9="q" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
  <div class="cmp"><input id="mk9t" placeholder="Сообщение" maxlength="300" value="${esc(C.txt)}" autocomplete="off" enterkeyhint="send"><button class="snd" data-o9="snd"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" fill="currentColor"/></svg></button></div></div>`}
 
-async function thread(){if(!C.lot)return;try{const j=await api('thread',{lot:C.lot,b:C.b});if(sheetFn!==chatSheet)return;const n=C.d?C.d.msgs.length:-1;C.d=j;if(j.msgs.length!==n){drawSheet();const b=$('shB');if(b)b.scrollTop=b.scrollHeight}const cv=L.convs.find(c=>c.lot===C.lot&&c.b===(j.lot.mine?C.b:null));if(cv)cv.un=0}catch(e){}}
+async function thread(){if(!C.lot)return;try{const j=await api('thread',{lot:C.lot,b:C.b});if(sheetFn!==chatSheet)return;const lid=d=>d&&d.msgs.length?d.msgs[d.msgs.length-1].id:0,st=d=>d?d.lot.status+'|'+(d.rev?1:0):'',n=C.d?lid(C.d)+st(C.d):-1;C.d=j;if(lid(j)+st(j)!==n){drawSheet();const b=$('shB');if(b)b.scrollTop=b.scrollHeight}const cv=L.convs.find(c=>c.lot===C.lot&&c.b===(j.lot.mine?C.b:null));if(cv)cv.un=0}catch(e){}}
 function openChat(lot,b,fresh){C={lot,b:b||null,d:null,txt:'',rs:0,rt:''};L.msg='';openSheet(chatSheet);thread().then(()=>{const s=$('shB');if(s)s.scrollTop=s.scrollHeight});L.convs.forEach(c=>{if(c.lot===lot&&(!b||c.b===b))c.un=0});if(fresh)hap('light')}
 setInterval(()=>{if(sheetFn===chatSheet&&!document.hidden)thread()},4000);
 async function sendMsg(){const i=$('mk9t');if(i)C.txt=i.value;if(!C.txt.trim()||L.busy)return;L.busy=1;try{const j=await api('send',{lot:C.lot,b:C.b,text:C.txt});C.txt='';L.msg='';if(C.d)C.d.msgs=j.msgs;drawSheet();const b=$('shB');if(b)b.scrollTop=b.scrollHeight;const i2=$('mk9t');if(i2)i2.value='';snd('note')}catch(e){L.msg=ERR[e.message]||ERR.offline;drawSheet()}finally{L.busy=0}}
 async function review(){const i=$('mk9r');if(i)C.rt=i.value;if(!C.rs)return;try{await api('review',{lot:C.lot,stars:C.rs,text:C.rt});toast('Спасибо за отзыв','market');thread()}catch(e){L.msg=ERR[e.message]||ERR.offline;drawSheet()}}
 /* ---------- вкладки «Сообщения» и «Объявления» ---------- */
 {const _vm=vMarket;vMarket=function(){let h=_vm.apply(this,arguments);try{const x=unr();if(x)h=h.replace(/(data-mt="chats">[\s\S]*?)(<span class="badge">(\d+)<\/span>)?<\/button>/,(m,a,b,n)=>a+`<span class="badge">${(+n||0)+x}</span></button>`)}catch(e){}return h}}
-const convRow=c=>`<div class="li" data-o9k="c${c.lot}_${c.b}" data-o9="conv" data-v="${c.lot}:${c.b}" style="cursor:pointer"><div class="ti"><img alt="" src="${c.it?photo(c.it,0,120):''}"></div><div style="flex:1;min-width:0"><div class="row sb2"><b>🟢 ${esc(c.other)}</b><span class="sub" style="font-size:12px">${ago(c.ts)}</span></div><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.m)} · ${c.lme?'Ты: ':''}${esc(c.last)}</div></div>${c.un?`<span style="background:#ff3b30;color:#fff;border-radius:999px;padding:2px 8px;font-weight:800;font-size:12px;margin-left:6px">${c.un}</span>`:''}<button class="trash411" aria-label="Удалить переписку" data-o9="delc" data-v="${c.lot}:${c.b}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>`;
-{const _mc=mChats;mChats=function(){const h=_mc.apply(this,arguments);try{if(!L.convs.length)return h;const blk=`<div class="sub" data-o9k="hc" style="margin:6px 16px 4px;font-weight:700">Чаты с игроками</div>${L.convs.map(convRow).join('')}`;const k='<div class="ah"><h1>Сообщения</h1></div>',i=h.indexOf(k);return i>=0?h.slice(0,i+k.length)+blk+h.slice(i+k.length):blk+h}catch(e){return h}}}
+const convRow=c=>`<div class="li" data-o9k="c${c.lot}_${c.b}" data-o9="conv" data-v="${c.lot}:${c.b}" style="cursor:pointer"><div class="ti"><img alt="" src="${c.it?photo(c.it,0,160):''}"></div><div class="bx"><div class="t1">🟢 ${esc(c.other)} · ${fm(c.p)}${c.un?' <span class="tag r">новое</span>':''}</div><div class="t2">${esc(c.m)} · ${c.lme?'Ты: ':''}${esc(String(c.last).slice(0,50))}</div></div><button class="trash411" aria-label="Удалить переписку" data-o9="delc" data-v="${c.lot}:${c.b}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>`;
+{const _mc=mChats;mChats=function(){let h=_mc.apply(this,arguments);try{if(!L.convs.length)return h;const sell=L.convs.filter(c=>c.mine),buy=L.convs.filter(c=>!c.mine),A9=CHF==='buy'?buy:sell;
+ const bd=(v,n,all)=>{if(!n)return;h=h.replace(new RegExp('(data-a="chf" data-v="'+v+'">[^<]*)(<span class="(?:badge|sub)">(\\d+)</span>)?'),(m,a,b,q)=>a+'<span class="'+(all?'sub':'badge')+'">'+((+q||0)+n)+'</span>')};
+ bd('sell',sell.filter(c=>c.un).length);const ub=buy.filter(c=>c.un).length;bd('buy',buy.length,!ub);if(ub)h=h.replace(/(data-a="chf" data-v="buy">[^<]*)<span class="badge">\d+<\/span>/,'$1<span class="badge">'+ub+'</span>');
+ if(!A9.length)return h;const rows=A9.slice().sort((a,b)=>(b.un>0)-(a.un>0)||b.ts-a.ts).map(convRow).join('');h=h.replace(/<div class="empty">[^<]*<\/div>\s*$/,'');const k=h.indexOf('<div class="li"');return k>=0?h.slice(0,k)+rows+h.slice(k):h+rows}catch(e){return h}}}
+/* мои объявления */
 {const _mm=mMy;mMy=function(){const h=_mm.apply(this,arguments);try{const s=S.mk9;if(!s)return h;const ids=Object.keys(s.lots);const mine=(L.my&&L.my.mine||[]).filter(l=>l.status===0);
  const arr=mine.length?mine:ids.map(id=>({id:+id,m:s.lots[id].it.m,p:s.lots[id].p,it:s.lots[id].it}));if(!arr.length)return h;
  const blk=`<div class="sub" data-o9k="hm" style="margin:6px 16px 4px;font-weight:700">🟢 Видят игроки онлайн</div>${arr.map(l=>`<div class="slc" data-o9k="m${l.id}"><div class="row" style="gap:12px;align-items:center"><img alt="" src="${photo(l.it,0,200)}"><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(l.m)}</div><div style="font-size:18px;font-weight:700">${fm(l.p)}</div></div><button data-o9="cancel" data-v="${l.id}" style="border:0;border-radius:10px;padding:8px 10px;background:rgba(127,127,127,.16);color:inherit;font-weight:700">Снять</button></div></div>`).join('')}`;
