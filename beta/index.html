@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.176-beta';
+const BUILD='5.9.177-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -17421,7 +17421,7 @@ const addP9=v=>{if(!S||!S.st||!S.pAll9||!Number.isFinite(v)||!v)return;S.st.p=Ma
 /* деньги, которые идут мимо продаж техники */
 {const _a=addMoney;addMoney=function(x,d,ic){const r=_a.apply(this,arguments);try{const v=Math.round(x);if(v&&cntP9(v,d,ic))addP9(v)}catch(e){}return r}}
 /* продажи своего бренда: прибыль после налога и себестоимости; номера с прокрутки — без выигрыша рулетки */
-{const _p=pricedSale;pricedSale=function(name,value,cost,ic){let r=_p.apply(this,arguments);try{if(ic==='📱'||ic==='🏢'||ic==='📦'||ic==='🚘')addP9(r);
+{const _p=pricedSale;pricedSale=function(name,value,cost,ic){let r=_p.apply(this,arguments);try{if(ic==='📱'||ic==='🏢'||ic==='📦')addP9(r);
   if(S.pAll9&&/^Номер /.test(name)&&S.pgv98){const k=String(name).slice(6),g=S.pgv98[k];if(g!=null){r+=Math.round((cost||0)-g);delete S.pgv98[k]}}}catch(e){}return r}}
 /* вещь, выигранная в кейсе или апгрейдере, считается по своей цене: прибыль только с перепродажи, а не с удачи */
 {const _f=finish;finish=function(it,price){const adj=it&&it.gv!=null&&S.pAll9?Math.round((it.paid||0)-it.gv):0;const r=_f.apply(this,arguments);try{if(adj)addP9(adj)}catch(e){}return r}}
