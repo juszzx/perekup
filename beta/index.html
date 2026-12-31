@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.179-beta';
+const BUILD='5.9.180-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18396,10 +18396,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mk9)loa
 /* ---------- лента: живые объявления вперемешку с обычными ---------- */
 const cardL=x=>`<div class="lc ol9" data-ol="${x.id}"><div class="ph"><img alt="" loading="lazy" src="${photo(x.it,0,360)}"><div class="bd"><span class="tag g">🟢 Игрок</span>${x.mine?'<span class="tag b">Твоё</span>':''}</div></div>
  <div class="pr">${fm(x.p)}</div><div class="nm">${esc(x.m)}</div><div class="ct"><i class="avd" style="background:${x.on?'#30d158':'#8e8e93'}"></i>${esc(x.n)}${x.on?' · в сети':''}</div><div class="ct">${star(x.r,x.rc)} · ${cond(x.it)}% · ${ago(x.ts)}</div></div>`;
-{const _mh=mHome;mHome=function(){let h=_mh.apply(this,arguments);try{const ql=(q||'').trim().toLowerCase();const live=L.feed.filter(x=>x.it&&(filt==='all'||x.cat===filt)&&(!ql||String(x.m).toLowerCase().includes(ql)));if(!live.length)return h;
+{const _mh=mHome;mHome=function(){let h=_mh.apply(this,arguments);try{const ql=(q||'').trim().toLowerCase();const live=M9().hide?[]:L.feed.filter(x=>x.it&&(filt==='all'||x.cat===filt)&&(!ql||String(x.m).toLowerCase().includes(ql)));if(!live.length)return h;
  const parts=h.split('<div class="lc"');if(parts.length<2)return h+`<div class="lst">${live.map(cardL).join('')}</div>`;let out=parts[0],k=0;
  for(let i=1;i<parts.length;i++){out+='<div class="lc"'+parts[i];if(i%2===0&&k<live.length){const c=cardL(live[k++]);const j=out.lastIndexOf('<div class="lc"');out=out.slice(0,j)+c+out.slice(j)}}
  if(k<live.length){const rest=live.slice(k).map(cardL).join('');const j=out.lastIndexOf('<div class="lc"');out=out.slice(0,j)+rest+out.slice(j)}return out}catch(e){console.error('mk9 feed',e);return h}}}
+{const _mf=mHome;mHome=function(){const h=_mf.apply(this,arguments);try{const o=M9().hide;return h.replace('<div class="sort">','<div class="sort"><button data-o9="flt" aria-pressed="'+!o+'" style="'+(o?'opacity:.6':'background:rgba(48,209,88,.18);color:#30d158')+'">'+(o?'⚪ Игроки скрыты':'🟢 Игроки')+'</button>')}catch(e){return h}}}
 /* ---------- объявление игрока ---------- */
 let V={lot:null,seller:null,sure:0};
 function lotSheet(){const x=V.lot;if(!x)return '<div class="empty">Объявление снято</div>';const it=x.it,kd=defs(it).filter(z=>z.d.kn),sl=V.seller;
@@ -18476,7 +18477,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.ol){openLot(+t.dataset.ol);return}const k=t.dataset.o9,v=t.dataset.v;
  if(k==='buy')buy();else if(k==='cancel')cancel(+v);else if(k==='chat')openChat(+v,null,1);else if(k==='buyc'){const l=C.d&&C.d.lot;if(l){V={lot:{...l,n:l.n,r:0,rc:0,on:false},seller:null,sure:0};L.msg='';openSheet(lotSheet)}}
  else if(k==='sell'){if(!restoreFinished)return toast('Дождись загрузки сохранения','market');P={id:v,price:''};L.msg='';openSheet(sellSheet)}else if(k==='list'){const i=$('mk9p');if(i)P.price=i.value;list()}
- else if(k==='snd')sendMsg();else if(k==='q'){C.txt=v;sendMsg()}else if(k==='delc'){const c=L.convs.find(x=>x.lot+':'+x.b===v);if(c)openSheet(()=>`<h2>Удалить переписку?</h2><div class="card">${esc(c.other)}<div class="sub">${esc(c.m)} · исчезнет только у тебя. Напишут снова, чат вернётся.</div></div><button class="btn9" style="background:#ff453a" data-o9="delc2" data-v="${v}">Удалить</button>`)}else if(k==='delc2'){const s=M9(),c=L.convs.find(x=>x.lot+':'+x.b===v);if(c){s.hid=s.hid||{};s.hid[c.lot+'_'+c.b]=c.ts;const K=Object.keys(s.hid);if(K.length>200)delete s.hid[K[0]];L.convs=L.convs.filter(x=>x!==c);save.now()}closeSheet();render();hap('light')}else if(k==='conv'){const [a,b]=v.split(':').map(Number);const c=L.convs.find(x=>x.lot===a&&x.b===b);openChat(a,c&&c.mine?b:null)}
+ else if(k==='snd')sendMsg();else if(k==='q'){C.txt=v;sendMsg()}else if(k==='flt'){const s=M9();s.hide=s.hide?0:1;save();render();toast(s.hide?'Объявления игроков скрыты':'Объявления игроков снова видно','market')}else if(k==='delc'){const c=L.convs.find(x=>x.lot+':'+x.b===v);if(c)openSheet(()=>`<h2>Удалить переписку?</h2><div class="card">${esc(c.other)}<div class="sub">${esc(c.m)} · исчезнет только у тебя. Напишут снова, чат вернётся.</div></div><button class="btn9" style="background:#ff453a" data-o9="delc2" data-v="${v}">Удалить</button>`)}else if(k==='delc2'){const s=M9(),c=L.convs.find(x=>x.lot+':'+x.b===v);if(c){s.hid=s.hid||{};s.hid[c.lot+'_'+c.b]=c.ts;const K=Object.keys(s.hid);if(K.length>200)delete s.hid[K[0]];L.convs=L.convs.filter(x=>x!==c);save.now()}closeSheet();render();hap('light')}else if(k==='conv'){const [a,b]=v.split(':').map(Number);const c=L.convs.find(x=>x.lot===a&&x.b===b);openChat(a,c&&c.mine?b:null)}
  else if(k==='star'){C.rs=+v;const i=$('mk9r');if(i)C.rt=i.value;drawSheet()}else if(k==='rev')review();
  else if(k==='rep'){api('report',{msg:+v}).then(()=>toast('Жалоба отправлена модератору','market')).catch(()=>toast(ERR.offline,'market'))}},true);
 })()}catch(e){console.error('mk9',e)}
