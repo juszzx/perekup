@@ -18356,7 +18356,7 @@ const num=()=>Math.min(1e12,+AM.replace(/\D/g,'')||0),done=t=>{hap('ok');save();
 document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='adm9k')K=t.value;else if(t.id==='adm9q'){Q=t.value;drawSheet()}else if(t.id==='adm9c'){CQ=t.value;drawSheet()}else if(t.id==='adm9m'){const v=t.value.replace(/\D/g,'').slice(0,12);AM=v?(+v).toLocaleString('ru-RU'):'';if(t.value!==AM)t.value=AM}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-adm9]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();const k=t.dataset.adm9;hap('light');
  if(k==='open'){MSG='';openSheet(S.adm9?panel:keySheet);return}
- if(k==='use'){if(busy)return;if(!restoreFinished){MSG='Дождись загрузки сохранения';return drawSheet()}busy=1;MSG='';drawSheet();try{await api('use',{key:K});S.adm9=1;K='';save.now();hap('ok');busy=0;openSheet(panel)}catch(x){MSG=ER[x.message]||ER.offline}finally{busy=0;if(sheetFn)drawSheet()}return}
+ if(k==='use'){if(busy)return;if(!restoreFinished){MSG='Дождись загрузки сохранения';return drawSheet()}busy=1;MSG='';drawSheet();try{await api('use',{key:K});S.adm9=1;S.admW=1;K='';save.now();hap('ok');busy=0;openSheet(panel)}catch(x){MSG=ER[x.message]||ER.offline}finally{busy=0;if(sheetFn)drawSheet()}return}
  if(!S.adm9)return;
  if(/^add/.test(k)){const v=+k.slice(3);addMoney(v,'Админка','🛠');done('Выдано '+fm(v))}
  else if(k==='plus'){const v=num();if(!v)return;addMoney(v,'Админка','🛠');AM='';done('Выдано '+fm(v))}
