@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.184-beta';
+const BUILD='5.9.185-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18340,7 +18340,7 @@ let K='',MSG='',busy=0,Q='',AM='',CQ='';
 async function api(op,d){const a=auth();if(!a)throw Error(/PerekupAPK/.test(navigator.userAgent)?'nolink':'auth');const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);try{const r=await fetch(BOTAPI+'/adm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...a,...d,op}),signal:c.signal});const j=await r.json();if(!j.ok)throw Error(j.error||'offline');return j}catch(e){throw Error(ER[e.message]?e.message:'offline')}finally{clearTimeout(t)}}
 const inp=(id,ph,v,x='')=>`<input id="${id}" value="${esc(v)}" placeholder="${ph}" autocomplete="off" ${x} style="width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.1);color:inherit;border-radius:12px;padding:12px;font-size:16px;margin:4px 0 8px">`;
 const B=(k,n,c='s')=>`<button class="btn ${c}" data-adm9="${k}" ${busy?'disabled':''}>${n}</button>`;
-function keySheet(){return `<h2>🔑 Админка</h2><div class="card"><div class="sub" style="margin-bottom:6px">Введи одноразовый ключ. С админкой ты выдаёшь деньги и технику себе, но тебя не будет в рейтинге, а переводы и торговля с игроками закроются.</div>${inp('adm9k','XXXX-XXXX-XXXX-XXXX',K,'autocapitalize="characters" spellcheck="false"')}${MSG?`<div style="color:#ff453a;font-weight:600;margin-bottom:8px">${esc(MSG)}</div>`:''}${B('use',busy?'Проверяю…':'Активировать','w')}</div>`}
+function keySheet(){return `<h2>🔑 Админка</h2><div class="card"><div class="sub" style="margin-bottom:6px">Введи одноразовый ключ. С админкой ты выдаёшь деньги и технику себе, но тебя не будет в рейтинге, а переводы и продажа вещей игрокам закроются. Покупать у них можно: не дороже 1,5 от рынка и 2 вещи в день у одного игрока.</div>${inp('adm9k','XXXX-XXXX-XXXX-XXXX',K,'autocapitalize="characters" spellcheck="false"')}${MSG?`<div style="color:#ff453a;font-weight:600;margin-bottom:8px">${esc(MSG)}</div>`:''}${B('use',busy?'Проверяю…':'Активировать','w')}</div>`}
 let T9='money',C9='phone',dr9=null,tb9=null;
 const IC9={money:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/>',tech:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.6 18.4h2.8"/>',car:'<path d="M3 15v-3l2.2-5h13.6L21 12v3zM3 12h18"/><circle cx="7" cy="16.4" r="1.9"/><circle cx="17" cy="16.4" r="1.9"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/>',mode:'<path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.4"/><circle cx="8.5" cy="16" r="2.4"/>'};
 const N9={money:'Деньги',tech:'Техника',car:'Машины',time:'Время',mode:'Режимы'};
@@ -18436,7 +18436,7 @@ try{(()=>{
 const M9=()=>S.mk9||(S.mk9={lots:{},got:[],paid:[],ret:[],pend:null});
 const apk9=/PerekupAPK/.test(navigator.userAgent);
 const auth9=()=>{if(apk9){let id='';try{id=localStorage.getItem('perekup_apk_id')||''}catch(e){}return id?{apk:id}:null}return nativeShell&&nativeShell.initData?{initData:nativeShell.initData}:null};
-const ERR={auth:'Открой игру через Telegram',nolink:'Привяжи приложение к Telegram в настройках',banned:'Аккаунт заблокирован',nosave:'Дождись сохранения в облаке и попробуй ещё раз',flag:'Недоступно: аккаунт на проверке',vip:'С админкой торговать с игроками нельзя',young:'Продавать игрокам можно со 2-го игрового дня',
+const ERR={auth:'Открой игру через Telegram',nolink:'Привяжи приложение к Telegram в настройках',banned:'Аккаунт заблокирован',nosave:'Дождись сохранения в облаке и попробуй ещё раз',flag:'Недоступно: аккаунт на проверке',vip:'С админкой продавать игрокам нельзя',vipp:'С админкой нельзя покупать дороже 1,5 от рынка',vipn:'Сегодня ты уже купил у этого игрока 2 вещи',vipm:'Эту вещь с админкой купить нельзя',young:'Продавать игрокам можно со 2-го игрового дня',
  price:'Цена от 100 до 5 000 000 ₽',item:'Эту вещь нельзя выставить',dup:'Эта вещь уже выставлена',lots:'Не больше 10 объявлений одновременно',missing:'Объявление уже снято',sold:'Уже продано',gone:'Уже купили — не успел',self:'Это твоё объявление',changed:'Цена изменилась, открой заново',money:'Не хватает денег',
  mute:'Тебе временно запрещено писать',empty:'Напиши сообщение',fast:'Слишком часто, подожди минуту',stars:'Поставь оценку',offline:'Нет связи с сервером, попробуй позже',key:'Ошибка, попробуй ещё раз'};
 async function api(op,d={}){const a=auth9();if(!a)throw Error(apk9?'nolink':'auth');const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);
@@ -18511,6 +18511,7 @@ function lotSheet(){const x=V.lot;if(!x)return '<div class="empty">Объявл�
   <div style="flex:1"><b>${esc(x.n)}</b><div class="sub">${star(sl?sl.r:x.r,sl?sl.rc:x.rc)}${sl?' · продаж '+sl.sold:''} · ${(sl?sl.on:x.on)?'в сети':'не в сети'}</div></div></div>
  <div class="sub" style="margin:8px 2px">Продаёт настоящий игрок. После покупки вещь сразу появится у тебя на складе, а деньги уйдут продавцу.</div>
  ${L.msg?`<div class="msg9">${esc(L.msg)}</div>`:''}
+ ${S.adm9&&!x.mine&&x.it?`<div class="sub" style="margin:8px 2px">С админкой тебе можно до ${fm(Math.ceil(val(x.it,true)/(S.mkt*((S.cm||{})[x.it.cat]||1))*1.5))} и не больше 2 вещей в день у одного игрока.</div>`:''}
  ${x.mine?`<button class="btn9 g" data-o9="cancel" data-v="${x.id}">Снять с продажи</button>`:`<button class="btn9 ${V.sure?'w':''}" data-o9="buy" ${L.busy?'disabled':''}>${V.sure?'Точно купить за '+fm(x.p)+'?':'Купить за '+fm(x.p)}</button><button class="btn9 g" data-o9="chat" data-v="${x.id}">💬 Написать продавцу</button>`}
  ${sl&&sl.revs&&sl.revs.length?`<h3 style="margin:18px 0 4px">Отзывы о продавце</h3>${sl.revs.map(r=>`<div class="rv"><b>${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</b> ${esc(r.fname||'Игрок')}<div class="sub">${r.text?esc(r.text):'Без комментария'} · ${ago(r.ts)}</div></div>`).join('')}`:''}</div>`}
 async function openLot(id){const x=L.feed.find(y=>y.id===id);if(!x)return;V={lot:x,seller:null,sure:0};L.msg='';openSheet(lotSheet);try{const j=await api('seller',{lot:id});if(V.lot===x){V.seller=j;redraw()}}catch(e){}}
