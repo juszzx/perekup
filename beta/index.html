@@ -18391,6 +18391,7 @@ document.body.insertAdjacentHTML('beforeend',`<button id="ad9t" aria-label="Ад
 dr9=$('ad9');tb9=$('ad9t');
 /* ярлычок можно перетащить выше или ниже, место запоминается */
 {let y0=0,t0=0,mv=0,dn=0;const put=y=>{tb9.style.top=Math.max(70,Math.min(innerHeight-150,y))+'px'};try{const v=+localStorage.getItem('adm9_y');if(v)put(v)}catch(e){}
+for(const t of ['dragstart','mousedown'])tb9.addEventListener(t,e=>e.preventDefault());
 tb9.addEventListener('pointerdown',e=>{dn=1;mv=0;y0=e.clientY;t0=tb9.offsetTop});
 addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientY-y0;if(Math.abs(d)>6)mv=1;if(mv)put(t0+d)},true);
 addEventListener('pointerup',()=>{if(!dn)return;dn=0;if(mv){try{localStorage.setItem('adm9_y',tb9.offsetTop)}catch(e){}setTimeout(()=>{mv=0},60)}},true);addEventListener('pointercancel',()=>{dn=0;mv=0},true);
