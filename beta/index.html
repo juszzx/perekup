@@ -1142,7 +1142,7 @@ const condF=c=>.5+.5*c/100;
 function val(it,known){
  if(it.cat==='pc')return Math.round(it.parts.reduce((s,p)=>s+val(p,known),0)*1.2);
  let v=it.b*S.mkt*((S.cm||{})[it.cat]||1)*condF(it.cond);
- for(const d of it.def){if(known&&!d.kn)continue;v*=DK[it.cat][d.k].m}
+ for(const d of it.def){if(known&&!d.kn)continue;const q=(DK[it.cat]||{})[d.k];if(q)v*=q.m}
  return Math.round(v);
 }
 const defs=it=>it.cat==='pc'?it.parts.flatMap(p=>p.def.map(d=>({d,o:p}))):it.def.map(d=>({d,o:it}));
@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.186-beta';
+const BUILD='5.9.187-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -6069,7 +6069,8 @@ vHome=function(){
  <div class="dock glass">${keys.slice(-4).map(icon).join('')}</div>`
 };
 plusActions.b_page=i=>{if(!cur&&!sheetFn)homePage(+i,true)};
-function migrate52(){
+function defFix97(){try{const f=it=>{if(!it||typeof it!=='object')return;if(Array.isArray(it.parts))it.parts.forEach(f);if(Array.isArray(it.kit))it.kit.forEach(f);if(Array.isArray(it.def)&&DK[it.cat]&&it.def.some(d=>!d||!DK[it.cat][d.k]))it.def=it.def.filter(d=>d&&DK[it.cat][d.k])};(S.inv||[]).forEach(f);(S.sale||[]).forEach(s=>f(s&&s.it));(S.market||[]).forEach(x=>{f(x);if(x)f(x.it)})}catch(e){console.error('def97',e)}}
+function migrate52(){defFix97();
  if(!S)return;
  if(!CITYK[S.visit]){delete S.visit;delete S.trip52}
  if(S.visit&&(!S.trip52||S.trip52.city!==S.visit)){
@@ -12471,6 +12472,8 @@ function val136(){const b=S.brand51,c=corp136();if(!b||!c)return 0;const g=c.dg.
  for(const e of EX136)if(typeof c.ex[e[0]]==='number'&&c.ex[e[0]]>1&&c.ex[e[0]]<=S.day){c.ex[e[0]]=1;ev(b.name+' теперь продаётся: '+e[1],'brand');toast('Выход на рынок: '+e[1],'brand')}
  if(c.ipo){const t=val136()/100;c.ipo.px=Math.max(1,Math.round((c.ipo.px*.8+t*.2)*rnd(.95,1.06)));c.ph.push(c.ipo.px);if(c.ph.length>30)c.ph.shift()}
 }catch(e){console.error('corp136',e)}}}
+/* выкуп не дешевле самой высокой цены, по которой акции продавали инвесторам: уронить цену своего бренда и скупить за копейки нельзя */
+const buy136=p=>{if(p.sp==null)p.sp=Math.max(p.px,...((corp136()||{}).ph||[]));return Math.max(p.px,p.sp)};
 let CT136='st';
 function spark136(a){if(a.length<2)return '';const mn=Math.min(...a),mx=Math.max(...a),w=300,h=60,p=a.map((v,i)=>`${(i/(a.length-1)*w).toFixed(1)},${(h-4-(v-mn)/(mx-mn||1)*(h-8)).toFixed(1)}`).join(' '),up=a[a.length-1]>=a[0];return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:60px;display:block;margin-top:8px"><polyline points="${p}" fill="none" stroke="${up?'#3fcf82':'#ff5f57'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
 function vCorp136(){const b=S.brand51,c=corp136(),sold=b.sold||0;let o=`<button class="bk132" data-plus="b_v132" data-key="">‹ ${esc(b.name)}</button><h2 style="margin-top:4px">Корпорация ${esc(b.name)}</h2>`;
@@ -12482,7 +12485,7 @@ function vCorp136(){const b=S.brand51,c=corp136(),sold=b.sold||0;let o=`<button 
  else if(CT136==='ex')o+=`<div class="card">${EX136.map(e=>{const s=c.ex[e[0]],lo=(b.rep||0)<e[5];return `<button class="r132 ${s===1?'on':''}" data-plus="b_ex136" data-key="${e[0]}" ${s||lo||S.money<e[2]?'disabled':''}><span><b>${e[1]}</b><small>${s===1?'Продаётся там':s?'Сертификация, '+pl132(Math.max(1,s-S.day),'день','дня','дней'):lo?'Нужен рейтинг бренда '+e[5].toFixed(1).replace('.',',')+' ★':'Покупателей +'+Math.round(e[3]*100)+'%. Сертификация '+pl132(e[4],'день','дня','дней')}</small></span><em>${s===1?'✓':fmB136(e[2])}</em></button>`}).join('')}</div><div class="sub" style="text-align:center">Сейчас рейтинг бренда ${(b.rep||0).toFixed(1).replace('.',',')} ★</div>`;
  else if(CT136==='fa'){const f=b.fac;if(!f||!f.own)o+=`<div class="card" style="line-height:1.5">Сначала построй свой завод во вкладке «Завод». Потом здесь можно будет строить ещё.</div>`;else{const n=f.nf||0,pr=Math.round(12e7*Math.pow(1.6,n)/1e6)*1e6;o+=`<div class="card">${row133('Заводов',n+1)}${row133('Собирают в день',cap133(f)+' шт.')}</div>${betaButton('nf136','Построить ещё завод · '+fmB136(pr),'','',S.money<pr||n>=9)}<div class="sub" style="text-align:center;margin-top:8px">Каждый новый завод собирает ещё 400 телефонов в день</div>`}}
  else{const p=c.ipo;if(!p){o+=`<div class="card" style="line-height:1.5"><b style="font-size:18px">Выход на биржу</b><div style="margin-top:6px">Продашь четверть компании инвесторам и сразу получишь деньги. Дальше цена акций будет меняться каждый день: растут продажи и отзывы — растёт и цена.</div><div class="sub" style="margin-top:8px">Нужно, чтобы компания стоила от ${fmB136(IPO136)}</div></div>${betaButton('ipo136','Выйти на биржу · получить '+fmB136(Math.round(v*.25*.93)),'','',v<IPO136)}`}
-  else{const mine=p.own*p.px;o+=`<div class="card">${row133('Цена 1% компании',fmB136(p.px))}${row133('Твоя доля',p.own+'%')}${row133('Твои акции стоят',fmB136(mine))}${spark136(c.ph)}</div>${betaButton('sh136','Продать 5% · '+fmB136(Math.round(p.px*5*.97)),'','',p.own-5<51)}${betaButton('bb136','Выкупить 5% · '+fmB136(Math.round(p.px*5*1.03)),'','s',p.own>=100||S.money<p.px*5*1.03)}<div class="sub" style="text-align:center;margin-top:8px">Меньше 51% оставить нельзя, иначе компания уйдёт</div>`}}
+  else{const mine=p.own*p.px;o+=`<div class="card">${row133('Цена 1% компании',fmB136(p.px))}${row133('Твоя доля',p.own+'%')}${row133('Твои акции стоят',fmB136(mine))}${spark136(c.ph)}</div>${betaButton('sh136','Продать 5% · '+fmB136(Math.round(p.px*5*.97)),'','',p.own-5<51)}${betaButton('bb136','Выкупить 5% · '+fmB136(Math.round(buy136(p)*5*1.03)),'','s',p.own>=100||S.money<buy136(p)*5*1.03)}<div class="sub" style="text-align:center;margin-top:8px">Меньше 51% оставить нельзя, иначе компания уйдёт. Инвесторы не продают дешевле, чем купили: сейчас от ${fmB136(buy136(p))} за 1%.</div>`}}
  return o}
 {const _bv=brandView;brandView=function(){const b=S.brand51;if(b&&!D132&&VW132==='corp')return vCorp136();const h=_bv.apply(this,arguments);if(!b||D132||VW132)return h;const i=h.indexOf('<div class="boptions">');if(i<0)return h;const c=corp136(),ok=(b.sold||0)>=OPEN136;
  const card=`<button class="card y133" data-plus="b_v132" data-key="corp"><span><b>Корпорация</b><small>${ok?'Стоит '+fmB136(val136())+(c.ipo?' · на бирже':''):'Откроется после '+OPEN136+' проданных телефонов'}</small></span><em>›</em></button>`;return h.slice(0,i)+card+h.slice(i)}}
@@ -12491,9 +12494,9 @@ Object.assign(plusActions,{
  b_st136(k){const c=corp136(),z=ST136.find(q=>q[0]===k);if(!c||!z||c.st[k]||S.money<z[2])return;addMoney(-z[2],'Магазин '+S.brand51.name+' · '+z[1],'🏬');c.st[k]=1;gainXp(150);betaDone('Магазин открыт')},
  b_ex136(k){const b=S.brand51,c=corp136(),e=EX136.find(q=>q[0]===k);if(!c||!e||c.ex[k]||S.money<e[2]||(b.rep||0)<e[5])return;addMoney(-e[2],'Выход на рынок · '+e[1],'🌍');c.ex[k]=S.day+e[4];gainXp(300);betaDone('Сертификация началась')},
  b_nf136(){const f=(S.brand51||{}).fac;if(!f||!f.own)return;const n=f.nf||0,pr=Math.round(12e7*Math.pow(1.6,n)/1e6)*1e6;if(S.money<pr||n>=9)return;addMoney(-pr,'Ещё завод '+S.brand51.name,'🏭');f.nf=n+1;f.cap+=400;gainXp(300);betaDone('Завод построен')},
- b_ipo136(){const c=corp136();if(!c||c.ipo)return;const v=val136();if(v<IPO136)return;const g=Math.round(v*.25*.93);c.ipo={own:75,px:Math.round(v/100)};c.ph=[c.ipo.px];addMoney(g,'Выход на биржу · '+S.brand51.name,'📈');gainXp(1000);betaDone('Компания на бирже',true)},
- b_sh136(){const c=corp136(),p=c&&c.ipo;if(!p||p.own-5<51)return;const g=Math.round(p.px*5*.97);p.own-=5;p.px=Math.round(p.px*.98);addMoney(g,'Продажа 5% '+S.brand51.name,'📈');betaDone('Продано 5%')},
- b_bb136(){const c=corp136(),p=c&&c.ipo;if(!p||p.own>=100)return;const pr=Math.round(p.px*5*1.03);if(S.money<pr)return;addMoney(-pr,'Выкуп 5% '+S.brand51.name,'📈');p.own+=5;p.px=Math.round(p.px*1.02);betaDone('Выкуплено 5%')}});
+ b_ipo136(){const c=corp136();if(!c||c.ipo)return;const v=val136();if(v<IPO136)return;const g=Math.round(v*.25*.93);c.ipo={own:75,px:Math.round(v/100),sp:Math.round(v/100)};c.ph=[c.ipo.px];addMoney(g,'Выход на биржу · '+S.brand51.name,'📈');gainXp(1000);betaDone('Компания на бирже',true)},
+ b_sh136(){const c=corp136(),p=c&&c.ipo;if(!p||p.own-5<51)return;buy136(p);const g=Math.round(p.px*5*.97);p.sp=p.own>=100?p.px:Math.max(p.sp,p.px);p.own-=5;p.px=Math.round(p.px*.98);addMoney(g,'Продажа 5% '+S.brand51.name,'📈');betaDone('Продано 5%')},
+ b_bb136(){const c=corp136(),p=c&&c.ipo;if(!p||p.own>=100)return;const pr=Math.round(buy136(p)*5*1.03);if(S.money<pr)return;addMoney(-pr,'Выкуп 5% '+S.brand51.name,'📈');p.own+=5;p.px=Math.round(p.px*1.02);betaDone('Выкуплено 5%')}});
 /* крупные партии, когда заводов много */
 make133=(_m=>function(p){const f=fac133();if(!f||p.tw||p.tl!==f.id)return _m.apply(this,arguments);const cp=cap133(f),L=[...new Set([1,2,5,10,25,50].map(k=>f.moq*k).concat([1000,3000,1e4,3e4]))].filter(n=>n>=f.moq&&n<=cp*12).sort((a,b)=>a-b).slice(-6);
  return `<div class="card"><b>Заказать партию</b><div class="g132">${L.map((n,i)=>{const k=[0,.02,.05,.08,.11,.14][i],c=Math.round(n*p.cost*(1-k));return `<button data-plus="b_mf132" data-key="${n}|${k}" ${S.money<c?'disabled':''}><b>${n.toLocaleString('ru-RU')} шт.</b><small>${fmB136(c)}</small><small>${pl132(due133(n)-S.day,'день','дня','дней')}</small>${k?`<em>−${Math.round(k*100)}%</em>`:''}</button>`}).join('')}</div></div>`})(make133);
@@ -13034,7 +13037,7 @@ function hold7(on){const w=RP7&&RP7.w;if(!w)return;const s=w.steps[w.si];if(!s)r
  if(on){w.la=performance.now();if(w.hold)return;w.hold={v:0};clearInterval(HO7);HO7=setInterval(()=>{const h=w.hold;if(!h)return clearInterval(HO7);h.v=Math.min(1.08,h.v+(T==='off'||T==='test'?.035:.013));const b=document.getElementById('rp7g');if(b){b.style.width=Math.min(100,h.v*100)+'%';b.style.background=h.v>HZ7[T][1]?'#ff453a':h.v>=HZ7[T][0]?'#30d158':'#ffd60a'}
    if(T==='pull')w.batOut=Math.min(1,h.v*.8),w.tab=w.tab||[0,0],w.tab[w.tabi||0]=Math.min(1,h.v);if(T==='paste')w.newPaste=Math.min(1.2,h.v*1.6);draw7();if(h.v>=1.08)hold7(false)},40);return}
  clearInterval(HO7);const h=w.hold;w.hold=null;if(!h)return;const z=HZ7[T],v=h.v;
- if(v<z[0]){msg7(T==='off'||T==='test'?'Держи дольше':'Слабо, ещё раз',1);if(T==='pull'){w.batOut=0;w.tab[w.tabi||0]=0}if(T==='paste')w.newPaste=0;html7();return}
+ if(v<z[0]){msg7(T==='off'||T==='test'?'Держи дольше':'Слабо, ещё раз',1);if(T==='pull'){w.batOut=0;w.tab=w.tab||[0,0];w.tab[w.tabi||0]=0}if(T==='paste')w.newPaste=0;html7();return}
  if(v>z[1]){const M={pull:['Язычок порвался — пришлось поддевать картой',2],solder:['Перегрел — сдуло соседние элементы',4,'drn'],close:['Передавил — по крышке пошла трещина',2,'bck'],heatL:['Перегрел — стекло помутнело',1],paste:['Пасты слишком много, полезла на плату',1]}[T];
   if(M){if(T==='solder'&&R()<.6)M[2]=null;if(T==='close'&&(R()<.7||RP7.J.some(j=>RP7.sel[j.id]&&j.p==='back')))M[2]=null;hurt7(M[1],M[0],M[2]);if(T==='solder')w.sbad=(w.sbad||0)+1}}
  else log7({off:'Телефон выключен',pull:'Язычок вышел ровно',solder:'Пропаяно аккуратно',close:'Крышка встала ровно',heatL:'Клей под стеклом размяк',paste:'Паста легла ровным слоем',test:'Телефон включился'}[T]);
@@ -18340,7 +18343,7 @@ let K='',MSG='',busy=0,Q='',AM='',CQ='';
 async function api(op,d){const a=auth();if(!a)throw Error(/PerekupAPK/.test(navigator.userAgent)?'nolink':'auth');const c=new AbortController(),t=setTimeout(()=>c.abort(),13000);try{const r=await fetch(BOTAPI+'/adm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...a,...d,op}),signal:c.signal});const j=await r.json();if(!j.ok)throw Error(j.error||'offline');return j}catch(e){throw Error(ER[e.message]?e.message:'offline')}finally{clearTimeout(t)}}
 const inp=(id,ph,v,x='')=>`<input id="${id}" value="${esc(v)}" placeholder="${ph}" autocomplete="off" ${x} style="width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.1);color:inherit;border-radius:12px;padding:12px;font-size:16px;margin:4px 0 8px">`;
 const B=(k,n,c='s')=>`<button class="btn ${c}" data-adm9="${k}" ${busy?'disabled':''}>${n}</button>`;
-function keySheet(){return `<h2>🔑 Админка</h2><div class="card"><div class="sub" style="margin-bottom:6px">Введи одноразовый ключ. С админкой ты выдаёшь деньги и технику себе, но тебя не будет в рейтинге, а переводы и продажа вещей игрокам закроются. Покупать у них можно: не дороже 1,5 от рынка и 8 вещей в день у одного игрока.</div>${inp('adm9k','XXXX-XXXX-XXXX-XXXX',K,'autocapitalize="characters" spellcheck="false"')}${MSG?`<div style="color:#ff453a;font-weight:600;margin-bottom:8px">${esc(MSG)}</div>`:''}${B('use',busy?'Проверяю…':'Активировать','w')}</div>`}
+function keySheet(){return `<h2>🔑 Админка</h2><div class="card"><div class="sub" style="margin-bottom:6px">Введи одноразовый ключ. С админкой ты выдаёшь деньги и технику себе, но тебя не будет в рейтинге, а продажа вещей игрокам закроется. Переводить деньги можно до 3 млн в день и до 500 тыс. одному. Покупать у них можно: не дороже 1,5 от рынка и 8 вещей в день у одного игрока.</div>${inp('adm9k','XXXX-XXXX-XXXX-XXXX',K,'autocapitalize="characters" spellcheck="false"')}${MSG?`<div style="color:#ff453a;font-weight:600;margin-bottom:8px">${esc(MSG)}</div>`:''}${B('use',busy?'Проверяю…':'Активировать','w')}</div>`}
 let T9='money',C9='phone',dr9=null,tb9=null;
 const IC9={money:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/>',tech:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.6 18.4h2.8"/>',car:'<path d="M3 15v-3l2.2-5h13.6L21 12v3zM3 12h18"/><circle cx="7" cy="16.4" r="1.9"/><circle cx="17" cy="16.4" r="1.9"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/>',mode:'<path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.4"/><circle cx="8.5" cy="16" r="2.4"/>'};
 const N9={money:'Деньги',tech:'Техника',car:'Машины',time:'Время',mode:'Режимы'};
