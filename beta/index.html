@@ -3520,7 +3520,7 @@ function v431mig(){if(S.v431)return;S.v431=1;let cut=0;
   S.newsLog=S.newsLog||[];S.newsLog.unshift({d:S.day,t:`Сделки через баг с ценой аннулированы: −${fm(cut)}`});S.news=S.newsLog[0].t;S.nun=1;TOPT=0;setTimeout(topSend,3000)}}
 
 /* ================== v4.5: папки Продажи/Покупки, встреча с продавцом в чате, автообновление ================== */
-const BUILD='5.9.189-beta';
+const BUILD='5.9.190-beta';
 (function autoUpd(){try{const k='pk_beta_upd';if(Date.now()-(+sessionStorage.getItem(k)||0)<90000)return;
  setTimeout(()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){sessionStorage.setItem(k,Date.now());try{save.now?save.now():save()}catch(e){}const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{}),300)}catch(e){}})();
 
@@ -18675,7 +18675,14 @@ const convRow=c=>`<div class="li" data-o9k="c${c.lot}_${c.b}" data-o9="conv" dat
 {const _mc=mChats;mChats=function(){let h=_mc.apply(this,arguments);try{if(!L.convs.length)return h;const sell=L.convs.filter(c=>c.mine),buy=L.convs.filter(c=>!c.mine),A9=CHF==='buy'?buy:sell;
  const bd=(v,n,all)=>{if(!n)return;h=h.replace(new RegExp('(data-a="chf" data-v="'+v+'">[^<]*)(<span class="(?:badge|sub)">(\\d+)</span>)?'),(m,a,b,q)=>a+'<span class="'+(all?'sub':'badge')+'">'+((+q||0)+n)+'</span>')};
  bd('sell',sell.filter(c=>c.un).length);const ub=buy.filter(c=>c.un).length;bd('buy',buy.length,!ub);if(ub)h=h.replace(/(data-a="chf" data-v="buy">[^<]*)<span class="badge">\d+<\/span>/,'$1<span class="badge">'+ub+'</span>');
- if(!A9.length)return h;const rows=A9.slice().sort((a,b)=>(b.un>0)-(a.un>0)||b.ts-a.ts).map(convRow).join('');h=h.replace(/<div class="empty">[^<]*<\/div>\s*$/,'');const k=h.indexOf('<div class="li"');return k>=0?h.slice(0,k)+rows+h.slice(k):h+rows}catch(e){return h}}}
+ if(!A9.length)return h;h=h.replace(/<div class="empty">[^<]*<\/div>\s*$/,'');const k=h.indexOf('<div class="li"');
+ /* чаты с игроками и с ботами одним списком: сверху последнее сообщение, законченные внизу */
+ stamp190();const R=k>=0?h.slice(k).split(/(?=<div class="li")/):[],by=new Map(CHF==='buy'?S.market.map(x=>[x.id,x]):S.chats.map(c=>[c.id,c])),Z=R.map((r,i)=>{const m=r.match(CHF==='buy'?/^<div class="li"[^>]*data-v="([^"]+)"/:/^<div class="li"[^>]*data-c="([^"]+)"/),o=m&&by.get(m[1]);return {r,i,t:o&&o.at9||0,e:!o?1:CHF==='buy'?(o.deal?0:o.off?1:0):o.un||o.st==='open'||o.st==='meet'?0:1}});
+ A9.forEach((c,i)=>Z.push({r:convRow(c),i,t:c.ts,e:c.un>0||c.st===0?0:1}));
+ return (k>=0?h.slice(0,k):h)+Z.sort((a,b)=>a.e-b.e||b.t-a.t||a.i-b.i).map(z=>z.r).join('')}catch(e){console.error('chats190',e);return h}}}
+/* когда в чате с ботом было последнее сообщение; у старых чатов времени нет, расставляем по порядку */
+function stamp190(){const now=Date.now(),s=M9(),first=!s.st190,go=(L,f)=>L.forEach((o,i)=>{const n=(f(o)||[]).length;if(o.sg9!==n){o.sg9=n;o.at9=first?now-(i+1)*9e5:now}});go(S.chats,c=>c.ls);go(buyTalks(),x=>x.talk);s.st190=1}
+setInterval(()=>{if(!document.hidden&&restoreFinished&&S&&S.mk9)try{stamp190()}catch(e){}},5000);
 /* мои объявления */
 {const _mm=mMy;mMy=function(){const h=_mm.apply(this,arguments);try{const s=S.mk9;if(!s)return h;const ids=Object.keys(s.lots);const mine=(L.my&&L.my.mine||[]).filter(l=>l.status===0);
  const arr=mine.length?mine:ids.map(id=>({id:+id,m:s.lots[id].it.m,p:s.lots[id].p,it:s.lots[id].it}));if(!arr.length)return h;
